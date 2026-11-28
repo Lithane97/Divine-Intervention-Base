@@ -1,910 +1,364 @@
-template DI_CE_Modifiers_Health
+﻿template DI_CE_Modifiers_Health
 {
-	### health MODIFIER PANEL ### 
+	### health MODIFIER PANEL ###
 	vbox = {
+		layoutpolicy_horizontal = expanding
+		ignoreinvisible = yes
 		name = "modifiers_health_selection_panel"
 		spacing = 5
 		visible = "[And(GetVariableSystem.HasValue( 'ce_modifiers_tab', 'health' ), Not(Or(GetVariableSystem.Exists('DI_modifier_neg'), GetVariableSystem.Exists('DI_modifier_mult'))))]"
-		flowcontainer = {
+		vbox = {
+			layoutpolicy_horizontal = expanding
 			spacing = 5
 			margin_bottom = 0
 			ignoreinvisible = yes
 			datacontext = [GetPlayer]
 
-			dockable_button = {
-				name = "DI_modifier_health_modifier_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_health_modifier').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_health_modifier').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('health_modifier')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_health_modifier_button"
+			    datacontext = "[GetModifier('health_modifier')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_health_modifier')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_health_modifier'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_fertility_modifier_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_fertility_modifier').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_fertility_modifier').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('fertility_modifier')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_fertility_modifier_button"
+			    datacontext = "[GetModifier('fertility_modifier')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_fertility_modifier')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_fertility_modifier'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_years_of_fertility_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_years_of_fertility').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_years_of_fertility').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('years_of_fertility')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_years_of_fertility_button"
+			    datacontext = "[GetModifier('years_of_fertility')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_years_of_fertility')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_years_of_fertility'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_life_expectancy_modifier_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_life_expectancy_modifier').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_life_expectancy_modifier').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('life_expectancy_modifier')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_life_expectancy_modifier_button"
+			    datacontext = "[GetModifier('life_expectancy_modifier')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_life_expectancy_modifier')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_life_expectancy_modifier'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_negate_health_penalty_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_negate_health_penalty').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_negate_health_penalty').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('negate_health_penalty')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_negate_health_penalty_button"
+			    datacontext = "[GetModifier('negate_health_penalty')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_negate_health_penalty')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_negate_health_penalty'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_negate_fertility_penalty_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_negate_fertility_penalty').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_negate_fertility_penalty').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('negate_fertility_penalty')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_negate_fertility_penalty_button"
+			    datacontext = "[GetModifier('negate_fertility_penalty')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_negate_fertility_penalty')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_negate_fertility_penalty'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_inbreeding_chance_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_inbreeding_chance').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_inbreeding_chance').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('inbreeding_chance')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_inbreeding_chance_button"
+			    datacontext = "[GetModifier('inbreeding_chance')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_inbreeding_chance')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_inbreeding_chance'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_positive_inactive_inheritance_chance_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_positive_inactive_inheritance_chance').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_positive_inactive_inheritance_chance').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('positive_inactive_inheritance_chance')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_positive_inactive_inheritance_chance_button"
+			    datacontext = "[GetModifier('positive_inactive_inheritance_chance')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_positive_inactive_inheritance_chance')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_positive_inactive_inheritance_chance'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_negative_inactive_inheritance_chance_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_negative_inactive_inheritance_chance').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_negative_inactive_inheritance_chance').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('negative_inactive_inheritance_chance')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_negative_inactive_inheritance_chance_button"
+			    datacontext = "[GetModifier('negative_inactive_inheritance_chance')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_negative_inactive_inheritance_chance')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_negative_inactive_inheritance_chance'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_positive_random_genetic_chance_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_positive_random_genetic_chance').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_positive_random_genetic_chance').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('positive_random_genetic_chance')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_positive_random_genetic_chance_button"
+			    datacontext = "[GetModifier('positive_random_genetic_chance')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_positive_random_genetic_chance')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_positive_random_genetic_chance'))))]" }
 			}
 		}
 
-		flowcontainer = {
+		vbox = {
+			layoutpolicy_horizontal = expanding
 			spacing = 5
 			margin_bottom = 0
 			ignoreinvisible = yes
 			datacontext = [GetPlayer]
 
-			dockable_button = {
-				name = "DI_modifier_negative_random_genetic_chance_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_negative_random_genetic_chance').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_negative_random_genetic_chance').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('negative_random_genetic_chance')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_negative_random_genetic_chance_button"
+			    datacontext = "[GetModifier('negative_random_genetic_chance')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_negative_random_genetic_chance')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_negative_random_genetic_chance'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_genetic_trait_strengthen_chance_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_genetic_trait_strengthen_chance').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_genetic_trait_strengthen_chance').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('genetic_trait_strengthen_chance')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_genetic_trait_strengthen_chance_button"
+			    datacontext = "[GetModifier('genetic_trait_strengthen_chance')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_genetic_trait_strengthen_chance')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_genetic_trait_strengthen_chance'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_diplomacy_per_stress_level_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_diplomacy_per_stress_level').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_diplomacy_per_stress_level').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('diplomacy_per_stress_level')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_diplomacy_per_stress_level_button"
+			    datacontext = "[GetModifier('diplomacy_per_stress_level')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_diplomacy_per_stress_level')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_diplomacy_per_stress_level'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_martial_per_stress_level_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_martial_per_stress_level').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_martial_per_stress_level').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('martial_per_stress_level')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_martial_per_stress_level_button"
+			    datacontext = "[GetModifier('martial_per_stress_level')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_martial_per_stress_level')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_martial_per_stress_level'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_stewardship_per_stress_level_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_stewardship_per_stress_level').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_stewardship_per_stress_level').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('stewardship_per_stress_level')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_stewardship_per_stress_level_button"
+			    datacontext = "[GetModifier('stewardship_per_stress_level')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_stewardship_per_stress_level')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_stewardship_per_stress_level'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_intrigue_per_stress_level_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_intrigue_per_stress_level').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_intrigue_per_stress_level').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('intrigue_per_stress_level')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_intrigue_per_stress_level_button"
+			    datacontext = "[GetModifier('intrigue_per_stress_level')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_intrigue_per_stress_level')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_intrigue_per_stress_level'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_learning_per_stress_level_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_learning_per_stress_level').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_learning_per_stress_level').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('learning_per_stress_level')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_learning_per_stress_level_button"
+			    datacontext = "[GetModifier('learning_per_stress_level')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_learning_per_stress_level')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_learning_per_stress_level'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_prowess_per_stress_level_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_prowess_per_stress_level').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_prowess_per_stress_level').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('prowess_per_stress_level')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_prowess_per_stress_level_button"
+			    datacontext = "[GetModifier('prowess_per_stress_level')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_prowess_per_stress_level')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_prowess_per_stress_level'))))]" }
 			}
 		}
 	}
 
 	### HEALTH MULTIPLIER MODIFIER PANEL ###
 	vbox = {
+		layoutpolicy_horizontal = expanding
+		ignoreinvisible = yes
 		name = "modifiers_health_mult_selection_panel"
 		spacing = 5
 		visible = "[And(GetVariableSystem.HasValue( 'ce_modifiers_tab', 'health' ), And(Not(GetVariableSystem.Exists('DI_modifier_neg')), GetVariableSystem.Exists('DI_modifier_mult')))]"
-		flowcontainer = {
+		vbox = {
+			layoutpolicy_horizontal = expanding
 			spacing = 5
 			margin_bottom = 0
 			ignoreinvisible = yes
 			datacontext = [GetPlayer]
 
-			dockable_button = {
-				name = "DI_modifier_stress_gain_mult_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_stress_gain_mult').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_stress_gain_mult').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('stress_gain_mult')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_stress_gain_mult_button"
+			    datacontext = "[GetModifier('stress_gain_mult')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_stress_gain_mult')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_stress_gain_mult'))))]" }
 			}
-			
-			dockable_button = {
-				name = "DI_modifier_stress_loss_mult_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_stress_loss_mult').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_stress_loss_mult').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('stress_loss_mult')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_stress_loss_mult_button"
+			    datacontext = "[GetModifier('stress_loss_mult')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_stress_loss_mult')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_stress_loss_mult'))))]" }
 			}
-			
+
 		}
 	}
 
-	### health NEG MODIFIER PANEL ### 
+	### health NEG MODIFIER PANEL ###
 	vbox = {
+		layoutpolicy_horizontal = expanding
+		ignoreinvisible = yes
 		name = "modifiers_health_neg_selection_panel"
 		spacing = 5
 		visible = "[And(GetVariableSystem.HasValue( 'ce_modifiers_tab', 'health' ), And(GetVariableSystem.Exists('DI_modifier_neg'), Not(GetVariableSystem.Exists('DI_modifier_mult'))))]"
-		flowcontainer = {
+		vbox = {
+			layoutpolicy_horizontal = expanding
 			spacing = 5
 			margin_bottom = 0
 			ignoreinvisible = yes
 			datacontext = [GetPlayer]
 
-			dockable_button = {
-				name = "DI_modifier_health_modifier_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_health_modifier_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_health_modifier_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('health_modifier_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_health_modifier_neg_button"
+			    datacontext = "[GetModifier('health_modifier_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_health_modifier_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_health_modifier_neg'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_fertility_modifier_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_fertility_modifier_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_fertility_modifier_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('fertility_modifier_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_fertility_modifier_neg_button"
+			    datacontext = "[GetModifier('fertility_modifier_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_fertility_modifier_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_fertility_modifier_neg'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_years_of_fertility_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_years_of_fertility_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_years_of_fertility_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('years_of_fertility_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_years_of_fertility_neg_button"
+			    datacontext = "[GetModifier('years_of_fertility_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_years_of_fertility_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_years_of_fertility_neg'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_life_expectancy_modifier_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_life_expectancy_modifier_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_life_expectancy_modifier_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('life_expectancy_modifier_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_life_expectancy_modifier_neg_button"
+			    datacontext = "[GetModifier('life_expectancy_modifier_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_life_expectancy_modifier_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_life_expectancy_modifier_neg'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_negate_health_penalty_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_negate_health_penalty_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_negate_health_penalty_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('negate_health_penalty_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_negate_health_penalty_neg_button"
+			    datacontext = "[GetModifier('negate_health_penalty_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_negate_health_penalty_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_negate_health_penalty_neg'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_negate_fertility_penalty_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_negate_fertility_penalty_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_negate_fertility_penalty_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('negate_fertility_penalty_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_negate_fertility_penalty_neg_button"
+			    datacontext = "[GetModifier('negate_fertility_penalty_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_negate_fertility_penalty_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_negate_fertility_penalty_neg'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_inbreeding_chance_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_inbreeding_chance_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_inbreeding_chance_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('inbreeding_chance_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_inbreeding_chance_neg_button"
+			    datacontext = "[GetModifier('inbreeding_chance_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_inbreeding_chance_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_inbreeding_chance_neg'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_positive_inactive_inheritance_chance_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_positive_inactive_inheritance_chance_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_positive_inactive_inheritance_chance_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('positive_inactive_inheritance_chance_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_positive_inactive_inheritance_chance_neg_button"
+			    datacontext = "[GetModifier('positive_inactive_inheritance_chance_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_positive_inactive_inheritance_chance_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_positive_inactive_inheritance_chance_neg'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_negative_inactive_inheritance_chance_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_negative_inactive_inheritance_chance_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_negative_inactive_inheritance_chance_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('negative_inactive_inheritance_chance_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_negative_inactive_inheritance_chance_neg_button"
+			    datacontext = "[GetModifier('negative_inactive_inheritance_chance_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_negative_inactive_inheritance_chance_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_negative_inactive_inheritance_chance_neg'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_positive_random_genetic_chance_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_positive_random_genetic_chance_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_positive_random_genetic_chance_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('positive_random_genetic_chance_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_positive_random_genetic_chance_neg_button"
+			    datacontext = "[GetModifier('positive_random_genetic_chance_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_positive_random_genetic_chance_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_positive_random_genetic_chance_neg'))))]" }
 			}
 		}
 
-		flowcontainer = {
+		vbox = {
+			layoutpolicy_horizontal = expanding
 			spacing = 5
 			margin_bottom = 0
 			ignoreinvisible = yes
 			datacontext = [GetPlayer]
 
-			dockable_button = {
-				name = "DI_modifier_negative_random_genetic_chance_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_negative_random_genetic_chance_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_negative_random_genetic_chance_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('negative_random_genetic_chance_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_negative_random_genetic_chance_neg_button"
+			    datacontext = "[GetModifier('negative_random_genetic_chance_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_negative_random_genetic_chance_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_negative_random_genetic_chance_neg'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_genetic_trait_strengthen_chance_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_genetic_trait_strengthen_chance_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_genetic_trait_strengthen_chance_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('genetic_trait_strengthen_chance_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_genetic_trait_strengthen_chance_neg_button"
+			    datacontext = "[GetModifier('genetic_trait_strengthen_chance_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_genetic_trait_strengthen_chance_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_genetic_trait_strengthen_chance_neg'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_diplomacy_per_stress_level_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_diplomacy_per_stress_level_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_diplomacy_per_stress_level_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('diplomacy_per_stress_level_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_diplomacy_per_stress_level_neg_button"
+			    datacontext = "[GetModifier('diplomacy_per_stress_level_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_diplomacy_per_stress_level_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_diplomacy_per_stress_level_neg'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_martial_per_stress_level_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_martial_per_stress_level_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_martial_per_stress_level_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('martial_per_stress_level_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_martial_per_stress_level_neg_button"
+			    datacontext = "[GetModifier('martial_per_stress_level_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_martial_per_stress_level_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_martial_per_stress_level_neg'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_stewardship_per_stress_level_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_stewardship_per_stress_level_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_stewardship_per_stress_level_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('stewardship_per_stress_level_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_stewardship_per_stress_level_neg_button"
+			    datacontext = "[GetModifier('stewardship_per_stress_level_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_stewardship_per_stress_level_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_stewardship_per_stress_level_neg'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_intrigue_per_stress_level_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_intrigue_per_stress_level_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_intrigue_per_stress_level_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('intrigue_per_stress_level_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_intrigue_per_stress_level_neg_button"
+			    datacontext = "[GetModifier('intrigue_per_stress_level_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_intrigue_per_stress_level_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_intrigue_per_stress_level_neg'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_learning_per_stress_level_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_learning_per_stress_level_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_learning_per_stress_level_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('learning_per_stress_level_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_learning_per_stress_level_neg_button"
+			    datacontext = "[GetModifier('learning_per_stress_level_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_learning_per_stress_level_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_learning_per_stress_level_neg'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_prowess_per_stress_level_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_prowess_per_stress_level_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_prowess_per_stress_level_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('prowess_per_stress_level_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_prowess_per_stress_level_neg_button"
+			    datacontext = "[GetModifier('prowess_per_stress_level_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_prowess_per_stress_level_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_prowess_per_stress_level_neg'))))]" }
 			}
 		}
 	}
 
 	### HEALTH MULTIPLIER NEG MODIFIER PANEL ###
 	vbox = {
+		layoutpolicy_horizontal = expanding
+		ignoreinvisible = yes
 		name = "modifiers_health_mult_neg_selection_panel"
 		spacing = 5
 		visible = "[And(GetVariableSystem.HasValue( 'ce_modifiers_tab', 'health' ), And(GetVariableSystem.Exists('DI_modifier_neg'), GetVariableSystem.Exists('DI_modifier_mult')))]"
-		flowcontainer = {
+		vbox = {
+			layoutpolicy_horizontal = expanding
 			spacing = 5
 			margin_bottom = 0
 			ignoreinvisible = yes
 			datacontext = [GetPlayer]
 
-			dockable_button = {
-				name = "DI_modifier_stress_gain_mult_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_stress_gain_mult_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_stress_gain_mult_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('stress_gain_mult_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_stress_gain_mult_neg_button"
+			    datacontext = "[GetModifier('stress_gain_mult_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_stress_gain_mult_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_stress_gain_mult_neg'))))]" }
 			}
-			
-			dockable_button = {
-				name = "DI_modifier_stress_loss_mult_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_stress_loss_mult_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_stress_loss_mult_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('stress_loss_mult_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_stress_loss_mult_neg_button"
+			    datacontext = "[GetModifier('stress_loss_mult_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_stress_loss_mult_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_stress_loss_mult_neg'))))]" }
 			}
-			
+
 		}
 	}
 }

@@ -1,1044 +1,422 @@
-template DI_CE_Modifiers_Governing
+﻿template DI_CE_Modifiers_Governing
 {
-	### governing MODIFIER PANEL ### 
+	### governing MODIFIER PANEL ###
 	vbox = {
+		layoutpolicy_horizontal = expanding
+		ignoreinvisible = yes
 		name = "modifiers_governing_selection_panel"
 		spacing = 5
 		visible = "[And(GetVariableSystem.HasValue( 'ce_modifiers_tab', 'governing' ), Not(Or(GetVariableSystem.Exists('DI_modifier_neg'), GetVariableSystem.Exists('DI_modifier_mult'))))]"
-		flowcontainer = {
+		vbox = {
+			layoutpolicy_horizontal = expanding
 			spacing = 5
 			margin_bottom = 0
 			ignoreinvisible = yes
 			datacontext = [GetPlayer]
 
-			dockable_button = {
-				name = "DI_modifier_domain_limit_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_domain_limit').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_domain_limit').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('domain_limit')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    datacontext = "[GetModifier('DI_one_building_slot')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_DI_one_building_slot')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_DI_one_building_slot'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_vassal_limit_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_vassal_limit').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_vassal_limit').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('vassal_limit')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_domain_limit_button"
+			    datacontext = "[GetModifier('domain_limit')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_domain_limit')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_domain_limit'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_title_creation_cost_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_title_creation_cost').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_title_creation_cost').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('title_creation_cost')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_vassal_limit_button"
+			    datacontext = "[GetModifier('vassal_limit')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_vassal_limit')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_vassal_limit'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_vassal_tax_contribution_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_vassal_tax_contribution').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_vassal_tax_contribution').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('vassal_tax_contribution')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_title_creation_cost_button"
+			    datacontext = "[GetModifier('title_creation_cost')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_title_creation_cost')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_title_creation_cost'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_intimidated_vassal_tax_contribution_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_intimidated_vassal_tax_contribution').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_intimidated_vassal_tax_contribution').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('intimidated_vassal_tax_contribution')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_vassal_tax_contribution_button"
+			    datacontext = "[GetModifier('vassal_tax_contribution')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_vassal_tax_contribution')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_vassal_tax_contribution'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_cowed_vassal_tax_contribution_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_cowed_vassal_tax_contribution').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_cowed_vassal_tax_contribution').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('cowed_vassal_tax_contribution')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_intimidated_vassal_tax_contribution_button"
+			    datacontext = "[GetModifier('intimidated_vassal_tax_contribution')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_intimidated_vassal_tax_contribution')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_intimidated_vassal_tax_contribution'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_vassal_levy_contribution_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_vassal_levy_contribution').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_vassal_levy_contribution').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('vassal_levy_contribution')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_cowed_vassal_tax_contribution_button"
+			    datacontext = "[GetModifier('cowed_vassal_tax_contribution')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_cowed_vassal_tax_contribution')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_cowed_vassal_tax_contribution'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_intimidated_vassal_levy_contribution_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_intimidated_vassal_levy_contribution').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_intimidated_vassal_levy_contribution').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('intimidated_vassal_levy_contribution')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_vassal_levy_contribution_button"
+			    datacontext = "[GetModifier('vassal_levy_contribution')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_vassal_levy_contribution')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_vassal_levy_contribution'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_cowed_vassal_levy_contribution_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_cowed_vassal_levy_contribution').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_cowed_vassal_levy_contribution').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('cowed_vassal_levy_contribution')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_intimidated_vassal_levy_contribution_button"
+			    datacontext = "[GetModifier('intimidated_vassal_levy_contribution')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_intimidated_vassal_levy_contribution')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_intimidated_vassal_levy_contribution'))))]" }
 			}
-			
-			dockable_button = {
-				name = "DI_modifier_happy_powerful_vassal_tax_contribution_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_happy_powerful_vassal_tax_contribution').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_happy_powerful_vassal_tax_contribution').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('happy_powerful_vassal_tax_contribution')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_cowed_vassal_levy_contribution_button"
+			    datacontext = "[GetModifier('cowed_vassal_levy_contribution')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_cowed_vassal_levy_contribution')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_cowed_vassal_levy_contribution'))))]" }
+			}
+
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_happy_powerful_vassal_tax_contribution_button"
+			    datacontext = "[GetModifier('happy_powerful_vassal_tax_contribution')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_happy_powerful_vassal_tax_contribution')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_happy_powerful_vassal_tax_contribution'))))]" }
 			}
 		}
-		flowcontainer = {
+		vbox = {
+			layoutpolicy_horizontal = expanding
 			spacing = 5
 			margin_bottom = 0
 			ignoreinvisible = yes
 			datacontext = [GetPlayer]
-			dockable_button = {
-				name = "DI_modifier_happy_powerful_vassal_levy_contribution_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_happy_powerful_vassal_levy_contribution').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_happy_powerful_vassal_levy_contribution').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('happy_powerful_vassal_levy_contribution')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_happy_powerful_vassal_levy_contribution_button"
+			    datacontext = "[GetModifier('happy_powerful_vassal_levy_contribution')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_happy_powerful_vassal_levy_contribution')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_happy_powerful_vassal_levy_contribution'))))]" }
 			}
 		}
 	}
 
 	### GOVERNING MULTIPLIER MODIFIER PANEL ###
 	vbox = {
+		layoutpolicy_horizontal = expanding
+		ignoreinvisible = yes
 		name = "modifiers_governing_mult_selection_panel"
 		spacing = 5
 		visible = "[And(GetVariableSystem.HasValue( 'ce_modifiers_tab', 'governing' ), And(Not(GetVariableSystem.Exists('DI_modifier_neg')), GetVariableSystem.Exists('DI_modifier_mult')))]"
-		flowcontainer = {
+		vbox = {
+			layoutpolicy_horizontal = expanding
 			spacing = 5
 			margin_bottom = 0
 			ignoreinvisible = yes
 			datacontext = [GetPlayer]
 
-			dockable_button = {
-				name = "DI_modifier_short_reign_duration_mult_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_short_reign_duration_mult').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_short_reign_duration_mult').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('short_reign_duration_mult')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_short_reign_duration_mult_button"
+			    datacontext = "[GetModifier('short_reign_duration_mult')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_short_reign_duration_mult')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_short_reign_duration_mult'))))]" }
 			}
-			
-			dockable_button = {
-				name = "DI_modifier_long_reign_bonus_mult_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_long_reign_bonus_mult').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_long_reign_bonus_mult').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('long_reign_bonus_mult')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_long_reign_bonus_mult_button"
+			    datacontext = "[GetModifier('long_reign_bonus_mult')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_long_reign_bonus_mult')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_long_reign_bonus_mult'))))]" }
 			}
-			
-			dockable_button = {
-				name = "DI_modifier_diplomatic_range_mult_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_diplomatic_range_mult').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_diplomatic_range_mult').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('diplomatic_range_mult')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_diplomatic_range_mult_button"
+			    datacontext = "[GetModifier('diplomatic_range_mult')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_diplomatic_range_mult')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_diplomatic_range_mult'))))]" }
 			}
-			
-			dockable_button = {
-				name = "DI_modifier_title_creation_cost_mult_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_title_creation_cost_mult').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_title_creation_cost_mult').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('title_creation_cost_mult')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_title_creation_cost_mult_button"
+			    datacontext = "[GetModifier('title_creation_cost_mult')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_title_creation_cost_mult')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_title_creation_cost_mult'))))]" }
 			}
-			
-			dockable_button = {
-				name = "DI_modifier_vassal_tax_contribution_mult_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_vassal_tax_contribution_mult').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_vassal_tax_contribution_mult').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('vassal_tax_contribution_mult')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_vassal_tax_contribution_mult_button"
+			    datacontext = "[GetModifier('vassal_tax_contribution_mult')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_vassal_tax_contribution_mult')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_vassal_tax_contribution_mult'))))]" }
 			}
-			
-			dockable_button = {
-				name = "DI_modifier_intimidated_vassal_tax_contribution_mult_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_intimidated_vassal_tax_contribution_mult').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_intimidated_vassal_tax_contribution_mult').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('intimidated_vassal_tax_contribution_mult')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_intimidated_vassal_tax_contribution_mult_button"
+			    datacontext = "[GetModifier('intimidated_vassal_tax_contribution_mult')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_intimidated_vassal_tax_contribution_mult')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_intimidated_vassal_tax_contribution_mult'))))]" }
 			}
-			
-			dockable_button = {
-				name = "DI_modifier_cowed_vassal_tax_contribution_mult_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_cowed_vassal_tax_contribution_mult').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_cowed_vassal_tax_contribution_mult').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('cowed_vassal_tax_contribution_mult')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_cowed_vassal_tax_contribution_mult_button"
+			    datacontext = "[GetModifier('cowed_vassal_tax_contribution_mult')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_cowed_vassal_tax_contribution_mult')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_cowed_vassal_tax_contribution_mult'))))]" }
 			}
-			
-			dockable_button = {
-				name = "DI_modifier_vassal_levy_contribution_mult_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_vassal_levy_contribution_mult').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_vassal_levy_contribution_mult').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('vassal_levy_contribution_mult')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_vassal_levy_contribution_mult_button"
+			    datacontext = "[GetModifier('vassal_levy_contribution_mult')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_vassal_levy_contribution_mult')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_vassal_levy_contribution_mult'))))]" }
 			}
-			
-			dockable_button = {
-				name = "DI_modifier_intimidated_vassal_levy_contribution_mult_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_intimidated_vassal_levy_contribution_mult').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_intimidated_vassal_levy_contribution_mult').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('intimidated_vassal_levy_contribution_mult')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_intimidated_vassal_levy_contribution_mult_button"
+			    datacontext = "[GetModifier('intimidated_vassal_levy_contribution_mult')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_intimidated_vassal_levy_contribution_mult')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_intimidated_vassal_levy_contribution_mult'))))]" }
 			}
-			
-			dockable_button = {
-				name = "DI_modifier_cowed_vassal_levy_contribution_mult_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_cowed_vassal_levy_contribution_mult').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_cowed_vassal_levy_contribution_mult').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('cowed_vassal_levy_contribution_mult')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_cowed_vassal_levy_contribution_mult_button"
+			    datacontext = "[GetModifier('cowed_vassal_levy_contribution_mult')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_cowed_vassal_levy_contribution_mult')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_cowed_vassal_levy_contribution_mult'))))]" }
 			}
 		}
-		flowcontainer = {
+		vbox = {
+			layoutpolicy_horizontal = expanding
 			spacing = 5
 			margin_bottom = 0
 			ignoreinvisible = yes
 			datacontext = [GetPlayer]
-			
-			dockable_button = {
-				name = "DI_modifier_happy_powerful_vassal_tax_contribution_mult_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_happy_powerful_vassal_tax_contribution_mult').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_happy_powerful_vassal_tax_contribution_mult').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('happy_powerful_vassal_tax_contribution_mult')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_happy_powerful_vassal_tax_contribution_mult_button"
+			    datacontext = "[GetModifier('happy_powerful_vassal_tax_contribution_mult')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_happy_powerful_vassal_tax_contribution_mult')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_happy_powerful_vassal_tax_contribution_mult'))))]" }
 			}
-			
-			dockable_button = {
-				name = "DI_modifier_happy_powerful_vassal_levy_contribution_mult_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_happy_powerful_vassal_levy_contribution_mult').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_happy_powerful_vassal_levy_contribution_mult').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('happy_powerful_vassal_levy_contribution_mult')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_happy_powerful_vassal_levy_contribution_mult_button"
+			    datacontext = "[GetModifier('happy_powerful_vassal_levy_contribution_mult')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_happy_powerful_vassal_levy_contribution_mult')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_happy_powerful_vassal_levy_contribution_mult'))))]" }
 			}
-			
+
 		}
 	}
 
-	### GOVERNING NEG MODIFIER PANEL ### 
+	### GOVERNING NEG MODIFIER PANEL ###
 	vbox = {
+		layoutpolicy_horizontal = expanding
+		ignoreinvisible = yes
 		name = "modifiers_governing_neg_selection_panel"
 		spacing = 5
 		visible = "[And(GetVariableSystem.HasValue( 'ce_modifiers_tab', 'governing' ), And(GetVariableSystem.Exists('DI_modifier_neg'), Not(GetVariableSystem.Exists('DI_modifier_mult'))))]"
-		flowcontainer = {
+		vbox = {
+			layoutpolicy_horizontal = expanding
 			spacing = 5
 			margin_bottom = 0
 			ignoreinvisible = yes
 			datacontext = [GetPlayer]
 
-			dockable_button = {
-				name = "DI_modifier_domain_limit_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_domain_limit_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_domain_limit_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('domain_limit_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_domain_limit_neg_button"
+			    datacontext = "[GetModifier('domain_limit_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_domain_limit_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_domain_limit_neg'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_vassal_limit_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_vassal_limit_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_vassal_limit_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('vassal_limit_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_vassal_limit_neg_button"
+			    datacontext = "[GetModifier('vassal_limit_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_vassal_limit_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_vassal_limit_neg'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_title_creation_cost_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_title_creation_cost_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_title_creation_cost_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('title_creation_cost_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_title_creation_cost_neg_button"
+			    datacontext = "[GetModifier('title_creation_cost_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_title_creation_cost_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_title_creation_cost_neg'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_vassal_tax_contribution_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_vassal_tax_contribution_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_vassal_tax_contribution_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('vassal_tax_contribution_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_vassal_tax_contribution_neg_button"
+			    datacontext = "[GetModifier('vassal_tax_contribution_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_vassal_tax_contribution_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_vassal_tax_contribution_neg'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_intimidated_vassal_tax_contribution_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_intimidated_vassal_tax_contribution_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_intimidated_vassal_tax_contribution_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('intimidated_vassal_tax_contribution_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_intimidated_vassal_tax_contribution_neg_button"
+			    datacontext = "[GetModifier('intimidated_vassal_tax_contribution_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_intimidated_vassal_tax_contribution_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_intimidated_vassal_tax_contribution_neg'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_cowed_vassal_tax_contribution_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_cowed_vassal_tax_contribution_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_cowed_vassal_tax_contribution_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('cowed_vassal_tax_contribution_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_cowed_vassal_tax_contribution_neg_button"
+			    datacontext = "[GetModifier('cowed_vassal_tax_contribution_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_cowed_vassal_tax_contribution_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_cowed_vassal_tax_contribution_neg'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_vassal_levy_contribution_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_vassal_levy_contribution_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_vassal_levy_contribution_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('vassal_levy_contribution_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_vassal_levy_contribution_neg_button"
+			    datacontext = "[GetModifier('vassal_levy_contribution_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_vassal_levy_contribution_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_vassal_levy_contribution_neg'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_intimidated_vassal_levy_contribution_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_intimidated_vassal_levy_contribution_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_intimidated_vassal_levy_contribution_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('intimidated_vassal_levy_contribution_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_intimidated_vassal_levy_contribution_neg_button"
+			    datacontext = "[GetModifier('intimidated_vassal_levy_contribution_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_intimidated_vassal_levy_contribution_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_intimidated_vassal_levy_contribution_neg'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_cowed_vassal_levy_contribution_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_cowed_vassal_levy_contribution_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_cowed_vassal_levy_contribution_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('cowed_vassal_levy_contribution_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_cowed_vassal_levy_contribution_neg_button"
+			    datacontext = "[GetModifier('cowed_vassal_levy_contribution_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_cowed_vassal_levy_contribution_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_cowed_vassal_levy_contribution_neg'))))]" }
 			}
-			
-			dockable_button = {
-				name = "DI_modifier_happy_powerful_vassal_tax_contribution_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_happy_powerful_vassal_tax_contribution_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_happy_powerful_vassal_tax_contribution_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('happy_powerful_vassal_tax_contribution_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_happy_powerful_vassal_tax_contribution_neg_button"
+			    datacontext = "[GetModifier('happy_powerful_vassal_tax_contribution_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_happy_powerful_vassal_tax_contribution_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_happy_powerful_vassal_tax_contribution_neg'))))]" }
 			}
 		}
-		flowcontainer = {
+		vbox = {
+			layoutpolicy_horizontal = expanding
 			spacing = 5
 			margin_bottom = 0
 			ignoreinvisible = yes
 			datacontext = [GetPlayer]
-			dockable_button = {
-				name = "DI_modifier_happy_powerful_vassal_levy_contribution_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_happy_powerful_vassal_levy_contribution_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_happy_powerful_vassal_levy_contribution_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('happy_powerful_vassal_levy_contribution_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_happy_powerful_vassal_levy_contribution_neg_button"
+			    datacontext = "[GetModifier('happy_powerful_vassal_levy_contribution_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_happy_powerful_vassal_levy_contribution_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_happy_powerful_vassal_levy_contribution_neg'))))]" }
 			}
 		}
 	}
 
 	### GOVERNING MULTIPLIER NEG MODIFIER PANEL ###
 	vbox = {
+		layoutpolicy_horizontal = expanding
+		ignoreinvisible = yes
 		name = "modifiers_governing_mult_neg_selection_panel"
 		spacing = 5
 		visible = "[And(GetVariableSystem.HasValue( 'ce_modifiers_tab', 'governing' ), And(GetVariableSystem.Exists('DI_modifier_neg'), GetVariableSystem.Exists('DI_modifier_mult')))]"
-		flowcontainer = {
+		vbox = {
+			layoutpolicy_horizontal = expanding
 			spacing = 5
 			margin_bottom = 0
 			ignoreinvisible = yes
 			datacontext = [GetPlayer]
 
-			dockable_button = {
-				name = "DI_modifier_short_reign_duration_mult_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_short_reign_duration_mult_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_short_reign_duration_mult_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('short_reign_duration_mult_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_short_reign_duration_mult_neg_button"
+			    datacontext = "[GetModifier('short_reign_duration_mult_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_short_reign_duration_mult_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_short_reign_duration_mult_neg'))))]" }
 			}
-			
-			dockable_button = {
-				name = "DI_modifier_long_reign_bonus_mult_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_long_reign_bonus_mult_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_long_reign_bonus_mult_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('long_reign_bonus_mult_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_long_reign_bonus_mult_neg_button"
+			    datacontext = "[GetModifier('long_reign_bonus_mult_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_long_reign_bonus_mult_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_long_reign_bonus_mult_neg'))))]" }
 			}
-			
-			dockable_button = {
-				name = "DI_modifier_diplomatic_range_mult_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_diplomatic_range_mult_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_diplomatic_range_mult_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('diplomatic_range_mult_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_diplomatic_range_mult_neg_button"
+			    datacontext = "[GetModifier('diplomatic_range_mult_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_diplomatic_range_mult_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_diplomatic_range_mult_neg'))))]" }
 			}
-			
-			dockable_button = {
-				name = "DI_modifier_title_creation_cost_mult_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_title_creation_cost_mult_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_title_creation_cost_mult_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('title_creation_cost_mult_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_title_creation_cost_mult_neg_button"
+			    datacontext = "[GetModifier('title_creation_cost_mult_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_title_creation_cost_mult_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_title_creation_cost_mult_neg'))))]" }
 			}
-			
-			dockable_button = {
-				name = "DI_modifier_vassal_tax_contribution_mult_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_vassal_tax_contribution_mult_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_vassal_tax_contribution_mult_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('vassal_tax_contribution_mult_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_vassal_tax_contribution_mult_neg_button"
+			    datacontext = "[GetModifier('vassal_tax_contribution_mult_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_vassal_tax_contribution_mult_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_vassal_tax_contribution_mult_neg'))))]" }
 			}
-			
-			dockable_button = {
-				name = "DI_modifier_intimidated_vassal_tax_contribution_mult_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_intimidated_vassal_tax_contribution_mult_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_intimidated_vassal_tax_contribution_mult_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('intimidated_vassal_tax_contribution_mult_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_intimidated_vassal_tax_contribution_mult_neg_button"
+			    datacontext = "[GetModifier('intimidated_vassal_tax_contribution_mult_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_intimidated_vassal_tax_contribution_mult_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_intimidated_vassal_tax_contribution_mult_neg'))))]" }
 			}
-			
-			dockable_button = {
-				name = "DI_modifier_cowed_vassal_tax_contribution_mult_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_cowed_vassal_tax_contribution_mult_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_cowed_vassal_tax_contribution_mult_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('cowed_vassal_tax_contribution_mult_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_cowed_vassal_tax_contribution_mult_neg_button"
+			    datacontext = "[GetModifier('cowed_vassal_tax_contribution_mult_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_cowed_vassal_tax_contribution_mult_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_cowed_vassal_tax_contribution_mult_neg'))))]" }
 			}
-			
-			dockable_button = {
-				name = "DI_modifier_vassal_levy_contribution_mult_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_vassal_levy_contribution_mult_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_vassal_levy_contribution_mult_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('vassal_levy_contribution_mult_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_vassal_levy_contribution_mult_neg_button"
+			    datacontext = "[GetModifier('vassal_levy_contribution_mult_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_vassal_levy_contribution_mult_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_vassal_levy_contribution_mult_neg'))))]" }
 			}
-			
-			dockable_button = {
-				name = "DI_modifier_intimidated_vassal_levy_contribution_mult_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_intimidated_vassal_levy_contribution_mult_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_intimidated_vassal_levy_contribution_mult_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('intimidated_vassal_levy_contribution_mult_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_intimidated_vassal_levy_contribution_mult_neg_button"
+			    datacontext = "[GetModifier('intimidated_vassal_levy_contribution_mult_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_intimidated_vassal_levy_contribution_mult_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_intimidated_vassal_levy_contribution_mult_neg'))))]" }
 			}
-			
-			dockable_button = {
-				name = "DI_modifier_cowed_vassal_levy_contribution_mult_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_cowed_vassal_levy_contribution_mult_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_cowed_vassal_levy_contribution_mult_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('cowed_vassal_levy_contribution_mult_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_cowed_vassal_levy_contribution_mult_neg_button"
+			    datacontext = "[GetModifier('cowed_vassal_levy_contribution_mult_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_cowed_vassal_levy_contribution_mult_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_cowed_vassal_levy_contribution_mult_neg'))))]" }
 			}
 		}
-		flowcontainer = {
+		vbox = {
+			layoutpolicy_horizontal = expanding
 			spacing = 5
 			margin_bottom = 0
 			ignoreinvisible = yes
 			datacontext = [GetPlayer]
-			
-			dockable_button = {
-				name = "DI_modifier_happy_powerful_vassal_tax_contribution_mult_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_happy_powerful_vassal_tax_contribution_mult_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_happy_powerful_vassal_tax_contribution_mult_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('happy_powerful_vassal_tax_contribution_mult_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_happy_powerful_vassal_tax_contribution_mult_neg_button"
+			    datacontext = "[GetModifier('happy_powerful_vassal_tax_contribution_mult_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_happy_powerful_vassal_tax_contribution_mult_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_happy_powerful_vassal_tax_contribution_mult_neg'))))]" }
 			}
-			
-			dockable_button = {
-				name = "DI_modifier_happy_powerful_vassal_levy_contribution_mult_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_happy_powerful_vassal_levy_contribution_mult_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_happy_powerful_vassal_levy_contribution_mult_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('happy_powerful_vassal_levy_contribution_mult_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_happy_powerful_vassal_levy_contribution_mult_neg_button"
+			    datacontext = "[GetModifier('happy_powerful_vassal_levy_contribution_mult_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_happy_powerful_vassal_levy_contribution_mult_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_happy_powerful_vassal_levy_contribution_mult_neg'))))]" }
 			}
-			
+
 		}
 	}
 }

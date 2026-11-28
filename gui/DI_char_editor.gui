@@ -20,6 +20,7 @@ window = {
     vbox = {
         using = Window_Margins
         using = DI_Char_Editor_Header
+        ignoreinvisible = yes
 
         vbox = {
             name = "category_tabs"
@@ -90,6 +91,8 @@ window = {
                 button_tab = {
                     layoutpolicy_horizontal = expanding
                     onclick = "[GetVariableSystem.Set('char_editor_tab', 'modifiers')]"
+                    onclick = "[GetScriptedGui('DI_migrate_modifier_scales').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                    onclick = "[GetVariableSystem.Clear('DI_modifier_clear_pending')]"
                     down = "[GetVariableSystem.HasValue('char_editor_tab', 'modifiers')]"
 
                     text_single = {
@@ -166,48 +169,13 @@ window = {
             }
 
             hbox = {
+                visible = "[Not(GetVariableSystem.HasValue('char_editor_tab', 'modifiers'))]"
                 layoutpolicy_horizontal = expanding
                 margin_top = 10
                 spacing = 20
                 ignoreinvisible = yes
 
                 expand = {}
-
-                vbox = {
-                    visible = "[GetVariableSystem.HasValue('char_editor_tab', 'modifiers')]"
-                    button_checkbox_label = {
-                        layoutpolicy_horizontal = expanding
-                        onclick = "[GetVariableSystem.Toggle('DI_modifier_neg')]"
-
-                        blockoverride "checkbox"
-                        {
-                            checked = "[GetVariableSystem.Exists('DI_modifier_neg')]"
-                        }
-
-                        blockoverride "text"
-                        {
-                            text = DI_modifier_neg
-                        }
-                    }
-                }
-
-                vbox = {
-                    visible = "[GetVariableSystem.HasValue('char_editor_tab', 'modifiers')]"
-                    button_checkbox_label = {
-                        layoutpolicy_horizontal = expanding
-                        onclick = "[GetVariableSystem.Toggle('DI_modifier_mult')]"
-
-                        blockoverride "checkbox"
-                        {
-                            checked = "[GetVariableSystem.Exists('DI_modifier_mult')]"
-                        }
-
-                        blockoverride "text"
-                        {
-                            text = DI_modifier_mult
-                        }
-                    }
-                }
 
                 vbox = {
                     button_checkbox_label = {
@@ -248,49 +216,48 @@ window = {
         }
 
         widget = {
-            size = { 600 360 }
+            size = { 600 495 }
 
-            hbox = {
-                vbox = {
-                    using = DI_CE_Lifestyle_Tab
-                    using = DI_CE_Health_Tab
-                    using = DI_CEP_Traits_Tab
-                    using = DI_CE_Laws_Tab
-                    using = DI_CE_Titles_Tab
-                    using = DI_CE_Crown_Authority_Tab
-                    using = DI_CE_Skills_Tab
-                    using = DI_CE_Stats_Tab
-                    using = DI_CE_Perk_Points_Tab
-                    using = DI_CE_Modifiers_Tab
-                    using = DI_CE_Traits_Tab
-                    using = DI_CE_Sexuality_Tab
-                    using = DI_CE_Culture_Tab
-                    using = DI_CE_Religion_Tab
-                }
-
-                vbox = {
-                    visible = "[GetVariableSystem.HasValue('char_editor_tab', 'modifiers')]"
-                    margin_left = -25
-
-                    using = DI_CE_Modifiers_MAA_Selector
-                }
-            }
-        }
-
-        spacer = {
-            layoutpolicy_vertical = expanding
-        }
-
-        widget = {
-            size = { 600 135 }
-            using = DI_CE_Presents_Tabs
-            using = DI_CE_Modifiers_Tabs
             vbox = {
-                using = DI_CE_Traits_Tabs
-                visible = "[GetVariableSystem.HasValue('char_editor_tab', 'traits')]"
+                size = { 100% 100% }
+                visible = "[Not(GetVariableSystem.HasValue('char_editor_tab', 'modifiers'))]"
+
+                widget = {
+                    size = { 600 360 }
+                    vbox = {
+                        using = DI_CE_Lifestyle_Tab
+                        using = DI_CE_Health_Tab
+                        using = DI_CEP_Traits_Tab
+                        using = DI_CE_Laws_Tab
+                        using = DI_CE_Titles_Tab
+                        using = DI_CE_Crown_Authority_Tab
+                        using = DI_CE_Skills_Tab
+                        using = DI_CE_Stats_Tab
+                        using = DI_CE_Perk_Points_Tab
+                        using = DI_CE_Traits_Tab
+                        using = DI_CE_Sexuality_Tab
+                        using = DI_CE_Culture_Tab
+                        using = DI_CE_Religion_Tab
+                    }
+                }
+
+                widget = {
+                    size = { 600 135 }
+                    using = DI_CE_Presents_Tabs
+                    vbox = {
+                        using = DI_CE_Traits_Tabs
+                        visible = "[GetVariableSystem.HasValue('char_editor_tab', 'traits')]"
+                    }
+                    using = DI_CE_Culture_Tabs
+                    using = DI_CE_Religion_Tabs
+                }
             }
-            using = DI_CE_Culture_Tabs
-            using = DI_CE_Religion_Tabs
+
+            vbox = {
+                size = { 100% 100% }
+                visible = "[GetVariableSystem.HasValue('char_editor_tab', 'modifiers')]"
+                using = DI_CE_Modifiers_Tab
+            }
         }
     }
 }

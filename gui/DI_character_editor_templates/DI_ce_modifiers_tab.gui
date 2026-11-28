@@ -1,344 +1,498 @@
-template DI_CE_Modifiers_Tab
+﻿template DI_CE_Modifiers_Tab
 {
-	vbox = {
-		name = "modifiers_tab"
-		visible = "[GetVariableSystem.HasValue('char_editor_tab', 'modifiers')]"
-		layoutpolicy_horizontal = expanding
+    vbox = {
+        name = "modifiers_tab"
+        visible = "[GetVariableSystem.HasValue('char_editor_tab', 'modifiers')]"
+        layoutpolicy_horizontal = expanding
+        margin = { 8 0 }
+        spacing = 7
+        ignoreinvisible = yes
+        using = Animation_Tab_Switch
 
-		margin = { 20 5 }
+        hbox = {
+            layoutpolicy_horizontal = expanding
+            spacing = 5
 
-		using = Animation_Tab_Switch
+            text_single = {
+                text = DI_modifier_target
+                default_format = "#high"
+            }
+            button_standard = {
+                size = { 112 30 }
+                text = DI_modifier_target_player
+                down = "[Not(GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_pinned_char_var').IsSet)]"
+                enabled = "[GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_pinned_char_var').IsSet]"
+                onclick = "[GetScriptedGui('DI_pinned_char_var_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                onclick = "[GetScriptedGui('DI_migrate_modifier_scales').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                onclick = "[GetVariableSystem.Clear('DI_modifier_clear_pending')]"
+            }
+            button_standard = {
+                size = { 112 30 }
+                text = DI_pinned_char_var
+                down = "[GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_pinned_char_var').IsSet]"
+                enabled = "[Not(GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_pinned_char_var').IsSet)]"
+                onclick = "[GetScriptedGui('DI_pinned_char_var_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                onclick = "[GetScriptedGui('DI_migrate_modifier_scales').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                onclick = "[GetVariableSystem.Clear('DI_modifier_clear_pending')]"
+            }
+            expand = {}
+        }
 
-		vbox = {
-			scrollbox = {
-				layoutpolicy_horizontal = expanding
-				size = { 400 350 }
+        hbox = {
+            layoutpolicy_horizontal = expanding
+            spacing = 4
 
-				blockoverride "scrollbox_content"
-				{
-					using = DI_CE_Modifiers_Prestige
-					using = DI_CE_Modifiers_Piety
-					using = DI_CE_Modifiers_Income
-					using = DI_CE_Modifiers_Opinion
-					using = DI_CE_Modifiers_Health
-					using = DI_CE_Modifiers_Intrigue
-					using = DI_CE_Modifiers_Authority
-					using = DI_CE_Modifiers_Provincial
-					using = DI_CE_Modifiers_Governing
-					using = DI_CE_Modifiers_Military
-					using = DI_CE_Modifiers_Learning
-					using = DI_CE_Modifiers_MAA
-					using = DI_CE_Modifiers_Custom
-				}
-			}
-		}
-	}
+            DI_Modifier_Mode_Button = {
+                onclick = "[GetVariableSystem.Set('ce_modifiers_tab', 'custom')]"
+                down = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'custom')]"
+                blockoverride "DI_modifier_mode_label" { text = DI_ce_tab_custom }
+            }
+            DI_Modifier_Mode_Button = {
+                onclick = "[GetVariableSystem.Set('ce_modifiers_tab', 'income')]"
+                down = "[Not(Or(GetVariableSystem.HasValue('ce_modifiers_tab', 'custom'), GetVariableSystem.HasValue('ce_modifiers_tab', 'maa')))]"
+                blockoverride "DI_modifier_mode_label" { text = DI_modifier_stat_mode }
+            }
+            DI_Modifier_Mode_Button = {
+                onclick = "[GetVariableSystem.Set('ce_modifiers_tab', 'maa')]"
+                onclick = "[GetVariableSystem.Set('maa_type', 'all')]"
+                down = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'maa')]"
+                blockoverride "DI_modifier_mode_label" { text = DI_ce_tab_maa }
+            }
+        }
+
+        hbox = {
+            visible = "[Not(GetVariableSystem.HasValue('ce_modifiers_tab', 'custom'))]"
+            layoutpolicy_horizontal = expanding
+            spacing = 14
+
+            expand = {}
+            button_checkbox_label = {
+                onclick = "[GetVariableSystem.Toggle('DI_modifier_neg')]"
+                blockoverride "checkbox" { checked = "[GetVariableSystem.Exists('DI_modifier_neg')]" }
+                blockoverride "text" { text = DI_modifier_neg }
+            }
+            button_checkbox_label = {
+                onclick = "[GetVariableSystem.Toggle('DI_modifier_mult')]"
+                blockoverride "checkbox" { checked = "[GetVariableSystem.Exists('DI_modifier_mult')]" }
+                blockoverride "text" { text = DI_modifier_mult }
+            }
+        }
+
+        widget = {
+            visible = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'custom')]"
+            size = { 1 30 }
+        }
+
+        widget = {
+            size = { 588 344 }
+
+            widget = {
+                parentanchor = top|left
+                size = { 144 344 }
+
+                using = DI_CE_Modifier_Preset_Categories
+                using = DI_CE_Modifier_Stat_Categories
+                using = DI_CE_Modifier_MAA_Categories
+            }
+
+            widget = {
+                parentanchor = top|left
+                widgetanchor = top|left
+                position = { 152 0 }
+                size = { 436 344 }
+
+                using = DI_CE_Modifiers_Custom
+                scrollbox = {
+                    using = DI_Modifier_List_Layout
+                    visible = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'prestige')]"
+                    blockoverride "scrollbox_content" {
+                        vbox = {
+                            layoutpolicy_horizontal = expanding
+                            ignoreinvisible = yes
+                            spacing = 4
+                            using = DI_CE_Modifiers_Prestige
+                        }
+                    }
+                }
+                scrollbox = {
+                    using = DI_Modifier_List_Layout
+                    visible = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'piety')]"
+                    blockoverride "scrollbox_content" {
+                        vbox = {
+                            layoutpolicy_horizontal = expanding
+                            ignoreinvisible = yes
+                            spacing = 4
+                            using = DI_CE_Modifiers_Piety
+                        }
+                    }
+                }
+                scrollbox = {
+                    using = DI_Modifier_List_Layout
+                    visible = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'income')]"
+                    blockoverride "scrollbox_content" {
+                        vbox = {
+                            layoutpolicy_horizontal = expanding
+                            ignoreinvisible = yes
+                            spacing = 4
+                            using = DI_CE_Modifiers_Income
+                        }
+                    }
+                }
+                scrollbox = {
+                    using = DI_Modifier_List_Layout
+                    visible = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'opinion')]"
+                    blockoverride "scrollbox_content" {
+                        vbox = {
+                            layoutpolicy_horizontal = expanding
+                            ignoreinvisible = yes
+                            spacing = 4
+                            using = DI_CE_Modifiers_Opinion
+                        }
+                    }
+                }
+                scrollbox = {
+                    using = DI_Modifier_List_Layout
+                    visible = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'health')]"
+                    blockoverride "scrollbox_content" {
+                        vbox = {
+                            layoutpolicy_horizontal = expanding
+                            ignoreinvisible = yes
+                            spacing = 4
+                            using = DI_CE_Modifiers_Health
+                        }
+                    }
+                }
+                scrollbox = {
+                    using = DI_Modifier_List_Layout
+                    visible = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'intrigue')]"
+                    blockoverride "scrollbox_content" {
+                        vbox = {
+                            layoutpolicy_horizontal = expanding
+                            ignoreinvisible = yes
+                            spacing = 4
+                            using = DI_CE_Modifiers_Intrigue
+                        }
+                    }
+                }
+                scrollbox = {
+                    using = DI_Modifier_List_Layout
+                    visible = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'authority')]"
+                    blockoverride "scrollbox_content" {
+                        vbox = {
+                            layoutpolicy_horizontal = expanding
+                            ignoreinvisible = yes
+                            spacing = 4
+                            using = DI_CE_Modifiers_Authority
+                        }
+                    }
+                }
+                scrollbox = {
+                    using = DI_Modifier_List_Layout
+                    visible = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'provincial')]"
+                    blockoverride "scrollbox_content" {
+                        vbox = {
+                            layoutpolicy_horizontal = expanding
+                            ignoreinvisible = yes
+                            spacing = 4
+                            using = DI_CE_Modifiers_Provincial
+                        }
+                    }
+                }
+                scrollbox = {
+                    using = DI_Modifier_List_Layout
+                    visible = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'governing')]"
+                    blockoverride "scrollbox_content" {
+                        vbox = {
+                            layoutpolicy_horizontal = expanding
+                            ignoreinvisible = yes
+                            spacing = 4
+                            using = DI_CE_Modifiers_Governing
+                        }
+                    }
+                }
+                scrollbox = {
+                    using = DI_Modifier_List_Layout
+                    visible = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'military')]"
+                    blockoverride "scrollbox_content" {
+                        vbox = {
+                            layoutpolicy_horizontal = expanding
+                            ignoreinvisible = yes
+                            spacing = 4
+                            using = DI_CE_Modifiers_Military
+                        }
+                    }
+                }
+                scrollbox = {
+                    using = DI_Modifier_List_Layout
+                    visible = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'learning')]"
+                    blockoverride "scrollbox_content" {
+                        vbox = {
+                            layoutpolicy_horizontal = expanding
+                            ignoreinvisible = yes
+                            spacing = 4
+                            using = DI_CE_Modifiers_Learning
+                        }
+                    }
+                }
+                scrollbox = {
+                    using = DI_Modifier_List_Layout
+                    visible = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'maa')]"
+                    blockoverride "scrollbox_content" {
+                        vbox = {
+                            layoutpolicy_horizontal = expanding
+                            ignoreinvisible = yes
+                            spacing = 4
+                            using = DI_CE_Modifiers_MAA
+                        }
+                    }
+                }
+            }
+        }
+
+        hbox = {
+            layoutpolicy_horizontal = expanding
+            size = { 0 42 }
+            spacing = 6
+            ignoreinvisible = yes
+
+            expand = {}
+
+            button_standard = {
+                visible = "[Not(GetVariableSystem.Exists('DI_modifier_clear_pending'))]"
+                size = { 175 32 }
+                text = DI_modifier_clear
+                onclick = "[GetVariableSystem.Set('DI_modifier_clear_pending', 'yes')]"
+            }
+
+            text_single = {
+                visible = "[And(GetVariableSystem.Exists('DI_modifier_clear_pending'), Not(GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_pinned_char_var').IsSet))]"
+                text = DI_modifier_clear_player
+            }
+            text_single = {
+                visible = "[And(GetVariableSystem.Exists('DI_modifier_clear_pending'), GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_pinned_char_var').IsSet)]"
+                text = DI_modifier_clear_pinned
+            }
+            button_standard = {
+                visible = "[GetVariableSystem.Exists('DI_modifier_clear_pending')]"
+                size = { 88 32 }
+                text = DI_modifier_clear_confirm
+                onclick = "[GetScriptedGui('DI_clear_modifiers').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                onclick = "[GetVariableSystem.Clear('DI_modifier_clear_pending')]"
+            }
+            button_standard = {
+                visible = "[GetVariableSystem.Exists('DI_modifier_clear_pending')]"
+                size = { 88 32 }
+                text = CANCEL
+                onclick = "[GetVariableSystem.Clear('DI_modifier_clear_pending')]"
+            }
+        }
+    }
 }
 
-template DI_CE_Modifiers_MAA_Selector
+template DI_CE_Modifier_Preset_Categories
 {
-	vbox = {
-		spacing = 5
+    vbox = {
+        visible = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'custom')]"
+        parentanchor = top|left
+        size = { 144 344 }
+        spacing = 2
 
-		hbox = {
-			button_standard = {
-				max_width = 150
-				
-				layoutpolicy_horizontal = expanding
-				onclick = "[GetScriptedGui('DI_clear_modifiers').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				text = DI_clear_modifiers
-				tooltip = DI_clear_modifiers_tt
-				using = tooltip_ne
-				
-			}
-		}
-		
-		text_label_center = {
-			name = "maa_type_label"
-			size = { 30 30 }
-			
-			text = DI_modifier_maa_type
-		}
-		
-		scrollbox = {
-			size = { 160 280 }
-
-			blockoverride "scrollbox_content"
-			{
-				# skirmishers
-				button_standard_hover = {
-					text = skirmishers
-					layoutpolicy_horizontal = expanding
-
-					size = { 0 40 }
-					onclick = "[GetVariableSystem.Set('maa_type', 'skirmishers')]"
-				}
-				
-				# archers
-				button_standard_hover = {
-					text = archers
-					layoutpolicy_horizontal = expanding
-
-					size = { 0 40 }
-					onclick = "[GetVariableSystem.Set('maa_type', 'archers')]"
-				}
-
-				# light_cavalry
-				button_standard_hover = {
-					text = light_cavalry
-					layoutpolicy_horizontal = expanding
-
-					size = { 0 40 }
-					onclick = "[GetVariableSystem.Set('maa_type', 'light_cavalry')]"
-				}
-
-				# pikemen
-				button_standard_hover = {
-					text = pikemen
-					layoutpolicy_horizontal = expanding
-
-					size = { 0 40 }
-					onclick = "[GetVariableSystem.Set('maa_type', 'pikemen')]"
-				}
-
-				# heavy_infantry
-				button_standard_hover = {
-					text = heavy_infantry
-					layoutpolicy_horizontal = expanding
-
-					size = { 0 40 }
-					onclick = "[GetVariableSystem.Set('maa_type', 'heavy_infantry')]"
-				}
-
-				# siege_weapon
-				button_standard_hover = {
-					text = siege_weapon
-					layoutpolicy_horizontal = expanding
-
-					size = { 0 40 }
-					onclick = "[GetVariableSystem.Set('maa_type', 'siege_weapon')]"
-				}
-
-				# heavy_cavalry
-				button_standard_hover = {
-					text = heavy_cavalry
-					layoutpolicy_horizontal = expanding
-
-					size = { 0 40 }
-					onclick = "[GetVariableSystem.Set('maa_type', 'heavy_cavalry')]"
-				}
-			}
-		}
-	}
+            DI_Modifier_Category_Button = {
+                onclick = "[GetVariableSystem.Set('DI_modifier_preset_group', 'trade')]"
+                down = "[GetVariableSystem.HasValue('DI_modifier_preset_group', 'trade')]"
+                blockoverride "DI_modifier_category_label" { text = DI_modifier_group_trade }
+            }
+            DI_Modifier_Category_Button = {
+                onclick = "[GetVariableSystem.Set('DI_modifier_preset_group', 'military')]"
+                down = "[GetVariableSystem.HasValue('DI_modifier_preset_group', 'military')]"
+                blockoverride "DI_modifier_category_label" { text = DI_ce_tab_military }
+            }
+            DI_Modifier_Category_Button = {
+                onclick = "[GetVariableSystem.Set('DI_modifier_preset_group', 'realm')]"
+                down = "[GetVariableSystem.HasValue('DI_modifier_preset_group', 'realm')]"
+                blockoverride "DI_modifier_category_label" { text = DI_modifier_group_realm }
+            }
+            DI_Modifier_Category_Button = {
+                onclick = "[GetVariableSystem.Set('DI_modifier_preset_group', 'character')]"
+                down = "[GetVariableSystem.HasValue('DI_modifier_preset_group', 'character')]"
+                blockoverride "DI_modifier_category_label" { text = DI_modifier_group_character }
+            }
+            DI_Modifier_Category_Button = {
+                onclick = "[GetVariableSystem.Set('DI_modifier_preset_group', 'politics_faith')]"
+                down = "[GetVariableSystem.HasValue('DI_modifier_preset_group', 'politics_faith')]"
+                blockoverride "DI_modifier_category_label" { text = DI_modifier_group_politics }
+            }
+            DI_Modifier_Category_Button = {
+                onclick = "[GetVariableSystem.Set('DI_modifier_preset_group', 'travel')]"
+                down = "[GetVariableSystem.HasValue('DI_modifier_preset_group', 'travel')]"
+                blockoverride "DI_modifier_category_label" { text = DI_modifier_group_travel }
+            }
+            DI_Modifier_Category_Button = {
+                onclick = "[GetVariableSystem.Set('DI_modifier_preset_group', 'dynasty')]"
+                down = "[GetVariableSystem.HasValue('DI_modifier_preset_group', 'dynasty')]"
+                blockoverride "DI_modifier_category_label" { text = DI_modifier_group_dynasty }
+            }
+        expand = {}
+    }
 }
 
-# Modifiers Tabs
-template DI_CE_Modifiers_Tabs
+template DI_CE_Modifier_Stat_Categories
 {
-	vbox = {
-		name = "modifiers_tabs"
-		visible = "[GetVariableSystem.HasValue('char_editor_tab', 'modifiers')]"
-		layoutpolicy_horizontal = expanding
-		layoutpolicy_vertical = expanding
-		margin = { 35 10 }
+    vbox = {
+        visible = "[Not(Or(GetVariableSystem.HasValue('ce_modifiers_tab', 'custom'), GetVariableSystem.HasValue('ce_modifiers_tab', 'maa')))]"
+        parentanchor = top|left
+        size = { 144 344 }
+        spacing = 2
 
-		hbox = {
-			layoutpolicy_horizontal = expanding
+            DI_Modifier_Category_Button = {
+                onclick = "[GetVariableSystem.Set('ce_modifiers_tab', 'prestige')]"
+                down = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'prestige')]"
+                blockoverride "DI_modifier_category_label" { text = DI_ce_tab_prestige }
+            }
+            DI_Modifier_Category_Button = {
+                onclick = "[GetVariableSystem.Set('ce_modifiers_tab', 'piety')]"
+                down = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'piety')]"
+                blockoverride "DI_modifier_category_label" { text = DI_ce_tab_piety }
+            }
+            DI_Modifier_Category_Button = {
+                onclick = "[GetVariableSystem.Set('ce_modifiers_tab', 'income')]"
+                down = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'income')]"
+                blockoverride "DI_modifier_category_label" { text = DI_ce_tab_income }
+            }
+            DI_Modifier_Category_Button = {
+                onclick = "[GetVariableSystem.Set('ce_modifiers_tab', 'opinion')]"
+                down = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'opinion')]"
+                blockoverride "DI_modifier_category_label" { text = DI_ce_tab_opinion }
+            }
+            DI_Modifier_Category_Button = {
+                onclick = "[GetVariableSystem.Set('ce_modifiers_tab', 'health')]"
+                down = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'health')]"
+                blockoverride "DI_modifier_category_label" { text = DI_ce_tab_health }
+            }
+            DI_Modifier_Category_Button = {
+                onclick = "[GetVariableSystem.Set('ce_modifiers_tab', 'intrigue')]"
+                down = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'intrigue')]"
+                blockoverride "DI_modifier_category_label" { text = DI_ce_tab_intrigue }
+            }
+            DI_Modifier_Category_Button = {
+                onclick = "[GetVariableSystem.Set('ce_modifiers_tab', 'authority')]"
+                down = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'authority')]"
+                blockoverride "DI_modifier_category_label" { text = DI_ce_tab_authority }
+            }
+            DI_Modifier_Category_Button = {
+                onclick = "[GetVariableSystem.Set('ce_modifiers_tab', 'provincial')]"
+                down = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'provincial')]"
+                blockoverride "DI_modifier_category_label" { text = DI_ce_tab_provincial }
+            }
+            DI_Modifier_Category_Button = {
+                onclick = "[GetVariableSystem.Set('ce_modifiers_tab', 'governing')]"
+                down = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'governing')]"
+                blockoverride "DI_modifier_category_label" { text = DI_ce_tab_governing }
+            }
+            DI_Modifier_Category_Button = {
+                onclick = "[GetVariableSystem.Set('ce_modifiers_tab', 'military')]"
+                down = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'military')]"
+                blockoverride "DI_modifier_category_label" { text = DI_ce_tab_military }
+            }
+            DI_Modifier_Category_Button = {
+                onclick = "[GetVariableSystem.Set('ce_modifiers_tab', 'learning')]"
+                down = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'learning')]"
+                blockoverride "DI_modifier_category_label" { text = DI_ce_tab_learning }
+            }
+        expand = {}
+    }
+}
 
-			# prestige tab
-			button_tab = {
-				layoutpolicy_horizontal = expanding
-				onclick = "[GetVariableSystem.Set('ce_modifiers_tab', 'prestige')]"
-				down = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'prestige')]"
+template DI_CE_Modifier_MAA_Categories
+{
+    vbox = {
+        visible = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'maa')]"
+        parentanchor = top|left
+        size = { 144 344 }
+        spacing = 2
 
-				text_single = {
-					parentanchor = center
-					text = DI_ce_tab_prestige
-					maximumsize = { 400 -1 }
-					default_format = "#low"
-				}
-			}
+            DI_Modifier_Category_Button = {
+                onclick = "[GetVariableSystem.Set('maa_type', 'all')]"
+                down = "[GetVariableSystem.HasValue('maa_type', 'all')]"
+                blockoverride "DI_modifier_category_label" { text = DI_modifier_maa_all }
+            }
+            DI_Modifier_Category_Button = {
+                onclick = "[GetVariableSystem.Set('maa_type', 'skirmishers')]"
+                down = "[GetVariableSystem.HasValue('maa_type', 'skirmishers')]"
+                blockoverride "DI_modifier_category_label" { text = skirmishers }
+            }
+            DI_Modifier_Category_Button = {
+                onclick = "[GetVariableSystem.Set('maa_type', 'archers')]"
+                down = "[GetVariableSystem.HasValue('maa_type', 'archers')]"
+                blockoverride "DI_modifier_category_label" { text = archers }
+            }
+            DI_Modifier_Category_Button = {
+                onclick = "[GetVariableSystem.Set('maa_type', 'light_cavalry')]"
+                down = "[GetVariableSystem.HasValue('maa_type', 'light_cavalry')]"
+                blockoverride "DI_modifier_category_label" { text = light_cavalry }
+            }
+            DI_Modifier_Category_Button = {
+                onclick = "[GetVariableSystem.Set('maa_type', 'pikemen')]"
+                down = "[GetVariableSystem.HasValue('maa_type', 'pikemen')]"
+                blockoverride "DI_modifier_category_label" { text = pikemen }
+            }
+            DI_Modifier_Category_Button = {
+                onclick = "[GetVariableSystem.Set('maa_type', 'heavy_infantry')]"
+                down = "[GetVariableSystem.HasValue('maa_type', 'heavy_infantry')]"
+                blockoverride "DI_modifier_category_label" { text = heavy_infantry }
+            }
+            DI_Modifier_Category_Button = {
+                onclick = "[GetVariableSystem.Set('maa_type', 'siege_weapon')]"
+                down = "[GetVariableSystem.HasValue('maa_type', 'siege_weapon')]"
+                blockoverride "DI_modifier_category_label" { text = siege_weapon }
+            }
+            DI_Modifier_Category_Button = {
+                onclick = "[GetVariableSystem.Set('maa_type', 'heavy_cavalry')]"
+                down = "[GetVariableSystem.HasValue('maa_type', 'heavy_cavalry')]"
+                blockoverride "DI_modifier_category_label" { text = heavy_cavalry }
+            }
+        expand = {}
+    }
+}
 
-			# piety tab
-			button_tab = {
-				layoutpolicy_horizontal = expanding
-				onclick = "[GetVariableSystem.Set('ce_modifiers_tab', 'piety')]"
-				down = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'piety')]"
+types DIModifierMenu
+{
+    type DI_Modifier_Mode_Button = button_tab {
+        size = { -1 36 }
+        text_single = {
+            parentanchor = center
+            default_format = "#high"
+            block "DI_modifier_mode_label" {}
+        }
+    }
 
-				text_single = {
-					parentanchor = center
-					text = DI_ce_tab_piety
-					maximumsize = { 400 -1 }
-					default_format = "#low"
-				}
-			}
+    type DI_Modifier_Category_Button = button_standard {
+        size = { 144 28 }
+        block "DI_modifier_category_label" {}
 
-			# income tab
-			button_tab = {
-				layoutpolicy_horizontal = expanding
-				onclick = "[GetVariableSystem.Set('ce_modifiers_tab', 'income')]"
-				down = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'income')]"
+        buttonText = {
+            text_single = {
+                size = { 100% 100% }
+                autoresize = no
+                margin = { 8 0 }
+                align = left|nobaseline
+                fontsize_min = 12
+                default_format = "#clickable"
+                alwaystransparent = yes
+            }
+        }
+    }
+}
 
-				text_single = {
-					parentanchor = center
-					text = DI_ce_tab_income
-					maximumsize = { 400 -1 }
-					default_format = "#low"
-				}
-			}
-
-			# opinion Tab
-			button_tab = {
-				layoutpolicy_horizontal = expanding
-				onclick = "[GetVariableSystem.Set('ce_modifiers_tab', 'opinion')]"
-				down = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'opinion')]"
-
-				text_single = {
-					parentanchor = center
-					text = DI_ce_tab_opinion
-					maximumsize = { 400 -1 }
-					default_format = "#low"
-				}
-			}
-
-			# health tab
-			button_tab = {
-				layoutpolicy_horizontal = expanding
-				onclick = "[GetVariableSystem.Set('ce_modifiers_tab', 'health')]"
-				down = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'health')]"
-
-				text_single = {
-					parentanchor = center
-					text = DI_ce_tab_health
-					maximumsize = { 400 -1 }
-					default_format = "#low"
-				}
-			}
-		}
-
-		hbox = {
-			layoutpolicy_horizontal = expanding
-
-			# intrigue tab
-			button_tab = {
-				layoutpolicy_horizontal = expanding
-				onclick = "[GetVariableSystem.Set('ce_modifiers_tab', 'intrigue')]"
-				down = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'intrigue')]"
-
-				text_single = {
-					parentanchor = center
-					text = DI_ce_tab_intrigue
-					maximumsize = { 400 -1 }
-					default_format = "#low"
-				}
-			}
-
-			# authority tab
-			button_tab = {
-				layoutpolicy_horizontal = expanding
-				onclick = "[GetVariableSystem.Set('ce_modifiers_tab', 'authority')]"
-				down = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'authority')]"
-
-				text_single = {
-					parentanchor = center
-					text = DI_ce_tab_authority
-					maximumsize = { 400 -1 }
-					default_format = "#low"
-				}
-			}
-
-			# provincial tab
-			button_tab = {
-				layoutpolicy_horizontal = expanding
-				onclick = "[GetVariableSystem.Set('ce_modifiers_tab', 'provincial')]"
-				down = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'provincial')]"
-
-				text_single = {
-					parentanchor = center
-					text = DI_ce_tab_provincial
-					maximumsize = { 400 -1 }
-					default_format = "#low"
-				}
-			}
-
-			# governing tab
-			button_tab = {
-				layoutpolicy_horizontal = expanding
-				onclick = "[GetVariableSystem.Set('ce_modifiers_tab', 'governing')]"
-				down = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'governing')]"
-
-				text_single = {
-					parentanchor = center
-					text = DI_ce_tab_governing
-					maximumsize = { 400 -1 }
-					default_format = "#low"
-				}
-			}
-
-			# military tab
-			button_tab = {
-				layoutpolicy_horizontal = expanding
-				onclick = "[GetVariableSystem.Set('ce_modifiers_tab', 'military')]"
-				down = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'military')]"
-
-				text_single = {
-					parentanchor = center
-					text = DI_ce_tab_military
-					maximumsize = { 400 -1 }
-					default_format = "#low"
-				}
-			}
-		}
-
-		hbox = {
-			layoutpolicy_horizontal = expanding
-
-			# learning tab	
-			button_tab = {
-				layoutpolicy_horizontal = expanding
-				onclick = "[GetVariableSystem.Set('ce_modifiers_tab', 'learning')]"
-				down = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'learning')]"
-
-				text_single = {
-					parentanchor = center
-					text = DI_ce_tab_learning
-					maximumsize = { 400 -1 }
-					default_format = "#low"
-				}
-			}
-
-			# maa tab
-			button_tab = {
-				layoutpolicy_horizontal = expanding
-				onclick = "[GetVariableSystem.Set('ce_modifiers_tab', 'maa')]"
-				onclick = "[GetVariableSystem.Set('maa_type', 'skirmishers')]"
-				down = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'maa')]"
-
-				text_single = {
-					parentanchor = center
-					text = DI_ce_tab_maa
-					maximumsize = { 400 -1 }
-					default_format = "#low"
-				}
-			}
-
-			# custom tab
-			button_tab = {
-				layoutpolicy_horizontal = expanding
-				onclick = "[GetVariableSystem.Set('ce_modifiers_tab', 'custom')]"
-				down = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'custom')]"
-
-				text_single = {
-					parentanchor = center
-					text = DI_ce_tab_custom
-					maximumsize = { 400 -1 }
-					default_format = "#low"
-				}
-			}
-		}
-		expand = {}
-	}
+template DI_Modifier_List_Layout
+{
+    parentanchor = top|left
+    widgetanchor = top|left
+    size = { 436 344 }
+    blockoverride "scrollbox_margins" {
+        margin = { 7 6 }
+        margin_right = 19
+    }
 }
 
 template modifier_DI_tooltip {
@@ -366,7 +520,7 @@ template modifier_DI_tooltip {
 			}
 		}
         blockoverride "input_info_text" {
-            text = DI_modifiers_desc
+            text = ""
         }
 	}
 }

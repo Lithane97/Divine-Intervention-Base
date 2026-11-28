@@ -1,0 +1,124 @@
+﻿DI_edit_modifier_scale_effect = {
+    if = {
+        limit = {
+            OR = {
+                scope:DI_modifier_scale_match = no
+                DI_modifier_targets_pinned_trigger = yes
+            }
+        }
+        DI_ce_apply_to_edit_targets_effect = {
+            TARGET_EFFECT = DI_migrate_all_modifier_scales_effect
+        }
+        if = {
+            limit = { scope:DI_modifier_scale_match = yes }
+            save_scope_value_as = {
+                name = DI_modifier_target_scale
+                value = DI_scale_display_$MODIFIER$
+            }
+        }
+        if = {
+            limit = { DI_modifier_targets_pinned_trigger = yes }
+            every_in_list = {
+                variable = pinned_characters
+                limit = { is_alive = yes }
+                DI_apply_modifier_scale_edit_effect = {
+                    MODIFIER = $MODIFIER$
+                    BINARY = $BINARY$
+                    SET_EFFECT = $SET_EFFECT$
+                }
+            }
+        }
+        else = {
+            DI_apply_modifier_scale_edit_effect = {
+                MODIFIER = $MODIFIER$
+                BINARY = $BINARY$
+                SET_EFFECT = $SET_EFFECT$
+            }
+        }
+    }
+}
+
+DI_apply_modifier_scale_edit_effect = {
+    if = {
+        limit = { scope:DI_modifier_scale_match = no }
+        save_scope_value_as = {
+            name = DI_modifier_target_scale
+            value = {
+                value = 0
+                # A nonzero step adjusts this character's scale; zero clears it.
+                if = {
+                    limit = { scope:DI_modifier_scale_step != 0 }
+                    value = DI_scale_current_$MODIFIER$
+                    add = scope:DI_modifier_scale_step
+                }
+                min = 0
+                if = {
+                    limit = { always = $BINARY$ }
+                    max = 1
+                }
+            }
+        }
+    }
+    $SET_EFFECT$ = { MODIFIER = $MODIFIER$ }
+}
+
+DI_clear_modifier_scale_effect = {
+    remove_all_character_modifier_instances = $MODIFIER$
+    remove_variable = DI_scale_$MODIFIER$
+}
+
+DI_set_modifier_scale_effect = {
+    DI_clear_modifier_scale_effect = { MODIFIER = $MODIFIER$ }
+    if = {
+        limit = { scope:DI_modifier_target_scale > 0 }
+        set_variable = { name = DI_scale_$MODIFIER$ value = scope:DI_modifier_target_scale }
+        # The engine evaluates the scale when the modifier is applied.
+        add_character_modifier = $MODIFIER$
+    }
+}
+
+DI_set_domain_limit_scale_effect = {
+    DI_set_modifier_scale_effect = { MODIFIER = $MODIFIER$ }
+    DI_clear_modifier_scale_effect = { MODIFIER = domain_limit_max }
+    if = {
+        limit = {
+            scope:DI_modifier_target_scale > 0
+            OR = {
+                NOT = { government_has_flag = government_uses_domain_limit }
+                government_has_flag = government_is_republic
+            }
+        }
+        add_character_modifier = domain_limit_max
+    }
+}
+
+DI_set_domain_limit_neg_scale_effect = {
+    DI_set_modifier_scale_effect = { MODIFIER = $MODIFIER$ }
+    DI_clear_modifier_scale_effect = { MODIFIER = domain_limit_max_neg }
+    if = {
+        limit = {
+            scope:DI_modifier_target_scale > 0
+            NOT = { government_has_flag = government_uses_domain_limit }
+        }
+        add_character_modifier = domain_limit_max_neg
+    }
+}
+
+DI_migrate_modifier_scale_effect = {
+    if = {
+        limit = {
+            has_character_modifier = $MODIFIER$
+            NOT = { has_variable = DI_scale_$MODIFIER$ }
+        }
+        set_local_variable = { name = DI_modifier_legacy_count value = 0 }
+        # Single-instance removal lets the old stack count become the new scale.
+        while = {
+            limit = { has_character_modifier = $MODIFIER$ }
+            remove_character_modifier = $MODIFIER$
+            change_local_variable = { name = DI_modifier_legacy_count add = 1 }
+        }
+        save_scope_value_as = { name = DI_modifier_target_scale value = local_var:DI_modifier_legacy_count }
+        DI_set_modifier_scale_effect = { MODIFIER = $MODIFIER$ }
+        remove_local_variable = DI_modifier_legacy_count
+    }
+}

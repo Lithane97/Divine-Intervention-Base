@@ -1,623 +1,283 @@
-template DI_CE_Modifiers_Intrigue
+﻿template DI_CE_Modifiers_Intrigue
 {
-	### intrigue MODIFIER PANEL ### 
+	### intrigue MODIFIER PANEL ###
 	vbox = {
+		layoutpolicy_horizontal = expanding
+		ignoreinvisible = yes
 		name = "modifiers_intrigue_selection_panel"
 		spacing = 5
 		visible = "[And(GetVariableSystem.HasValue( 'ce_modifiers_tab', 'intrigue' ), Not(Or(GetVariableSystem.Exists('DI_modifier_neg'), GetVariableSystem.Exists('DI_modifier_mult'))))]"
-		flowcontainer = {
+		vbox = {
+			layoutpolicy_horizontal = expanding
 			spacing = 5
 			margin_bottom = 0
 			ignoreinvisible = yes
 			datacontext = [GetPlayer]
 
-			dockable_button = {
-				name = "DI_modifier_max_personal_schemes_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_max_personal_schemes').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_max_personal_schemes').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('max_personal_schemes')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_max_personal_schemes_button"
+			    datacontext = "[GetModifier('max_personal_schemes')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_max_personal_schemes')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_max_personal_schemes'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_max_hostile_schemes_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_max_hostile_schemes').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_max_hostile_schemes').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('max_hostile_schemes')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_max_hostile_schemes_button"
+			    datacontext = "[GetModifier('max_hostile_schemes')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_max_hostile_schemes')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_max_hostile_schemes'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_owned_personal_scheme_success_chance_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_owned_personal_scheme_success_chance').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_owned_personal_scheme_success_chance').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('owned_personal_scheme_success_chance')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_owned_personal_scheme_success_chance_button"
+			    datacontext = "[GetModifier('owned_personal_scheme_success_chance')]"
+			    blockoverride "DI_modifier_stat_label" { text = DI_modifier_owned_personal_scheme_start }
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_owned_personal_scheme_success_chance')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_owned_personal_scheme_success_chance'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_owned_hostile_scheme_success_chance_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_owned_hostile_scheme_success_chance').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_owned_hostile_scheme_success_chance').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('owned_hostile_scheme_success_chance')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_owned_hostile_scheme_success_chance_button"
+			    datacontext = "[GetModifier('owned_hostile_scheme_success_chance')]"
+			    blockoverride "DI_modifier_stat_label" { text = DI_modifier_owned_hostile_scheme_start }
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_owned_hostile_scheme_success_chance')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_owned_hostile_scheme_success_chance'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_enemy_personal_scheme_success_chance_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_enemy_personal_scheme_success_chance').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_enemy_personal_scheme_success_chance').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('enemy_personal_scheme_success_chance')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_enemy_personal_scheme_success_chance_button"
+			    datacontext = "[GetModifier('enemy_personal_scheme_success_chance')]"
+			    blockoverride "DI_modifier_stat_label" { text = DI_modifier_enemy_personal_scheme_start }
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_enemy_personal_scheme_success_chance')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_enemy_personal_scheme_success_chance'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_enemy_hostile_scheme_success_chance_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_enemy_hostile_scheme_success_chance').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_enemy_hostile_scheme_success_chance').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('enemy_hostile_scheme_success_chance')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_enemy_hostile_scheme_success_chance_button"
+			    datacontext = "[GetModifier('enemy_hostile_scheme_success_chance')]"
+			    blockoverride "DI_modifier_stat_label" { text = DI_modifier_enemy_hostile_scheme_start }
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_enemy_hostile_scheme_success_chance')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_enemy_hostile_scheme_success_chance'))))]" }
 			}
 		}
-		flowcontainer = {
+		vbox = {
+			layoutpolicy_horizontal = expanding
 			spacing = 5
 			margin_bottom = 0
 			ignoreinvisible = yes
 			datacontext = [GetPlayer]
 
-			dockable_button = {
-				name = "DI_modifier_diplomacy_scheme_resistance_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_diplomacy_scheme_resistance').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_diplomacy_scheme_resistance').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('diplomacy_scheme_resistance')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_diplomacy_scheme_resistance_button"
+			    datacontext = "[GetModifier('diplomacy_scheme_resistance')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_diplomacy_scheme_resistance')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_diplomacy_scheme_resistance'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_intrigue_scheme_resistance_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_intrigue_scheme_resistance').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_intrigue_scheme_resistance').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('intrigue_scheme_resistance')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_intrigue_scheme_resistance_button"
+			    datacontext = "[GetModifier('intrigue_scheme_resistance')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_intrigue_scheme_resistance')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_intrigue_scheme_resistance'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_stewardship_scheme_resistance_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_stewardship_scheme_resistance').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_stewardship_scheme_resistance').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('stewardship_scheme_resistance')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_stewardship_scheme_resistance_button"
+			    datacontext = "[GetModifier('stewardship_scheme_resistance')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_stewardship_scheme_resistance')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_stewardship_scheme_resistance'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_martial_scheme_resistance_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_martial_scheme_resistance').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_martial_scheme_resistance').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('martial_scheme_resistance')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_martial_scheme_resistance_button"
+			    datacontext = "[GetModifier('martial_scheme_resistance')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_martial_scheme_resistance')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_martial_scheme_resistance'))))]" }
 			}
 		}
-		flowcontainer = {
+		vbox = {
+			layoutpolicy_horizontal = expanding
 			spacing = 5
 			margin_bottom = 0
 			ignoreinvisible = yes
 			datacontext = [GetPlayer]
 
-			dockable_button = {
-				name = "DI_modifier_learning_scheme_resistance_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_learning_scheme_resistance').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_learning_scheme_resistance').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('learning_scheme_resistance')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_learning_scheme_resistance_button"
+			    datacontext = "[GetModifier('learning_scheme_resistance')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_learning_scheme_resistance')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_learning_scheme_resistance'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_prowess_scheme_resistance_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_prowess_scheme_resistance').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_prowess_scheme_resistance').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('prowess_scheme_resistance')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_prowess_scheme_resistance_button"
+			    datacontext = "[GetModifier('prowess_scheme_resistance')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_prowess_scheme_resistance')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_prowess_scheme_resistance'))))]" }
 			}
 		}
 	}
 
 	### INTRIGUE MULTIPLIER MODIFIER PANEL ###
 	vbox = {
+		layoutpolicy_horizontal = expanding
+		ignoreinvisible = yes
 		name = "modifiers_intrigue_mult_selection_panel"
 		spacing = 5
 		visible = "[And(GetVariableSystem.HasValue( 'ce_modifiers_tab', 'intrigue' ), And(Not(GetVariableSystem.Exists('DI_modifier_neg')), GetVariableSystem.Exists('DI_modifier_mult')))]"
-		flowcontainer = {
+		vbox = {
+			layoutpolicy_horizontal = expanding
 			spacing = 5
 			margin_bottom = 0
 			ignoreinvisible = yes
 			datacontext = [GetPlayer]
 
-			dockable_button = {
-				name = "DI_modifier_scheme_discovery_chance_mult_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_scheme_discovery_chance_mult').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_scheme_discovery_chance_mult').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('scheme_discovery_chance_mult')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_scheme_discovery_chance_mult_button"
+			    datacontext = "[GetModifier('scheme_discovery_chance_mult')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_scheme_discovery_chance_mult')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_scheme_discovery_chance_mult'))))]" }
 			}
 		}
 	}
 
-	### intrigue NEG MODIFIER PANEL ### 
+	### intrigue NEG MODIFIER PANEL ###
 	vbox = {
+		layoutpolicy_horizontal = expanding
+		ignoreinvisible = yes
 		name = "modifiers_intrigue_neg_selection_panel"
 		spacing = 5
 		visible = "[And(GetVariableSystem.HasValue( 'ce_modifiers_tab', 'intrigue' ), And(GetVariableSystem.Exists('DI_modifier_neg'), Not(GetVariableSystem.Exists('DI_modifier_mult'))))]"
-		flowcontainer = {
+		vbox = {
+			layoutpolicy_horizontal = expanding
 			spacing = 5
 			margin_bottom = 0
 			ignoreinvisible = yes
 			datacontext = [GetPlayer]
 
-			dockable_button = {
-				name = "DI_modifier_max_personal_schemes_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_max_personal_schemes_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_max_personal_schemes_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('max_personal_schemes_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_max_personal_schemes_neg_button"
+			    datacontext = "[GetModifier('max_personal_schemes_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_max_personal_schemes_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_max_personal_schemes_neg'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_max_hostile_schemes_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_max_hostile_schemes_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_max_hostile_schemes_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('max_hostile_schemes_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_max_hostile_schemes_neg_button"
+			    datacontext = "[GetModifier('max_hostile_schemes_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_max_hostile_schemes_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_max_hostile_schemes_neg'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_owned_personal_scheme_success_chance_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_owned_personal_scheme_success_chance_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_owned_personal_scheme_success_chance_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('owned_personal_scheme_success_chance_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_owned_personal_scheme_success_chance_neg_button"
+			    datacontext = "[GetModifier('owned_personal_scheme_success_chance_neg')]"
+			    blockoverride "DI_modifier_stat_label" { text = DI_modifier_owned_personal_scheme_start }
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_owned_personal_scheme_success_chance_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_owned_personal_scheme_success_chance_neg'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_owned_hostile_scheme_success_chance_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_owned_hostile_scheme_success_chance_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_owned_hostile_scheme_success_chance_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('owned_hostile_scheme_success_chance_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_owned_hostile_scheme_success_chance_neg_button"
+			    datacontext = "[GetModifier('owned_hostile_scheme_success_chance_neg')]"
+			    blockoverride "DI_modifier_stat_label" { text = DI_modifier_owned_hostile_scheme_start }
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_owned_hostile_scheme_success_chance_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_owned_hostile_scheme_success_chance_neg'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_enemy_personal_scheme_success_chance_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_enemy_personal_scheme_success_chance_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_enemy_personal_scheme_success_chance_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('enemy_personal_scheme_success_chance_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_enemy_personal_scheme_success_chance_neg_button"
+			    datacontext = "[GetModifier('enemy_personal_scheme_success_chance_neg')]"
+			    blockoverride "DI_modifier_stat_label" { text = DI_modifier_enemy_personal_scheme_start }
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_enemy_personal_scheme_success_chance_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_enemy_personal_scheme_success_chance_neg'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_enemy_hostile_scheme_success_chance_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_enemy_hostile_scheme_success_chance_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_enemy_hostile_scheme_success_chance_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('enemy_hostile_scheme_success_chance_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_enemy_hostile_scheme_success_chance_neg_button"
+			    datacontext = "[GetModifier('enemy_hostile_scheme_success_chance_neg')]"
+			    blockoverride "DI_modifier_stat_label" { text = DI_modifier_enemy_hostile_scheme_start }
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_enemy_hostile_scheme_success_chance_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_enemy_hostile_scheme_success_chance_neg'))))]" }
 			}
 		}
-		flowcontainer = {
+		vbox = {
+			layoutpolicy_horizontal = expanding
 			spacing = 5
 			margin_bottom = 0
 			ignoreinvisible = yes
 			datacontext = [GetPlayer]
 
-			dockable_button = {
-				name = "DI_modifier_diplomacy_scheme_resistance_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_diplomacy_scheme_resistance_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_diplomacy_scheme_resistance_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('diplomacy_scheme_resistance_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_diplomacy_scheme_resistance_neg_button"
+			    datacontext = "[GetModifier('diplomacy_scheme_resistance_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_diplomacy_scheme_resistance_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_diplomacy_scheme_resistance_neg'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_intrigue_scheme_resistance_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_intrigue_scheme_resistance_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_intrigue_scheme_resistance_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('intrigue_scheme_resistance_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_intrigue_scheme_resistance_neg_button"
+			    datacontext = "[GetModifier('intrigue_scheme_resistance_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_intrigue_scheme_resistance_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_intrigue_scheme_resistance_neg'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_stewardship_scheme_resistance_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_stewardship_scheme_resistance_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_stewardship_scheme_resistance_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('stewardship_scheme_resistance_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_stewardship_scheme_resistance_neg_button"
+			    datacontext = "[GetModifier('stewardship_scheme_resistance_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_stewardship_scheme_resistance_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_stewardship_scheme_resistance_neg'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_martial_scheme_resistance_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_martial_scheme_resistance_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_martial_scheme_resistance_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('martial_scheme_resistance_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_martial_scheme_resistance_neg_button"
+			    datacontext = "[GetModifier('martial_scheme_resistance_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_martial_scheme_resistance_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_martial_scheme_resistance_neg'))))]" }
 			}
 		}
-		flowcontainer = {
+		vbox = {
+			layoutpolicy_horizontal = expanding
 			spacing = 5
 			margin_bottom = 0
 			ignoreinvisible = yes
 			datacontext = [GetPlayer]
 
-			dockable_button = {
-				name = "DI_modifier_learning_scheme_resistance_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_learning_scheme_resistance_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_learning_scheme_resistance_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('learning_scheme_resistance_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_learning_scheme_resistance_neg_button"
+			    datacontext = "[GetModifier('learning_scheme_resistance_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_learning_scheme_resistance_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_learning_scheme_resistance_neg'))))]" }
 			}
 
-			dockable_button = {
-				name = "DI_modifier_prowess_scheme_resistance_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_prowess_scheme_resistance_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_prowess_scheme_resistance_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('prowess_scheme_resistance_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_prowess_scheme_resistance_neg_button"
+			    datacontext = "[GetModifier('prowess_scheme_resistance_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_prowess_scheme_resistance_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_prowess_scheme_resistance_neg'))))]" }
 			}
 		}
 	}
 
 	### INTRIGUE MULTIPLIER NEG MODIFIER PANEL ###
 	vbox = {
+		layoutpolicy_horizontal = expanding
+		ignoreinvisible = yes
 		name = "modifiers_intrigue_mult_neg_selection_panel"
 		spacing = 5
 		visible = "[And(GetVariableSystem.HasValue( 'ce_modifiers_tab', 'intrigue' ), And(GetVariableSystem.Exists('DI_modifier_neg'), GetVariableSystem.Exists('DI_modifier_mult')))]"
-		flowcontainer = {
+		vbox = {
+			layoutpolicy_horizontal = expanding
 			spacing = 5
 			margin_bottom = 0
 			ignoreinvisible = yes
 			datacontext = [GetPlayer]
 
-			dockable_button = {
-				name = "DI_modifier_scheme_discovery_chance_mult_neg_button"
-				onclick = "[GetScriptedGui('DI_add_modifier_scheme_discovery_chance_mult_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				onrightclick = "[GetScriptedGui('DI_remove_modifier_scheme_discovery_chance_mult_neg').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-				button_ignore = none
-				using = tooltip_ne 
-				
-				icon = {
-					datacontext = "[GetPlayer]"
-					datacontext = "[GetModifier('scheme_discovery_chance_mult_neg')]"
-					datacontext = "[GetPlayer.GetFaith]"
-					parentanchor = center
-					position = { 0 1 }
-					size = { 30 30 }
-					texture = "[StaticModifier.GetIcon]"
-					tooltipwidget = {
-						using = modifier_DI_tooltip
-					}                                
-				}
+			DI_Modifier_Stat_Row = {
+			    name = "DI_modifier_scheme_discovery_chance_mult_neg_button"
+			    datacontext = "[GetModifier('scheme_discovery_chance_mult_neg')]"
+			    datacontext = "[GetScriptedGui('DI_edit_modifier_scale_scheme_discovery_chance_mult_neg')]"
+			    blockoverride "DI_modifier_scale_text" { text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_scale_display_scheme_discovery_chance_mult_neg'))))]" }
 			}
 		}
 	}

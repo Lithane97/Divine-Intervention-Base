@@ -216,7 +216,10 @@ It also supports finishing or clearing individual lifestyle trees, and finishing
 
 ### Modifiers Tab
 
-Adds or removes modifiers from edited characters. Modifiers stack, so repeated clicks apply repeated instances. There are controls for negative variants, multiplier variants, and the modifier increment value.
+The Modifiers tab targets the player or pinned characters. Only the modifier list scrolls, so the target, category buttons, and clear action remain available.
+
+- **Presets** groups fixed-strength modifiers into Trade, Military, Economy & Realm, Character, Politics & Faith, Travel, and Dynasty. Each row shows `0` when inactive, `1` when active, or **Mixed** when pinned targets differ. Use **+** to apply or **−** to remove a preset.
+- **Stat Modifiers** and **Men-at-Arms** use **+** and **−** to adjust each modifier's scale by 1, by 5 with Shift, or by 10 with Ctrl. In Pinned mode the scale button shows the highest scale and left-click applies it to all pinned targets. Right-click clears that modifier. Both modes keep their Negative and Multiplier controls. Men-at-Arms opens to **All** for shared modifiers and lists unit-specific modifiers under each unit type. **One Building Slot** is in the positive, additive Governing list.
 
 Modifier categories include:
 
@@ -231,14 +234,12 @@ Modifier categories include:
 - Governing
 - Military
 - Learning
-- Men-at-Arms
-- Custom Mods
 
-The custom modifier list includes Space Marines, Contraceptive, Immune to Schemes, Ultra Build, Extra Building Slots, One Building Slot, Extra Domain Limit, Money Printer, Permanent Health, Trait XP Boost, Commander Trait XP Boost, Godlike Inheritance, True Rulers, Plague Doctor, Imperial March, Dread Lord, Lifestyle Mastery, Travel Speed, Travel Safety, Legend Spread, Prestige Printer, Piety Printer, Everybody Loves Me, Full Stomachs, Meritorious, and Legitimacy Locked.
+Presets include Space Marines, Ultra Build, Money Printer, Amazon, and the other trade presets. Hover over a preset name to see its effects.
 
 Additional custom modifiers include **Permanent Health Cleanup**, which runs the existing health cleanup once per year for characters with the modifier without increasing Health, and **Rapid Levy Reinforcement**, which adds 10,000% levy reinforcement rate. Ultra Build also reduces herd construction costs. The cleanup check includes unlanded characters and uses the modifier itself as its marker.
 
-There is also a **Clear all modifiers** action that removes mod-added modifiers from all pinned characters.
+**Clear DI modifiers** asks for confirmation before removing DI character modifiers from the selected target. Dynasty presets are removed from their own rows.
 
 ### Traits Tab
 
