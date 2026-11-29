@@ -69,6 +69,7 @@ After it is enabled, **(DI) Interactions Off** becomes available and hides the e
 - **Change Dynasty**: Moves the selected character into the player's house.
 - **Change House Name**: Opens an event to rename the selected character's house.
 - **Make House Head**: Makes the selected character the head of their house.
+- **Change House Attribute** opens an event to choose tier I, II, or III after selecting a Powerful Family Attribute for the character's administrative house.
 - **Create Cadet Branch**: Creates a cadet branch for the selected character.
 - **Change Weight**: Adds or removes character weight.
 - **Toggle Showing Menu Button**: Hides or restores the skull menu button.
