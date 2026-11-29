@@ -18,6 +18,8 @@ window = {
     using = DI_Char_Editor_Anim
 
     vbox = {
+        parentanchor = top|left
+        widgetanchor = top|left
         using = Window_Margins
         using = DI_Char_Editor_Header
         ignoreinvisible = yes
@@ -167,60 +169,65 @@ window = {
                     }
                 }
             }
-
-            hbox = {
-                visible = "[Not(GetVariableSystem.HasValue('char_editor_tab', 'modifiers'))]"
-                layoutpolicy_horizontal = expanding
-                margin_top = 10
-                spacing = 20
-                ignoreinvisible = yes
-
-                expand = {}
-
-                vbox = {
-                    button_checkbox_label = {
-                        layoutpolicy_horizontal = expanding
-                        enabled = "[Or( Not( GetVariableSystem.HasValue('ce_presents_tab', 'laws')), Not( GetVariableSystem.HasValue('char_editor_tab', 'presents')))]"
-                        visible = "[Not(GetVariableSystem.HasValue('char_editor_tab', 'stats'))]"
-                        onclick = "[GetScriptedGui('DI_pinned_char_var_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-
-                        blockoverride "checkbox"
-                        {
-                            checked = "[GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_pinned_char_var').IsSet]"
-                        }
-
-                        blockoverride "text"
-                        {
-                            text = DI_pinned_char_var
-                        }
-                    }
-                }
-
-
-                hbox = {
-                    visible = "[Or( GetVariableSystem.HasValue('char_editor_tab', 'presents'), GetVariableSystem.HasValue('char_editor_tab', 'traits'))]"
-
-                    vbox = {
-                        button_standard = {
-                            onclick = "[GetScriptedGui('DI_clear_all_traits_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                            text = DI_clear_all_traits
-                        }
-                    }
-                }
-
-                spacer = {
-                    visible = "[And( Not( GetVariableSystem.HasValue('char_editor_tab', 'presents')), Not( GetVariableSystem.HasValue('char_editor_tab', 'traits')))]"
-                    size = { 110 0 }
-                }
-            }
         }
 
+        # Keep the window height stable when a tab hides its controls.
         widget = {
-            size = { 600 495 }
+            size = { 600 538 }
 
             vbox = {
+                parentanchor = top|left
+                widgetanchor = top|left
                 size = { 100% 100% }
                 visible = "[Not(GetVariableSystem.HasValue('char_editor_tab', 'modifiers'))]"
+                ignoreinvisible = yes
+
+                hbox = {
+                    visible = "[Not(GetVariableSystem.HasValue('char_editor_tab', 'stats'))]"
+                    layoutpolicy_horizontal = expanding
+                    size = { 0 33 }
+                    margin_top = 10
+                    margin_left = 35
+                    margin_right = 35
+                    spacing = 20
+                    ignoreinvisible = yes
+
+                    expand = {}
+
+                    vbox = {
+                        button_checkbox_label = {
+                            layoutpolicy_horizontal = expanding
+                            enabled = "[Or( Not( GetVariableSystem.HasValue('ce_presents_tab', 'laws')), Not( GetVariableSystem.HasValue('char_editor_tab', 'presents')))]"
+                            onclick = "[GetScriptedGui('DI_pinned_char_var_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+
+                            blockoverride "checkbox"
+                            {
+                                checked = "[GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_pinned_char_var').IsSet]"
+                            }
+
+                            blockoverride "text"
+                            {
+                                text = DI_pinned_char_var
+                            }
+                        }
+                    }
+
+                    hbox = {
+                        visible = "[Or( GetVariableSystem.HasValue('char_editor_tab', 'presents'), GetVariableSystem.HasValue('char_editor_tab', 'traits'))]"
+
+                        vbox = {
+                            button_standard = {
+                                onclick = "[GetScriptedGui('DI_clear_all_traits_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                text = DI_clear_all_traits
+                            }
+                        }
+                    }
+
+                    spacer = {
+                        visible = "[And( Not( GetVariableSystem.HasValue('char_editor_tab', 'presents')), Not( GetVariableSystem.HasValue('char_editor_tab', 'traits')))]"
+                        size = { 110 0 }
+                    }
+                }
 
                 widget = {
                     size = { 600 360 }
@@ -254,6 +261,8 @@ window = {
             }
 
             vbox = {
+                parentanchor = top|left
+                widgetanchor = top|left
                 size = { 100% 100% }
                 visible = "[GetVariableSystem.HasValue('char_editor_tab', 'modifiers')]"
                 using = DI_CE_Modifiers_Tab
