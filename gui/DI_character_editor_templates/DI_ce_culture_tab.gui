@@ -1,4 +1,4 @@
-template DI_CE_Culture_Tab
+﻿template DI_CE_Culture_Tab
 {
 	vbox = {
 		name = "culture_tab"
@@ -6,20 +6,14 @@ template DI_CE_Culture_Tab
 		layoutpolicy_horizontal = expanding
 		spacing = 6
 
-		margin = { 20 5 }
 
 		using = Animation_Tab_Switch
 
-		text_multi = {
-			layoutpolicy_horizontal = expanding
-			text = "DI_ce_culture_picker_help"
-		}
 
 		vbox = {
-			scrollbox = {
+			DI_CE_Wide_Scrollbox = {
 				layoutpolicy_horizontal = expanding
-				size = { 540 300 }
-				maximumsize = { 540 300 }
+				maximumsize = { 588 378 }
 
 				blockoverride "scrollbox_content"
 				{
@@ -116,33 +110,40 @@ template DI_CE_Culture_Tab
 	}
 }
 
-template DI_CE_Culture_Tabs
+template DI_CE_Culture_Help
 {
-	vbox = {
-		layoutpolicy_horizontal = expanding
-		layoutpolicy_vertical = expanding
+    text_multi = {
+        parentanchor = top|left
+        widgetanchor = top|left
+        position = { 6 80 }
+        size = { 588 34 }
+        autoresize = no
+        multiline = yes
+        align = left|vcenter
+        visible = "[GetVariableSystem.HasValue('char_editor_tab', 'culture')]"
+        text = "DI_ce_culture_picker_help"
+    }
+}
 
-		margin = { 10 10 }
-		spacing = 10
-		visible = "[GetVariableSystem.HasValue('char_editor_tab', 'culture')]"
+template DI_CE_Culture_Footer
+{
+    DI_CE_Footer = {
+        visible = "[GetVariableSystem.HasValue('char_editor_tab', 'culture')]"
+        blockoverride "di_ce_footer" {
+            expand = {}
+            DI_UI_Button = {
+                size = { 200 35 }
+                text = DI_change_to_my_culture
+                tooltip = DI_change_to_my_culture_tt
+                onclick = "[GetScriptedGui('DI_change_myculture').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+            }
 
-		hbox = {
-			spacing = 10
-			button_standard = {
-				size = {200 35}
-				text = DI_change_to_my_culture
-				tooltip = DI_change_to_my_culture_tt
-				onclick = "[GetScriptedGui('DI_change_myculture').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-			}
-			
-			button_standard = {
-				size = {200 35}
-				text = DI_change_counties_to_my_culture
-				tooltip = DI_change_counties_to_my_culture_tt
-				onclick = "[GetScriptedGui('DI_change_myculture_county').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-			}
-		}
-
-		expand = {}
-	}
+            DI_UI_Button = {
+                size = { 200 35 }
+                text = DI_change_counties_to_my_culture
+                tooltip = DI_change_counties_to_my_culture_tt
+                onclick = "[GetScriptedGui('DI_change_myculture_county').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+            }
+        }
+    }
 }

@@ -160,7 +160,7 @@ After it is enabled, **(DI) Interactions Off** becomes available and hides the e
 
 Open the skull button menu, then select **Character Editor**.
 
-The Character Editor acts on the primary edited character by default. The **Pinned** checkbox changes editor actions to affect pinned characters, allowing the same trait, modifier, skill, culture, religion, or present operation to be applied broadly.
+The Character Editor defaults to the player. The **Player** and **Pinned** buttons select the target for bulk-capable edits. The **Personal** tab contains Skills, Perk Points, and Sexuality. **Identity** contains Culture and Religion. Presents and Traits use left-side category lists, with Clear All Traits in the footer.
 
 ### Presents Tab
 
@@ -186,7 +186,7 @@ Each skill can be increased or decreased by the current increment value.
 
 ### Stats Tab
 
-Edits one selected character, defaulting to the player. The character button opens the pinned-character list, and Select Player returns to the player. This tab does not use the bulk Pinned checkbox.
+Edits one selected character, defaulting to the player. Stats has its own target picker. The character button opens the pinned-character list, and Select Player returns to the player.
 
 The Stats picker includes a fixed All option above the pinned list. All applies each action to every pinned character without individual validity checks; current values display as a dash. Selecting a character or Select Player restores individual editing. Keyboard steps and numerical bounds still apply.
 

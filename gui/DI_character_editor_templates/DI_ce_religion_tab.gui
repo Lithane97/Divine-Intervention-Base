@@ -4,15 +4,10 @@ template DI_CE_Religion_Tab {
         name = "religion_tab"
         visible = "[GetVariableSystem.HasValue('char_editor_tab', 'religion')]"
         layoutpolicy_horizontal = expanding
-        margin = { 20 5 }
         spacing = 6
         using = Animation_Tab_Switch
-        text_multi = {
-            layoutpolicy_horizontal = expanding
-            text = "DI_ce_rite_picker_help"
-        }
         widget = {
-            size = { 540 300 }
+            size = { 588 378 }
             DI_fe_rite_picker = {
                 size = { 100% 100% }
                 blockoverride "DI_rite_picker_model" {
@@ -36,33 +31,40 @@ template DI_CE_Religion_Tab {
     }
 }
 
-template DI_CE_Religion_Tabs
+template DI_CE_Religion_Help
 {
-    vbox = {
-        layoutpolicy_horizontal = expanding
-        layoutpolicy_vertical = expanding
-
-        margin = { 10 10 }
-        spacing = 10
+    text_multi = {
+        parentanchor = top|left
+        widgetanchor = top|left
+        position = { 6 80 }
+        size = { 588 34 }
+        autoresize = no
+        multiline = yes
+        align = left|vcenter
         visible = "[GetVariableSystem.HasValue('char_editor_tab', 'religion')]"
+        text = "DI_ce_rite_picker_help"
+    }
+}
 
-        hbox = {
-            spacing = 10
-            button_standard = {
+template DI_CE_Religion_Footer
+{
+    DI_CE_Footer = {
+        visible = "[GetVariableSystem.HasValue('char_editor_tab', 'religion')]"
+        blockoverride "di_ce_footer" {
+            expand = {}
+            DI_UI_Button = {
                 size = {200 35}
                 text =  DI_change_to_my_religion
                 tooltip =  DI_change_to_my_religion_tt
                 onclick = "[GetScriptedGui('DI_change_myreligion').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
             }
 
-            button_standard = {
+            DI_UI_Button = {
                 size = {200 35}
                 text = DI_change_counties_to_my_religion
                 tooltip = DI_change_counties_to_my_religion_tt
                 onclick = "[GetScriptedGui('DI_change_myreligion_county').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
             }
         }
-
-        expand = {}
     }
 }

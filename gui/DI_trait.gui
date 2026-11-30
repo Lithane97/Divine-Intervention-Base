@@ -1,72 +1,57 @@
-window = {
-	name = "DI_trait_window"
-	parentanchor = top|right
-	position = { -50 100 }
-	size = { 375 0 }
-	layer = windows_layer
-	filter_mouse = all
-	allow_outside = yes
-	using = Window_Background
-	using = Window_Decoration
-	alwaystransparent = no
+﻿window = {
+    name = "DI_trait_window"
+    parentanchor = top|right
+    position = { -50 100 }
+    using = DI_Window_Size_Wide
+    using = DI_Window_Frame
+    alwaystransparent = no
+    datacontext = "[GetPlayer]"
+    visible = "[GetVariableSystem.Exists('DI_trait_window_visible')]"
 
-	datacontext = "[GetPlayer]"
-	
-	movable = yes
-	
-	visible = "[GetVariableSystem.Exists('DI_trait_window_visible')]"
-	
-	state = {
-		name = _show
-		using = Animation_FadeIn_Quick
-		on_finish = "[PdxGuiWidget.StackTop]"
-	}
-	
-	state = {
-		name = _hide
-		using = Animation_FadeOut_Quick
-	}
-	
-	vbox = {
-		margin_left = 40
-		margin_right = 40
-		margin_top = 20
-		margin_bottom = 20
-		ignoreinvisible = yes
-		restrictparent_min = yes
-		header_pattern = {
-			layoutpolicy_horizontal = expanding
-			
-			blockoverride "header_text"
-			{
-				text = DI_traits
-			}
-			
-			blockoverride "button_close"
-			{
-				onclick = "[GetVariableSystem.Toggle('DI_trait_window_visible')]"
-				onclick = "[GetVariableSystem.Clear('show_traits')]"
+    state = {
+        name = _show
+        using = Animation_FadeIn_Quick
+        on_finish = "[PdxGuiWidget.StackTop]"
+    }
 
-			}
-		}
-		
-		widget = {
-			size = { 600 800 }
+    state = {
+        name = _hide
+        using = Animation_FadeOut_Quick
+    }
 
-			hbox = {
-				vbox = {
-					using = DI_CE_Traits_Tab_Big
-				}
-			}
-		}
+    DI_Window_Layout = {
+        blockoverride "di_window_header" {
+            DI_Window_Header = {
+                blockoverride "di_header_size" { size = { 726 56 } }
+                blockoverride "di_header_title" { text = DI_traits }
+                blockoverride "di_header_close" {
+                    onclick = "[GetVariableSystem.Toggle('DI_trait_window_visible')]"
+                    onclick = "[GetVariableSystem.Clear('show_traits')]"
+                }
+            }
+        }
 
-		spacer = {
-			layoutpolicy_vertical = expanding
-		}
+        blockoverride "di_window_content" {
+            widget = {
+                size = { 726 656 }
 
-		widget = {
-			size = { 600 135 }
-			using = DI_CE_Traits_Tabs
-		}
-	}
+                DI_CE_Categories = {
+                    position = { 6 6 }
+                    blockoverride "di_ce_categories" {
+                        using = DI_CE_Trait_Categories
+                    }
+                }
+
+                DI_CE_List = {
+                    position = { 158 6 }
+                    size = { 562 638 }
+                    blockoverride "di_ce_list" {
+                        DI_CE_Trait_Lists = {
+                            blockoverride "di_trait_list_size" { size = { 562 638 } }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }

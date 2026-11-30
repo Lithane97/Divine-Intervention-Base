@@ -1,0 +1,345 @@
+﻿# Shared DICM GUI standards
+#
+# Apply the frame and a size preset at the window level. Use DI_Window_Layout
+# to place header, target controls, top-level tabs, content and optional footer.
+# Use DI_Window_Split for categories on the left and content on the right.
+# Put each filter row directly above its list. Keep bindings and actions in
+# the owning window so the shared controls can be reused with any data model.
+#
+# Size presets use outer GUI units. The launcher keeps a shorter wide frame.
+# Fill long fixed-size editor bodies with a scrollbox to avoid tab reflow.
+
+types DIStandardWidgets
+{
+    type DI_Window_Layout = vbox {
+        size = { 100% 100% }
+        using = Window_Margins
+        restrictparent_min = yes
+        spacing = 10
+        block "di_window_header" {}
+        block "di_window_target" {}
+        block "di_window_tabs" {}
+        block "di_window_content" {}
+        block "di_window_footer" {}
+    }
+
+    type DI_Window_Header = widget {
+        block "di_header_size" { size = { 100% 56 } }
+        background = {
+            using = DI_UI_Gradient
+            texture = "gfx/interface/di_workspaces/header_gradient.dds"
+        }
+        header_text = {
+            parentanchor = left|vcenter
+            widgetanchor = left|vcenter
+            position = { 14 0 }
+            block "di_header_title_width" { maximumsize = { 380 -1 } }
+            blockoverride "header_text" {
+                block "di_header_title" {}
+            }
+        }
+        button_close = {
+            parentanchor = right|vcenter
+            widgetanchor = right|vcenter
+            position = { -10 0 }
+            tooltip = "CLOSE_TOOLTIP"
+            shortcut = "close_window"
+            clicksound = "event:/SFX/UI/Generic/sfx_ui_generic_close"
+            block "di_header_close" {}
+        }
+    }
+
+    type DI_Window_Split = hbox {
+        spacing = 12
+        block "di_split_navigation" {}
+        block "di_split_content" {}
+    }
+
+    type DI_Window_Category_Column = widget {
+        block "di_category_size" { size = { 158 296 } }
+        background = { using = DI_UI_Inset_Surface }
+        vbox = {
+            parentanchor = top|hcenter
+            widgetanchor = top|hcenter
+            position = { 0 8 }
+            size = { 148 280 }
+            spacing = 5
+            block "di_category_buttons" {}
+            expand = {}
+        }
+    }
+
+    type DI_Window_Footer = hbox {
+        layoutpolicy_horizontal = expanding
+        spacing = 8
+        background = { using = DI_UI_Inset_Surface }
+        block "di_footer_contents" {}
+    }
+
+    # Place this directly above its list. Use its block for search, filter and count.
+    type DI_UI_Filter_Row = hbox {
+        layoutpolicy_horizontal = expanding
+        spacing = 8
+        block "di_filter_controls" {}
+    }
+
+    type DI_UI_Button = button_standard {
+        using = DI_UI_Button_Texture
+        downhoverframe = 5
+        downpressedframe = 6
+    }
+
+    # For controls that already provide their own background or artwork.
+    type DI_UI_Clean_Button = DI_UI_Button {
+        blockoverride "vignette" {}
+        blockoverride "button_pattern" {}
+        blockoverride "background_color" {}
+    }
+
+    type DI_Window_Section = vbox {
+        block "di_section_bounds" {
+            position = { 14 12 }
+            size = { 528 272 }
+        }
+        spacing = 7
+        text_single = {
+            block "di_section_heading_size" { size = { 522 32 } }
+            autoresize = no
+            align = left|vcenter
+            using = Font_Type_Flavor
+            using = Font_Size_Big
+            default_format = "#high"
+            block "di_section_heading" {}
+        }
+        block "di_section_content" {}
+        expand = {}
+    }
+
+    type DI_UI_Icon_Button = DI_UI_Button {
+        hbox = {
+            size = { 100% 100% }
+            margin = { 8 2 }
+            spacing = 6
+            alwaystransparent = yes
+            icon_flat_standard_gold = {
+                block "di_icon_size" { size = { 22 22 } }
+                alwaystransparent = yes
+                block "di_icon" {}
+            }
+            text_multi = {
+                size = { 0 100% }
+                layoutpolicy_horizontal = expanding
+                autoresize = no
+                multiline = yes
+                fontsize_min = 12
+                align = left|vcenter
+                alwaystransparent = yes
+                block "di_label" {}
+            }
+            block "di_trailing" {}
+        }
+    }
+
+    type DI_UI_Category_Button = DI_UI_Icon_Button {
+        texture = "gfx/interface/di_workspaces/nav_states.dds"
+    }
+
+    type DI_UI_Tool_Card = DI_UI_Button {
+        texture = "gfx/interface/di_workspaces/card_states.dds"
+        size = { 258 61 }
+        block "di_action" {}
+        hbox = {
+            parentanchor = center
+            widgetanchor = center
+            size = { 238 48 }
+            alwaystransparent = yes
+            spacing = 9
+            icon_flat_standard_gold = {
+                size = { 28 28 }
+                alwaystransparent = yes
+                block "di_icon" {}
+            }
+            vbox = {
+                size = { 201 48 }
+                spacing = 2
+                alwaystransparent = yes
+                text_single = {
+                    size = { 201 18 }
+                    autoresize = no
+                    align = left|vcenter
+                    default_format = "#high"
+                    alwaystransparent = yes
+                    block "di_label" {}
+                }
+                text_multi = {
+                    size = { 201 28 }
+                    autoresize = no
+                    multiline = yes
+                    align = left|vcenter
+                    fontsize_min = 12
+                    default_format = "#low"
+                    alwaystransparent = yes
+                    block "di_summary" {}
+                }
+            }
+        }
+    }
+
+    type DI_UI_Tab = DI_UI_Button {
+        size = { 0 34 }
+        layoutpolicy_horizontal = expanding
+    }
+
+    type DI_UI_Checkbox = button_group {
+        using = tooltip_se
+        clicksound = "event:/SFX/UI/Generic/sfx_ui_generic_checkbox"
+        flowcontainer = {
+            block "checkbox_label_spacing" { spacing = 5 }
+            button_checkbox = {
+                size = { 24 24 }
+                block "checkbox" {}
+            }
+            text_single = {
+                parentanchor = vcenter
+                align = nobaseline
+                default_format = "#clickable"
+                alwaystransparent = yes
+                block "text" { text = "DEFAULT_TEXT" }
+            }
+        }
+    }
+
+    type DI_UI_Step_Button = DI_UI_Button {
+        size = { 40 30 }
+        button_ignore = none
+    }
+
+    type DI_UI_List_Row = DI_UI_Button {
+        size = { 0 34 }
+        layoutpolicy_horizontal = expanding
+        texture = "gfx/interface/di_workspaces/card_states.dds"
+    }
+
+    # Use the native scrollbox content, margin, empty-state and scrollbar blocks.
+    type DI_UI_Scrollbox = scrollbox {
+        blockoverride "scrollbox_background" {
+            background = { using = DI_UI_Inset_Surface }
+        }
+        blockoverride "scrollbox_background_fade" {}
+    }
+
+    # Reuses the engine's dropdown lifecycle and the standard option blocks.
+    type DI_UI_Filter_Dropdown = dropDown {
+        block "dropdown_properties" {}
+        block "dropdown_size" { size = { 200 32 } }
+
+        active_item = {
+            container = {
+                alwaystransparent = no
+                button_drop = {
+                    using = DI_UI_Button_Texture
+                    disableframe = 7
+                    block "dropdown_size" { size = { 200 32 } }
+                    button_trigger = none
+                    block "dropdown_active_item_properties" {}
+                    icon_flat_standard_gold = {
+                        texture = "gfx/interface/icons/flat_icons/arrow_down.dds"
+                        size = { 15 15 }
+                        parentanchor = right|vcenter
+                        widgetanchor = right|vcenter
+                        position = { -8 0 }
+                        alwaystransparent = yes
+                    }
+                }
+            }
+        }
+
+        item = {
+            container = {
+                alwaystransparent = no
+                button_dropdown = {
+                    using = DI_UI_Button_Texture
+                    disableframe = 7
+                    block "dropdown_size" { size = { 200 32 } }
+                    button_trigger = none
+                    default_format = "#clickable"
+                    block "dropdown_item_properties" {}
+                }
+            }
+        }
+
+        list = {
+            scrollarea = {
+                position = { 0 32 }
+                block "dropdown_list_maxsize" { maximumsize = { 200 256 } }
+                block "dropdown_list_properties" {}
+                autoresizescrollarea = yes
+                scrollbarpolicy_horizontal = always_off
+                background = { using = DI_UI_Inset_Surface }
+                scrollwidget = {
+                    dynamicgridbox = { alwaystransparent = no }
+                }
+                scrollbar_vertical = {
+                    using = Scrollbar_Vertical
+                }
+            }
+        }
+    }
+}
+
+template DI_Window_Size_Compact
+{
+    size = { 520 420 }
+}
+
+template DI_Window_Size_Standard
+{
+    size = { 680 720 }
+}
+
+template DI_Window_Size_Wide
+{
+    size = { 806 760 }
+}
+
+template DI_Window_Size_Launcher
+{
+    size = { 806 448 }
+}
+
+template DI_Window_Frame
+{
+    layer = windows_layer
+    filter_mouse = all
+    allow_outside = yes
+    movable = yes
+    background = { using = DI_UI_Surface }
+    background = { using = Background_Frame_Gold }
+}
+
+template DI_UI_Button_Texture
+{
+    texture = "gfx/interface/di_workspaces/button_states.dds"
+    framesize = { 32 32 }
+    spriteType = Corneredstretched
+    spriteborder = { 2 2 }
+    texture_density = 1
+}
+
+template DI_UI_Surface
+{
+    texture = "gfx/interface/colors/white.dds"
+    color = { 0.082 0.106 0.137 1 }
+}
+
+template DI_UI_Inset_Surface
+{
+    texture = "gfx/interface/colors/white.dds"
+    color = { 0.063 0.086 0.11 1 }
+}
+
+template DI_UI_Gradient
+{
+    spriteType = Corneredstretched
+    spriteborder = { 2 2 }
+}

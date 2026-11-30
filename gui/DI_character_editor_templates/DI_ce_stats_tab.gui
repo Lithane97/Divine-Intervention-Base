@@ -1,15 +1,21 @@
 ﻿template DI_CE_Stats_Tab
 {
-    vbox = {
+    widget = {
         name = "character_stats_tab"
+        parentanchor = top|left
+        widgetanchor = top|left
+        size = { 600 572 }
         visible = "[GetVariableSystem.HasValue('char_editor_tab', 'stats')]"
-        margin = { 20 5 }
-        spacing = 8
         using = Animation_Tab_Switch
 
-        hbox = {
-            spacing = 8
-            button_standard = {
+        widget = {
+            parentanchor = top|left
+            widgetanchor = top|left
+            position = { 6 0 }
+            size = { 588 40 }
+            DI_UI_Button = {
+                parentanchor = top|left
+                widgetanchor = top|left
                 size = { 340 40 }
                 datacontext = "[GetPlayer.MakeScope.Var('DI_ce_stats_character').Char]"
                 visible = "[Not(GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet)]"
@@ -17,14 +23,19 @@
                 using = DI_CE_Stats_Character_Tooltip
                 onclick = "[GetVariableSystem.Toggle('DI_ce_stats_picker')]"
             }
-            button_standard = {
+            DI_UI_Button = {
+                parentanchor = top|left
+                widgetanchor = top|left
                 size = { 340 40 }
                 visible = "[GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet]"
                 text = DI_ce_stats_all_target
                 tooltip = DI_ce_stats_all_tt
                 onclick = "[GetVariableSystem.Toggle('DI_ce_stats_picker')]"
             }
-            button_standard = {
+            DI_UI_Button = {
+                parentanchor = top|left
+                widgetanchor = top|left
+                position = { 348 0 }
                 size = { 180 40 }
                 text = DI_ce_stats_player
                 onclick = "[GetScriptedGui('DI_ce_stats_select').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target', GetPlayer.MakeScope).End)]"
@@ -32,511 +43,518 @@
             }
         }
 
-        scrollbox = {
-            name = "character_stats_scrollbox"
-            visible = "[Not(GetVariableSystem.Exists('DI_ce_stats_picker'))]"
-            layoutpolicy_horizontal = expanding
-            size = { 530 310 }
-            blockoverride "scrollbox_content"
-            {
-                vbox = {
-                    name = "character_stats_scroll_content"
-                    layoutpolicy_horizontal = expanding
-                    datacontext = "[GetPlayer.MakeScope.Var('DI_ce_stats_character').Char]"
-                    spacing = 8
-                    text_single = {
-                        visible = "[And(Not(GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet), Not(Character.IsAlive))]"
-                        text = DI_ce_stats_dead
-                    }
-                    vbox = {
-                        visible = "[Or(GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet, Character.IsAlive)]"
-                        spacing = 10
-
-                        vbox = {
-                            spacing = 4
-                            hbox = {
-                                spacing = 8
-                                icon = { size = { 28 28 } texture = "gfx/interface/icons/icon_time.dds" }
-                                text_single = { text = DI_ce_stats_visual_age }
-                                expand = {}
-                                text_single = {
-                                    size = { 150 36 }
-                                    text = "[Character.MakeScope.ScriptValue('DI_ce_visual_age_value')|0]"
-                                    using = Font_Size_Big
-                                    default_format = "#difficulty_medium"
-                                    visible = "[And(Not(GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet), GetScriptedGui('DI_ce_stats_is_immortal').IsValid(GuiScope.SetRoot(Character.MakeScope).End))]"
-                                }
-                                text_single = {
-                                    size = { 150 36 }
-                                    text = DI_ce_stats_na
-                                    using = Font_Size_Big
-                                    visible = "[Or(GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet, Not(GetScriptedGui('DI_ce_stats_is_immortal').IsValid(GuiScope.SetRoot(Character.MakeScope).End)))]"
-                                }
-                            }
-                            hbox = {
-                                spacing = 8
-                                button_standard = {
-                                    raw_text = "1"
-                                    size = { 58 36 }
-                                    enabled = "[GetScriptedGui('DI_ce_editor_visual_age_min').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onclick = "[GetScriptedGui('DI_ce_editor_visual_age_min').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    tooltip = DI_ce_visual_age_min_tt
-                                }
-                                button_standard = {
-                                    raw_text = "-"
-                                    size = { 58 36 }
-                                    enabled = "[GetScriptedGui('DI_ce_editor_visual_age_subtract').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_stats_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
-                                    onclick = "[GetScriptedGui('DI_ce_editor_visual_age_subtract').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_stats_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
-                                    tooltip = DI_ce_visual_age_subtract_tt
-                                }
-                                button_standard = {
-                                    raw_text = "50"
-                                    size = { 58 36 }
-                                    enabled = "[GetScriptedGui('DI_ce_editor_visual_age_mid').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onclick = "[GetScriptedGui('DI_ce_editor_visual_age_mid').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    tooltip = DI_ce_visual_age_mid_tt
-                                }
-                                button_standard = {
-                                    raw_text = "+"
-                                    size = { 58 36 }
-                                    enabled = "[GetScriptedGui('DI_ce_editor_visual_age_add').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_stats_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
-                                    onclick = "[GetScriptedGui('DI_ce_editor_visual_age_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_stats_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
-                                    tooltip = DI_ce_visual_age_add_tt
-                                }
-                                button_standard = {
-                                    raw_text = "100"
-                                    size = { 58 36 }
-                                    enabled = "[GetScriptedGui('DI_ce_editor_visual_age_max').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onclick = "[GetScriptedGui('DI_ce_editor_visual_age_max').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    tooltip = DI_ce_visual_age_max_tt
-                                }
-                            }
-                        }
-
-                        vbox = {
-                            spacing = 4
-                            hbox = {
-                                spacing = 8
-                                icon = { size = { 28 28 } texture = "gfx/interface/icons/icon_dread.dds" }
-                                text_single = { text = DI_ce_stats_dread }
-                                expand = {}
-                                text_single = {
-                                    size = { 150 36 }
-                                    visible = "[Not(GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet)]"
-                                    text = "[Character.MakeScope.ScriptValue('DI_ce_dread_value')|0]"
-                                    using = Font_Size_Big
-                                    default_format = "#difficulty_medium"
-                                }
-                                text_single = {
-                                    size = { 150 36 }
-                                    visible = "[GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet]"
-                                    text = DI_ce_stats_na
-                                    using = Font_Size_Big
-                                }
-                            }
-                            hbox = {
-                                spacing = 8
-                                button_standard = {
-                                    raw_text = "0"
-                                    size = { 58 36 }
-                                    enabled = "[GetScriptedGui('DI_ce_editor_dread_min').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onclick = "[GetScriptedGui('DI_ce_editor_dread_min').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    tooltip = DI_ce_dread_min_tt
-                                }
-                                button_standard = {
-                                    raw_text = "-"
-                                    size = { 58 36 }
-                                    enabled = "[GetScriptedGui('DI_ce_editor_dread_subtract').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_stats_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
-                                    onclick = "[GetScriptedGui('DI_ce_editor_dread_subtract').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_stats_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
-                                    tooltip = DI_ce_dread_subtract_tt
-                                }
-                                button_standard = {
-                                    raw_text = "50"
-                                    size = { 58 36 }
-                                    enabled = "[GetScriptedGui('DI_ce_editor_dread_mid').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onclick = "[GetScriptedGui('DI_ce_editor_dread_mid').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    tooltip = DI_ce_dread_mid_tt
-                                }
-                                button_standard = {
-                                    raw_text = "+"
-                                    size = { 58 36 }
-                                    enabled = "[GetScriptedGui('DI_ce_editor_dread_add').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_stats_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
-                                    onclick = "[GetScriptedGui('DI_ce_editor_dread_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_stats_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
-                                    tooltip = DI_ce_dread_add_tt
-                                }
-                                button_standard = {
-                                    raw_text = "100"
-                                    size = { 58 36 }
-                                    enabled = "[GetScriptedGui('DI_ce_editor_dread_max').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onclick = "[GetScriptedGui('DI_ce_editor_dread_max').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    tooltip = DI_ce_dread_max_tt
-                                }
-                                button_standard = {
-                                    size = { 36 36 }
-                                    button_ignore = none
-                                    enabled = "[GetScriptedGui('DI_ce_stats_lock_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onclick = "[GetScriptedGui('DI_ce_stats_lock_dread').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onrightclick = "[GetScriptedGui('DI_ce_stats_unlock_dread').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    tooltip = DI_ce_lock_dread_button_tt
-                                    icon_flat_standard_gold = {
-                                        parentanchor = center
-                                        size = { 24 24 }
-                                        texture = "gfx/interface/window_activities/tournament/contest_selection_locked_icon.dds"
-                                        alwaystransparent = yes
-                                    }
-                                }
-                            }
-                        }
-
-                        vbox = {
-                            spacing = 4
-                            hbox = {
-                                spacing = 8
-                                icon = { size = { 28 28 } texture = "gfx/interface/icons/icon_tyranny.dds" }
-                                text_single = { text = DI_ce_stats_tyranny }
-                                expand = {}
-                                text_single = {
-                                    size = { 150 36 }
-                                    visible = "[Not(GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet)]"
-                                    text = "[Character.MakeScope.ScriptValue('DI_ce_tyranny_value')|0]"
-                                    using = Font_Size_Big
-                                    default_format = "#difficulty_medium"
-                                }
-                                text_single = {
-                                    size = { 150 36 }
-                                    visible = "[GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet]"
-                                    text = DI_ce_stats_na
-                                    using = Font_Size_Big
-                                }
-                            }
-                            hbox = {
-                                spacing = 8
-                                button_standard = {
-                                    raw_text = "0"
-                                    size = { 58 36 }
-                                    enabled = "[GetScriptedGui('DI_ce_editor_tyranny_min').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onclick = "[GetScriptedGui('DI_ce_editor_tyranny_min').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    tooltip = DI_ce_tyranny_min_tt
-                                }
-                                button_standard = {
-                                    raw_text = "-"
-                                    size = { 58 36 }
-                                    enabled = "[GetScriptedGui('DI_ce_editor_tyranny_subtract').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_stats_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
-                                    onclick = "[GetScriptedGui('DI_ce_editor_tyranny_subtract').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_stats_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
-                                    tooltip = DI_ce_tyranny_subtract_tt
-                                }
-                                button_standard = {
-                                    raw_text = "500"
-                                    size = { 58 36 }
-                                    enabled = "[GetScriptedGui('DI_ce_editor_tyranny_mid').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onclick = "[GetScriptedGui('DI_ce_editor_tyranny_mid').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    tooltip = DI_ce_tyranny_mid_tt
-                                }
-                                button_standard = {
-                                    raw_text = "+"
-                                    size = { 58 36 }
-                                    enabled = "[GetScriptedGui('DI_ce_editor_tyranny_add').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_stats_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
-                                    onclick = "[GetScriptedGui('DI_ce_editor_tyranny_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_stats_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
-                                    tooltip = DI_ce_tyranny_add_tt
-                                }
-                                button_standard = {
-                                    raw_text = "1000"
-                                    size = { 58 36 }
-                                    enabled = "[GetScriptedGui('DI_ce_editor_tyranny_max').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onclick = "[GetScriptedGui('DI_ce_editor_tyranny_max').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    tooltip = DI_ce_tyranny_max_tt
-                                }
-                                button_standard = {
-                                    size = { 36 36 }
-                                    button_ignore = none
-                                    enabled = "[GetScriptedGui('DI_ce_stats_lock_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onclick = "[GetScriptedGui('DI_ce_stats_lock_tyranny').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onrightclick = "[GetScriptedGui('DI_ce_stats_unlock_tyranny').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    tooltip = DI_ce_lock_tyranny_button_tt
-                                    icon_flat_standard_gold = {
-                                        parentanchor = center
-                                        size = { 24 24 }
-                                        texture = "gfx/interface/window_activities/tournament/contest_selection_locked_icon.dds"
-                                        alwaystransparent = yes
-                                    }
-                                }
-                            }
-                        }
-
-                        vbox = {
-                            spacing = 4
-                            hbox = {
-                                spacing = 8
-                                icon = { size = { 28 28 } texture = "gfx/interface/icons/message_feed/legitimacy.dds" }
-                                text_single = { text = DI_ce_stats_legitimacy }
-                                expand = {}
-                                text_single = {
-                                    size = { 150 36 }
-                                    visible = "[Not(GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet)]"
-                                    text = "[Character.MakeScope.ScriptValue('DI_ce_legitimacy_value')|0]"
-                                    using = Font_Size_Big
-                                    default_format = "#difficulty_medium"
-                                }
-                                text_single = {
-                                    size = { 150 36 }
-                                    visible = "[GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet]"
-                                    text = DI_ce_stats_na
-                                    using = Font_Size_Big
-                                }
-                            }
-                            hbox = {
-                                spacing = 8
-                                button_standard = {
-                                    raw_text = "0"
-                                    size = { 58 36 }
-                                    enabled = "[GetScriptedGui('DI_ce_editor_legitimacy_min').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onclick = "[GetScriptedGui('DI_ce_editor_legitimacy_min').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    tooltip = DI_ce_legitimacy_min_tt
-                                }
-                                button_standard = {
-                                    raw_text = "-"
-                                    size = { 58 36 }
-                                    enabled = "[GetScriptedGui('DI_ce_editor_legitimacy_subtract').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_legitimacy_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)100', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)10', '(CFixedPoint)1')))).End)]"
-                                    onclick = "[GetScriptedGui('DI_ce_editor_legitimacy_subtract').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_legitimacy_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)100', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)10', '(CFixedPoint)1')))).End)]"
-                                    tooltip = DI_ce_legitimacy_subtract_tt
-                                }
-                                button_standard = {
-                                    raw_text = "600"
-                                    size = { 58 36 }
-                                    enabled = "[GetScriptedGui('DI_ce_editor_legitimacy_mid').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onclick = "[GetScriptedGui('DI_ce_editor_legitimacy_mid').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    tooltip = DI_ce_legitimacy_mid_tt
-                                }
-                                button_standard = {
-                                    raw_text = "+"
-                                    size = { 58 36 }
-                                    enabled = "[GetScriptedGui('DI_ce_editor_legitimacy_add').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_legitimacy_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)100', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)10', '(CFixedPoint)1')))).End)]"
-                                    onclick = "[GetScriptedGui('DI_ce_editor_legitimacy_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_legitimacy_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)100', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)10', '(CFixedPoint)1')))).End)]"
-                                    tooltip = DI_ce_legitimacy_add_tt
-                                }
-                                button_standard = {
-                                    raw_text = "1500"
-                                    size = { 58 36 }
-                                    enabled = "[GetScriptedGui('DI_ce_editor_legitimacy_max').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onclick = "[GetScriptedGui('DI_ce_editor_legitimacy_max').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    tooltip = DI_ce_legitimacy_max_tt
-                                }
-                                button_standard = {
-                                    size = { 36 36 }
-                                    button_ignore = none
-                                    enabled = "[GetScriptedGui('DI_ce_stats_lock_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onclick = "[GetScriptedGui('DI_ce_stats_lock_legitimacy').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onrightclick = "[GetScriptedGui('DI_ce_stats_unlock_legitimacy').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    tooltip = DI_ce_lock_legitimacy_button_tt
-                                    icon_flat_standard_gold = {
-                                        parentanchor = center
-                                        size = { 24 24 }
-                                        texture = "gfx/interface/window_activities/tournament/contest_selection_locked_icon.dds"
-                                        alwaystransparent = yes
-                                    }
-                                }
-                            }
-                        }
-
-                        vbox = {
-                            spacing = 4
-                            hbox = {
-                                spacing = 8
-                                icon = { size = { 28 28 } texture = "gfx/interface/icons/stress/icon_stress.dds" }
-                                text_single = { text = DI_ce_stats_stress }
-                                expand = {}
-                                text_single = {
-                                    size = { 150 36 }
-                                    visible = "[Not(GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet)]"
-                                    text = "[Character.MakeScope.ScriptValue('DI_ce_stress_value')|0]"
-                                    using = Font_Size_Big
-                                    default_format = "#difficulty_medium"
-                                }
-                                text_single = {
-                                    size = { 150 36 }
-                                    visible = "[GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet]"
-                                    text = DI_ce_stats_na
-                                    using = Font_Size_Big
-                                }
-                            }
-                            hbox = {
-                                spacing = 8
-                                button_standard = {
-                                    raw_text = "0"
-                                    size = { 58 36 }
-                                    enabled = "[GetScriptedGui('DI_ce_editor_stress_min').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onclick = "[GetScriptedGui('DI_ce_editor_stress_min').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    tooltip = DI_ce_stress_min_tt
-                                }
-                                button_standard = {
-                                    raw_text = "-"
-                                    size = { 58 36 }
-                                    enabled = "[GetScriptedGui('DI_ce_editor_stress_subtract').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_stress_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)50', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)10', '(CFixedPoint)1')))).End)]"
-                                    onclick = "[GetScriptedGui('DI_ce_editor_stress_subtract').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_stress_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)50', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)10', '(CFixedPoint)1')))).End)]"
-                                    tooltip = DI_ce_stress_subtract_tt
-                                }
-                                button_standard = {
-                                    raw_text = "200"
-                                    size = { 58 36 }
-                                    enabled = "[GetScriptedGui('DI_ce_editor_stress_mid').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onclick = "[GetScriptedGui('DI_ce_editor_stress_mid').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    tooltip = DI_ce_stress_mid_tt
-                                }
-                                button_standard = {
-                                    raw_text = "+"
-                                    size = { 58 36 }
-                                    enabled = "[GetScriptedGui('DI_ce_editor_stress_add').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_stress_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)50', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)10', '(CFixedPoint)1')))).End)]"
-                                    onclick = "[GetScriptedGui('DI_ce_editor_stress_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_stress_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)50', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)10', '(CFixedPoint)1')))).End)]"
-                                    tooltip = DI_ce_stress_add_tt
-                                }
-                                button_standard = {
-                                    raw_text = "300"
-                                    size = { 58 36 }
-                                    enabled = "[GetScriptedGui('DI_ce_editor_stress_max').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onclick = "[GetScriptedGui('DI_ce_editor_stress_max').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    tooltip = DI_ce_stress_max_tt
-                                }
-                                button_standard = {
-                                    size = { 36 36 }
-                                    button_ignore = none
-                                    enabled = "[GetScriptedGui('DI_ce_stats_lock_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onclick = "[GetScriptedGui('DI_ce_stats_lock_stress').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onrightclick = "[GetScriptedGui('DI_ce_stats_unlock_stress').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    tooltip = DI_ce_stats_lock_stress_tt
-                                    icon_flat_standard_gold = {
-                                        parentanchor = center
-                                        size = { 24 24 }
-                                        texture = "gfx/interface/window_activities/tournament/contest_selection_locked_icon.dds"
-                                        alwaystransparent = yes
-                                    }
-                                }
-                            }
-                        }
-
-                        # By God Alone: Spiritual Fulfillment (-100 to 100)
-                        vbox = {
-                            spacing = 4
-                            hbox = {
-                                spacing = 8
-                                icon = { size = { 28 28 } texture = "gfx/interface/icons/spiritual_fulfillment_levels/spiritual_fulfillment_05.dds" }
-                                text_single = { text = DI_ce_stats_fulfillment }
-                                expand = {}
-                                text_single = {
-                                    size = { 150 36 }
-                                    visible = "[Not(GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet)]"
-                                    text = "[Character.MakeScope.ScriptValue('DI_ce_fulfillment_value')|0]"
-                                    using = Font_Size_Big
-                                    default_format = "#difficulty_medium"
-                                }
-                                text_single = {
-                                    size = { 150 36 }
-                                    visible = "[GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet]"
-                                    text = DI_ce_stats_na
-                                    using = Font_Size_Big
-                                }
-                            }
-                            hbox = {
-                                spacing = 8
-                                button_standard = {
-                                    raw_text = "-100"
-                                    size = { 58 36 }
-                                    enabled = "[GetScriptedGui('DI_ce_editor_fulfillment_min').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onclick = "[GetScriptedGui('DI_ce_editor_fulfillment_min').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    tooltip = DI_ce_fulfillment_min_tt
-                                }
-                                button_standard = {
-                                    raw_text = "-"
-                                    size = { 58 36 }
-                                    enabled = "[GetScriptedGui('DI_ce_editor_fulfillment_subtract').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_stats_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
-                                    onclick = "[GetScriptedGui('DI_ce_editor_fulfillment_subtract').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_stats_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
-                                    tooltip = DI_ce_fulfillment_subtract_tt
-                                }
-                                button_standard = {
-                                    raw_text = "0"
-                                    size = { 58 36 }
-                                    enabled = "[GetScriptedGui('DI_ce_editor_fulfillment_mid').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onclick = "[GetScriptedGui('DI_ce_editor_fulfillment_mid').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    tooltip = DI_ce_fulfillment_mid_tt
-                                }
-                                button_standard = {
-                                    raw_text = "+"
-                                    size = { 58 36 }
-                                    enabled = "[GetScriptedGui('DI_ce_editor_fulfillment_add').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_stats_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
-                                    onclick = "[GetScriptedGui('DI_ce_editor_fulfillment_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_stats_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
-                                    tooltip = DI_ce_fulfillment_add_tt
-                                }
-                                button_standard = {
-                                    raw_text = "100"
-                                    size = { 58 36 }
-                                    enabled = "[GetScriptedGui('DI_ce_editor_fulfillment_max').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onclick = "[GetScriptedGui('DI_ce_editor_fulfillment_max').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    tooltip = DI_ce_fulfillment_max_tt
-                                }
-                                button_standard = {
-                                    size = { 36 36 }
-                                    button_ignore = none
-                                    enabled = "[GetScriptedGui('DI_ce_stats_lock_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onclick = "[GetScriptedGui('DI_ce_stats_grace_fulfillment').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onrightclick = "[GetScriptedGui('DI_ce_stats_ungrace_fulfillment').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    tooltip = DI_ce_grace_fulfillment_button_tt
-                                    icon_flat_standard_gold = {
-                                        parentanchor = center
-                                        size = { 24 24 }
-                                        texture = "gfx/interface/window_activities/tournament/contest_selection_locked_icon.dds"
-                                        alwaystransparent = yes
-                                    }
-                                }
-                            }
-                        }
-
-
-                        text_single = {
-                            visible = "[And(Not(GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet), Not(GetScriptedGui('DI_ce_stats_is_immortal').IsValid(GuiScope.SetRoot(Character.MakeScope).End)))]"
-                            text = DI_ce_stats_immortal_only
-                            default_format = "#low"
-                        }
-                    }
-                    expand = {}
-                }
-            }
-        }
-
-        vbox = {
+        hbox = {
+            parentanchor = top|left
+            widgetanchor = top|left
+            position = { 6 80 }
+            size = { 588 30 }
+            spacing = 8
             visible = "[GetVariableSystem.Exists('DI_ce_stats_picker')]"
-            spacing = 5
-            button_standard = {
-                size = { 160 30 }
+            DI_UI_Button = {
+                size = { 130 30 }
                 text = DI_ce_stats_back
                 onclick = "[GetVariableSystem.Clear('DI_ce_stats_picker')]"
             }
-            text_single = {
-                visible = "[IsDataModelEmpty(GetPlayer.MakeScope.GetList('pinned_characters'))]"
-                text = DI_ce_stats_empty
-            }
-            button_standard = {
-                size = { 500 40 }
+            DI_UI_Button = {
+                size = { 280 30 }
                 text = DI_ce_stats_all
                 tooltip = DI_ce_stats_all_tt
                 onclick = "[GetScriptedGui('DI_ce_stats_select_all').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
                 onclick = "[GetVariableSystem.Clear('DI_ce_stats_picker')]"
             }
-            scrollbox = {
-                size = { 530 255 }
-                blockoverride "scrollbox_content"
-                {
-                    vbox = {
-                        spacing = 5
-                        datamodel = "[GetPlayer.MakeScope.GetList('pinned_characters')]"
-                        item = {
-                            button_standard = {
-                                datacontext = "[Scope.GetCharacter]"
-                                visible = "[Character.IsAlive]"
-                                size = { 500 40 }
-                                text = "[Character.GetShortUINameNoTooltip]"
-                                using = DI_CE_Stats_Character_Tooltip
-                                enabled = "[GetScriptedGui('DI_ce_stats_select').IsValid(GuiScope.SetRoot(Character.MakeScope).AddScope('target', GetPlayer.MakeScope).End)]"
-                                onclick = "[GetScriptedGui('DI_ce_stats_select').Execute(GuiScope.SetRoot(Character.MakeScope).AddScope('target', GetPlayer.MakeScope).End)]"
-                                onclick = "[GetVariableSystem.Clear('DI_ce_stats_picker')]"
+        }
+
+        DI_CE_Wide_List = {
+            blockoverride "di_ce_list" {
+                DI_CE_Wide_Scrollbox = {
+                    name = "character_stats_scrollbox"
+                    visible = "[Not(GetVariableSystem.Exists('DI_ce_stats_picker'))]"
+                    layoutpolicy_horizontal = expanding
+                    blockoverride "scrollbox_content"
+                    {
+                        vbox = {
+                            name = "character_stats_scroll_content"
+                            layoutpolicy_horizontal = expanding
+                            datacontext = "[GetPlayer.MakeScope.Var('DI_ce_stats_character').Char]"
+                            spacing = 8
+                            text_single = {
+                                visible = "[And(Not(GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet), Not(Character.IsAlive))]"
+                                text = DI_ce_stats_dead
+                            }
+                            vbox = {
+                                visible = "[Or(GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet, Character.IsAlive)]"
+                                spacing = 10
+
+                                vbox = {
+                                    spacing = 4
+                                    hbox = {
+                                        spacing = 8
+                                        icon = { size = { 28 28 } texture = "gfx/interface/icons/icon_time.dds" }
+                                        text_single = { text = DI_ce_stats_visual_age }
+                                        expand = {}
+                                        text_single = {
+                                            size = { 150 36 }
+                                            text = "[Character.MakeScope.ScriptValue('DI_ce_visual_age_value')|0]"
+                                            using = Font_Size_Big
+                                            default_format = "#difficulty_medium"
+                                            visible = "[And(Not(GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet), GetScriptedGui('DI_ce_stats_is_immortal').IsValid(GuiScope.SetRoot(Character.MakeScope).End))]"
+                                        }
+                                        text_single = {
+                                            size = { 150 36 }
+                                            text = DI_ce_stats_na
+                                            using = Font_Size_Big
+                                            visible = "[Or(GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet, Not(GetScriptedGui('DI_ce_stats_is_immortal').IsValid(GuiScope.SetRoot(Character.MakeScope).End)))]"
+                                        }
+                                    }
+                                    hbox = {
+                                        spacing = 8
+                                        DI_UI_Button = {
+                                            raw_text = "1"
+                                            size = { 58 36 }
+                                            enabled = "[GetScriptedGui('DI_ce_editor_visual_age_min').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            onclick = "[GetScriptedGui('DI_ce_editor_visual_age_min').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            tooltip = DI_ce_visual_age_min_tt
+                                        }
+                                        DI_UI_Button = {
+                                            raw_text = "-"
+                                            size = { 58 36 }
+                                            enabled = "[GetScriptedGui('DI_ce_editor_visual_age_subtract').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_stats_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
+                                            onclick = "[GetScriptedGui('DI_ce_editor_visual_age_subtract').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_stats_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
+                                            tooltip = DI_ce_visual_age_subtract_tt
+                                        }
+                                        DI_UI_Button = {
+                                            raw_text = "50"
+                                            size = { 58 36 }
+                                            enabled = "[GetScriptedGui('DI_ce_editor_visual_age_mid').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            onclick = "[GetScriptedGui('DI_ce_editor_visual_age_mid').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            tooltip = DI_ce_visual_age_mid_tt
+                                        }
+                                        DI_UI_Button = {
+                                            raw_text = "+"
+                                            size = { 58 36 }
+                                            enabled = "[GetScriptedGui('DI_ce_editor_visual_age_add').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_stats_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
+                                            onclick = "[GetScriptedGui('DI_ce_editor_visual_age_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_stats_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
+                                            tooltip = DI_ce_visual_age_add_tt
+                                        }
+                                        DI_UI_Button = {
+                                            raw_text = "100"
+                                            size = { 58 36 }
+                                            enabled = "[GetScriptedGui('DI_ce_editor_visual_age_max').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            onclick = "[GetScriptedGui('DI_ce_editor_visual_age_max').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            tooltip = DI_ce_visual_age_max_tt
+                                        }
+                                    }
+                                }
+
+                                vbox = {
+                                    spacing = 4
+                                    hbox = {
+                                        spacing = 8
+                                        icon = { size = { 28 28 } texture = "gfx/interface/icons/icon_dread.dds" }
+                                        text_single = { text = DI_ce_stats_dread }
+                                        expand = {}
+                                        text_single = {
+                                            size = { 150 36 }
+                                            visible = "[Not(GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet)]"
+                                            text = "[Character.MakeScope.ScriptValue('DI_ce_dread_value')|0]"
+                                            using = Font_Size_Big
+                                            default_format = "#difficulty_medium"
+                                        }
+                                        text_single = {
+                                            size = { 150 36 }
+                                            visible = "[GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet]"
+                                            text = DI_ce_stats_na
+                                            using = Font_Size_Big
+                                        }
+                                    }
+                                    hbox = {
+                                        spacing = 8
+                                        DI_UI_Button = {
+                                            raw_text = "0"
+                                            size = { 58 36 }
+                                            enabled = "[GetScriptedGui('DI_ce_editor_dread_min').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            onclick = "[GetScriptedGui('DI_ce_editor_dread_min').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            tooltip = DI_ce_dread_min_tt
+                                        }
+                                        DI_UI_Button = {
+                                            raw_text = "-"
+                                            size = { 58 36 }
+                                            enabled = "[GetScriptedGui('DI_ce_editor_dread_subtract').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_stats_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
+                                            onclick = "[GetScriptedGui('DI_ce_editor_dread_subtract').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_stats_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
+                                            tooltip = DI_ce_dread_subtract_tt
+                                        }
+                                        DI_UI_Button = {
+                                            raw_text = "50"
+                                            size = { 58 36 }
+                                            enabled = "[GetScriptedGui('DI_ce_editor_dread_mid').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            onclick = "[GetScriptedGui('DI_ce_editor_dread_mid').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            tooltip = DI_ce_dread_mid_tt
+                                        }
+                                        DI_UI_Button = {
+                                            raw_text = "+"
+                                            size = { 58 36 }
+                                            enabled = "[GetScriptedGui('DI_ce_editor_dread_add').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_stats_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
+                                            onclick = "[GetScriptedGui('DI_ce_editor_dread_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_stats_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
+                                            tooltip = DI_ce_dread_add_tt
+                                        }
+                                        DI_UI_Button = {
+                                            raw_text = "100"
+                                            size = { 58 36 }
+                                            enabled = "[GetScriptedGui('DI_ce_editor_dread_max').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            onclick = "[GetScriptedGui('DI_ce_editor_dread_max').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            tooltip = DI_ce_dread_max_tt
+                                        }
+                                        DI_UI_Button = {
+                                            size = { 36 36 }
+                                            button_ignore = none
+                                            enabled = "[GetScriptedGui('DI_ce_stats_lock_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            onclick = "[GetScriptedGui('DI_ce_stats_lock_dread').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            onrightclick = "[GetScriptedGui('DI_ce_stats_unlock_dread').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            tooltip = DI_ce_lock_dread_button_tt
+                                            icon_flat_standard_gold = {
+                                                parentanchor = center
+                                                size = { 24 24 }
+                                                texture = "gfx/interface/window_activities/tournament/contest_selection_locked_icon.dds"
+                                                alwaystransparent = yes
+                                            }
+                                        }
+                                    }
+                                }
+
+                                vbox = {
+                                    spacing = 4
+                                    hbox = {
+                                        spacing = 8
+                                        icon = { size = { 28 28 } texture = "gfx/interface/icons/icon_tyranny.dds" }
+                                        text_single = { text = DI_ce_stats_tyranny }
+                                        expand = {}
+                                        text_single = {
+                                            size = { 150 36 }
+                                            visible = "[Not(GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet)]"
+                                            text = "[Character.MakeScope.ScriptValue('DI_ce_tyranny_value')|0]"
+                                            using = Font_Size_Big
+                                            default_format = "#difficulty_medium"
+                                        }
+                                        text_single = {
+                                            size = { 150 36 }
+                                            visible = "[GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet]"
+                                            text = DI_ce_stats_na
+                                            using = Font_Size_Big
+                                        }
+                                    }
+                                    hbox = {
+                                        spacing = 8
+                                        DI_UI_Button = {
+                                            raw_text = "0"
+                                            size = { 58 36 }
+                                            enabled = "[GetScriptedGui('DI_ce_editor_tyranny_min').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            onclick = "[GetScriptedGui('DI_ce_editor_tyranny_min').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            tooltip = DI_ce_tyranny_min_tt
+                                        }
+                                        DI_UI_Button = {
+                                            raw_text = "-"
+                                            size = { 58 36 }
+                                            enabled = "[GetScriptedGui('DI_ce_editor_tyranny_subtract').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_stats_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
+                                            onclick = "[GetScriptedGui('DI_ce_editor_tyranny_subtract').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_stats_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
+                                            tooltip = DI_ce_tyranny_subtract_tt
+                                        }
+                                        DI_UI_Button = {
+                                            raw_text = "500"
+                                            size = { 58 36 }
+                                            enabled = "[GetScriptedGui('DI_ce_editor_tyranny_mid').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            onclick = "[GetScriptedGui('DI_ce_editor_tyranny_mid').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            tooltip = DI_ce_tyranny_mid_tt
+                                        }
+                                        DI_UI_Button = {
+                                            raw_text = "+"
+                                            size = { 58 36 }
+                                            enabled = "[GetScriptedGui('DI_ce_editor_tyranny_add').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_stats_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
+                                            onclick = "[GetScriptedGui('DI_ce_editor_tyranny_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_stats_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
+                                            tooltip = DI_ce_tyranny_add_tt
+                                        }
+                                        DI_UI_Button = {
+                                            raw_text = "1000"
+                                            size = { 58 36 }
+                                            enabled = "[GetScriptedGui('DI_ce_editor_tyranny_max').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            onclick = "[GetScriptedGui('DI_ce_editor_tyranny_max').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            tooltip = DI_ce_tyranny_max_tt
+                                        }
+                                        DI_UI_Button = {
+                                            size = { 36 36 }
+                                            button_ignore = none
+                                            enabled = "[GetScriptedGui('DI_ce_stats_lock_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            onclick = "[GetScriptedGui('DI_ce_stats_lock_tyranny').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            onrightclick = "[GetScriptedGui('DI_ce_stats_unlock_tyranny').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            tooltip = DI_ce_lock_tyranny_button_tt
+                                            icon_flat_standard_gold = {
+                                                parentanchor = center
+                                                size = { 24 24 }
+                                                texture = "gfx/interface/window_activities/tournament/contest_selection_locked_icon.dds"
+                                                alwaystransparent = yes
+                                            }
+                                        }
+                                    }
+                                }
+
+                                vbox = {
+                                    spacing = 4
+                                    hbox = {
+                                        spacing = 8
+                                        icon = { size = { 28 28 } texture = "gfx/interface/icons/message_feed/legitimacy.dds" }
+                                        text_single = { text = DI_ce_stats_legitimacy }
+                                        expand = {}
+                                        text_single = {
+                                            size = { 150 36 }
+                                            visible = "[Not(GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet)]"
+                                            text = "[Character.MakeScope.ScriptValue('DI_ce_legitimacy_value')|0]"
+                                            using = Font_Size_Big
+                                            default_format = "#difficulty_medium"
+                                        }
+                                        text_single = {
+                                            size = { 150 36 }
+                                            visible = "[GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet]"
+                                            text = DI_ce_stats_na
+                                            using = Font_Size_Big
+                                        }
+                                    }
+                                    hbox = {
+                                        spacing = 8
+                                        DI_UI_Button = {
+                                            raw_text = "0"
+                                            size = { 58 36 }
+                                            enabled = "[GetScriptedGui('DI_ce_editor_legitimacy_min').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            onclick = "[GetScriptedGui('DI_ce_editor_legitimacy_min').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            tooltip = DI_ce_legitimacy_min_tt
+                                        }
+                                        DI_UI_Button = {
+                                            raw_text = "-"
+                                            size = { 58 36 }
+                                            enabled = "[GetScriptedGui('DI_ce_editor_legitimacy_subtract').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_legitimacy_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)100', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)10', '(CFixedPoint)1')))).End)]"
+                                            onclick = "[GetScriptedGui('DI_ce_editor_legitimacy_subtract').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_legitimacy_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)100', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)10', '(CFixedPoint)1')))).End)]"
+                                            tooltip = DI_ce_legitimacy_subtract_tt
+                                        }
+                                        DI_UI_Button = {
+                                            raw_text = "600"
+                                            size = { 58 36 }
+                                            enabled = "[GetScriptedGui('DI_ce_editor_legitimacy_mid').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            onclick = "[GetScriptedGui('DI_ce_editor_legitimacy_mid').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            tooltip = DI_ce_legitimacy_mid_tt
+                                        }
+                                        DI_UI_Button = {
+                                            raw_text = "+"
+                                            size = { 58 36 }
+                                            enabled = "[GetScriptedGui('DI_ce_editor_legitimacy_add').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_legitimacy_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)100', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)10', '(CFixedPoint)1')))).End)]"
+                                            onclick = "[GetScriptedGui('DI_ce_editor_legitimacy_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_legitimacy_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)100', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)10', '(CFixedPoint)1')))).End)]"
+                                            tooltip = DI_ce_legitimacy_add_tt
+                                        }
+                                        DI_UI_Button = {
+                                            raw_text = "1500"
+                                            size = { 58 36 }
+                                            enabled = "[GetScriptedGui('DI_ce_editor_legitimacy_max').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            onclick = "[GetScriptedGui('DI_ce_editor_legitimacy_max').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            tooltip = DI_ce_legitimacy_max_tt
+                                        }
+                                        DI_UI_Button = {
+                                            size = { 36 36 }
+                                            button_ignore = none
+                                            enabled = "[GetScriptedGui('DI_ce_stats_lock_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            onclick = "[GetScriptedGui('DI_ce_stats_lock_legitimacy').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            onrightclick = "[GetScriptedGui('DI_ce_stats_unlock_legitimacy').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            tooltip = DI_ce_lock_legitimacy_button_tt
+                                            icon_flat_standard_gold = {
+                                                parentanchor = center
+                                                size = { 24 24 }
+                                                texture = "gfx/interface/window_activities/tournament/contest_selection_locked_icon.dds"
+                                                alwaystransparent = yes
+                                            }
+                                        }
+                                    }
+                                }
+
+                                vbox = {
+                                    spacing = 4
+                                    hbox = {
+                                        spacing = 8
+                                        icon = { size = { 28 28 } texture = "gfx/interface/icons/stress/icon_stress.dds" }
+                                        text_single = { text = DI_ce_stats_stress }
+                                        expand = {}
+                                        text_single = {
+                                            size = { 150 36 }
+                                            visible = "[Not(GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet)]"
+                                            text = "[Character.MakeScope.ScriptValue('DI_ce_stress_value')|0]"
+                                            using = Font_Size_Big
+                                            default_format = "#difficulty_medium"
+                                        }
+                                        text_single = {
+                                            size = { 150 36 }
+                                            visible = "[GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet]"
+                                            text = DI_ce_stats_na
+                                            using = Font_Size_Big
+                                        }
+                                    }
+                                    hbox = {
+                                        spacing = 8
+                                        DI_UI_Button = {
+                                            raw_text = "0"
+                                            size = { 58 36 }
+                                            enabled = "[GetScriptedGui('DI_ce_editor_stress_min').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            onclick = "[GetScriptedGui('DI_ce_editor_stress_min').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            tooltip = DI_ce_stress_min_tt
+                                        }
+                                        DI_UI_Button = {
+                                            raw_text = "-"
+                                            size = { 58 36 }
+                                            enabled = "[GetScriptedGui('DI_ce_editor_stress_subtract').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_stress_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)50', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)10', '(CFixedPoint)1')))).End)]"
+                                            onclick = "[GetScriptedGui('DI_ce_editor_stress_subtract').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_stress_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)50', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)10', '(CFixedPoint)1')))).End)]"
+                                            tooltip = DI_ce_stress_subtract_tt
+                                        }
+                                        DI_UI_Button = {
+                                            raw_text = "200"
+                                            size = { 58 36 }
+                                            enabled = "[GetScriptedGui('DI_ce_editor_stress_mid').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            onclick = "[GetScriptedGui('DI_ce_editor_stress_mid').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            tooltip = DI_ce_stress_mid_tt
+                                        }
+                                        DI_UI_Button = {
+                                            raw_text = "+"
+                                            size = { 58 36 }
+                                            enabled = "[GetScriptedGui('DI_ce_editor_stress_add').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_stress_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)50', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)10', '(CFixedPoint)1')))).End)]"
+                                            onclick = "[GetScriptedGui('DI_ce_editor_stress_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_stress_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)50', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)10', '(CFixedPoint)1')))).End)]"
+                                            tooltip = DI_ce_stress_add_tt
+                                        }
+                                        DI_UI_Button = {
+                                            raw_text = "300"
+                                            size = { 58 36 }
+                                            enabled = "[GetScriptedGui('DI_ce_editor_stress_max').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            onclick = "[GetScriptedGui('DI_ce_editor_stress_max').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            tooltip = DI_ce_stress_max_tt
+                                        }
+                                        DI_UI_Button = {
+                                            size = { 36 36 }
+                                            button_ignore = none
+                                            enabled = "[GetScriptedGui('DI_ce_stats_lock_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            onclick = "[GetScriptedGui('DI_ce_stats_lock_stress').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            onrightclick = "[GetScriptedGui('DI_ce_stats_unlock_stress').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            tooltip = DI_ce_stats_lock_stress_tt
+                                            icon_flat_standard_gold = {
+                                                parentanchor = center
+                                                size = { 24 24 }
+                                                texture = "gfx/interface/window_activities/tournament/contest_selection_locked_icon.dds"
+                                                alwaystransparent = yes
+                                            }
+                                        }
+                                    }
+                                }
+
+                                # By God Alone: Spiritual Fulfillment (-100 to 100)
+                                vbox = {
+                                    spacing = 4
+                                    hbox = {
+                                        spacing = 8
+                                        icon = { size = { 28 28 } texture = "gfx/interface/icons/spiritual_fulfillment_levels/spiritual_fulfillment_05.dds" }
+                                        text_single = { text = DI_ce_stats_fulfillment }
+                                        expand = {}
+                                        text_single = {
+                                            size = { 150 36 }
+                                            visible = "[Not(GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet)]"
+                                            text = "[Character.MakeScope.ScriptValue('DI_ce_fulfillment_value')|0]"
+                                            using = Font_Size_Big
+                                            default_format = "#difficulty_medium"
+                                        }
+                                        text_single = {
+                                            size = { 150 36 }
+                                            visible = "[GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet]"
+                                            text = DI_ce_stats_na
+                                            using = Font_Size_Big
+                                        }
+                                    }
+                                    hbox = {
+                                        spacing = 8
+                                        DI_UI_Button = {
+                                            raw_text = "-100"
+                                            size = { 58 36 }
+                                            enabled = "[GetScriptedGui('DI_ce_editor_fulfillment_min').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            onclick = "[GetScriptedGui('DI_ce_editor_fulfillment_min').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            tooltip = DI_ce_fulfillment_min_tt
+                                        }
+                                        DI_UI_Button = {
+                                            raw_text = "-"
+                                            size = { 58 36 }
+                                            enabled = "[GetScriptedGui('DI_ce_editor_fulfillment_subtract').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_stats_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
+                                            onclick = "[GetScriptedGui('DI_ce_editor_fulfillment_subtract').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_stats_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
+                                            tooltip = DI_ce_fulfillment_subtract_tt
+                                        }
+                                        DI_UI_Button = {
+                                            raw_text = "0"
+                                            size = { 58 36 }
+                                            enabled = "[GetScriptedGui('DI_ce_editor_fulfillment_mid').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            onclick = "[GetScriptedGui('DI_ce_editor_fulfillment_mid').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            tooltip = DI_ce_fulfillment_mid_tt
+                                        }
+                                        DI_UI_Button = {
+                                            raw_text = "+"
+                                            size = { 58 36 }
+                                            enabled = "[GetScriptedGui('DI_ce_editor_fulfillment_add').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_stats_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
+                                            onclick = "[GetScriptedGui('DI_ce_editor_fulfillment_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_stats_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
+                                            tooltip = DI_ce_fulfillment_add_tt
+                                        }
+                                        DI_UI_Button = {
+                                            raw_text = "100"
+                                            size = { 58 36 }
+                                            enabled = "[GetScriptedGui('DI_ce_editor_fulfillment_max').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            onclick = "[GetScriptedGui('DI_ce_editor_fulfillment_max').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            tooltip = DI_ce_fulfillment_max_tt
+                                        }
+                                        DI_UI_Button = {
+                                            size = { 36 36 }
+                                            button_ignore = none
+                                            enabled = "[GetScriptedGui('DI_ce_stats_lock_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            onclick = "[GetScriptedGui('DI_ce_stats_grace_fulfillment').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            onrightclick = "[GetScriptedGui('DI_ce_stats_ungrace_fulfillment').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            tooltip = DI_ce_grace_fulfillment_button_tt
+                                            icon_flat_standard_gold = {
+                                                parentanchor = center
+                                                size = { 24 24 }
+                                                texture = "gfx/interface/window_activities/tournament/contest_selection_locked_icon.dds"
+                                                alwaystransparent = yes
+                                            }
+                                        }
+                                    }
+                                }
+
+
+                                text_single = {
+                                    visible = "[And(Not(GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet), Not(GetScriptedGui('DI_ce_stats_is_immortal').IsValid(GuiScope.SetRoot(Character.MakeScope).End)))]"
+                                    text = DI_ce_stats_immortal_only
+                                    default_format = "#low"
+                                }
+                            }
+                            expand = {}
+                        }
+                    }
+                }
+                DI_CE_Wide_Scrollbox = {
+                    visible = "[GetVariableSystem.Exists('DI_ce_stats_picker')]"
+                    blockoverride "scrollbox_content"
+                    {
+                        text_single = {
+                            visible = "[IsDataModelEmpty(GetPlayer.MakeScope.GetList('pinned_characters'))]"
+                            text = DI_ce_stats_empty
+                        }
+                        vbox = {
+                            spacing = 5
+                            datamodel = "[GetPlayer.MakeScope.GetList('pinned_characters')]"
+                            item = {
+                                DI_UI_Button = {
+                                    datacontext = "[Scope.GetCharacter]"
+                                    visible = "[Character.IsAlive]"
+                                    size = { 552 40 }
+                                    text = "[Character.GetShortUINameNoTooltip]"
+                                    using = DI_CE_Stats_Character_Tooltip
+                                    enabled = "[GetScriptedGui('DI_ce_stats_select').IsValid(GuiScope.SetRoot(Character.MakeScope).AddScope('target', GetPlayer.MakeScope).End)]"
+                                    onclick = "[GetScriptedGui('DI_ce_stats_select').Execute(GuiScope.SetRoot(Character.MakeScope).AddScope('target', GetPlayer.MakeScope).End)]"
+                                    onclick = "[GetVariableSystem.Clear('DI_ce_stats_picker')]"
+                                }
                             }
                         }
                     }

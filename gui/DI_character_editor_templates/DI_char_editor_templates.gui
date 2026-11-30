@@ -34,33 +34,135 @@
 	}
 }
 
-template DI_Char_Editor_Header
-{
-	restrictparent_min = yes
-	
-	header_pattern = {
-		layoutpolicy_horizontal = expanding
-		
-		blockoverride "header_text"
-		{
-			text = DI_char_editor
-		}
-		
-		blockoverride "button_close"
-		{
-			onclick = "[GetVariableSystem.Toggle('DI_char_editor_window_visible')]"
-			onclick = "[GetVariableSystem.Clear('show_char_editor')]"
-			onclick = "[GetVariableSystem.Clear('DI_modifier_clear_pending')]"
-		}
-	}
-}
-
 types DICharEditorShared
 {
+    # Give the fixed top strip explicit button widths instead of relying on hbox expansion.
+    type DI_CE_Main_Tab = DI_UI_Button {
+        parentanchor = top|left
+        widgetanchor = top|left
+        size = { 95 34 }
+        buttonText = {
+            text_single = {
+                size = { 100% 100% }
+                autoresize = no
+                align = center|nobaseline
+                margin = { 4 0 }
+                fontsize_min = 12
+                default_format = "#clickable"
+                alwaystransparent = yes
+            }
+        }
+    }
+
+    # Absolute positions keep the list and footer fixed as optional controls change.
+    type DI_CE_Categories = widget {
+        parentanchor = top|left
+        widgetanchor = top|left
+        position = { 6 117 }
+        size = { 144 378 }
+        block "di_ce_categories" {}
+    }
+
+    type DI_CE_List = widget {
+        parentanchor = top|left
+        widgetanchor = top|left
+        position = { 158 117 }
+        size = { 436 378 }
+        block "di_ce_list" {}
+    }
+
+    type DI_CE_Wide_List = DI_CE_List {
+        position = { 6 117 }
+        size = { 588 378 }
+    }
+
+    type DI_CE_Wide_Scrollbox = DI_UI_Scrollbox {
+        size = { 588 378 }
+    }
+
+    type DI_CE_Mode_Row = widget {
+        parentanchor = top|left
+        widgetanchor = top|left
+        position = { 6 37 }
+        size = { 588 36 }
+        hbox = {
+            size = { 100% 100% }
+            spacing = 4
+            block "di_ce_modes" {}
+        }
+    }
+
+    type DI_CE_Footer = widget {
+        parentanchor = top|left
+        widgetanchor = top|left
+        position = { 6 504 }
+        size = { 588 42 }
+        DI_Window_Footer = {
+            size = { 100% 100% }
+            blockoverride "di_footer_contents" {
+                block "di_ce_footer" {}
+            }
+        }
+    }
+
+    type DI_CE_Category_Button = DI_UI_Button {
+        size = { 144 28 }
+        texture = "gfx/interface/di_workspaces/nav_states.dds"
+        buttonText = {
+            text_single = {
+                size = { 100% 100% }
+                autoresize = no
+                margin = { 8 0 }
+                align = left|vcenter
+                fontsize_min = 12
+                default_format = "#clickable"
+                alwaystransparent = yes
+            }
+        }
+    }
+
+    type DI_CE_Target_Buttons = widget {
+        parentanchor = top|left
+        widgetanchor = top|left
+        position = { 6 0 }
+        size = { 588 30 }
+        text_single = {
+            parentanchor = top|left
+            widgetanchor = top|left
+            size = { 92 30 }
+            autoresize = no
+            align = left|vcenter
+            text = DI_modifier_target
+            default_format = "#high"
+        }
+        DI_UI_Button = {
+            parentanchor = top|left
+            widgetanchor = top|left
+            position = { 98 0 }
+            size = { 112 30 }
+            text = DI_modifier_target_player
+            down = "[Not(GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_pinned_char_var').IsSet)]"
+            enabled = "[And(GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_pinned_char_var').IsSet, Not(And(GetVariableSystem.HasValue('char_editor_tab', 'presents'), GetVariableSystem.HasValue('ce_presents_tab', 'laws'))))]"
+            using = DI_CE_Change_Target
+            block "di_ce_target_changed" {}
+        }
+        DI_UI_Button = {
+            parentanchor = top|left
+            widgetanchor = top|left
+            position = { 216 0 }
+            size = { 112 30 }
+            text = DI_pinned_char_var
+            down = "[GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_pinned_char_var').IsSet]"
+            enabled = "[Not(Or(GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_pinned_char_var').IsSet, And(GetVariableSystem.HasValue('char_editor_tab', 'presents'), GetVariableSystem.HasValue('ce_presents_tab', 'laws'))))]"
+            using = DI_CE_Change_Target
+            block "di_ce_target_changed" {}
+        }
+    }
+
 	type DI_char_editor_button = hbox {
 		layoutpolicy_horizontal = expanding
 
-		button_standard = {
+		DI_UI_Button = {
 			layoutpolicy_horizontal = expanding
 			size = { 0 50 }
 			button_ignore = none
@@ -120,13 +222,13 @@ types DICharEditorShared
 	type DI_ce_present_dark_button = hbox {
 		layoutpolicy_horizontal = expanding
 
-		button_standard_clean = {
+		DI_UI_Clean_Button = {
 			button_ignore = none
 			layoutpolicy_horizontal = expanding
 			size = { 0 60 }
 
 			background = {
-				using = Background_Area_Dark
+				using = DI_UI_Inset_Surface
 
 				modify_texture = {
 					texture = "gfx/interface/component_masks/mask_fade_vertical.dds"
@@ -165,4 +267,9 @@ types DICharEditorShared
 			using = tooltip_ne
 		}
 	}
+}
+
+template DI_CE_Change_Target
+{
+    onclick = "[GetScriptedGui('DI_pinned_char_var_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
 }
