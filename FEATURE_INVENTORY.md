@@ -12,7 +12,7 @@ The button is hidden while the pause menu, observer mode, right-side windows, th
 
 ### Main Cheat Menu
 
-The main menu is a movable window with three rows of major tools plus utility buttons.
+The main menu is a movable workspace launcher with Overview, Characters, Realm, Culture & Faith, and Creation in the sidebar. Overview offers direct shortcuts to Modifiers, Title Explorer, and Character Spawner. Pinned Characters and Utilities are available in the footer. The launcher remembers its last workspace when reopened.
 
 - **Character Editor**: Opens the character editor. This includes presents, skills, perk points, modifiers, traits, sexuality, culture, and religion tools. Toggling the pinned checkbox allows editing of any characters in the pinned character list.
 - **Pinned Characters**: Opens the pinned-character management window for reviewing pinned characters and changing currencies, skills, culture, religion, and titles.

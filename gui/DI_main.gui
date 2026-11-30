@@ -1,203 +1,521 @@
-﻿# Main window
-window = {
-	name = "DI_main_window"
-	parentanchor = center|hcenter
-	size = { 640 100 }
-	layer = windows_layer
-	filter_mouse = all
-	allow_outside = yes
-	alwaystransparent = no
-	
-	using = Window_Background
-	using = Window_Decoration
-	movable = yes
-	visible = "[GetVariableSystem.Exists('DI_main_visible')]"
-    
-    datacontext = "[GetVariableSystem]"
-	datacontext = "[GetPlayer]"
-
-	state = {
-		name = _show
-		using = Animation_FadeIn_Quick
-		on_finish = "[PdxGuiWidget.StackTop]"
-	}
-	
-	state = {
-		name = _hide
-		using = Animation_FadeOut_Quick
-	}
-	
-	vbox = {
-		restrictparent_min = yes
-		using = Window_Margins
-		
-		header_pattern = {
-			layoutpolicy_horizontal = expanding
-
-
-			blockoverride "header_text"
-			{
-				text = "DI_VIEW_TITLE"
-			}
-
-			blockoverride "button_close"
-			{
-				onclick = "[GetVariableSystem.Toggle('DI_main_visible')]"
-			}
-		}
-		
-		widget = {
-			size = { 740 150 }
-            
-            widget = { 
-                size = { 740 110 }
+﻿window = {
+    name = "DI_main_window"
+    parentanchor = center|hcenter
+    size = { 806 448 }
+    layer = windows_layer
+    filter_mouse = all
+    allow_outside = yes
+    movable = yes
+    background = { using = DI_Workspace_Surface }
+    background = { using = Background_Frame_Gold }
+    visible = "[GetVariableSystem.Exists('DI_main_visible')]"
+    state = { name = _show using = Animation_FadeIn_Quick on_finish = "[PdxGuiWidget.StackTop]" }
+    state = { name = _hide using = Animation_FadeOut_Quick }
+    vbox = {
+        size = { 100% 100% }
+        using = Window_Margins
+        restrictparent_min = yes
+        spacing = 10
+        widget = {
+            size = { 726 56 }
+            background = {
+                using = DI_Workspace_Gradient
+                texture = "gfx/interface/di_workspaces/header_gradient.dds"
+            }
+            header_text = {
+                parentanchor = left|vcenter
+                widgetanchor = left|vcenter
+                position = { 14 0 }
+                maximumsize = { 650 -1 }
+                blockoverride "header_text" { text = DI_VIEW_TITLE }
+            }
+            button_close = {
+                parentanchor = right|vcenter
+                widgetanchor = right|vcenter
+                position = { -10 0 }
+                tooltip = "CLOSE_TOOLTIP"
+                shortcut = "close_window"
+                clicksound = "event:/SFX/UI/Generic/sfx_ui_generic_close"
+                onclick = "[GetVariableSystem.Clear('DI_main_visible')]"
+            }
+        }
+        hbox = {
+            spacing = 12
+            widget = {
+                size = { 158 296 }
+                background = { using = DI_Workspace_Rail_Surface }
                 vbox = {
-                    hbox = {
-                        spacing = 5
-                        
-                        button_standard = {
-                            layoutpolicy_horizontal = expanding
-                            text = DI_char_editor
-                            onclick = "[GetScriptedGui('DI_pins_refresh_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                            onclick = "[GetVariableSystem.Set('show_char_editor', 'presents')]"
-                            onclick = "[GetVariableSystem.Toggle('DI_char_editor_window_visible')]"
-                            tooltip = DI_char_editor_tt
-                        }
-
-						button_standard = {
-                            layoutpolicy_horizontal = expanding
-                            text = DI_pinned_characters
-                            onclick = "[GetScriptedGui('DI_pins_refresh_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-							onclick = "[GetScriptedGui('DI_skills_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                            onclick = "[GetVariableSystem.Toggle('DI_pinned_characters_window_visible')]"
-                            tooltip = DI_pinned_characters_tt
-                        }
-
-						# title_manager
-						button_standard = {
-							layoutpolicy_horizontal = expanding
-							text = DI_title_manager
-							onclick = "[GetVariableSystem.Toggle('DI_title_manager_window_visible')]"
-							tooltip = DI_title_manager_tt
-						}
-
-						button_standard = {
-							layoutpolicy_horizontal = expanding
-							text = DI_event_manager_title
-							visible = "[And(InDebugMode, Not(InReleaseMode))]"
-							onclick = "[GetVariableSystem.Toggle('DI_event_manager_window_visible')]"
-							tooltip = DI_event_manager_tt
-						}
+                    parentanchor = top|hcenter
+                    widgetanchor = top|hcenter
+                    position = { 0 8 }
+                    spacing = 5
+                    DI_Workspace_Nav_Button = {
+                        size = { 148 36 }
+                        blockoverride "workspace_icon" { texture = "gfx/interface/di_workspaces/icons/overview.dds" }
+                        blockoverride "workspace_label" { text = DI_workspace_overview }
+                        down = "[Not(GetVariableSystem.Exists('DI_main_workspace'))]"
+                        onclick = "[GetVariableSystem.Clear('DI_main_workspace')]"
                     }
-					
-					hbox = {
-						spacing = 5
-						
-						button_standard = {
-							layoutpolicy_horizontal = expanding
-							text = DI_char_spawner
-							onclick = "[GetVariableSystem.Toggle('DI_char_spawner_window_visible')]"
-							tooltip = DI_char_spawner_tt
-                            button_ignore = none
-                        }
-
-						button_standard = {
-                            layoutpolicy_horizontal = expanding
-                            text = DI_army_spawner
-							onclick = "[GetVariableSystem.Toggle('DI_army_spawner_window_visible')]"
-							tooltip = DI_army_spawner_tt
-                            button_ignore = none
-                        }
-
-						button_standard = {
-							layoutpolicy_horizontal = expanding
-							text = DI_diplomacy
-							onclick = "[GetVariableSystem.Toggle('DI_diplomacy_window_visible')]"
-							tooltip = DI_diplomacy_tt
-							button_ignore = none
-						}
-					}
-					
-					hbox = {
-						spacing = 5
-						
-						button_standard = {
-                            layoutpolicy_horizontal = expanding
-                            text = DI_artifact_creator
-							onclick = "[GetScriptedGui('DI_artifact_select_char_init').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-							onclick = "[GetVariableSystem.Toggle('DI_artifact_window_visible')]"
-							tooltip = DI_artifact_creator_tt
-                            button_ignore = none
-                        }
-
-						button_standard = {
-							layoutpolicy_horizontal = expanding
-							text = DI_cultural_editor_window
-							onclick = "[GetScriptedGui('DI_innovation_select_char_init').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-							onclick = "[GetVariableSystem.Toggle('DI_cultural_editor_window_visible')]"
-							tooltip = DI_cultural_editor_window_tt
-							button_ignore = none
-						}
-
-						button_standard = {
-							layoutpolicy_horizontal = expanding
-							text = DI_faith_editor_window
-							onclick = "[GetVariableSystem.Toggle('DI_faith_editor_window_visible')]"
-							tooltip = DI_faith_editor_window_tt
-							button_ignore = none
-						}
-					}
+                    DI_Workspace_Nav_Button = {
+                        size = { 148 36 }
+                        blockoverride "workspace_icon" { texture = "gfx/interface/di_workspaces/icons/characters.dds" }
+                        blockoverride "workspace_label" { text = DI_workspace_characters }
+                        down = "[GetVariableSystem.HasValue('DI_main_workspace', 'characters')]"
+                        onclick = "[GetVariableSystem.Set('DI_main_workspace', 'characters')]"
+                    }
+                    DI_Workspace_Nav_Button = {
+                        size = { 148 36 }
+                        blockoverride "workspace_icon" { texture = "gfx/interface/di_workspaces/icons/realm.dds" }
+                        blockoverride "workspace_label" { text = DI_workspace_realm }
+                        down = "[GetVariableSystem.HasValue('DI_main_workspace', 'realm')]"
+                        onclick = "[GetVariableSystem.Set('DI_main_workspace', 'realm')]"
+                    }
+                    DI_Workspace_Nav_Button = {
+                        size = { 148 36 }
+                        blockoverride "workspace_icon" { texture = "gfx/interface/di_workspaces/icons/culture_faith.dds" }
+                        blockoverride "workspace_label" { text = DI_workspace_culture_faith }
+                        down = "[GetVariableSystem.HasValue('DI_main_workspace', 'culture_faith')]"
+                        onclick = "[GetVariableSystem.Set('DI_main_workspace', 'culture_faith')]"
+                    }
+                    DI_Workspace_Nav_Button = {
+                        size = { 148 36 }
+                        blockoverride "workspace_icon" { texture = "gfx/interface/di_workspaces/icons/creation.dds" }
+                        blockoverride "workspace_label" { text = DI_workspace_creation }
+                        down = "[GetVariableSystem.HasValue('DI_main_workspace', 'creation')]"
+                        onclick = "[GetVariableSystem.Set('DI_main_workspace', 'creation')]"
+                    }
                 }
             }
-
             widget = {
-                position = { 18 110 }
-                size = { 300 40 }
-                hbox = {
-					spacing = 15
-                    button_standard = {
-                        name = "DI_clear_pin_button"
-                        onclick = "[GetScriptedGui('DI_clear_all_pins').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                        tooltip = DI_clear_pins_tt
-                        using = tooltip_ne
-                        size = { 130 35 }
-                        text = DI_clear_pins
+                size = { 556 296 }
+                background = { using = DI_Workspace_Surface }
+                DI_Workspace_Panel = {
+                    visible = "[Not(GetVariableSystem.Exists('DI_main_workspace'))]"
+                    blockoverride "workspace_heading" { text = DI_workspace_overview }
+                    blockoverride "workspace_content" {
+                        widget = {
+                            size = { 522 82 }
+                            background = {
+                                using = DI_Workspace_Gradient
+                                texture = "gfx/interface/di_workspaces/quick_access_gradient.dds"
+                            }
+                            text_single = {
+                                parentanchor = top|left
+                                widgetanchor = top|left
+                                position = { 8 8 }
+                                size = { 506 24 }
+                                autoresize = no
+                                align = left|vcenter
+                                text = DI_workspace_quick_access
+                                using = Font_Type_Flavor
+                                default_format = "#high"
+                            }
+                            DI_Workspace_Icon_Button = {
+                                parentanchor = top|left
+                                widgetanchor = top|left
+                                position = { 9 39 }
+                                size = { 164 35 }
+                                blockoverride "workspace_icon_size" { size = { 24 24 } }
+                                blockoverride "workspace_icon" { texture = "gfx/interface/di_workspaces/icons/modifiers.dds" }
+                                blockoverride "workspace_label" { text = DI_tab_modifiers }
+                                using = DI_Workspace_Open_Modifiers
+                            }
+                            DI_Workspace_Icon_Button = {
+                                parentanchor = top|left
+                                widgetanchor = top|left
+                                position = { 179 39 }
+                                size = { 164 35 }
+                                blockoverride "workspace_icon_size" { size = { 24 24 } }
+                                blockoverride "workspace_icon" { texture = "gfx/interface/di_workspaces/icons/title_explorer.dds" }
+                                blockoverride "workspace_label" { text = DI_tm_browser_header }
+                                using = DI_Workspace_Open_Title_Explorer
+                            }
+                            DI_Workspace_Icon_Button = {
+                                parentanchor = top|left
+                                widgetanchor = top|left
+                                position = { 349 39 }
+                                size = { 164 35 }
+                                blockoverride "workspace_icon_size" { size = { 24 24 } }
+                                blockoverride "workspace_icon" { texture = "gfx/interface/di_workspaces/icons/character_spawner.dds" }
+                                blockoverride "workspace_label" { text = DI_char_spawner }
+                                using = DI_Workspace_Open_Character_Spawner
+                            }
+                        }
+                        hbox = {
+                            spacing = 6
+                            DI_Workspace_Card = {
+                                blockoverride "workspace_icon" { texture = "gfx/interface/di_workspaces/icons/characters.dds" }
+                                blockoverride "workspace_label" { text = DI_workspace_characters }
+                                blockoverride "workspace_summary" { text = DI_workspace_summary_characters }
+                                blockoverride "workspace_action" {
+                                    onclick = "[GetVariableSystem.Set('DI_main_workspace', 'characters')]"
+                                }
+                            }
+                            DI_Workspace_Card = {
+                                blockoverride "workspace_icon" { texture = "gfx/interface/di_workspaces/icons/realm.dds" }
+                                blockoverride "workspace_label" { text = DI_workspace_realm }
+                                blockoverride "workspace_summary" { text = DI_workspace_summary_realm }
+                                blockoverride "workspace_action" {
+                                    onclick = "[GetVariableSystem.Set('DI_main_workspace', 'realm')]"
+                                }
+                            }
+                        }
+                        hbox = {
+                            spacing = 6
+                            DI_Workspace_Card = {
+                                blockoverride "workspace_icon" { texture = "gfx/interface/di_workspaces/icons/culture_faith.dds" }
+                                blockoverride "workspace_label" { text = DI_workspace_culture_faith }
+                                blockoverride "workspace_summary" { text = DI_workspace_summary_culture_faith }
+                                blockoverride "workspace_action" {
+                                    onclick = "[GetVariableSystem.Set('DI_main_workspace', 'culture_faith')]"
+                                }
+                            }
+                            DI_Workspace_Card = {
+                                blockoverride "workspace_icon" { texture = "gfx/interface/di_workspaces/icons/creation.dds" }
+                                blockoverride "workspace_label" { text = DI_workspace_creation }
+                                blockoverride "workspace_summary" { text = DI_workspace_summary_creation }
+                                blockoverride "workspace_action" {
+                                    onclick = "[GetVariableSystem.Set('DI_main_workspace', 'creation')]"
+                                }
+                            }
+                        }
                     }
+                }
+                DI_Workspace_Panel = {
+                    visible = "[GetVariableSystem.HasValue('DI_main_workspace', 'characters')]"
+                    blockoverride "workspace_heading" { text = DI_workspace_characters }
+                    blockoverride "workspace_content" {
+                        hbox = {
+                            spacing = 6
+                            DI_Workspace_Card = {
+                                blockoverride "workspace_icon" { texture = "gfx/interface/di_workspaces/icons/character_editor.dds" }
+                                blockoverride "workspace_label" { text = DI_char_editor }
+                                blockoverride "workspace_summary" { text = DI_workspace_summary_character }
+                                blockoverride "workspace_action" {
+                                    onclick = "[GetScriptedGui('DI_pins_refresh_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                    onclick = "[GetVariableSystem.Set('DI_char_editor_window_visible', 'yes')]"
+                                }
+                            }
+                            DI_Workspace_Card = {
+                                blockoverride "workspace_icon" { texture = "gfx/interface/di_workspaces/icons/pinned.dds" }
+                                blockoverride "workspace_label" { text = DI_pinned_characters }
+                                blockoverride "workspace_summary" { text = DI_workspace_summary_pinned }
+                                blockoverride "workspace_action" {
+                                    using = DI_Workspace_Open_Pinned
+                                }
+                            }
+                        }
+                    }
+                }
+                DI_Workspace_Panel = {
+                    visible = "[GetVariableSystem.HasValue('DI_main_workspace', 'realm')]"
+                    blockoverride "workspace_heading" { text = DI_workspace_realm }
+                    blockoverride "workspace_content" {
+                        hbox = {
+                            spacing = 6
+                            DI_Workspace_Card = {
+                                blockoverride "workspace_icon" { texture = "gfx/interface/di_workspaces/icons/title_manager.dds" }
+                                blockoverride "workspace_label" { text = DI_title_manager }
+                                blockoverride "workspace_summary" { text = DI_workspace_summary_titles }
+                                blockoverride "workspace_action" {
+                                    onclick = "[GetVariableSystem.Set('DI_title_manager_window_visible', 'yes')]"
+                                }
+                            }
+                            DI_Workspace_Card = {
+                                blockoverride "workspace_icon" { texture = "gfx/interface/di_workspaces/icons/diplomacy.dds" }
+                                blockoverride "workspace_label" { text = DI_diplomacy }
+                                blockoverride "workspace_summary" { text = DI_workspace_summary_diplomacy }
+                                blockoverride "workspace_action" {
+                                    onclick = "[GetVariableSystem.Set('DI_diplomacy_window_visible', 'yes')]"
+                                }
+                            }
+                        }
+                    }
+                }
+                DI_Workspace_Panel = {
+                    visible = "[GetVariableSystem.HasValue('DI_main_workspace', 'culture_faith')]"
+                    blockoverride "workspace_heading" { text = DI_workspace_culture_faith }
+                    blockoverride "workspace_content" {
+                        hbox = {
+                            spacing = 6
+                            DI_Workspace_Card = {
+                                blockoverride "workspace_icon" { texture = "gfx/interface/di_workspaces/icons/culture.dds" }
+                                blockoverride "workspace_label" { text = DI_cultural_editor_window }
+                                blockoverride "workspace_summary" { text = DI_workspace_summary_culture }
+                                blockoverride "workspace_action" {
+                                    onclick = "[GetScriptedGui('DI_innovation_select_char_init').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                    onclick = "[GetVariableSystem.Set('DI_cultural_editor_window_visible', 'yes')]"
+                                }
+                            }
+                            DI_Workspace_Card = {
+                                blockoverride "workspace_icon" { texture = "gfx/interface/di_workspaces/icons/faith.dds" }
+                                blockoverride "workspace_label" { text = DI_faith_editor_window }
+                                blockoverride "workspace_summary" { text = DI_workspace_summary_faith }
+                                blockoverride "workspace_action" {
+                                    onclick = "[GetVariableSystem.Set('DI_faith_editor_window_visible', 'yes')]"
+                                }
+                            }
+                        }
+                    }
+                }
+                DI_Workspace_Panel = {
+                    visible = "[GetVariableSystem.HasValue('DI_main_workspace', 'creation')]"
+                    blockoverride "workspace_heading" { text = DI_workspace_creation }
+                    blockoverride "workspace_content" {
+                        hbox = {
+                            spacing = 6
+                            DI_Workspace_Card = {
+                                blockoverride "workspace_icon" { texture = "gfx/interface/di_workspaces/icons/character_spawner.dds" }
+                                blockoverride "workspace_label" { text = DI_char_spawner }
+                                blockoverride "workspace_summary" { text = DI_workspace_summary_spawner }
+                                blockoverride "workspace_action" {
+                                    using = DI_Workspace_Open_Character_Spawner
+                                }
+                            }
+                            DI_Workspace_Card = {
+                                blockoverride "workspace_icon" { texture = "gfx/interface/di_workspaces/icons/army.dds" }
+                                blockoverride "workspace_label" { text = DI_army_spawner }
+                                blockoverride "workspace_summary" { text = DI_workspace_summary_army }
+                                blockoverride "workspace_action" {
+                                    onclick = "[GetVariableSystem.Set('DI_army_spawner_window_visible', 'yes')]"
+                                }
+                            }
+                        }
+                        hbox = {
+                            spacing = 6
+                            DI_Workspace_Card = {
+                                blockoverride "workspace_icon" { texture = "gfx/interface/di_workspaces/icons/artifacts.dds" }
+                                blockoverride "workspace_label" { text = DI_artifact_creator }
+                                blockoverride "workspace_summary" { text = DI_workspace_summary_artifacts }
+                                blockoverride "workspace_action" {
+                                    onclick = "[GetScriptedGui('DI_artifact_select_char_init').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                    onclick = "[GetVariableSystem.Set('DI_artifact_window_visible', 'yes')]"
+                                }
+                            }
+                        }
+                    }
+                }
+                DI_Workspace_Panel = {
+                    visible = "[GetVariableSystem.HasValue('DI_main_workspace', 'utilities')]"
+                    blockoverride "workspace_heading" { text = DI_workspace_utilities }
+                    blockoverride "workspace_content" {
+                        hbox = {
+                            spacing = 6
+                            DI_Workspace_Icon_Button = {
+                                size = { 170 35 }
+                                blockoverride "workspace_icon" { texture = "gfx/interface/di_workspaces/icons/clear_pins.dds" }
+                                blockoverride "workspace_label" { text = DI_clear_pins }
+                                tooltip = DI_clear_pins_tt
+                                onclick = "[GetScriptedGui('DI_clear_all_pins').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                            }
+                            DI_Workspace_Icon_Button = {
+                                size = { 170 35 }
+                                blockoverride "workspace_icon" { texture = "gfx/interface/di_workspaces/icons/debug.dds" }
+                                blockoverride "workspace_label" { text = DI_debug_mode }
+                                tooltip = DI_debug_mode_tt
+                                onclick = "[ExecuteConsoleCommand('debug_mode')]"
+                            }
+                        }
+                        hbox = {
+                            spacing = 6
+                            DI_Workspace_Icon_Button = {
+                                size = { 170 35 }
+                                blockoverride "workspace_icon" { texture = "gfx/interface/di_workspaces/icons/test.dds" }
+                                blockoverride "workspace_label" { text = DI_test_button }
+                                tooltip = DI_test_button_tt
+                                onclick = "[GetScriptedGui('DI_create_pinned_trait_list').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                            }
+                            DI_Workspace_Icon_Button = {
+                                size = { 170 35 }
+                                blockoverride "workspace_icon" { texture = "gfx/interface/di_workspaces/icons/events.dds" }
+                                blockoverride "workspace_label" { text = DI_event_manager_title }
+                                tooltip = DI_event_manager_tt
+                                visible = "[And(InDebugMode, Not(InReleaseMode))]"
+                                onclick = "[GetVariableSystem.Set('DI_event_manager_window_visible', 'yes')]"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        hbox = {
+            layoutpolicy_horizontal = expanding
+            spacing = 8
+            background = { using = DI_Workspace_Rail_Surface }
+            DI_Workspace_Icon_Button = {
+                size = { 250 34 }
+                blockoverride "workspace_icon" { texture = "gfx/interface/di_workspaces/icons/pinned.dds" }
+                blockoverride "workspace_label" { text = DI_pinned_characters }
+                blockoverride "workspace_trailing" {
+                    text_single = {
+                        size = { 42 100% }
+                        autoresize = no
+                        align = right|vcenter
+                        default_format = "#high"
+                        alwaystransparent = yes
+                        text = "[GetDataModelSize(GetPlayer.MakeScope.GetList('pinned_characters'))]"
+                    }
+                }
+                tooltip = DI_pinned_characters_tt
+                using = DI_Workspace_Open_Pinned
+            }
+            expand = {}
+            text_single = { visible = "[InDebugMode]" text = "[GetPlayer.GetHumanName]" default_format = "#low" }
+            DI_Workspace_Icon_Button = {
+                size = { 154 34 }
+                blockoverride "workspace_icon" { texture = "gfx/interface/di_workspaces/icons/utilities.dds" }
+                blockoverride "workspace_label" { text = DI_workspace_utilities }
+                down = "[GetVariableSystem.HasValue('DI_main_workspace', 'utilities')]"
+                onclick = "[GetVariableSystem.Set('DI_main_workspace', 'utilities')]"
+            }
+        }
+    }
+}
 
-					button_standard = {
-						name = "DI_test_button"
-						onclick = "[GetScriptedGui('DI_create_pinned_trait_list').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-						tooltip = DI_test_button_tt
-						using = tooltip_ne
-						size = { 130 35 }
-						text = DI_test_button
-					}
+types DIWorkspaceWidgets
+{
+    type DI_Workspace_Flat_Button = button_standard {
+        texture = "gfx/interface/di_workspaces/button_states.dds"
+        framesize = { 32 32 }
+        spriteType = Corneredstretched
+        spriteborder = { 2 2 }
+        texture_density = 1
+        downhoverframe = 5
+        downpressedframe = 6
+    }
+
+    type DI_Workspace_Panel = vbox {
+        position = { 14 12 }
+        size = { 528 272 }
+        spacing = 7
+        text_single = {
+            size = { 522 32 }
+            autoresize = no
+            align = left|vcenter
+            using = Font_Type_Flavor
+            using = Font_Size_Big
+            default_format = "#high"
+            block "workspace_heading" {}
+        }
+        block "workspace_content" {}
+        expand = {}
+    }
+
+    type DI_Workspace_Icon_Button = DI_Workspace_Flat_Button {
+        hbox = {
+            size = { 100% 100% }
+            margin = { 8 2 }
+            spacing = 6
+            alwaystransparent = yes
+            icon_flat_standard_gold = {
+                block "workspace_icon_size" { size = { 22 22 } }
+                alwaystransparent = yes
+                block "workspace_icon" {}
+            }
+            text_multi = {
+                size = { 0 100% }
+                layoutpolicy_horizontal = expanding
+                autoresize = no
+                multiline = yes
+                fontsize_min = 12
+                align = left|vcenter
+                alwaystransparent = yes
+                block "workspace_label" {}
+            }
+            block "workspace_trailing" {}
+        }
+    }
+
+    type DI_Workspace_Nav_Button = DI_Workspace_Icon_Button {
+        texture = "gfx/interface/di_workspaces/nav_states.dds"
+    }
+
+    type DI_Workspace_Card = DI_Workspace_Flat_Button {
+        texture = "gfx/interface/di_workspaces/card_states.dds"
+        size = { 258 61 }
+        block "workspace_action" {}
+        hbox = {
+            parentanchor = center
+            widgetanchor = center
+            size = { 238 48 }
+            alwaystransparent = yes
+            spacing = 9
+            icon_flat_standard_gold = {
+                size = { 28 28 }
+                alwaystransparent = yes
+                block "workspace_icon" {}
+            }
+            vbox = {
+                size = { 201 48 }
+                spacing = 2
+                alwaystransparent = yes
+                text_single = {
+                    size = { 201 18 }
+                    autoresize = no
+                    align = left|vcenter
+                    default_format = "#high"
+                    alwaystransparent = yes
+                    block "workspace_label" {}
+                }
+                text_multi = {
+                    size = { 201 28 }
+                    autoresize = no
+                    multiline = yes
+                    align = left|vcenter
+                    fontsize_min = 12
+                    default_format = "#low"
+                    alwaystransparent = yes
+                    block "workspace_summary" {}
                 }
             }
-            
-            widget = {
-                position = { 500 110 }
-                size = { 110 40 }
-                hbox = {
-                    button_standard = {
-						layoutpolicy_horizontal = expanding
-						size = { 100 30 }
-						text = DI_debug_mode
-						onclick = "[ExecuteConsoleCommand('debug_mode')]"
-						tooltip = DI_debug_mode_tt
-                    }
-                }
-			}
-			
-			widget = {
-                position = { 640 120 }
-                size = { 110 40 }
-                text_label_left = {
-					visible = "[InDebugMode]"
-					text = "[GetPlayer.GetHumanName]"
-                }
-            }
-			
-		}            
-	}
+        }
+    }
+}
+
+template DI_Workspace_Surface
+{
+    texture = "gfx/interface/colors/white.dds"
+    color = { 0.082 0.106 0.137 1 }
+}
+
+template DI_Workspace_Rail_Surface
+{
+    texture = "gfx/interface/colors/white.dds"
+    color = { 0.063 0.086 0.11 1 }
+}
+
+template DI_Workspace_Gradient
+{
+    spriteType = Corneredstretched
+    spriteborder = { 2 2 }
+}
+
+template DI_Workspace_Open_Character_Spawner
+{
+    tooltip = DI_char_spawner_tt
+    onclick = "[GetVariableSystem.Set('DI_char_spawner_window_visible', 'yes')]"
+}
+
+template DI_Workspace_Open_Pinned
+{
+    onclick = "[GetScriptedGui('DI_pins_refresh_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+    onclick = "[GetScriptedGui('DI_skills_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+    onclick = "[GetVariableSystem.Set('DI_pinned_characters_window_visible', 'yes')]"
+}
+
+template DI_Workspace_Open_Modifiers
+{
+    onclick = "[GetScriptedGui('DI_pins_refresh_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+    onclick = "[GetVariableSystem.Set('char_editor_tab', 'modifiers')]"
+    onclick = "[GetScriptedGui('DI_migrate_modifier_scales').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+    onclick = "[GetVariableSystem.Clear('DI_modifier_clear_pending')]"
+    onclick = "[GetVariableSystem.Set('DI_char_editor_window_visible', 'yes')]"
+}
+
+template DI_Workspace_Open_Title_Explorer
+{
+    onclick = "[GetVariableSystem.Set('title_manager_tab', 'quick_actions')]"
+    onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_refresh')).End)]"
+    onclick = "[GetVariableSystem.Set('DI_title_manager_window_visible', 'yes')]"
+    onclick = "[GetVariableSystem.Set('DI_tm_browser_visible', 'yes')]"
 }

@@ -5,11 +5,6 @@ template DI_Title_Manager_Anim
         using = Animation_FadeIn_Quick
         using = Sound_WindowShow_Standard
 
-        # A window close may interrupt the controller. Reopening must always
-        # discard pending/running requests before accepting another click.
-        on_start = "[PdxGuiWidget.FindChild('di_tm_province_load_controller').InterruptAnimation('request')]"
-        on_start = "[PdxGuiWidget.FindChild('di_tm_province_load_controller').InterruptAnimation('reload')]"
-        on_start = "[GetVariableSystem.Set('DI_loading', 'false')]"
         on_finish = "[PdxGuiWidget.StackTop]"
     }
 
@@ -19,6 +14,7 @@ template DI_Title_Manager_Anim
         using = Sound_WindowHide_Standard
         on_start = "[PdxGuiWidget.FindChild('di_tm_province_load_controller').InterruptAnimation('request')]"
         on_start = "[PdxGuiWidget.FindChild('di_tm_province_load_controller').InterruptAnimation('reload')]"
+        on_start = "[GetVariableSystem.Clear('DI_tm_province_load_requested')]"
         on_start = "[GetVariableSystem.Set('DI_loading', 'false')]"
     }
 
@@ -30,8 +26,13 @@ template DI_Title_Manager_Anim
         trigger_when = "[GetScriptedGui('DI_load_title_manager_dropdown').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
 
         on_start = "[GetScriptedGui('DI_load_title_manager_dropdown').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-        on_finish = "[GetVariableSystem.Set( 'title_manager_tab', 'quick_actions' )]"
         on_finish = "[GetScriptedGui('DI_tm_select_building_level_1_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+    }
+
+    state = {
+        name = default_tab
+        trigger_when = "[Not(GetVariableSystem.Exists('title_manager_tab'))]"
+        on_start = "[GetVariableSystem.Set('title_manager_tab', 'quick_actions')]"
     }
 }
 

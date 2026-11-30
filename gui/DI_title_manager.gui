@@ -24,12 +24,15 @@ window = {
         size = { 1 1 }
         alwaystransparent = yes
 
-        # Start explicitly from the button, rather than depending on a Boolean
-        # trigger observing a false value between two rapid requests. Let the
-        # loading view paint before starting the expensive scripted effect.
+        # Both the tab and the workspace shortcut request the same load.
+        # Consume the request before allowing the loading view to paint.
         state = {
             name = request
+            trigger_when = "[And(GetVariableSystem.Exists('DI_title_manager_window_visible'), GetVariableSystem.Exists('DI_tm_province_load_requested'))]"
             duration = 0.05
+            on_start = "[GetVariableSystem.Clear('DI_tm_province_load_requested')]"
+            on_start = "[GetVariableSystem.Set('DI_loading', 'true')]"
+            on_start = "[GetVariableSystem.Set('title_manager_tab', 'province_management')]"
             on_finish = "[PdxGuiWidget.TriggerAnimation('reload')]"
         }
 
@@ -82,13 +85,8 @@ window = {
             # Province Management
             button_tab = {
                 layoutpolicy_horizontal = expanding
-                # The button is three levels below the window. Other tabs stay
-                # usable; this gate only prevents overlapping province requests.
                 enabled = "[Not(GetVariableSystem.HasValue('DI_loading', 'true'))]"
-                onclick = "[GetVariableSystem.Set('DI_loading', 'true')]"
-                onclick = "[GetVariableSystem.Set('title_manager_tab', 'province_management')]"
-                onclick = "[PdxGuiWidget.AccessParent.AccessParent.AccessParent.FindChild('di_tm_province_load_controller').InterruptAnimation('request')]"
-                onclick = "[PdxGuiWidget.AccessParent.AccessParent.AccessParent.FindChild('di_tm_province_load_controller').InterruptThenTriggerAnimation('reload', 'request')]"
+                onclick = "[GetVariableSystem.Set('DI_tm_province_load_requested', 'yes')]"
                 down = "[GetVariableSystem.HasValue('title_manager_tab', 'province_management')]"
 
                 text_single = {
