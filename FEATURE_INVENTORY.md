@@ -14,8 +14,8 @@ The button is hidden while the pause menu, observer mode, right-side windows, th
 
 The main menu is a movable workspace launcher with Overview, Characters, Realm, Culture & Faith, and Creation in the sidebar. Overview offers direct shortcuts to Modifiers, Title Explorer, and Character Spawner. Pinned Characters and Utilities are available in the footer. The launcher remembers its last workspace when reopened.
 
-- **Character Editor**: Opens the character editor. This includes presents, skills, perk points, modifiers, traits, sexuality, culture, and religion tools. Toggling the pinned checkbox allows editing of any characters in the pinned character list.
-- **Pinned Characters**: Opens the pinned-character management window for reviewing pinned characters and changing currencies, skills, culture, religion, and titles.
+- **Character Editor**: Opens presents, skills, perk points, modifiers, traits, sexuality, culture, religion, and stats tools. Target the player, all pinned characters, or the checked characters in Pinned Characters.
+- **Pinned Characters**: Manage the roster, filter and select characters, adjust currencies in bulk, and open the Character Editor for the current selection.
 - **Title Manager**: Opens the pinned-title manager for title, de jure, culture, religion, province, holding, and building actions.
 - **Event Manager**: Debug-only proof-of-concept event window.
 - **Character Spawner**: Opens a tool for generating family members, councillors, courtiers, commanders, knights, and court-position characters.
@@ -186,13 +186,11 @@ Each skill can be increased or decreased by the current increment value.
 
 ### Stats Tab
 
-Edits one selected character, defaulting to the player. Stats has its own target picker. The character button opens the pinned-character list, and Select Player returns to the player.
+Uses the shared **Player**, **Pinned**, and **List** target row. Player shows the player's current values. Pinned applies actions to all living pins, and List applies actions to checked living pins. Group values display as a dash. Right-click **List** to choose the checked targets in Pinned Characters.
 
-The Stats picker includes a fixed All option above the pinned list. All applies each action to every pinned character without individual validity checks; current values display as a dash. Selecting a character or Select Player restores individual editing. Keyboard steps and numerical bounds still apply.
+Stress uses 0 / 200 / 300 presets, 1-point steps (Shift: 10, Control: 50), and its existing stress-lock modifier.
 
-Stress uses 0 / 200 / 300 presets, 1-point steps (Shift: 10, Control: 50), and its existing stress-lock modifier. All mode is supported.
-
-Legitimacy uses 0 / 600 / 1,500 presets, 1-point steps (Shift: 10, Control: 100), and a 10,000 editor ceiling for increases. Its lock button applies/removes the existing legitimacy lock modifier, including in All mode. Individual editing requires a character who uses legitimacy.
+Legitimacy uses 0 / 600 / 1,500 presets, 1-point steps (Shift: 10, Control: 100), and a 10,000 editor ceiling for increases. Its lock button applies or removes the existing legitimacy lock modifier. Stat adjustments require a character who uses legitimacy.
 
 Each stat has an icon, name, live gold-colored value, and minimum / decrease / midpoint / increase / preset controls:
 
@@ -287,18 +285,14 @@ This window lists the characters pinned through character interactions or throug
 
 Major features:
 
-- View pinned characters in compact or expanded view.
-- Unpin individual characters.
-- Pin all living characters in the game.
-- Import the base game's pinned character list into the mod's pinned list.
-- Set and view a primary pinned character.
-- Adjust the global increment used by the currency add/remove actions.
-- Review age, diplomacy, martial, stewardship, intrigue, learning, prowess, gold, prestige, piety, dynasty prestige, influence, provisions, herd, barter goods, treasury, and merit level.
-- Add or remove gold, prestige, piety, dynasty prestige, influence, provisions, herd, barter goods, treasury, and merit level.
-- Add or remove the primary pinned character's skills.
-- Change a pinned character's culture or religion through selector windows.
-- Take titles from pinned characters through title click actions.
-- Access WIP execute, house arrest, and imprison controls.
+- Filter by **Culture**, **Rite**, or **Relationship** above the roster. Culture and Rite list values found among your pins. Relationship covers courtiers, direct vassals, sub-realm, realm, councillors, house, dynasty, close family, and extended family. Sub-realm starts at the player. Realm starts at the player's top liege. Both include courts and hosted guests.
+- A pinned character must match at least one selected option in every active dropdown. Empty dropdowns impose no restriction. Filters keep existing checks, including checked characters hidden by a filter.
+- Check individual characters, use **Select Visible** to add matches, or use **Select Only Matches** to replace the selection. The action panel shows matching and selected counts.
+- Rows show a head portrait, full name, age, and available title, house, or court details, plus culture and rite. Click the portrait or name to open the character sheet.
+- Unpin individuals, clear the roster, import the base game's pins, or pin all living characters.
+- Adjust gold, prestige, piety, renown, influence, provisions, herd, barter goods, treasury, and merit rank for eligible checked characters. Renown applies once per dynasty and merit rank changes one level at a time.
+- Check one character to access age, stress, legitimacy, titles, house arrest, imprisonment, and execution in the **Character** panel.
+- Use **Edit Selection** to open the Character Editor in **List** mode for the checked characters. Right-click **List** in the editor to change the selection.
 
 ## 5. GUI: Title Manager
 
@@ -633,7 +627,7 @@ These features need the By God Alone DLC and are hidden without it (except Study
 
 ### Character Editor
 
-- **Stats tab - Spiritual Fulfillment**: -100 / 0 / 100 presets and 1-point steps (Shift: 5, Control: 10), with All mode support. Only playable characters have spiritual fulfillment. The game scales fulfillment changes by the character's gain/loss modifiers, so the editor measures each change and corrects it until the value is within 1 point of the target. The lock button grants or removes **Divine Grace**.
+- **Stats tab - Spiritual Fulfillment**: -100 / 0 / 100 presets and 1-point steps (Shift: 5, Control: 10). Only playable characters have spiritual fulfillment. The game scales fulfillment changes by the character's gain/loss modifiers, so the editor measures each change and corrects it until the value is within 1 point of the target. The lock button grants or removes **Divine Grace**.
 - **Modifiers tab - Divine Grace**: New custom modifier. No spiritual fulfillment is ever lost while it is active, which also blocks decreases made from the editor.
 
 ### Faith Editor

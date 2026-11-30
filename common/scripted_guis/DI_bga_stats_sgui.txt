@@ -1,42 +1,41 @@
 ﻿# Spiritual Fulfillment row of the Character Editor Stats tab (By God Alone).
-# Same routing as the other stats: one selected character, or every pinned character in All mode.
+# Uses the shared Character Editor target mode.
 # Only playable characters have Spiritual Fulfillment. Values are set through DI_bga_set_fulfillment_effect.
 
 DI_ce_editor_fulfillment_min = {
     scope = character
     is_valid = {
-        OR = {
-            has_variable = DI_ce_stats_all
-            AND = {
-                exists = var:DI_ce_stats_character
-                var:DI_ce_stats_character = {
-                    is_alive = yes
-                    is_playable_character = yes
-                    NOT = { spiritual_fulfillment = -100 }
-                }
+        trigger_if = {
+            limit = { DI_ce_targets_pinned_trigger = yes }
+            any_in_list = {
+                variable = pinned_characters
+                DI_ce_pinned_edit_target_trigger = yes
+                is_playable_character = yes
             }
+        }
+        trigger_else = {
+            is_alive = yes
+            is_playable_character = yes
+            NOT = { spiritual_fulfillment = -100 }
         }
     }
     effect = {
         if = {
-            limit = { has_variable = DI_ce_stats_all }
+            limit = { DI_ce_targets_pinned_trigger = yes }
             every_in_list = {
                 variable = pinned_characters
-                limit = { is_alive = yes is_playable_character = yes }
+                limit = { DI_ce_pinned_edit_target_trigger = yes is_playable_character = yes }
                 DI_bga_set_fulfillment_effect = { TARGET = -100 }
             }
         }
-        else_if = {
-            limit = { exists = var:DI_ce_stats_character }
-            var:DI_ce_stats_character = {
-                if = {
-                    limit = {
-                        is_alive = yes
-                        is_playable_character = yes
-                        NOT = { spiritual_fulfillment = -100 }
-                    }
-                    DI_bga_set_fulfillment_effect = { TARGET = -100 }
+        else = {
+            if = {
+                limit = {
+                    is_alive = yes
+                    is_playable_character = yes
+                    NOT = { spiritual_fulfillment = -100 }
                 }
+                DI_bga_set_fulfillment_effect = { TARGET = -100 }
             }
         }
     }
@@ -46,38 +45,37 @@ DI_ce_editor_fulfillment_subtract = {
     scope = character
     saved_scopes = { DI_ce_stats_step }
     is_valid = {
-        OR = {
-            has_variable = DI_ce_stats_all
-            AND = {
-                exists = var:DI_ce_stats_character
-                var:DI_ce_stats_character = {
-                    is_alive = yes
-                    is_playable_character = yes
-                    spiritual_fulfillment > -100
-                }
+        trigger_if = {
+            limit = { DI_ce_targets_pinned_trigger = yes }
+            any_in_list = {
+                variable = pinned_characters
+                DI_ce_pinned_edit_target_trigger = yes
+                is_playable_character = yes
             }
+        }
+        trigger_else = {
+            is_alive = yes
+            is_playable_character = yes
+            spiritual_fulfillment > -100
         }
     }
     effect = {
         if = {
-            limit = { has_variable = DI_ce_stats_all }
+            limit = { DI_ce_targets_pinned_trigger = yes }
             every_in_list = {
                 variable = pinned_characters
-                limit = { is_alive = yes is_playable_character = yes }
+                limit = { DI_ce_pinned_edit_target_trigger = yes is_playable_character = yes }
                 DI_bga_set_fulfillment_effect = { TARGET = DI_ce_fulfillment_subtract_target }
             }
         }
-        else_if = {
-            limit = { exists = var:DI_ce_stats_character }
-            var:DI_ce_stats_character = {
-                if = {
-                    limit = {
-                        is_alive = yes
-                        is_playable_character = yes
-                        spiritual_fulfillment > -100
-                    }
-                    DI_bga_set_fulfillment_effect = { TARGET = DI_ce_fulfillment_subtract_target }
+        else = {
+            if = {
+                limit = {
+                    is_alive = yes
+                    is_playable_character = yes
+                    spiritual_fulfillment > -100
                 }
+                DI_bga_set_fulfillment_effect = { TARGET = DI_ce_fulfillment_subtract_target }
             }
         }
     }
@@ -86,38 +84,37 @@ DI_ce_editor_fulfillment_subtract = {
 DI_ce_editor_fulfillment_mid = {
     scope = character
     is_valid = {
-        OR = {
-            has_variable = DI_ce_stats_all
-            AND = {
-                exists = var:DI_ce_stats_character
-                var:DI_ce_stats_character = {
-                    is_alive = yes
-                    is_playable_character = yes
-                    NOT = { spiritual_fulfillment = 0 }
-                }
+        trigger_if = {
+            limit = { DI_ce_targets_pinned_trigger = yes }
+            any_in_list = {
+                variable = pinned_characters
+                DI_ce_pinned_edit_target_trigger = yes
+                is_playable_character = yes
             }
+        }
+        trigger_else = {
+            is_alive = yes
+            is_playable_character = yes
+            NOT = { spiritual_fulfillment = 0 }
         }
     }
     effect = {
         if = {
-            limit = { has_variable = DI_ce_stats_all }
+            limit = { DI_ce_targets_pinned_trigger = yes }
             every_in_list = {
                 variable = pinned_characters
-                limit = { is_alive = yes is_playable_character = yes }
+                limit = { DI_ce_pinned_edit_target_trigger = yes is_playable_character = yes }
                 DI_bga_set_fulfillment_effect = { TARGET = 0 }
             }
         }
-        else_if = {
-            limit = { exists = var:DI_ce_stats_character }
-            var:DI_ce_stats_character = {
-                if = {
-                    limit = {
-                        is_alive = yes
-                        is_playable_character = yes
-                        NOT = { spiritual_fulfillment = 0 }
-                    }
-                    DI_bga_set_fulfillment_effect = { TARGET = 0 }
+        else = {
+            if = {
+                limit = {
+                    is_alive = yes
+                    is_playable_character = yes
+                    NOT = { spiritual_fulfillment = 0 }
                 }
+                DI_bga_set_fulfillment_effect = { TARGET = 0 }
             }
         }
     }
@@ -127,38 +124,37 @@ DI_ce_editor_fulfillment_add = {
     scope = character
     saved_scopes = { DI_ce_stats_step }
     is_valid = {
-        OR = {
-            has_variable = DI_ce_stats_all
-            AND = {
-                exists = var:DI_ce_stats_character
-                var:DI_ce_stats_character = {
-                    is_alive = yes
-                    is_playable_character = yes
-                    spiritual_fulfillment < 100
-                }
+        trigger_if = {
+            limit = { DI_ce_targets_pinned_trigger = yes }
+            any_in_list = {
+                variable = pinned_characters
+                DI_ce_pinned_edit_target_trigger = yes
+                is_playable_character = yes
             }
+        }
+        trigger_else = {
+            is_alive = yes
+            is_playable_character = yes
+            spiritual_fulfillment < 100
         }
     }
     effect = {
         if = {
-            limit = { has_variable = DI_ce_stats_all }
+            limit = { DI_ce_targets_pinned_trigger = yes }
             every_in_list = {
                 variable = pinned_characters
-                limit = { is_alive = yes is_playable_character = yes }
+                limit = { DI_ce_pinned_edit_target_trigger = yes is_playable_character = yes }
                 DI_bga_set_fulfillment_effect = { TARGET = DI_ce_fulfillment_add_target }
             }
         }
-        else_if = {
-            limit = { exists = var:DI_ce_stats_character }
-            var:DI_ce_stats_character = {
-                if = {
-                    limit = {
-                        is_alive = yes
-                        is_playable_character = yes
-                        spiritual_fulfillment < 100
-                    }
-                    DI_bga_set_fulfillment_effect = { TARGET = DI_ce_fulfillment_add_target }
+        else = {
+            if = {
+                limit = {
+                    is_alive = yes
+                    is_playable_character = yes
+                    spiritual_fulfillment < 100
                 }
+                DI_bga_set_fulfillment_effect = { TARGET = DI_ce_fulfillment_add_target }
             }
         }
     }
@@ -167,38 +163,37 @@ DI_ce_editor_fulfillment_add = {
 DI_ce_editor_fulfillment_max = {
     scope = character
     is_valid = {
-        OR = {
-            has_variable = DI_ce_stats_all
-            AND = {
-                exists = var:DI_ce_stats_character
-                var:DI_ce_stats_character = {
-                    is_alive = yes
-                    is_playable_character = yes
-                    NOT = { spiritual_fulfillment = 100 }
-                }
+        trigger_if = {
+            limit = { DI_ce_targets_pinned_trigger = yes }
+            any_in_list = {
+                variable = pinned_characters
+                DI_ce_pinned_edit_target_trigger = yes
+                is_playable_character = yes
             }
+        }
+        trigger_else = {
+            is_alive = yes
+            is_playable_character = yes
+            NOT = { spiritual_fulfillment = 100 }
         }
     }
     effect = {
         if = {
-            limit = { has_variable = DI_ce_stats_all }
+            limit = { DI_ce_targets_pinned_trigger = yes }
             every_in_list = {
                 variable = pinned_characters
-                limit = { is_alive = yes is_playable_character = yes }
+                limit = { DI_ce_pinned_edit_target_trigger = yes is_playable_character = yes }
                 DI_bga_set_fulfillment_effect = { TARGET = 100 }
             }
         }
-        else_if = {
-            limit = { exists = var:DI_ce_stats_character }
-            var:DI_ce_stats_character = {
-                if = {
-                    limit = {
-                        is_alive = yes
-                        is_playable_character = yes
-                        NOT = { spiritual_fulfillment = 100 }
-                    }
-                    DI_bga_set_fulfillment_effect = { TARGET = 100 }
+        else = {
+            if = {
+                limit = {
+                    is_alive = yes
+                    is_playable_character = yes
+                    NOT = { spiritual_fulfillment = 100 }
                 }
+                DI_bga_set_fulfillment_effect = { TARGET = 100 }
             }
         }
     }
@@ -208,16 +203,16 @@ DI_ce_stats_grace_fulfillment = {
     scope = character
     effect = {
         if = {
-            limit = { has_variable = DI_ce_stats_all }
+            limit = { DI_ce_targets_pinned_trigger = yes }
             every_in_list = {
                 variable = pinned_characters
-                limit = { is_alive = yes }
+                limit = { DI_ce_pinned_edit_target_trigger = yes }
                 if = { limit = { NOT = { has_character_modifier = DI_divine_grace } } add_character_modifier = DI_divine_grace }
             }
         }
         else_if = {
-            limit = { exists = var:DI_ce_stats_character }
-            var:DI_ce_stats_character = { if = { limit = { NOT = { has_character_modifier = DI_divine_grace } } add_character_modifier = DI_divine_grace } }
+            limit = { is_alive = yes }
+            if = { limit = { NOT = { has_character_modifier = DI_divine_grace } } add_character_modifier = DI_divine_grace }
         }
     }
 }
@@ -225,16 +220,16 @@ DI_ce_stats_ungrace_fulfillment = {
     scope = character
     effect = {
         if = {
-            limit = { has_variable = DI_ce_stats_all }
+            limit = { DI_ce_targets_pinned_trigger = yes }
             every_in_list = {
                 variable = pinned_characters
-                limit = { is_alive = yes }
+                limit = { DI_ce_pinned_edit_target_trigger = yes }
                 remove_character_modifier = DI_divine_grace
             }
         }
         else_if = {
-            limit = { exists = var:DI_ce_stats_character }
-            var:DI_ce_stats_character = { remove_character_modifier = DI_divine_grace }
+            limit = { is_alive = yes }
+            remove_character_modifier = DI_divine_grace
         }
     }
 }

@@ -7,21 +7,21 @@ template DI_CE_Religion_Tab {
         spacing = 6
         using = Animation_Tab_Switch
         widget = {
-            size = { 588 378 }
+            size = { 588 404 }
             DI_fe_rite_picker = {
                 size = { 100% 100% }
                 blockoverride "DI_rite_picker_model" {
                     datamodel = "[DataModelFirst(GetGlobalList('DI_religion_list'), Select_int32(GetVariableSystem.HasValue('char_editor_tab', 'religion'), GetDataModelSize(GetGlobalList('DI_religion_list')), '(int32)0'))]"
                 }
                 blockoverride "DI_rite_picker_religion_selection" {
-                    down = "[And(Not(GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_pinned_char_var').IsSet), ObjectsEqual(Religion.Self, GetPlayer.GetRite.GetFaith.GetReligion))]"
+                    down = "[And(Not(GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_ce_targets_pins').IsSet), ObjectsEqual(Religion.Self, GetPlayer.GetRite.GetFaith.GetReligion))]"
                 }
                 blockoverride "DI_rite_picker_faith_selection" {
-                    down = "[And(Not(GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_pinned_char_var').IsSet), ObjectsEqual(Faith.Self, GetPlayer.GetRite.GetFaith))]"
+                    down = "[And(Not(GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_ce_targets_pins').IsSet), ObjectsEqual(Faith.Self, GetPlayer.GetRite.GetFaith))]"
                 }
                 blockoverride "DI_rite_picker_action" {
                     enabled = "[GetScriptedGui('DI_ce_convert_to_rite_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('selected_rite', Rite.MakeScope).End)]"
-                    down = "[And(Not(GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_pinned_char_var').IsSet), ObjectsEqual(Rite.Self, GetPlayer.GetRite))]"
+                    down = "[And(Not(GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_ce_targets_pins').IsSet), ObjectsEqual(Rite.Self, GetPlayer.GetRite))]"
                     tooltip = "DI_ce_rite_picker_tt"
                     using = tooltip_ne
                     onclick = "[GetScriptedGui('DI_ce_convert_to_rite_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('selected_rite', Rite.MakeScope).End)]"
@@ -34,6 +34,7 @@ template DI_CE_Religion_Tab {
 template DI_CE_Religion_Help
 {
     text_multi = {
+        using = DI_UI_Secondary_Text
         parentanchor = top|left
         widgetanchor = top|left
         position = { 6 80 }

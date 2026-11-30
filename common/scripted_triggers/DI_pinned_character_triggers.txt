@@ -9,3 +9,203 @@ DI_pins_has_living_characters_trigger = {
         is_alive = yes
     }
 }
+
+DI_pins_character_selected_trigger = {
+    is_target_in_variable_list = { name = DI_selected_pinned_characters target = $CHARACTER$ }
+}
+
+# Pinned and List both use the pinned roster; the per-character trigger narrows List.
+DI_ce_targets_pinned_trigger = {
+    any_owned_story = {
+        story_type = DI_misc_variables_story
+        has_variable = DI_ce_targets_pins
+    }
+}
+
+# The caller iterates the player's pinned_characters list.
+DI_ce_pinned_edit_target_trigger = {
+    is_alive = yes
+    prev = {
+        trigger_if = {
+            limit = { has_variable = DI_ce_use_selected_pins }
+            DI_pins_character_selected_trigger = { CHARACTER = prev }
+        }
+    }
+}
+
+DI_pins_roster_filter_active_trigger = {
+    OR = {
+        AND = {
+            trigger_if = {
+                limit = { has_variable_list = DI_pin_filter_cultures }
+                variable_list_size = { name = DI_pin_filter_cultures value > 0 }
+            }
+            trigger_else = { always = no }
+        }
+        AND = {
+            trigger_if = {
+                limit = { has_variable_list = DI_pin_filter_rites }
+                variable_list_size = { name = DI_pin_filter_rites value > 0 }
+            }
+            trigger_else = { always = no }
+        }
+        AND = {
+            trigger_if = {
+                limit = { has_variable_list = DI_pin_filter_relationships }
+                variable_list_size = { name = DI_pin_filter_relationships value > 0 }
+            }
+            trigger_else = { always = no }
+        }
+    }
+}
+
+DI_pins_visible_candidate_trigger = {
+    is_alive = yes
+    prev = {
+        trigger_if = {
+            limit = {
+                trigger_if = {
+                    limit = { has_variable_list = DI_pin_filter_cultures }
+                    variable_list_size = { name = DI_pin_filter_cultures value > 0 }
+                }
+                trigger_else = { always = no }
+            }
+            is_target_in_variable_list = { name = DI_pin_filter_cultures target = prev.culture }
+        }
+        trigger_if = {
+            limit = {
+                trigger_if = {
+                    limit = { has_variable_list = DI_pin_filter_rites }
+                    variable_list_size = { name = DI_pin_filter_rites value > 0 }
+                }
+                trigger_else = { always = no }
+            }
+            is_target_in_variable_list = { name = DI_pin_filter_rites target = prev.rite }
+        }
+    }
+    trigger_if = {
+        limit = {
+            prev = {
+                trigger_if = {
+                    limit = { has_variable_list = DI_pin_filter_relationships }
+                    variable_list_size = { name = DI_pin_filter_relationships value > 0 }
+                }
+                trigger_else = { always = no }
+            }
+        }
+        DI_pins_matches_relationship_filter_trigger = yes
+    }
+}
+
+DI_pins_matches_relationship_filter_trigger = {
+    OR = {
+        AND = {
+            is_courtier_of = prev
+            prev = {
+                is_target_in_variable_list = { name = DI_pin_filter_relationships target = flag:courtiers }
+            }
+        }
+        AND = {
+            is_vassal_of = prev
+            prev = {
+                is_target_in_variable_list = { name = DI_pin_filter_relationships target = flag:vassals }
+            }
+        }
+        AND = {
+            prev = {
+                is_target_in_variable_list = { name = DI_pin_filter_relationships target = flag:sub_realm }
+            }
+            DI_pins_in_realm_trigger = { RULER = prev }
+        }
+        AND = {
+            prev = {
+                is_target_in_variable_list = { name = DI_pin_filter_relationships target = flag:realm }
+            }
+            trigger_if = {
+                limit = { exists = prev.top_liege }
+                DI_pins_in_realm_trigger = { RULER = prev.top_liege }
+            }
+            trigger_else = {
+                DI_pins_in_realm_trigger = { RULER = prev }
+            }
+        }
+        AND = {
+            is_councillor_of = prev
+            prev = {
+                is_target_in_variable_list = { name = DI_pin_filter_relationships target = flag:councillors }
+            }
+        }
+        AND = {
+            house ?= prev.house
+            prev = {
+                is_target_in_variable_list = { name = DI_pin_filter_relationships target = flag:house }
+            }
+        }
+        AND = {
+            dynasty ?= prev.dynasty
+            prev = {
+                is_target_in_variable_list = { name = DI_pin_filter_relationships target = flag:dynasty }
+            }
+        }
+        AND = {
+            is_close_family_of = prev
+            prev = {
+                is_target_in_variable_list = { name = DI_pin_filter_relationships target = flag:close_family }
+            }
+        }
+        AND = {
+            is_extended_family_of = prev
+            prev = {
+                is_target_in_variable_list = { name = DI_pin_filter_relationships target = flag:extended_family }
+            }
+        }
+    }
+}
+
+# Non-rulers can belong to the realm through their court or current guest host.
+DI_pins_in_realm_trigger = {
+    $RULER$ = { save_temporary_scope_as = DI_pins_filter_realm_ruler }
+    OR = {
+        DI_pins_realm_ruler_or_vassal_trigger = yes
+        AND = {
+            exists = court_owner
+            court_owner ?= { DI_pins_realm_ruler_or_vassal_trigger = yes }
+        }
+        AND = {
+            is_foreign_court_or_pool_guest = yes
+            exists = host
+            host ?= { DI_pins_realm_ruler_or_vassal_trigger = yes }
+        }
+    }
+}
+
+DI_pins_realm_ruler_or_vassal_trigger = {
+    OR = {
+        this = scope:DI_pins_filter_realm_ruler
+        is_vassal_or_below_of = scope:DI_pins_filter_realm_ruler
+    }
+}
+
+DI_pins_currency_eligible_trigger = {
+    switch = {
+        trigger = scope:currency
+        flag:renown = { exists = dynasty }
+        flag:influence = { government_has_flag = government_has_influence }
+        flag:provisions = { domicile ?= { domicile_uses_provisions = yes } }
+        flag:herd = {
+            government_has_flag = government_is_nomadic
+            exists = domicile
+        }
+        flag:barter_goods = { government_has_flag = government_use_barter_goods }
+        flag:treasury = { has_treasury = yes }
+        flag:merit = {
+            government_has_flag = government_has_merit
+            trigger_if = {
+                limit = { scope:direction < 0 }
+                merit_level > 0
+            }
+            trigger_else = { merit_level < maximum_merit_level }
+        }
+        fallback = { always = yes }
+    }
+}

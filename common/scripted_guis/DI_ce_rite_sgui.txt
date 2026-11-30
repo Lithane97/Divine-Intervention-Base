@@ -1,4 +1,4 @@
-﻿# The character editor edits the player unless its shared pinned checkbox is set.
+﻿# The character editor edits the player unless a pinned target mode is selected.
 DI_ce_convert_to_rite_sgui = {
     scope = character
     saved_scopes = { selected_rite }
@@ -6,11 +6,11 @@ DI_ce_convert_to_rite_sgui = {
         exists = scope:selected_rite
         OR = {
             AND = {
-                var:DI_misc_variables_story = { has_variable = DI_pinned_char_var }
-                any_in_list = { variable = pinned_characters is_alive = yes }
+                var:DI_misc_variables_story = { has_variable = DI_ce_targets_pins }
+                any_in_list = { variable = pinned_characters DI_ce_pinned_edit_target_trigger = yes }
             }
             AND = {
-                NOT = { var:DI_misc_variables_story = { has_variable = DI_pinned_char_var } }
+                NOT = { var:DI_misc_variables_story = { has_variable = DI_ce_targets_pins } }
                 is_alive = yes
             }
         }
@@ -19,10 +19,10 @@ DI_ce_convert_to_rite_sgui = {
         if = {
             limit = { exists = scope:selected_rite }
             if = {
-                limit = { var:DI_misc_variables_story = { has_variable = DI_pinned_char_var } }
+                limit = { var:DI_misc_variables_story = { has_variable = DI_ce_targets_pins } }
                 every_in_list = {
                     variable = pinned_characters
-                    limit = { is_alive = yes }
+                    limit = { DI_ce_pinned_edit_target_trigger = yes }
                     add_to_list = DI_ce_rite_targets
                 }
             }

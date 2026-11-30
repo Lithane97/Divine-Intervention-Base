@@ -5,6 +5,7 @@
 # Use DI_Window_Split for categories on the left and content on the right.
 # Put each filter row directly above its list. Keep bindings and actions in
 # the owning window so the shared controls can be reused with any data model.
+# Use the shared text templates for custom labels, help text, and headings.
 #
 # Size presets use outer GUI units. The launcher keeps a shorter wide frame.
 # Fill long fixed-size editor bodies with a scrollbox to avoid tab reflow.
@@ -13,7 +14,10 @@ types DIStandardWidgets
 {
     type DI_Window_Layout = vbox {
         size = { 100% 100% }
-        using = Window_Margins
+        margin_left = 20
+        margin_right = 20
+        margin_top = 18
+        margin_bottom = 20
         restrictparent_min = yes
         spacing = 10
         block "di_window_header" {}
@@ -30,6 +34,7 @@ types DIStandardWidgets
             texture = "gfx/interface/di_workspaces/header_gradient.dds"
         }
         header_text = {
+            using = DI_UI_Heading_Text
             parentanchor = left|vcenter
             widgetanchor = left|vcenter
             position = { 14 0 }
@@ -87,6 +92,17 @@ types DIStandardWidgets
         using = DI_UI_Button_Texture
         downhoverframe = 5
         downpressedframe = 6
+        buttonText = {
+            text_single = {
+                using = DI_UI_Label_Text
+                size = { 100% 100% }
+                autoresize = no
+                margin = { 10 0 }
+                align = center|nobaseline
+                fontsize_min = 12
+                alwaystransparent = yes
+            }
+        }
     }
 
     # For controls that already provide their own background or artwork.
@@ -106,9 +122,8 @@ types DIStandardWidgets
             block "di_section_heading_size" { size = { 522 32 } }
             autoresize = no
             align = left|vcenter
-            using = Font_Type_Flavor
+            using = DI_UI_Heading_Text
             using = Font_Size_Big
-            default_format = "#high"
             block "di_section_heading" {}
         }
         block "di_section_content" {}
@@ -127,6 +142,7 @@ types DIStandardWidgets
                 block "di_icon" {}
             }
             text_multi = {
+                using = DI_UI_Label_Text
                 size = { 0 100% }
                 layoutpolicy_horizontal = expanding
                 autoresize = no
@@ -164,20 +180,20 @@ types DIStandardWidgets
                 spacing = 2
                 alwaystransparent = yes
                 text_single = {
+                    using = DI_UI_Label_Text
                     size = { 201 18 }
                     autoresize = no
                     align = left|vcenter
-                    default_format = "#high"
                     alwaystransparent = yes
                     block "di_label" {}
                 }
                 text_multi = {
+                    using = DI_UI_Secondary_Text
                     size = { 201 28 }
                     autoresize = no
                     multiline = yes
                     align = left|vcenter
                     fontsize_min = 12
-                    default_format = "#low"
                     alwaystransparent = yes
                     block "di_summary" {}
                 }
@@ -200,9 +216,9 @@ types DIStandardWidgets
                 block "checkbox" {}
             }
             text_single = {
+                using = DI_UI_Label_Text
                 parentanchor = vcenter
                 align = nobaseline
-                default_format = "#clickable"
                 alwaystransparent = yes
                 block "text" { text = "DEFAULT_TEXT" }
             }
@@ -238,6 +254,7 @@ types DIStandardWidgets
                 alwaystransparent = no
                 button_drop = {
                     using = DI_UI_Button_Texture
+                    using = DI_UI_Dropdown_Text
                     disableframe = 7
                     block "dropdown_size" { size = { 200 32 } }
                     button_trigger = none
@@ -259,10 +276,10 @@ types DIStandardWidgets
                 alwaystransparent = no
                 button_dropdown = {
                     using = DI_UI_Button_Texture
+                    using = DI_UI_Dropdown_Text
                     disableframe = 7
                     block "dropdown_size" { size = { 200 32 } }
                     button_trigger = none
-                    default_format = "#clickable"
                     block "dropdown_item_properties" {}
                 }
             }
@@ -287,6 +304,42 @@ types DIStandardWidgets
     }
 }
 
+template DI_UI_Label_Text
+{
+    using = Font_Type_Standard
+    fontsize = 16
+    default_format = "#high"
+}
+
+template DI_UI_Secondary_Text
+{
+    using = Font_Type_Standard
+    fontsize = 14
+    default_format = "#medium"
+}
+
+template DI_UI_Heading_Text
+{
+    using = Font_Type_Flavor
+    default_format = "#high"
+}
+
+template DI_UI_Dropdown_Text
+{
+    buttonText = {
+        text_single = {
+            using = DI_UI_Label_Text
+            size = { 100% 100% }
+            autoresize = no
+            margin_left = 10
+            margin_right = 26
+            fontsize_min = 12
+            align = left|nobaseline
+            alwaystransparent = yes
+        }
+    }
+}
+
 template DI_Window_Size_Compact
 {
     size = { 520 420 }
@@ -294,17 +347,17 @@ template DI_Window_Size_Compact
 
 template DI_Window_Size_Standard
 {
-    size = { 680 720 }
+    size = { 640 720 }
 }
 
 template DI_Window_Size_Wide
 {
-    size = { 806 760 }
+    size = { 766 760 }
 }
 
 template DI_Window_Size_Launcher
 {
-    size = { 806 448 }
+    size = { 766 448 }
 }
 
 template DI_Window_Frame

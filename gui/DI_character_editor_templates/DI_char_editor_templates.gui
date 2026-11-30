@@ -43,12 +43,12 @@ types DICharEditorShared
         size = { 95 34 }
         buttonText = {
             text_single = {
+                using = DI_UI_Label_Text
                 size = { 100% 100% }
                 autoresize = no
                 align = center|nobaseline
                 margin = { 4 0 }
                 fontsize_min = 12
-                default_format = "#clickable"
                 alwaystransparent = yes
             }
         }
@@ -59,7 +59,7 @@ types DICharEditorShared
         parentanchor = top|left
         widgetanchor = top|left
         position = { 6 117 }
-        size = { 144 378 }
+        size = { 144 404 }
         block "di_ce_categories" {}
     }
 
@@ -67,17 +67,17 @@ types DICharEditorShared
         parentanchor = top|left
         widgetanchor = top|left
         position = { 158 117 }
-        size = { 436 378 }
+        size = { 436 404 }
         block "di_ce_list" {}
     }
 
     type DI_CE_Wide_List = DI_CE_List {
         position = { 6 117 }
-        size = { 588 378 }
+        size = { 588 404 }
     }
 
     type DI_CE_Wide_Scrollbox = DI_UI_Scrollbox {
-        size = { 588 378 }
+        size = { 588 404 }
     }
 
     type DI_CE_Mode_Row = widget {
@@ -95,7 +95,7 @@ types DICharEditorShared
     type DI_CE_Footer = widget {
         parentanchor = top|left
         widgetanchor = top|left
-        position = { 6 504 }
+        position = { 6 530 }
         size = { 588 42 }
         DI_Window_Footer = {
             size = { 100% 100% }
@@ -110,12 +110,12 @@ types DICharEditorShared
         texture = "gfx/interface/di_workspaces/nav_states.dds"
         buttonText = {
             text_single = {
+                using = DI_UI_Label_Text
                 size = { 100% 100% }
                 autoresize = no
                 margin = { 8 0 }
                 align = left|vcenter
                 fontsize_min = 12
-                default_format = "#clickable"
                 alwaystransparent = yes
             }
         }
@@ -127,13 +127,13 @@ types DICharEditorShared
         position = { 6 0 }
         size = { 588 30 }
         text_single = {
+            using = DI_UI_Label_Text
             parentanchor = top|left
             widgetanchor = top|left
             size = { 92 30 }
             autoresize = no
             align = left|vcenter
             text = DI_modifier_target
-            default_format = "#high"
         }
         DI_UI_Button = {
             parentanchor = top|left
@@ -141,9 +141,9 @@ types DICharEditorShared
             position = { 98 0 }
             size = { 112 30 }
             text = DI_modifier_target_player
-            down = "[Not(GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_pinned_char_var').IsSet)]"
-            enabled = "[And(GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_pinned_char_var').IsSet, Not(And(GetVariableSystem.HasValue('char_editor_tab', 'presents'), GetVariableSystem.HasValue('ce_presents_tab', 'laws'))))]"
-            using = DI_CE_Change_Target
+            down = "[Not(GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_ce_targets_pins').IsSet)]"
+            enabled = "[Not(And(GetVariableSystem.HasValue('char_editor_tab', 'presents'), GetVariableSystem.HasValue('ce_presents_tab', 'laws')))]"
+            onclick = "[GetScriptedGui('DI_ce_set_target_mode_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('mode', MakeScopeFlag('player')).End)]"
             block "di_ce_target_changed" {}
         }
         DI_UI_Button = {
@@ -152,10 +152,26 @@ types DICharEditorShared
             position = { 216 0 }
             size = { 112 30 }
             text = DI_pinned_char_var
-            down = "[GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_pinned_char_var').IsSet]"
-            enabled = "[Not(Or(GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_pinned_char_var').IsSet, And(GetVariableSystem.HasValue('char_editor_tab', 'presents'), GetVariableSystem.HasValue('ce_presents_tab', 'laws'))))]"
-            using = DI_CE_Change_Target
+            down = "[And(GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_ce_targets_pins').IsSet, Not(GetPlayer.MakeScope.Var('DI_ce_use_selected_pins').IsSet))]"
+            enabled = "[Not(And(GetVariableSystem.HasValue('char_editor_tab', 'presents'), GetVariableSystem.HasValue('ce_presents_tab', 'laws')))]"
+            onclick = "[GetScriptedGui('DI_ce_set_target_mode_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('mode', MakeScopeFlag('pinned')).End)]"
             block "di_ce_target_changed" {}
+        }
+        DI_UI_Button = {
+            parentanchor = top|left
+            widgetanchor = top|left
+            position = { 334 0 }
+            size = { 112 30 }
+            text = DI_ce_target_list
+            down = "[GetPlayer.MakeScope.Var('DI_ce_use_selected_pins').IsSet]"
+            enabled = "[Not(And(GetVariableSystem.HasValue('char_editor_tab', 'presents'), GetVariableSystem.HasValue('ce_presents_tab', 'laws')))]"
+            onclick = "[GetScriptedGui('DI_ce_set_target_mode_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('mode', MakeScopeFlag('list')).End)]"
+            block "di_ce_target_changed" {}
+            button_ignore = none
+            tooltip = DI_ce_target_list_tt
+            onrightclick = "[GetScriptedGui('DI_ce_set_target_mode_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('mode', MakeScopeFlag('list')).End)]"
+            onrightclick = "[GetVariableSystem.Clear('DI_modifier_clear_pending')]"
+            onrightclick = "[GetVariableSystem.Set('DI_pinned_characters_window_visible', 'yes')]"
         }
     }
 
@@ -196,6 +212,7 @@ types DICharEditorShared
 				
 
 				text_single = {
+					using = DI_UI_Label_Text
 					layoutpolicy_horizontal = expanding
 					
 					block "button_text"
@@ -203,7 +220,6 @@ types DICharEditorShared
 						text = placeholder
 					}
 	
-					default_format = "#clickable"
 				}
 			}
 			block "button_tooltip"
@@ -257,9 +273,9 @@ types DICharEditorShared
 				}
 
 				text_single = {
+					using = DI_UI_Label_Text
 					layoutpolicy_horizontal = expanding
 					block "button_text" { text = placeholder }
-					default_format = "#bold"
 				}
 			}
 
@@ -267,9 +283,4 @@ types DICharEditorShared
 			using = tooltip_ne
 		}
 	}
-}
-
-template DI_CE_Change_Target
-{
-    onclick = "[GetScriptedGui('DI_pinned_char_var_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
 }

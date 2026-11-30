@@ -8,81 +8,19 @@
         visible = "[GetVariableSystem.HasValue('char_editor_tab', 'stats')]"
         using = Animation_Tab_Switch
 
-        widget = {
-            parentanchor = top|left
-            widgetanchor = top|left
-            position = { 6 0 }
-            size = { 588 40 }
-            DI_UI_Button = {
-                parentanchor = top|left
-                widgetanchor = top|left
-                size = { 340 40 }
-                datacontext = "[GetPlayer.MakeScope.Var('DI_ce_stats_character').Char]"
-                visible = "[Not(GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet)]"
-                text = DI_ce_stats_target
-                using = DI_CE_Stats_Character_Tooltip
-                onclick = "[GetVariableSystem.Toggle('DI_ce_stats_picker')]"
-            }
-            DI_UI_Button = {
-                parentanchor = top|left
-                widgetanchor = top|left
-                size = { 340 40 }
-                visible = "[GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet]"
-                text = DI_ce_stats_all_target
-                tooltip = DI_ce_stats_all_tt
-                onclick = "[GetVariableSystem.Toggle('DI_ce_stats_picker')]"
-            }
-            DI_UI_Button = {
-                parentanchor = top|left
-                widgetanchor = top|left
-                position = { 348 0 }
-                size = { 180 40 }
-                text = DI_ce_stats_player
-                onclick = "[GetScriptedGui('DI_ce_stats_select').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target', GetPlayer.MakeScope).End)]"
-                onclick = "[GetVariableSystem.Clear('DI_ce_stats_picker')]"
-            }
-        }
-
-        hbox = {
-            parentanchor = top|left
-            widgetanchor = top|left
-            position = { 6 80 }
-            size = { 588 30 }
-            spacing = 8
-            visible = "[GetVariableSystem.Exists('DI_ce_stats_picker')]"
-            DI_UI_Button = {
-                size = { 130 30 }
-                text = DI_ce_stats_back
-                onclick = "[GetVariableSystem.Clear('DI_ce_stats_picker')]"
-            }
-            DI_UI_Button = {
-                size = { 280 30 }
-                text = DI_ce_stats_all
-                tooltip = DI_ce_stats_all_tt
-                onclick = "[GetScriptedGui('DI_ce_stats_select_all').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                onclick = "[GetVariableSystem.Clear('DI_ce_stats_picker')]"
-            }
-        }
-
         DI_CE_Wide_List = {
             blockoverride "di_ce_list" {
                 DI_CE_Wide_Scrollbox = {
                     name = "character_stats_scrollbox"
-                    visible = "[Not(GetVariableSystem.Exists('DI_ce_stats_picker'))]"
                     layoutpolicy_horizontal = expanding
                     blockoverride "scrollbox_content"
                     {
                         vbox = {
                             name = "character_stats_scroll_content"
                             layoutpolicy_horizontal = expanding
-                            datacontext = "[GetPlayer.MakeScope.Var('DI_ce_stats_character').Char]"
+                            datacontext = "[GetPlayer]"
                             spacing = 8
-                            text_single = {
-                                visible = "[And(Not(GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet), Not(Character.IsAlive))]"
-                                text = DI_ce_stats_dead
-                            }
                             vbox = {
-                                visible = "[Or(GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet, Character.IsAlive)]"
                                 spacing = 10
 
                                 vbox = {
@@ -90,20 +28,22 @@
                                     hbox = {
                                         spacing = 8
                                         icon = { size = { 28 28 } texture = "gfx/interface/icons/icon_time.dds" }
-                                        text_single = { text = DI_ce_stats_visual_age }
+                                        text_single = { using = DI_UI_Label_Text text = DI_ce_stats_visual_age }
                                         expand = {}
                                         text_single = {
+                                            using = Font_Type_Standard
                                             size = { 150 36 }
                                             text = "[Character.MakeScope.ScriptValue('DI_ce_visual_age_value')|0]"
                                             using = Font_Size_Big
                                             default_format = "#difficulty_medium"
-                                            visible = "[And(Not(GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet), GetScriptedGui('DI_ce_stats_is_immortal').IsValid(GuiScope.SetRoot(Character.MakeScope).End))]"
+                                            visible = "[And(Not(GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_ce_targets_pins').IsSet), GetScriptedGui('DI_ce_stats_is_immortal').IsValid(GuiScope.SetRoot(Character.MakeScope).End))]"
                                         }
                                         text_single = {
+                                            using = DI_UI_Label_Text
                                             size = { 150 36 }
                                             text = DI_ce_stats_na
                                             using = Font_Size_Big
-                                            visible = "[Or(GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet, Not(GetScriptedGui('DI_ce_stats_is_immortal').IsValid(GuiScope.SetRoot(Character.MakeScope).End)))]"
+                                            visible = "[Or(GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_ce_targets_pins').IsSet, Not(GetScriptedGui('DI_ce_stats_is_immortal').IsValid(GuiScope.SetRoot(Character.MakeScope).End)))]"
                                         }
                                     }
                                     hbox = {
@@ -151,18 +91,20 @@
                                     hbox = {
                                         spacing = 8
                                         icon = { size = { 28 28 } texture = "gfx/interface/icons/icon_dread.dds" }
-                                        text_single = { text = DI_ce_stats_dread }
+                                        text_single = { using = DI_UI_Label_Text text = DI_ce_stats_dread }
                                         expand = {}
                                         text_single = {
+                                            using = Font_Type_Standard
                                             size = { 150 36 }
-                                            visible = "[Not(GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet)]"
+                                            visible = "[Not(GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_ce_targets_pins').IsSet)]"
                                             text = "[Character.MakeScope.ScriptValue('DI_ce_dread_value')|0]"
                                             using = Font_Size_Big
                                             default_format = "#difficulty_medium"
                                         }
                                         text_single = {
+                                            using = DI_UI_Label_Text
                                             size = { 150 36 }
-                                            visible = "[GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet]"
+                                            visible = "[GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_ce_targets_pins').IsSet]"
                                             text = DI_ce_stats_na
                                             using = Font_Size_Big
                                         }
@@ -226,18 +168,20 @@
                                     hbox = {
                                         spacing = 8
                                         icon = { size = { 28 28 } texture = "gfx/interface/icons/icon_tyranny.dds" }
-                                        text_single = { text = DI_ce_stats_tyranny }
+                                        text_single = { using = DI_UI_Label_Text text = DI_ce_stats_tyranny }
                                         expand = {}
                                         text_single = {
+                                            using = Font_Type_Standard
                                             size = { 150 36 }
-                                            visible = "[Not(GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet)]"
+                                            visible = "[Not(GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_ce_targets_pins').IsSet)]"
                                             text = "[Character.MakeScope.ScriptValue('DI_ce_tyranny_value')|0]"
                                             using = Font_Size_Big
                                             default_format = "#difficulty_medium"
                                         }
                                         text_single = {
+                                            using = DI_UI_Label_Text
                                             size = { 150 36 }
-                                            visible = "[GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet]"
+                                            visible = "[GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_ce_targets_pins').IsSet]"
                                             text = DI_ce_stats_na
                                             using = Font_Size_Big
                                         }
@@ -301,18 +245,20 @@
                                     hbox = {
                                         spacing = 8
                                         icon = { size = { 28 28 } texture = "gfx/interface/icons/message_feed/legitimacy.dds" }
-                                        text_single = { text = DI_ce_stats_legitimacy }
+                                        text_single = { using = DI_UI_Label_Text text = DI_ce_stats_legitimacy }
                                         expand = {}
                                         text_single = {
+                                            using = Font_Type_Standard
                                             size = { 150 36 }
-                                            visible = "[Not(GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet)]"
+                                            visible = "[Not(GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_ce_targets_pins').IsSet)]"
                                             text = "[Character.MakeScope.ScriptValue('DI_ce_legitimacy_value')|0]"
                                             using = Font_Size_Big
                                             default_format = "#difficulty_medium"
                                         }
                                         text_single = {
+                                            using = DI_UI_Label_Text
                                             size = { 150 36 }
-                                            visible = "[GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet]"
+                                            visible = "[GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_ce_targets_pins').IsSet]"
                                             text = DI_ce_stats_na
                                             using = Font_Size_Big
                                         }
@@ -376,18 +322,20 @@
                                     hbox = {
                                         spacing = 8
                                         icon = { size = { 28 28 } texture = "gfx/interface/icons/stress/icon_stress.dds" }
-                                        text_single = { text = DI_ce_stats_stress }
+                                        text_single = { using = DI_UI_Label_Text text = DI_ce_stats_stress }
                                         expand = {}
                                         text_single = {
+                                            using = Font_Type_Standard
                                             size = { 150 36 }
-                                            visible = "[Not(GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet)]"
+                                            visible = "[Not(GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_ce_targets_pins').IsSet)]"
                                             text = "[Character.MakeScope.ScriptValue('DI_ce_stress_value')|0]"
                                             using = Font_Size_Big
                                             default_format = "#difficulty_medium"
                                         }
                                         text_single = {
+                                            using = DI_UI_Label_Text
                                             size = { 150 36 }
-                                            visible = "[GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet]"
+                                            visible = "[GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_ce_targets_pins').IsSet]"
                                             text = DI_ce_stats_na
                                             using = Font_Size_Big
                                         }
@@ -452,18 +400,20 @@
                                     hbox = {
                                         spacing = 8
                                         icon = { size = { 28 28 } texture = "gfx/interface/icons/spiritual_fulfillment_levels/spiritual_fulfillment_05.dds" }
-                                        text_single = { text = DI_ce_stats_fulfillment }
+                                        text_single = { using = DI_UI_Label_Text text = DI_ce_stats_fulfillment }
                                         expand = {}
                                         text_single = {
+                                            using = Font_Type_Standard
                                             size = { 150 36 }
-                                            visible = "[Not(GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet)]"
+                                            visible = "[Not(GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_ce_targets_pins').IsSet)]"
                                             text = "[Character.MakeScope.ScriptValue('DI_ce_fulfillment_value')|0]"
                                             using = Font_Size_Big
                                             default_format = "#difficulty_medium"
                                         }
                                         text_single = {
+                                            using = DI_UI_Label_Text
                                             size = { 150 36 }
-                                            visible = "[GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet]"
+                                            visible = "[GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_ce_targets_pins').IsSet]"
                                             text = DI_ce_stats_na
                                             using = Font_Size_Big
                                         }
@@ -524,54 +474,15 @@
 
 
                                 text_single = {
-                                    visible = "[And(Not(GetPlayer.MakeScope.Var('DI_ce_stats_all').IsSet), Not(GetScriptedGui('DI_ce_stats_is_immortal').IsValid(GuiScope.SetRoot(Character.MakeScope).End)))]"
+                                    using = DI_UI_Secondary_Text
+                                    visible = "[And(Not(GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_ce_targets_pins').IsSet), Not(GetScriptedGui('DI_ce_stats_is_immortal').IsValid(GuiScope.SetRoot(Character.MakeScope).End)))]"
                                     text = DI_ce_stats_immortal_only
-                                    default_format = "#low"
                                 }
                             }
                             expand = {}
                         }
                     }
                 }
-                DI_CE_Wide_Scrollbox = {
-                    visible = "[GetVariableSystem.Exists('DI_ce_stats_picker')]"
-                    blockoverride "scrollbox_content"
-                    {
-                        text_single = {
-                            visible = "[IsDataModelEmpty(GetPlayer.MakeScope.GetList('pinned_characters'))]"
-                            text = DI_ce_stats_empty
-                        }
-                        vbox = {
-                            spacing = 5
-                            datamodel = "[GetPlayer.MakeScope.GetList('pinned_characters')]"
-                            item = {
-                                DI_UI_Button = {
-                                    datacontext = "[Scope.GetCharacter]"
-                                    visible = "[Character.IsAlive]"
-                                    size = { 552 40 }
-                                    text = "[Character.GetShortUINameNoTooltip]"
-                                    using = DI_CE_Stats_Character_Tooltip
-                                    enabled = "[GetScriptedGui('DI_ce_stats_select').IsValid(GuiScope.SetRoot(Character.MakeScope).AddScope('target', GetPlayer.MakeScope).End)]"
-                                    onclick = "[GetScriptedGui('DI_ce_stats_select').Execute(GuiScope.SetRoot(Character.MakeScope).AddScope('target', GetPlayer.MakeScope).End)]"
-                                    onclick = "[GetVariableSystem.Clear('DI_ce_stats_picker')]"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-# The normal character tooltip provides identity details without changing button size.
-template DI_CE_Stats_Character_Tooltip
-{
-    using = tooltip_es
-    tooltipwidget = {
-        cooltip_type = {
-            blockoverride "interaction_info" {
-                text = DI_ce_stats_target_tt
             }
         }
     }

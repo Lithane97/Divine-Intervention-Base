@@ -1,5 +1,205 @@
-﻿# Refresh on opening the pin window; also available to other list-owning views.
+﻿# Full repair for callers that expect a normalized pin list.
 DI_pins_refresh_sgui = {
     scope = character
     effect = { DI_pins_normalize_effect = yes }
+}
+
+DI_pins_open_roster_sgui = {
+    scope = character
+    effect = {
+        remove_variable ?= DI_pin_filter_religion
+        if = {
+            limit = { has_variable = DI_pin_filter_culture }
+            add_to_variable_list = { name = DI_pin_filter_cultures target = var:DI_pin_filter_culture }
+            remove_variable = DI_pin_filter_culture
+        }
+        if = {
+            limit = { has_variable = DI_pin_filter_rite }
+            add_to_variable_list = { name = DI_pin_filter_rites target = var:DI_pin_filter_rite }
+            remove_variable = DI_pin_filter_rite
+        }
+        DI_pins_prune_dead_effect = yes
+        DI_pins_build_filtered_roster_effect = yes
+    }
+}
+
+DI_pins_row_selected_sgui = {
+    scope = character
+    saved_scopes = { target }
+    is_valid = {
+        DI_pins_character_selected_trigger = { CHARACTER = scope:target }
+    }
+}
+
+DI_pins_toggle_selection_sgui = {
+    scope = character
+    saved_scopes = { target }
+    is_valid = {
+        DI_pins_contains_character_trigger = { CHARACTER = scope:target }
+        scope:target = { is_alive = yes }
+    }
+    effect = {
+        if = {
+            limit = { DI_pins_character_selected_trigger = { CHARACTER = scope:target } }
+            remove_list_variable = { name = DI_selected_pinned_characters target = scope:target }
+        }
+        else = {
+            add_to_variable_list = { name = DI_selected_pinned_characters target = scope:target }
+        }
+    }
+}
+
+DI_pins_load_filter_options_sgui = {
+    scope = character
+    saved_scopes = { choice }
+    effect = {
+        if = {
+            limit = { scope:choice = flag:culture }
+            DI_pins_collect_filter_options_effect = { ATTRIBUTE = culture LIST = DI_pin_culture_options }
+        }
+        else_if = {
+            limit = { scope:choice = flag:rite }
+            DI_pins_collect_filter_options_effect = { ATTRIBUTE = rite LIST = DI_pin_rite_options }
+        }
+        else_if = {
+            limit = {
+                scope:choice = flag:relationship
+                trigger_if = {
+                    limit = { has_variable_list = DI_pin_filter_relationships }
+                    variable_list_size = { name = DI_pin_filter_relationships value > 0 }
+                }
+                trigger_else = { always = no }
+            }
+            DI_pins_build_filtered_roster_effect = yes
+        }
+    }
+}
+
+DI_pins_filter_option_selected_sgui = {
+    scope = character
+    saved_scopes = { choice filter }
+    is_valid = {
+        switch = {
+            trigger = scope:choice
+            flag:culture = { is_target_in_variable_list = { name = DI_pin_filter_cultures target = scope:filter } }
+            flag:rite = { is_target_in_variable_list = { name = DI_pin_filter_rites target = scope:filter } }
+            flag:relationship = { is_target_in_variable_list = { name = DI_pin_filter_relationships target = scope:filter } }
+            fallback = { always = no }
+        }
+    }
+}
+
+DI_pins_set_filter_sgui = {
+    scope = character
+    saved_scopes = { choice filter }
+    effect = {
+        switch = {
+            trigger = scope:choice
+            flag:culture = { DI_pins_toggle_filter_option_effect = { LIST = DI_pin_filter_cultures } }
+            flag:rite = { DI_pins_toggle_filter_option_effect = { LIST = DI_pin_filter_rites } }
+            flag:relationship = { DI_pins_toggle_filter_option_effect = { LIST = DI_pin_filter_relationships } }
+        }
+        DI_pins_build_filtered_roster_effect = yes
+    }
+}
+
+DI_pins_clear_filter_sgui = {
+    scope = character
+    saved_scopes = { choice }
+    effect = {
+        switch = {
+            trigger = scope:choice
+            flag:culture = { clear_variable_list = DI_pin_filter_cultures }
+            flag:rite = { clear_variable_list = DI_pin_filter_rites }
+            flag:relationship = { clear_variable_list = DI_pin_filter_relationships }
+        }
+        DI_pins_build_filtered_roster_effect = yes
+    }
+}
+
+DI_pins_clear_filters_sgui = {
+    scope = character
+    effect = {
+        clear_variable_list = DI_pin_filter_cultures
+        clear_variable_list = DI_pin_filter_rites
+        clear_variable_list = DI_pin_filter_relationships
+        clear_variable_list = DI_pin_filtered_roster
+    }
+}
+
+DI_pins_select_visible_sgui = {
+    scope = character
+    effect = { DI_pins_select_matching_effect = { KEEP_SELECTION = yes } }
+}
+
+DI_pins_select_only_matches_sgui = {
+    scope = character
+    effect = {
+        clear_variable_list = DI_selected_pinned_characters
+        DI_pins_select_matching_effect = { KEEP_SELECTION = no }
+    }
+}
+
+DI_pins_clear_selection_sgui = {
+    scope = character
+    effect = {
+        clear_variable_list = DI_selected_pinned_characters
+    }
+}
+
+DI_ce_set_target_mode_sgui = {
+    scope = character
+    saved_scopes = { mode }
+    effect = {
+        remove_variable = DI_ce_use_selected_pins
+        if = {
+            limit = { scope:mode = flag:list }
+            set_variable = DI_ce_use_selected_pins
+        }
+        var:DI_misc_variables_story ?= {
+            if = {
+                limit = { scope:mode = flag:player }
+                remove_variable = DI_ce_targets_pins
+            }
+            else = {
+                set_variable = DI_ce_targets_pins
+            }
+        }
+    }
+}
+
+DI_pins_adjust_currency_sgui = {
+    scope = character
+    saved_scopes = { currency direction }
+
+    is_valid = {
+        var:DI_misc_variables_story ?= { has_variable = DI_increment_value }
+        any_in_list = {
+            variable = DI_selected_pinned_characters
+            is_alive = yes
+            DI_pins_currency_eligible_trigger = yes
+        }
+    }
+
+    effect = {
+        save_scope_value_as = {
+            name = DI_pin_currency_amount
+            value = var:DI_misc_variables_story.var:DI_increment_value
+        }
+        save_scope_value_as = {
+            name = DI_pin_currency_delta
+            value = {
+                value = scope:DI_pin_currency_amount
+                multiply = scope:direction
+            }
+        }
+        every_in_list = {
+            variable = DI_selected_pinned_characters
+            limit = {
+                is_alive = yes
+                DI_pins_currency_eligible_trigger = yes
+            }
+            DI_pins_adjust_currency_effect = yes
+        }
+    }
 }
