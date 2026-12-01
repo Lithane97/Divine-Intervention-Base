@@ -49,15 +49,11 @@ DI_cc_convert_sgui = {
                 add_to_list = DI_cc_conversion_roots
             }
             else_if = {
-                limit = { scope:audience = flag:courtiers }
-                var:DI_innovation_selected_char = {
-                    every_courtier = { DI_cc_collect_conversion_person_effect = yes }
-                }
-            }
-            else_if = {
-                limit = { scope:audience = flag:vassals }
-                var:DI_innovation_selected_char = {
-                    every_vassal = { DI_cc_collect_conversion_person_effect = yes }
+                limit = { scope:audience = flag:list }
+                every_in_list = {
+                    variable = DI_selected_pinned_characters
+                    limit = { is_alive = yes }
+                    add_to_list = DI_cc_conversion_roots
                 }
             }
             every_in_list = {
@@ -65,6 +61,14 @@ DI_cc_convert_sgui = {
                 if = {
                     limit = { scope:area = flag:people }
                     DI_cc_collect_conversion_person_effect = yes
+                }
+                else_if = {
+                    limit = { scope:area = flag:courtiers }
+                    every_courtier = { DI_cc_collect_conversion_person_effect = yes }
+                }
+                else_if = {
+                    limit = { scope:area = flag:vassals }
+                    every_vassal = { DI_cc_collect_conversion_person_effect = yes }
                 }
                 else_if = {
                     limit = { scope:area = flag:counties }

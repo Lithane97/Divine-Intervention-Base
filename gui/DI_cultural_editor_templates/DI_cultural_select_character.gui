@@ -1,92 +1,129 @@
+types DI_Cultural_Target_Types {
+    type DI_Cultural_Target_Button = DI_UI_List_Row {
+        size = { 359 60 }
+        widget = {
+            parentanchor = left|vcenter
+            widgetanchor = left|vcenter
+            position = { 12 0 }
+            size = { 325 44 }
+            alwaystransparent = yes
+            text_single = {
+                using = DI_UI_Secondary_Text
+                size = { 325 19 }
+                parentanchor = top|left
+                widgetanchor = top|left
+                align = left|vcenter
+                autoresize = no
+                block "di_cultural_target_label" {}
+            }
+            text_single = {
+                using = DI_UI_Label_Text
+                size = { 325 22 }
+                position = { 0 21 }
+                parentanchor = top|left
+                widgetanchor = top|left
+                align = left|vcenter
+                autoresize = no
+                fontsize_min = 12
+                elide = right
+                visible = "[Character.IsValid]"
+                text = "[Character.GetNameNoTooltip] / [Character.GetCulture.GetNameNoTooltip]"
+            }
+        }
+    }
+
+    type DI_Cultural_Character_Picker = DI_Window_Layout {
+        parentanchor = top|left
+        widgetanchor = top|left
+        restrictparent_min = no
+
+        blockoverride "di_window_header" {
+            DI_Window_Header = {
+                blockoverride "di_header_size" { size = { 400 56 } }
+                blockoverride "di_header_title_width" { maximumsize = { 336 -1 } }
+                blockoverride "di_header_title" { text = DI_select_character }
+                blockoverride "di_header_close" { block "di_cultural_picker_close" {} }
+            }
+        }
+        blockoverride "di_window_content" {
+            DI_UI_Scrollbox = {
+                using = DI_Slim_Picker_Bounds
+                blockoverride "scrollbox_empty" {
+                    visible = "[IsDataModelEmpty(GetPlayer.MakeScope.GetList('pinned_characters'))]"
+                    text = DI_pins_empty
+                    using = DI_UI_Secondary_Text
+                }
+                blockoverride "scrollbox_content" {
+                    vbox = {
+                        datamodel = "[GetPlayer.MakeScope.GetList('pinned_characters')]"
+                        layoutpolicy_horizontal = expanding
+                        ignoreinvisible = yes
+                        spacing = 4
+
+                        item = {
+                            DI_UI_List_Row = {
+                                size = { 0 62 }
+                                datacontext = "[Scope.GetCharacter]"
+                                visible = "[Character.IsAlive]"
+                                block "di_cultural_picker_select" {}
+
+                                portrait_head_small = {
+                                    parentanchor = top|left
+                                    widgetanchor = top|left
+                                    position = { 8 5 }
+                                    scale = 0.64
+                                    blockoverride "coa" {}
+                                    blockoverride "opinion_box" {}
+                                }
+
+                                vbox = {
+                                    parentanchor = left|vcenter
+                                    widgetanchor = left|vcenter
+                                    position = { 76 0 }
+                                    size = { 275 42 }
+                                    spacing = 2
+                                    alwaystransparent = yes
+
+                                    text_single = {
+                                        using = DI_UI_Label_Text
+                                        size = { 275 20 }
+                                        text = "[Character.GetUINameNotMeNoTooltip]"
+                                        autoresize = no
+                                        elide = right
+                                    }
+                                    text_single = {
+                                        using = DI_UI_Secondary_Text
+                                        size = { 275 20 }
+                                        text = "[Character.GetRelationToString(GetPlayer)]"
+                                        autoresize = no
+                                        elide = right
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 template DI_Cultural_Select_Character
-{	
-	widget = {
-		size = { 600 180 }
-		
-		widget = {
-			size = { 600 180 }
-			datacontext = "[GetPlayer.MakeScope.Var('DI_innovation_selected_char').Char]"
-	
-			DI_portrait_shoulders = {
-				visible = "[Character.IsValid]"
-				position = { 70 30 }
-				parentanchor = left
-	
-				text_label_center = {
-					parentanchor = hcenter|top
-					position = { 0 -20 }
-					raw_text = DI_culture_to_edit
-					default_format = "#high;bold"
-					max_width = 500
-				}
+{
+    hbox = {
+        size = { 726 60 }
+        spacing = 8
 
-				blockoverride "portrait_button_template_onclick"
-				{
-					onclick = "[GetVariableSystem.Toggle('DI_innovation_char_select_list_visible')]"
-				}
-			}
-	
-			DI_portrait_shoulders = {
-				visible = "[Not(Character.IsValid)]"
-				position = { 70 30 }
-				parentanchor = left
-	
-				text_label_center = {
-					parentanchor = hcenter|top
-					position = { 0 -20 }
-					text = DI_culture_to_edit
-					default_format = "#low;italic"
-					max_width = 500
-				}
-	
-				blockoverride "onclick"
-				{
-					onclick = "[GetVariableSystem.Toggle('DI_innovation_char_select_list_visible')]"
-				}
-			}
-		}
+        DI_Cultural_Target_Button = {
+            datacontext = "[GetPlayer.MakeScope.Var('DI_innovation_selected_char').Char]"
+            blockoverride "di_cultural_target_label" { text = DI_culture_to_edit }
+            onclick = "[GetVariableSystem.Toggle('DI_innovation_char_select_list_visible')]"
+        }
 
-		widget = {
-			size = { 600 180 }
-			datacontext = "[GetPlayer.MakeScope.Var('DI_innovation_selected_char_copy').Char]"
-	
-			DI_portrait_shoulders = {
-				visible = "[Character.IsValid]"
-				position = { 400 30 }
-				parentanchor = left
-	
-				text_label_center = {
-					parentanchor = hcenter|top
-					position = { 0 -20 }
-					raw_text = DI_culture_to_copy
-					default_format = "#high;bold"
-					max_width = 500
-				}
-
-				blockoverride "portrait_button_template_onclick"
-				{
-					onclick = "[GetVariableSystem.Toggle('DI_innovation_char_select_list_copy_visible')]"
-				}
-			}
-	
-			DI_portrait_shoulders = {
-				visible = "[Not(Character.IsValid)]"
-				position = { 400 30 }
-				parentanchor = left
-	
-				text_label_center = {
-					parentanchor = hcenter|top
-					position = { 0 -20 }
-					text = DI_culture_to_copy
-					default_format = "#low;italic"
-					max_width = 500
-				}
-	
-				blockoverride "onclick"
-				{
-					onclick = "[GetVariableSystem.Toggle('DI_innovation_char_select_list_copy_visible')]"
-				}
-			}
-		}
-	}
+        DI_Cultural_Target_Button = {
+            datacontext = "[GetPlayer.MakeScope.Var('DI_innovation_selected_char_copy').Char]"
+            blockoverride "di_cultural_target_label" { text = DI_culture_to_copy }
+            onclick = "[GetVariableSystem.Toggle('DI_innovation_char_select_list_copy_visible')]"
+        }
+    }
 }

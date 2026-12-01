@@ -1,113 +1,29 @@
-﻿template DI_CE_Culture_Tab
+template DI_CE_Culture_Tab
 {
-	vbox = {
-		name = "culture_tab"
-		visible = "[GetVariableSystem.HasValue('char_editor_tab', 'culture')]"
-		layoutpolicy_horizontal = expanding
-		spacing = 6
+    vbox = {
+        name = "culture_tab"
+        visible = "[GetVariableSystem.HasValue('char_editor_tab', 'culture')]"
+        layoutpolicy_horizontal = expanding
+        spacing = 6
+        using = Animation_Tab_Switch
 
+        widget = {
+            size = { 588 404 }
 
-		using = Animation_Tab_Switch
-
-
-		vbox = {
-			DI_CE_Wide_Scrollbox = {
-				layoutpolicy_horizontal = expanding
-				maximumsize = { 588 404 }
-
-				blockoverride "scrollbox_content"
-				{
-					vbox = {
-						name = "cultures"
-						layoutpolicy_horizontal = expanding
-						datamodel = "[GetGlobalList('DI_heritage_list')]"
-
-						item = {
-							vbox = {
-								name = "culture_group"
-								layoutpolicy_horizontal = expanding
-		
-								datacontext = "[Scope.Culture.GetHeritage]"
-		
-								button_standard_hover = {
-									layoutpolicy_horizontal = expanding
-		
-									size = { 0 40 }
-									onclick = "[GetVariableSystem.Toggle(ConcatIfNeitherEmpty(CulturePillar.GetNameNoTooltip,'children_visible'))]"
-									down = "[And(Not(GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_ce_targets_pins').IsSet), ObjectsEqual(CulturePillar.Self, GetPlayer.GetCulture.GetHeritage))]"
-									tooltip = DI_culture_picker_category_tt
-		
-									hbox = {
-										margin = { 10 0 }
-										spacing = 5
-		
-										button_list_expand = {
-											checked = "[GetVariableSystem.Exists(ConcatIfNeitherEmpty(CulturePillar.GetNameNoTooltip,'children_visible'))]"
-											onclick = "[GetVariableSystem.Toggle(ConcatIfNeitherEmpty(CulturePillar.GetNameNoTooltip,'children_visible'))]"
-										}
-		
-										text_single = {
-											using = DI_UI_Label_Text
-											layoutpolicy_horizontal = expanding
-											text = "[CulturePillar.GetNameNoTooltip]"
-											autoresize = no
-										}
-									}
-								}
-		
-		
-								vbox = {
-									name = "cultures"
-									margin_left = 15
-									spacing = 2
-									layoutpolicy_horizontal = expanding
-									datamodel = "[CulturePillar.GetCulturesWithPillar]"
-									visible = "[GetVariableSystem.Exists(ConcatIfNeitherEmpty(CulturePillar.GetNameNoTooltip,'children_visible'))]"
-		
-									item = {
-										hbox = {
-											layoutpolicy_horizontal = expanding
-											datacontext = "[Culture.GetTemplate]"
-		
-											button_standard_hover = {
-												name = "culture_item"
-												layoutpolicy_horizontal = expanding
-												down = "[And(Not(GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_ce_targets_pins').IsSet), ObjectsEqual(Culture.Self, GetPlayer.GetCulture))]"
-												min_height = 44
-												tooltipwidget = {
-													ruler_designer_culture_tooltip = {}
-												}
-												using = Button_Select_Culture
-												
-												block "onclick"
-												{
-													onclick = "[GetScriptedGui('DI_culture_change').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('selected_culture', Culture.MakeScope).End)]"
-												}
-
-												hbox = {
-													layoutpolicy_horizontal = expanding
-													margin = { 6 4 }
-													alwaystransparent = yes
-		
-													text_multi = {
-														using = DI_UI_Label_Text
-														layoutpolicy_horizontal = expanding
-														text = "[Culture.GetNameNoTooltip]"
-													}
-		
-													expand = {}
-												}
-											}
-										}
-									}
-								}
-							}
-						}
-					}
-				}
-			}
-		}
-	}
+            DI_culture_scrollbox = {
+                size = { 100% 100% }
+                blockoverride "DI_culture_picker_scrollbox_bounds" {
+                    size = { 588 404 }
+                }
+                blockoverride "DI_culture_picker_category_selection" {
+                    down = "[And(Not(GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_ce_targets_pins').IsSet), ObjectsEqual(CulturePillar.Self, GetPlayer.GetCulture.GetHeritage))]"
+                }
+                blockoverride "DI_culture_picker_selection" {
+                    down = "[And(Not(GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_ce_targets_pins').IsSet), ObjectsEqual(Culture.Self, GetPlayer.GetCulture))]"
+                }
+            }
+        }
+    }
 }
 
 template DI_CE_Culture_Help

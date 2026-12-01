@@ -2,14 +2,9 @@
 
 window = {
     name = "DI_cultural_editor_window"
-    layer = windows_layer
-
-    parentanchor = center
-    position = { 0 0 }
-    size = { 760 88% }
-    movable = yes
-    using = Window_Background
-    using = Window_Decoration
+    using = DI_Window_Size_Wide
+    using = DI_Window_Frame
+    alwaystransparent = no
 
     datacontext = "[GetVariableSystem]"
     datacontext = "[GetPlayer]"
@@ -20,851 +15,854 @@ window = {
 
     using = DI_Innovation_Anim
 
-    vbox = {
-        size = { 100% 100% }
+    DI_Window_Layout = {
+        parentanchor = top|left
+        widgetanchor = top|left
+        restrictparent_min = no
         ignoreinvisible = yes
-        using = DI_Cultural_Editor_Header
-        using = DI_Cultural_Select_Character
 
-        widget = {
-            layoutpolicy_horizontal = expanding
-            size = { 0 48 }
-
-            vbox = {
-                name = "acceptance"
-                # visible = "[Not( ObjectsEqual( Culture.Self, GetPlayer.GetCulture ) )]"
-                spacing = 2
-                margin_left = 450
-                margin_right = 10
-
-                text_single = {
-                    name = "acceptance_text"
-                    layoutpolicy_horizontal = expanding
-                    text = "CULTURE_VIEW_ACCEPTANCE"
-                    align = right
-                    autoresize = no
-                    tooltip = "CULTURE_ACCEPTANCE_TOOLTIP"
+        blockoverride "di_window_header" {
+            DI_Window_Header = {
+                blockoverride "di_header_size" { size = { 726 56 } }
+                blockoverride "di_header_title_width" { maximumsize = { 662 -1 } }
+                blockoverride "di_header_title" { text = "CULTURE_WINDOW_CULTURE" }
+                blockoverride "di_header_close" {
+                    onclick = "[GetVariableSystem.Toggle('DI_cultural_editor_window_visible')]"
                 }
-
-                text_single = {
-                    visible = "[NotEqualTo_CFixedPoint( Culture.GetAcceptanceDiff( GetPlayer.GetCulture ), '(CFixedPoint)0')]"
-                    layoutpolicy_horizontal = expanding
-                    text = "CULTURE_VIEW_ACCEPTANCE_DIFF"
-                    align = right
-                    autoresize = no
-                    tooltip = "CULTURE_ACCEPTANCE_TOOLTIP"
-                }
-
-                expand = {}
             }
+        }
 
+        blockoverride "di_window_target" {
+            using = DI_Cultural_Select_Character
+        }
+
+        blockoverride "di_window_tabs" {
             hbox = {
-                name = "whos_culture"
-                margin_top = 5
+                name = "DI_CE_tabs"
+                size = { 726 34 }
+                spacing = 6
 
-                vbox = {
-                    layoutpolicy_vertical = expanding
+                DI_UI_Tab = {
+                    size = { 177 34 }
+                    onclick = "[GetVariableSystem.Set( 'DI_culture_view_tabs', 'overview' )]"
+                    onclick = "[GetVariableSystem.Set( 'DI_cultural_editor_reformation_mode', 'hide' )]"
+                    down = "[GetVariableSystem.HasValue( 'DI_culture_view_tabs', 'overview' )]"
 
-                    text_label_center = {
-                        text = "[Culture.GetPlayerRelationString]"
-                        default_format = "#low"
-                    }
-
-                    text_single = {
-                        text = "[Culture.GetCreationString]"
-                        max_width = 490
-                    }
-                }
-            }
-        }
-
-        hbox = {
-            name = "DI_CE_tabs"
-            layoutpolicy_horizontal = expanding
-            margin_top = 10
-
-            button_tab = {
-                layoutpolicy_horizontal = expanding
-                onclick = "[GetVariableSystem.Set( 'DI_culture_view_tabs', 'overview' )]"
-                onclick = "[GetVariableSystem.Set( 'DI_cultural_editor_reformation_mode', 'hide' )]"
-                down = "[GetVariableSystem.HasValue( 'DI_culture_view_tabs', 'overview' )]"
-
-                text_single = {
-                    parentanchor = center
                     text = "CULTURE_VIEW_OVERVIEW"
-                    maximumsize = { 400 -1 }
-                    default_format = "#low"
                 }
-            }
 
-            button_tab = {
-                name = "innovations_tab"
-                layoutpolicy_horizontal = expanding
-                onclick = "[GetVariableSystem.Set( 'DI_culture_view_tabs', 'innovations' )]"
-                onclick = "[GetVariableSystem.Set( 'DI_cultural_editor_reformation_mode', 'hide' )]"
-                down = "[GetVariableSystem.HasValue( 'DI_culture_view_tabs', 'innovations' )]"
+                DI_UI_Tab = {
+                    name = "innovations_tab"
+                    size = { 177 34 }
+                    onclick = "[GetVariableSystem.Set( 'DI_culture_view_tabs', 'innovations' )]"
+                    onclick = "[GetVariableSystem.Set( 'DI_cultural_editor_reformation_mode', 'hide' )]"
+                    down = "[GetVariableSystem.HasValue( 'DI_culture_view_tabs', 'innovations' )]"
 
-                text_single = {
-                    parentanchor = center
                     text = "DI_innovation_selection_tab"
-                    maximumsize = { 400 -1 }
-                    default_format = "#low"
                 }
-            }
 
-            button_tab = {
-                name = "acceptance_tab"
-                layoutpolicy_horizontal = expanding
-                onclick = "[GetVariableSystem.Set('DI_culture_view_tabs', 'acceptance')]"
-                onclick = "[GetVariableSystem.Set('DI_cultural_editor_reformation_mode', 'hide')]"
-                down = "[GetVariableSystem.HasValue('DI_culture_view_tabs', 'acceptance')]"
-                text_single = {
-                    parentanchor = center
+                DI_UI_Tab = {
+                    name = "acceptance_tab"
+                    size = { 177 34 }
+                    onclick = "[GetVariableSystem.Set('DI_culture_view_tabs', 'acceptance')]"
+                    onclick = "[GetVariableSystem.Set('DI_cultural_editor_reformation_mode', 'hide')]"
+                    down = "[GetVariableSystem.HasValue('DI_culture_view_tabs', 'acceptance')]"
                     text = DI_ca_tab
-                    maximumsize = { 400 -1 }
-                    default_format = "#low"
                 }
-            }
 
-            button_tab = {
-                name = "convert_culture_tab"
-                layoutpolicy_horizontal = expanding
-                onclick = "[GetVariableSystem.Set( 'DI_culture_view_tabs', 'convert' )]"
-                onclick = "[GetVariableSystem.Set( 'DI_cultural_editor_reformation_mode', 'hide' )]"
-                down = "[GetVariableSystem.HasValue( 'DI_culture_view_tabs', 'convert' )]"
+                DI_UI_Tab = {
+                    name = "convert_culture_tab"
+                    size = { 177 34 }
+                    onclick = "[GetVariableSystem.Set( 'DI_culture_view_tabs', 'convert' )]"
+                    onclick = "[GetVariableSystem.Set( 'DI_cultural_editor_reformation_mode', 'hide' )]"
+                    down = "[GetVariableSystem.HasValue( 'DI_culture_view_tabs', 'convert' )]"
 
-                text_single = {
-                    parentanchor = center
                     text = "DI_culture_convert_tab"
-                    maximumsize = { 400 -1 }
-                    default_format = "#low"
                 }
             }
         }
 
-        # Fill the remaining window height; long tab contents scroll within the viewport.
-        widget = {
-            size = { 680 0 }
-            layoutpolicy_vertical = expanding
-            scrollbox = {
-                size = { 100% 100% }
-                visible = "[GetVariableSystem.HasValue('DI_culture_view_tabs', 'acceptance')]"
-                blockoverride "scrollbox_content" {
-                    vbox = {
-                        name = "cultural_acceptance_tab"
-                        visible = "[GetVariableSystem.HasValue('DI_culture_view_tabs', 'acceptance')]"
-                        layoutpolicy_horizontal = expanding
-                        margin = { 20 10 }
-                        spacing = 10
-                        using = Animation_Tab_Switch
-                        text_single = {
-                            align = center
-                            layoutpolicy_horizontal = expanding
-                            text = DI_ca_heading
-                            default_format = "#bold"
-                        }
-                        text_multi = {
-                            layoutpolicy_horizontal = expanding
-                            text = DI_ca_help
-                            autoresize = yes
-                            max_width = 540
-                        }
-                        vbox = {
-                            visible = "[GetScriptedGui('DI_ca_pair_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                            layoutpolicy_horizontal = expanding
-                            spacing = 8
-                            text_multi = {
-                                align = center
-                                layoutpolicy_horizontal = expanding
-                                text = DI_ca_pair
-                                autoresize = yes
-                                max_width = 540
-                            }
-                            hbox = {
-                                layoutpolicy_horizontal = expanding
-                                expand = {}
-                                text_single = {
-                                    text = DI_ca_value
-                                    align = right
-                                }
-                                text_single = {
-                                    text = DI_ca_value_diff
-                                    align = left
-                                    tooltip = DI_ca_value_diff_tt
-                                }
-                                expand = {}
-                            }
-                        }
-                        text_multi = {
-                            layoutpolicy_horizontal = expanding
-                            text = DI_ca_status
-                            autoresize = yes
-                            max_width = 540
-                        }
-                        hbox = {
-                            spacing = 8
-                            margin_bottom = 20
-                            button_standard = {
-                                size = { 58 36 }
-                                enabled = "[GetScriptedGui('DI_ca_min').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                onclick = "[GetScriptedGui('DI_ca_min').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                tooltip = DI_ca_min_tt
-                                hbox = {
-                                    parentanchor = center
-                                    alwaystransparent = yes
-                                    icon = { size = { 16 20 } texture = "gfx/interface/window_dynasty_house/small_arrow_left.dds" alwaystransparent = yes }
-                                    icon = { size = { 16 20 } texture = "gfx/interface/window_dynasty_house/small_arrow_left.dds" alwaystransparent = yes }
-                                }
-                            }
-                            button_standard = {
-                                size = { 58 36 }
-                                enabled = "[GetScriptedGui('DI_ca_subtract').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                onclick = "[GetScriptedGui('DI_ca_subtract').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('acceptance_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
-                                tooltip = DI_ca_subtract_tt
-                                hbox = {
-                                    parentanchor = center
-                                    alwaystransparent = yes
-                                    icon = { size = { 16 20 } texture = "gfx/interface/window_dynasty_house/small_arrow_left.dds" alwaystransparent = yes }
-                                }
-                            }
-                            button_standard = {
-                                size = { 58 36 }
-                                enabled = "[GetScriptedGui('DI_ca_mid').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                onclick = "[GetScriptedGui('DI_ca_mid').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                tooltip = DI_ca_mid_tt
-                                icon = { parentanchor = center size = { 20 20 } framesize = { 80 80 } texture = "gfx/interface/buttons/button_radio.dds" alwaystransparent = yes }
-                            }
-                            button_standard = {
-                                size = { 58 36 }
-                                enabled = "[GetScriptedGui('DI_ca_add').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                onclick = "[GetScriptedGui('DI_ca_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('acceptance_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
-                                tooltip = DI_ca_add_tt
-                                hbox = {
-                                    parentanchor = center
-                                    alwaystransparent = yes
-                                    icon = { size = { 16 20 } texture = "gfx/interface/window_dynasty_house/small_arrow_right.dds" alwaystransparent = yes }
-                                }
-                            }
-                            button_standard = {
-                                size = { 58 36 }
-                                enabled = "[GetScriptedGui('DI_ca_max').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                onclick = "[GetScriptedGui('DI_ca_max').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                tooltip = DI_ca_max_tt
-                                hbox = {
-                                    parentanchor = center
-                                    alwaystransparent = yes
-                                    icon = { size = { 16 20 } texture = "gfx/interface/window_dynasty_house/small_arrow_right.dds" alwaystransparent = yes }
-                                    icon = { size = { 16 20 } texture = "gfx/interface/window_dynasty_house/small_arrow_right.dds" alwaystransparent = yes }
-                                }
-                            }
-                        }
-
-                        hbox = {
-                            name = "DI_ca_culture_comparison"
-                            layoutpolicy_horizontal = expanding
-                            spacing = 20
-                            vbox = {
-                                name = "DI_ca_primary_culture"
-                                layoutpolicy_vertical = expanding
-                                minimumsize = { 260 0 }
-                                maximumsize = { 260 -1 }
-                                spacing = 8
-                                text_single = { text = DI_ca_primary_culture_heading default_format = "#bold" }
-                                vbox = {
-                                    visible = "[GetPlayer.MakeScope.Var('DI_innovation_selected_char').Char.IsValid]"
-                                    datacontext = "[GetPlayer.MakeScope.Var('DI_innovation_selected_char').Char.GetCulture]"
-                                    using = DI_CA_Culture_Summary
-                                }
-                                text_multi = {
-                                    visible = "[Not(GetPlayer.MakeScope.Var('DI_innovation_selected_char').Char.IsValid)]"
-                                    text = DI_ca_summary_no_character
-                                    max_width = 260
-                                    autoresize = yes
-                                }
-                                expand = {}
-                            }
-                            vbox = {
-                                name = "DI_ca_secondary_culture"
-                                layoutpolicy_vertical = expanding
-                                minimumsize = { 260 0 }
-                                maximumsize = { 260 -1 }
-                                spacing = 8
-                                text_single = { text = DI_ca_secondary_culture_heading default_format = "#bold" }
-                                vbox = {
-                                    visible = "[GetPlayer.MakeScope.Var('DI_innovation_selected_char_copy').Char.IsValid]"
-                                    datacontext = "[GetPlayer.MakeScope.Var('DI_innovation_selected_char_copy').Char.GetCulture]"
-                                    using = DI_CA_Culture_Summary
-                                }
-                                text_multi = {
-                                    visible = "[Not(GetPlayer.MakeScope.Var('DI_innovation_selected_char_copy').Char.IsValid)]"
-                                    text = DI_ca_summary_no_character
-                                    max_width = 260
-                                    autoresize = yes
-                                }
-                                expand = {}
-                            }
-                        }
-                    }
-                }
-            }
-            vbox = {
-                name = "traditions_and_pillars_tab"
-                size = { 100% 100% }
-                ignoreinvisible = yes
-                visible = "[GetVariableSystem.HasValue( 'DI_culture_view_tabs', 'overview' )]"
-                layoutpolicy_horizontal = expanding
-
-                using = Animation_Tab_Switch
-
-                DI_container_pillar_item = {
-                    datacontext = "[Culture.GetEthos]"
-
-                    blockoverride "icon_size" {
-                        size = { 400 100 }
-                    }
-
-                    button_round = {
-                        # visible = "[GetVariableSystem.HasValue( 'DI_cultural_editor_reformation_mode', 'show' )]"
-                        parentanchor = bottom|right
-                        onclick = "[GetVariableSystem.Set( 'DI_cultural_editor_is_martial', 'no' )]"
-                        onclick = "[GetVariableSystem.Toggle( 'DI_ethos_window_visible' )]"
-                        position = { -8 -8 }
-
-                        tooltip = "CULTURE_CLICK_TO_REPLACE"
-
-                        button_change = {
-                            alwaystransparent = yes
-                            parentanchor = center
-                        }
-                    }
-                }
+        blockoverride "di_window_content" {
+            widget = {
+                size = { 726 498 }
+                visible = "[GetVariableSystem.HasValue('DI_culture_view_tabs', 'overview')]"
 
                 vbox = {
+                    name = "traditions_and_pillars_tab"
+                    size = { 100% 100% }
+                    ignoreinvisible = yes
                     layoutpolicy_horizontal = expanding
 
-                    text_label_left = {
-                        layoutpolicy_horizontal = expanding
-                        margin = { 10 6 }
-                        text = "[culture_pillars|E]"
-                        default_format = "#low"
-                        align = nobaseline
+                    using = Animation_Tab_Switch
+
+                    widget = {
+                        size = { 726 42 }
+                        background = { using = DI_UI_Inset_Surface }
+
+                        widget = {
+                            parentanchor = left|vcenter
+                            widgetanchor = left|vcenter
+                            position = { 10 0 }
+                            size = { 395 38 }
+                            text_single = {
+                                using = DI_UI_Label_Text
+                                size = { 395 19 }
+                                parentanchor = top|left
+                                widgetanchor = top|left
+                                align = left|vcenter
+                                text = "[Culture.GetPlayerRelationString]"
+                                autoresize = no
+                                fontsize_min = 12
+                                elide = right
+                            }
+                            text_single = {
+                                using = DI_UI_Secondary_Text
+                                position = { 0 19 }
+                                size = { 395 19 }
+                                parentanchor = top|left
+                                widgetanchor = top|left
+                                align = left|vcenter
+                                text = "[Culture.GetCreationString]"
+                                autoresize = no
+                                fontsize_min = 12
+                                elide = right
+                            }
+                        }
+
+                        widget = {
+                            parentanchor = right|vcenter
+                            widgetanchor = right|vcenter
+                            position = { -10 0 }
+                            size = { 305 38 }
+                            text_single = {
+                                using = DI_UI_Label_Text
+                                size = { 305 19 }
+                                parentanchor = top|left
+                                widgetanchor = top|left
+                                align = right|vcenter
+                                autoresize = no
+                                text = "CULTURE_VIEW_ACCEPTANCE"
+                                tooltip = "CULTURE_ACCEPTANCE_TOOLTIP"
+                            }
+                            text_single = {
+                                using = DI_UI_Secondary_Text
+                                position = { 0 19 }
+                                size = { 305 19 }
+                                parentanchor = top|left
+                                widgetanchor = top|left
+                                visible = "[NotEqualTo_CFixedPoint( Culture.GetAcceptanceDiff( GetPlayer.GetCulture ), '(CFixedPoint)0')]"
+                                align = right|vcenter
+                                autoresize = no
+                                text = "CULTURE_VIEW_ACCEPTANCE_DIFF"
+                                tooltip = "CULTURE_ACCEPTANCE_TOOLTIP"
+                            }
+                        }
                     }
-                }
 
-                hbox = {
-                    name = "cultural_pillars_block"
-                    layoutpolicy_horizontal = expanding
-                    spacing = 12
-                    minimumsize = { 0 104 }
+                    DI_container_pillar_item = {
+                        size = { 400 84 }
+                        datacontext = "[Culture.GetEthos]"
+
+                        blockoverride "icon_size" {
+                            size = { 400 84 }
+                        }
+
+                        button_round = {
+                            # visible = "[GetVariableSystem.HasValue( 'DI_cultural_editor_reformation_mode', 'show' )]"
+                            parentanchor = bottom|right
+                            onclick = "[GetVariableSystem.Set( 'DI_cultural_editor_is_martial', 'no' )]"
+                            onclick = "[GetVariableSystem.Toggle( 'DI_ethos_window_visible' )]"
+                            position = { -8 -8 }
+
+                            tooltip = "CULTURE_CLICK_TO_REPLACE"
+
+                            button_change = {
+                                alwaystransparent = yes
+                                parentanchor = center
+                            }
+                        }
+                    }
 
                     vbox = {
-                        name = "cultural_pillars_collumn_one"
                         layoutpolicy_horizontal = expanding
 
-                        vbox = {
+                        text_label_left = {
                             layoutpolicy_horizontal = expanding
-                            ignoreinvisible = yes
-                            spacing = 8
-                            margin_left = 10
+                            margin = { 10 6 }
+                            text = "[culture_pillars|E]"
+                            default_format = "#low"
+                            align = nobaseline
+                        }
+                    }
 
-                            hbox = {
-                                name = "heritage"
-                                datacontext = "[Culture.GetHeritage]"
+                    hbox = {
+                        name = "cultural_pillars_block"
+                        layoutpolicy_horizontal = expanding
+                        spacing = 12
+                        minimumsize = { 0 104 }
+
+                        vbox = {
+                            name = "cultural_pillars_collumn_one"
+                            layoutpolicy_horizontal = expanding
+
+                            vbox = {
                                 layoutpolicy_horizontal = expanding
+                                ignoreinvisible = yes
+                                spacing = 8
+                                margin_left = 10
 
                                 hbox = {
-                                    spacing = 10
-
-                                    tooltipwidget = {
-                                        using = culture_pillar_tooltip
-                                    }
-
-                                    icon_doctrine = {
-                                        visible = "[ObjectsEqual( Culture.GetHeritage, GetPlayer.GetCulture.GetHeritage )]"
-                                        size = { 44 44 }
-                                        texture = "gfx/interface/icons/culture_pillars/heritage.dds"
-                                    }
-
-                                    icon_doctrine = {
-                                        visible = "[Not( ObjectsEqual( Culture.GetHeritage, GetPlayer.GetCulture.GetHeritage ))]"
-                                        size = { 44 44 }
-                                        texture = "gfx/interface/icons/culture_pillars/heritage_diverge.dds"
-                                    }
-
-                                    text_multi = {
-                                        datacontext = "[Culture.GetHeritage]"
-                                        text = "CULTURE_VIEW_HERITAGE_TEXT"
-                                        autoresize = yes
-                                        max_width = 220
-                                    }
-
-                                    button_change = {
-                                        onclick = "[GetVariableSystem.Set( 'DI_cultural_editor_is_martial', 'no' )]"
-                                        onclick = "[GetVariableSystem.Toggle( 'DI_heritage_window_visible' )]"
-
-                                        tooltip = "CULTURE_CLICK_TO_REPLACE"
-                                    }
-                                }
-
-                                expand = {}
-                            }
-
-                            hbox = {
-                                name = "martial"
-                                datacontext = "[Culture.GetMartial]"
-                                layoutpolicy_horizontal = expanding
-
-                                # Only show Martial if culture affects martial customs,
-                                # which is only the case if we are able to modify
-                                # the culture pillars.
-                                visible = "[HasDlcFeature( 'diverge_culture' )]"
-
-                                spacing = 10
-
-                                icon_doctrine = {
-                                    size = { 44 44 }
-                                    texture = "[CulturePillar.GetIcon]"
-                                }
-
-                                vbox = {
+                                    name = "heritage"
+                                    datacontext = "[Culture.GetHeritage]"
                                     layoutpolicy_horizontal = expanding
 
                                     hbox = {
-                                        layoutpolicy_horizontal = expanding
-
-                                        spacing = 5
+                                        spacing = 10
 
                                         tooltipwidget = {
                                             using = culture_pillar_tooltip
                                         }
 
+                                        icon_doctrine = {
+                                            visible = "[ObjectsEqual( Culture.GetHeritage, GetPlayer.GetCulture.GetHeritage )]"
+                                            size = { 44 44 }
+                                            texture = "gfx/interface/icons/culture_pillars/heritage.dds"
+                                        }
+
+                                        icon_doctrine = {
+                                            visible = "[Not( ObjectsEqual( Culture.GetHeritage, GetPlayer.GetCulture.GetHeritage ))]"
+                                            size = { 44 44 }
+                                            texture = "gfx/interface/icons/culture_pillars/heritage_diverge.dds"
+                                        }
+
                                         text_multi = {
-                                            text = "CULTURE_VIEW_MARTIAL_CUSTOM_TEXT"
+                                            datacontext = "[Culture.GetHeritage]"
+                                            text = "CULTURE_VIEW_HERITAGE_TEXT"
                                             autoresize = yes
                                             max_width = 220
                                         }
 
                                         button_change = {
-                                            onclick = "[GetVariableSystem.Set( 'DI_cultural_editor_is_martial', 'yes' )]"
-                                            onclick = "[GetVariableSystem.Toggle( 'DI_martial_custom_window_visible' )]"
+                                            onclick = "[GetVariableSystem.Set( 'DI_cultural_editor_is_martial', 'no' )]"
+                                            onclick = "[GetVariableSystem.Toggle( 'DI_heritage_window_visible' )]"
 
                                             tooltip = "CULTURE_CLICK_TO_REPLACE"
                                         }
-
-                                        expand = {}
                                     }
 
-                                    hbox = {
+                                    expand = {}
+                                }
+
+                                hbox = {
+                                    name = "martial"
+                                    datacontext = "[Culture.GetMartial]"
+                                    layoutpolicy_horizontal = expanding
+
+                                    # Only show Martial if culture affects martial customs,
+                                    # which is only the case if we are able to modify
+                                    # the culture pillars.
+                                    visible = "[HasDlcFeature( 'diverge_culture' )]"
+
+                                    spacing = 10
+
+                                    icon_doctrine = {
+                                        size = { 44 44 }
+                                        texture = "[CulturePillar.GetIcon]"
+                                    }
+
+                                    vbox = {
                                         layoutpolicy_horizontal = expanding
-                                        visible = "[And(CultureReformation.IsReformingSamePillarTypeAs(Culture.GetMartial), Not(GetVariableSystem.HasValue( 'DI_cultural_editor_reformation_mode', 'show' )))]"
 
-                                        margin_top = 3
+                                        hbox = {
+                                            layoutpolicy_horizontal = expanding
 
-                                        DI_progressbar_reform = {
-
-                                            blockoverride "DI_progressbar_reform_size"
-                                            {
-                                                size = { 150 14 }
-                                            }
+                                            spacing = 5
 
                                             tooltipwidget = {
-                                                using = culture_pillar_tooltip_establishing
+                                                using = culture_pillar_tooltip
                                             }
+
+                                            text_multi = {
+                                                text = "CULTURE_VIEW_MARTIAL_CUSTOM_TEXT"
+                                                autoresize = yes
+                                                max_width = 220
+                                            }
+
+                                            button_change = {
+                                                onclick = "[GetVariableSystem.Set( 'DI_cultural_editor_is_martial', 'yes' )]"
+                                                onclick = "[GetVariableSystem.Toggle( 'DI_martial_custom_window_visible' )]"
+
+                                                tooltip = "CULTURE_CLICK_TO_REPLACE"
+                                            }
+
+                                            expand = {}
                                         }
 
-                                        expand = {}
+                                        hbox = {
+                                            layoutpolicy_horizontal = expanding
+                                            visible = "[And(CultureReformation.IsReformingSamePillarTypeAs(Culture.GetMartial), Not(GetVariableSystem.HasValue( 'DI_cultural_editor_reformation_mode', 'show' )))]"
+
+                                            margin_top = 3
+
+                                            DI_progressbar_reform = {
+
+                                                blockoverride "DI_progressbar_reform_size"
+                                                {
+                                                    size = { 150 14 }
+                                                }
+
+                                                tooltipwidget = {
+                                                    using = culture_pillar_tooltip_establishing
+                                                }
+                                            }
+
+                                            expand = {}
+                                        }
                                     }
                                 }
                             }
                         }
-                    }
-
-                    vbox = {
-                        name = "cultural_pillars_collumn_two"
-                        layoutpolicy_horizontal = expanding
 
                         vbox = {
+                            name = "cultural_pillars_collumn_two"
                             layoutpolicy_horizontal = expanding
-                            ignoreinvisible = yes
-                            spacing = 8
-                            margin_left = 10
 
-                            hbox = {
-                                name = "language"
-                                datacontext = "[Culture.GetLanguage]"
+                            vbox = {
                                 layoutpolicy_horizontal = expanding
+                                ignoreinvisible = yes
+                                spacing = 8
+                                margin_left = 10
 
                                 hbox = {
-                                    spacing = 10
+                                    name = "language"
+                                    datacontext = "[Culture.GetLanguage]"
+                                    layoutpolicy_horizontal = expanding
 
-                                    tooltipwidget = {
-                                        using = culture_pillar_tooltip
+                                    hbox = {
+                                        spacing = 10
+
+                                        tooltipwidget = {
+                                            using = culture_pillar_tooltip
+                                        }
+
+                                        icon_culture_pillar = {
+                                            visible = "[ObjectsEqual( Culture.GetLanguage, GetPlayer.GetCulture.GetLanguage )]"
+                                            texture = "gfx/interface/icons/culture_pillars/language.dds"
+                                        }
+
+                                        icon_culture_pillar = {
+                                            visible = "[Not( ObjectsEqual( Culture.GetLanguage, GetPlayer.GetCulture.GetLanguage ))]"
+                                            texture = "gfx/interface/icons/culture_pillars/language_diverge.dds"
+                                        }
+
+                                        text_multi = {
+                                            datacontext = "[Culture.GetLanguage]"
+                                            text = "CULTURE_VIEW_LANGUAGE_TEXT"
+                                            autoresize = yes
+                                            max_width = 220
+                                        }
+
+                                        button_change = {
+                                            layoutpolicy_horizontal = expanding
+
+                                            onclick = "[GetVariableSystem.Set( 'DI_cultural_editor_is_martial', 'no' )]"
+                                            onclick = "[GetVariableSystem.Toggle( 'DI_language_window_visible' )]"
+                                            visible = "[HasDlcFeature( 'royal_court' )]"
+
+                                            tooltip = "CULTURE_CLICK_TO_REPLACE"
+                                        }
                                     }
 
-                                    icon_culture_pillar = {
-                                        visible = "[ObjectsEqual( Culture.GetLanguage, GetPlayer.GetCulture.GetLanguage )]"
-                                        texture = "gfx/interface/icons/culture_pillars/language.dds"
-                                    }
-
-                                    icon_culture_pillar = {
-                                        visible = "[Not( ObjectsEqual( Culture.GetLanguage, GetPlayer.GetCulture.GetLanguage ))]"
-                                        texture = "gfx/interface/icons/culture_pillars/language_diverge.dds"
-                                    }
-
-                                    text_multi = {
-                                        datacontext = "[Culture.GetLanguage]"
-                                        text = "CULTURE_VIEW_LANGUAGE_TEXT"
-                                        autoresize = yes
-                                        max_width = 220
-                                    }
-
-                                    button_change = {
-                                        layoutpolicy_horizontal = expanding
-
-                                        onclick = "[GetVariableSystem.Set( 'DI_cultural_editor_is_martial', 'no' )]"
-                                        onclick = "[GetVariableSystem.Toggle( 'DI_language_window_visible' )]"
-                                        visible = "[HasDlcFeature( 'royal_court' )]"
-
-                                        tooltip = "CULTURE_CLICK_TO_REPLACE"
-                                    }
+                                    expand = {}
                                 }
-
-                                expand = {}
-                            }
-
-                            hbox = {
-                                layoutpolicy_horizontal = expanding
 
                                 hbox = {
-                                    spacing = 10
+                                    layoutpolicy_horizontal = expanding
 
-                                    tooltip = "CULTURE_AESTHETICS_TOOLTIP"
+                                    hbox = {
+                                        spacing = 10
 
-                                    icon_culture_pillar = {
-                                        texture = "gfx/interface/icons/culture_pillars/aesthetics.dds"
+                                        tooltip = "CULTURE_AESTHETICS_TOOLTIP"
+
+                                        icon_culture_pillar = {
+                                            texture = "gfx/interface/icons/culture_pillars/aesthetics.dds"
+                                        }
+
+                                        text_multi = {
+                                            text = "CULTURE_AESTHETICS"
+                                            autoresize = yes
+                                            max_width = 220
+                                        }
                                     }
-
-                                    text_multi = {
-                                        text = "CULTURE_AESTHETICS"
-                                        autoresize = yes
-                                        max_width = 220
-                                    }
+                                    expand = {}
                                 }
-                                expand = {}
                             }
                         }
                     }
-                }
 
-                text_label_left = {
-                    layoutpolicy_horizontal = expanding
-                    margin = { 10 6 }
-                    text = "[traditions|E]"
-                    align = nobaseline
-
-                    text_single = {
-                        parentanchor = vcenter|right
-                        position = {-14 0}
-                        text = "[GetDataModelSize(Culture.GetTraditions)]/[Culture.GetMaxNumberOfTraditions]"
-                        tooltip = "[Culture.GetMaxNumberOfTraditionsBreakdown]"
-                        default_format = "#low"
+                    text_label_left = {
+                        layoutpolicy_horizontal = expanding
+                        margin = { 10 6 }
+                        text = "[traditions|E]"
                         align = nobaseline
+
+                        text_single = {
+                            parentanchor = vcenter|right
+                            position = {-14 0}
+                            text = "[GetDataModelSize(Culture.GetTraditions)]/[Culture.GetMaxNumberOfTraditions]"
+                            tooltip = "[Culture.GetMaxNumberOfTraditionsBreakdown]"
+                            default_format = "#low"
+                            align = nobaseline
+                        }
                     }
-                }
 
-                scrollbox = {
-                    name = "traditions_scrollbox"
-                    layoutpolicy_horizontal = expanding
-                    layoutpolicy_vertical = expanding
-                    blockoverride "scrollbox_content" {
-                        vbox = {
-                            fixedgridbox = {
-                                datamodel = "[Culture.GetTraditions]"
-                                visible = "[GetVariableSystem.HasValue( 'DI_cultural_editor_reformation_mode', 'hide' )]"
-                                flipdirection = yes
-                                addcolumn = 284
-                                addrow = 180
-                                datamodel_wrap = 2
+                    DI_UI_Scrollbox = {
+                        name = "traditions_scrollbox"
+                        layoutpolicy_horizontal = expanding
+                        layoutpolicy_vertical = expanding
+                        blockoverride "scrollbox_content" {
+                            vbox = {
+                                fixedgridbox = {
+                                    datamodel = "[Culture.GetTraditions]"
+                                    visible = "[GetVariableSystem.HasValue( 'DI_cultural_editor_reformation_mode', 'hide' )]"
+                                    flipdirection = yes
+                                    addcolumn = 284
+                                    addrow = 180
+                                    datamodel_wrap = 2
 
-                                item = {
-                                    container = {
-                                        button_standard = {
-                                            name = "exisiting_tradition"
+                                    item = {
+                                        container = {
+                                            DI_UI_Button = {
+                                                name = "exisiting_tradition"
+                                                datacontext = "[GuiCultureTradition.GetTradition]"
+                                                visible = "[Not(GuiCultureTradition.IsEmpty)]"
+                                                size = { 276 168 }
+
+                                                button_ignore = none
+                                                onclick = "[GetScriptedGui('DI_tradition_begin_replacement_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('tradition', CultureTradition.MakeScope).End)]"
+                                                onclick = "[GetVariableSystem.Set('DI_tradition_editor_window_visible', 'yes')]"
+                                                onrightclick = "[GetScriptedGui('DI_remove_tradition').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('tradition', CultureTradition.MakeScope).End)]"
+                                                tooltip = "DI_tradition_current_tooltip"
+                                                using = tooltip_es
+
+                                                DI_widget_tradition_icon = {
+                                                    alwaystransparent = yes
+                                                    visible = "[Not(GuiCultureTradition.IsEmpty)]"
+
+                                                    block "icon_size" {
+                                                        size = { 276 138 }
+                                                    }
+                                                }
+
+                                                text_label_center = {
+                                                    name = "name_replacing"
+                                                    alwaystransparent = yes
+                                                    visible = "[Not(GuiCultureTradition.IsEmpty)]"
+                                                    parentanchor = bottom|hcenter
+                                                    text = "[CultureTradition.GetNameNoTooltip]"
+                                                    using = Font_Size_Medium
+                                                    multiline = yes
+                                                    align = center
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+
+                                fixedgridbox = {
+                                    datamodel = "[Culture.GetTraditions]"
+                                    visible = "[GetVariableSystem.HasValue( 'DI_cultural_editor_reformation_mode', 'show' )]"
+                                    flipdirection = yes
+                                    addcolumn = 284
+                                    addrow = 180
+                                    datamodel_wrap = 2
+
+                                    item = {
+                                        widget = {
+                                            name = "traditions"
                                             datacontext = "[GuiCultureTradition.GetTradition]"
-                                            visible = "[Not(GuiCultureTradition.IsEmpty)]"
                                             size = { 276 168 }
 
-                                            button_ignore = none
-                                            onclick = "[GetScriptedGui('DI_tradition_begin_replacement_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('tradition', CultureTradition.MakeScope).End)]"
-                                            onclick = "[GetVariableSystem.Set('DI_tradition_editor_window_visible', 'yes')]"
-                                            onrightclick = "[GetScriptedGui('DI_remove_tradition').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('tradition', CultureTradition.MakeScope).End)]"
-                                            tooltip = "DI_tradition_current_tooltip"
-                                            using = tooltip_es
+                                            tooltip_visible = "[Not(GuiCultureTradition.IsEmpty)]"
+
+                                            tooltipwidget = {
+                                                using = culture_tradition_tooltip
+                                            }
 
                                             DI_widget_tradition_icon = {
-                                                alwaystransparent = yes
                                                 visible = "[Not(GuiCultureTradition.IsEmpty)]"
+                                                block "icon_size" {
+                                                    size = { 276 138 }
+                                                }
+                                            }
 
+                                            DI_widget_tradition_selectable_glow = {
+                                                visible = "[Or(Not(GuiCultureTradition.IsEmpty), GuiCultureTradition.IsNextAvailable)]"
+                                                block "icon_size" {
+                                                    size = { 276 138 }
+                                                }
+                                            }
+
+                                            DI_widget_tradition_empty = {
+                                                visible = "[GuiCultureTradition.IsEmpty]"
                                                 block "icon_size" {
                                                     size = { 276 138 }
                                                 }
                                             }
 
                                             text_label_center = {
-                                                name = "name_replacing"
-                                                alwaystransparent = yes
+                                                name = "name"
                                                 visible = "[Not(GuiCultureTradition.IsEmpty)]"
                                                 parentanchor = bottom|hcenter
+                                                maximumsize = { 220 44 }
                                                 text = "[CultureTradition.GetNameNoTooltip]"
                                                 using = Font_Size_Medium
                                                 multiline = yes
                                                 align = center
+                                                elide = right
                                             }
                                         }
                                     }
                                 }
                             }
-
-                            fixedgridbox = {
-                                datamodel = "[Culture.GetTraditions]"
-                                visible = "[GetVariableSystem.HasValue( 'DI_cultural_editor_reformation_mode', 'show' )]"
-                                flipdirection = yes
-                                addcolumn = 284
-                                addrow = 180
-                                datamodel_wrap = 2
-
-                                item = {
-                                    widget = {
-                                        name = "traditions"
-                                        datacontext = "[GuiCultureTradition.GetTradition]"
-                                        size = { 276 168 }
-
-                                        tooltip_visible = "[Not(GuiCultureTradition.IsEmpty)]"
-
-                                        tooltipwidget = {
-                                            using = culture_tradition_tooltip
-                                        }
-
-                                        DI_widget_tradition_icon = {
-                                            visible = "[Not(GuiCultureTradition.IsEmpty)]"
-                                            block "icon_size" {
-                                                size = { 276 138 }
-                                            }
-                                        }
-
-                                        DI_widget_tradition_selectable_glow = {
-                                            visible = "[Or(Not(GuiCultureTradition.IsEmpty), GuiCultureTradition.IsNextAvailable)]"
-                                            block "icon_size" {
-                                                size = { 276 138 }
-                                            }
-                                        }
-
-                                        DI_widget_tradition_empty = {
-                                            visible = "[GuiCultureTradition.IsEmpty]"
-                                            block "icon_size" {
-                                                size = { 276 138 }
-                                            }
-                                        }
-
-                                        text_label_center = {
-                                            name = "name"
-                                            visible = "[Not(GuiCultureTradition.IsEmpty)]"
-                                            parentanchor = bottom|hcenter
-                                            maximumsize = { 220 44 }
-                                            text = "[CultureTradition.GetNameNoTooltip]"
-                                            using = Font_Size_Medium
-                                            multiline = yes
-                                            align = center
-                                            elide = right
-                                        }
-                                    }
-                                }
-                            }
                         }
                     }
-                }
 
 
-                vbox = {
-                    visible = "[GetVariableSystem.HasValue( 'DI_cultural_editor_reformation_mode', 'hide' )]"
-                    layoutpolicy_horizontal = expanding
-                    ignoreinvisible = yes
-                    margin_top = 20
-                    margin_bottom = 20
-                    spacing = 10
-
-                    hbox = {
-                        visible = "[And( And( HasDlcFeature( 'hybridize_culture' ), Not( ObjectsEqual( Culture.Self, GetPlayer.GetCulture ) ) ), GetPlayer.IsValid )]"
-
-                        text_multi = {
-                            name = "no_hybridize_parent"
-                            visible = "[GetPlayer.GetCulture.IsChildOf( Culture.Self )]"
-                            max_width = 580
-                            autoresize = yes
-                            text = "NO_HYBRIDIZE_INFO_PARENT"
-                            align = nobaseline
-                            default_format = "#weak"
-                            margin_top = 6
-                            margin_bottom = 6
-                        }
-
-                        text_multi = {
-                            name = "no_hybridize_child"
-                            visible = "[Culture.IsChildOf( GetPlayer.GetCulture )]"
-                            max_width = 580
-                            autoresize = yes
-                            text = "NO_HYBRIDIZE_INFO_CHILD"
-                            align = nobaseline
-                            default_format = "#weak"
-                            margin_top = 6
-                            margin_bottom = 6
-                        }
-
-                        text_multi = {
-                            name = "no_hybridize_heritage"
-                            visible = "[And( ObjectsEqual(Culture.GetHeritage, GetPlayer.GetCulture.GetHeritage ), And( Not( GetPlayer.GetCulture.IsChildOf( Culture.Self ) ), Not( Culture.IsChildOf( GetPlayer.GetCulture ) ) ) )]"
-                            max_width = 580
-                            autoresize = yes
-                            text = "NO_HYBRIDIZE_INFO_HERITAGE"
-                            align = nobaseline
-                            default_format = "#weak"
-                            margin_top = 6
-                            margin_bottom = 6
-                        }
-
-                    }
-
-                    hbox = {
-                        spacing = 15
-                        button_standard = {
-                            name = "DI_edit_tradition"
-                            text = DI_edit_tradition
-                            onclick = "[GetScriptedGui('DI_tradition_clear_replacement_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                            onclick = "[GetVariableSystem.Toggle( 'DI_tradition_editor_window_visible')]"
-                            down = "[IsGameViewOpen('add_culture_tradition')]"
-                            tooltip = "ADD_TRADITION_TOOLTIP"
-                            using = tooltip_nw
-                        }
-
-                        button_standard = {
-                            name = "DI_diverge_culture"
-                            visible = "[HasDlcFeature('diverge_culture')]"
-                            onclick = "[GetScriptedGui('DI_cd_pillar_catalogue_init_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                            onclick = "[GetScriptedGui('DI_tradition_picker_init_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                            onclick = "[GetScriptedGui('DI_cd_begin_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('source', Culture.MakeScope).AddScope('founder', GetPlayer.MakeScope.Var('DI_innovation_selected_char').Char.MakeScope).AddScope('ethos', Culture.GetEthos.MakeScope).AddScope('heritage', Culture.GetHeritage.MakeScope).AddScope('language', Culture.GetLanguage.MakeScope).AddScope('martial_custom', Culture.GetMartial.MakeScope).End)]"
-                            text = "DIVERGE_CULTURE_LABEL"
-                            tooltip = "DIVERGE_CULTURE_TOOLTIP"
-                            using = tooltip_nw
-                        }
-
-                        button_standard = {
-                            name = "DI_hybridize_culture"
-                            visible = "[HasDlcFeature('hybridize_culture')]"
-                            enabled = "[And(GetPlayer.MakeScope.Var('DI_innovation_selected_char_copy').Char.IsValid, Not(ObjectsEqual(Culture.Self, GetPlayer.MakeScope.Var('DI_innovation_selected_char_copy').Char.GetCulture)))]"
-                            onclick = "[GetScriptedGui('DI_cd_pillar_catalogue_init_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                            onclick = "[GetScriptedGui('DI_tradition_picker_init_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                            onclick = "[GetScriptedGui('DI_cd_begin_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('source', Culture.MakeScope).AddScope('secondary', GetPlayer.MakeScope.Var('DI_innovation_selected_char_copy').Char.GetCulture.MakeScope).AddScope('founder', GetPlayer.MakeScope.Var('DI_innovation_selected_char').Char.MakeScope).AddScope('ethos', Culture.GetEthos.MakeScope).AddScope('heritage', Culture.GetHeritage.MakeScope).AddScope('language', Culture.GetLanguage.MakeScope).AddScope('martial_custom', Culture.GetMartial.MakeScope).End)]"
-                            text = "HYBRIDIZE_CULTURE_LABEL"
-                            tooltip = "DI_ch_begin_tt"
-                            using = tooltip_nw
-                        }
-                    }
-                }
-
-                vbox = {
-                    visible = "[GetVariableSystem.HasValue( 'DI_cultural_editor_reformation_mode', 'show' )]"
-                    layoutpolicy_horizontal = expanding
-                    ignoreinvisible = yes
-                    margin = { 10 8 }
-                    margin_top = 20
-
-                    hbox = {
-                        button_standard = {
-                            name = "cancel_reform_culture"
-                            text = "REFORM_CULTURE_CLOSE_LABEL"
-                            onclick = "[GetVariableSystem.Set( 'DI_cultural_editor_reformation_mode', 'hide' )]"
-                            down = "[IsGameViewOpen('add_culture_tradition')]"
-                            tooltip = "REFORM_CULTURE_CLOSE_TOOLTIP"
-                            using = tooltip_nw
-                        }
-                    }
-                }
-            }
-            vbox = {
-                name = "innovations_area"
-                size = { 100% 100% }
-                ignoreinvisible = yes
-                spacing = 6
-                visible = "[And(GetVariableSystem.HasValue( 'DI_culture_view_tabs', 'innovations' ), GetPlayer.MakeScope.Var('DI_innovation_selected_char').Char.IsValid)]"
-                text_label_center = {
-                    size = { 680 30 }
-                    text = "CULTURE_WINDOW_INNOVATIONS"
-                    using = Font_Size_Medium
-                }
-                vbox = {
-                    layoutpolicy_horizontal = expanding
-                    size = { 680 170 }
-                    minimumsize = { 0 170 }
-                    maximumsize = { 680 170 }
-                    using = DI_Innovation_Eras
-                }
-                scrollbox = {
-                    size = { 680 0 }
-                    layoutpolicy_vertical = expanding
-                    blockoverride "scrollbox_content" {
-                        vbox = { using = DI_Innovation_Main }
-                    }
-                }
-                vbox = {
-                    layoutpolicy_horizontal = expanding
-                    ignoreinvisible = yes
-                    state = {
-                        name = init
-                        trigger_on_create = yes
-
-                        on_start = "[GetVariableSystem.Set( 'DI_cultural_editor_innovation_tabs', 'all' )]"
-                    }
-                    margin_top = 10
-                    spacing = 10
-
-                    hbox = {
-                        name = "DI_cultural_editor_innovation_tabs"
+                    vbox = {
+                        visible = "[GetVariableSystem.HasValue( 'DI_cultural_editor_reformation_mode', 'hide' )]"
                         layoutpolicy_horizontal = expanding
+                        ignoreinvisible = yes
+                        hbox = {
+                            visible = "[And( And( HasDlcFeature( 'hybridize_culture' ), Not( ObjectsEqual( Culture.Self, GetPlayer.GetCulture ) ) ), GetPlayer.IsValid )]"
 
-                        button_tab = {
-                            layoutpolicy_horizontal = expanding
-                            onclick = "[GetVariableSystem.Set( 'DI_cultural_editor_innovation_tabs', 'all' )]"
-                            down = "[GetVariableSystem.HasValue( 'DI_cultural_editor_innovation_tabs', 'all' )]"
-
-                            text_single = {
-                                parentanchor = center
-                                text = "DI_all_innovations"
-                                maximumsize = { 400 -1 }
-                                default_format = "#low"
+                            text_multi = {
+                                name = "no_hybridize_parent"
+                                visible = "[GetPlayer.GetCulture.IsChildOf( Culture.Self )]"
+                                max_width = 580
+                                autoresize = yes
+                                text = "NO_HYBRIDIZE_INFO_PARENT"
+                                align = nobaseline
+                                default_format = "#weak"
                             }
-                        }
 
-                        # era tab
-                        button_tab = {
-                            layoutpolicy_horizontal = expanding
-                            onclick = "[GetVariableSystem.Set( 'DI_cultural_editor_innovation_tabs', 'era' )]"
-                            down = "[GetVariableSystem.HasValue( 'DI_cultural_editor_innovation_tabs', 'era' )]"
-
-                            text_single = {
-                                parentanchor = center
-                                text = "DI_innovations_by_era"
-                                maximumsize = { 400 -1 }
-                                default_format = "#low"
+                            text_multi = {
+                                name = "no_hybridize_child"
+                                visible = "[Culture.IsChildOf( GetPlayer.GetCulture )]"
+                                max_width = 580
+                                autoresize = yes
+                                text = "NO_HYBRIDIZE_INFO_CHILD"
+                                align = nobaseline
+                                default_format = "#weak"
                             }
-                        }
-                    }
 
-                    hbox = {
-                        using = DI_innovation_bulk_template
+                            text_multi = {
+                                name = "no_hybridize_heritage"
+                                visible = "[And( ObjectsEqual(Culture.GetHeritage, GetPlayer.GetCulture.GetHeritage ), And( Not( GetPlayer.GetCulture.IsChildOf( Culture.Self ) ), Not( Culture.IsChildOf( GetPlayer.GetCulture ) ) ) )]"
+                                max_width = 580
+                                autoresize = yes
+                                text = "NO_HYBRIDIZE_INFO_HERITAGE"
+                                align = nobaseline
+                                default_format = "#weak"
+                            }
+
+                        }
                     }
                 }
             }
-            DI_cc_conversion_panel = { size = { 100% 100% } }
+
+            DI_cc_conversion_panel = {}
+
+            widget = {
+                size = { 726 542 }
+                visible = "[Or(GetVariableSystem.HasValue('DI_culture_view_tabs', 'acceptance'), GetVariableSystem.HasValue('DI_culture_view_tabs', 'innovations'))]"
+                DI_UI_Scrollbox = {
+                    size = { 100% 100% }
+                    visible = "[GetVariableSystem.HasValue('DI_culture_view_tabs', 'acceptance')]"
+                    blockoverride "scrollbox_content" {
+                        vbox = {
+                            name = "cultural_acceptance_tab"
+                            visible = "[GetVariableSystem.HasValue('DI_culture_view_tabs', 'acceptance')]"
+                            layoutpolicy_horizontal = expanding
+                            margin = { 20 10 }
+                            spacing = 10
+                            using = Animation_Tab_Switch
+                            text_single = {
+                                align = center
+                                layoutpolicy_horizontal = expanding
+                                text = DI_ca_heading
+                                default_format = "#bold"
+                            }
+                            text_multi = {
+                                layoutpolicy_horizontal = expanding
+                                text = DI_ca_help
+                                autoresize = yes
+                                max_width = 540
+                            }
+                            vbox = {
+                                visible = "[GetScriptedGui('DI_ca_pair_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                layoutpolicy_horizontal = expanding
+                                spacing = 8
+                                text_multi = {
+                                    align = center
+                                    layoutpolicy_horizontal = expanding
+                                    text = DI_ca_pair
+                                    autoresize = yes
+                                    max_width = 540
+                                }
+                                hbox = {
+                                    layoutpolicy_horizontal = expanding
+                                    expand = {}
+                                    text_single = {
+                                        text = DI_ca_value
+                                        align = right
+                                    }
+                                    text_single = {
+                                        text = DI_ca_value_diff
+                                        align = left
+                                        tooltip = DI_ca_value_diff_tt
+                                    }
+                                    expand = {}
+                                }
+                            }
+                            text_multi = {
+                                layoutpolicy_horizontal = expanding
+                                text = DI_ca_status
+                                autoresize = yes
+                                max_width = 540
+                            }
+                            hbox = {
+                                spacing = 8
+                                margin_bottom = 20
+                                DI_UI_Button = {
+                                    size = { 58 36 }
+                                    enabled = "[GetScriptedGui('DI_ca_min').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                    onclick = "[GetScriptedGui('DI_ca_min').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                    tooltip = DI_ca_min_tt
+                                    hbox = {
+                                        parentanchor = center
+                                        alwaystransparent = yes
+                                        icon = { size = { 16 20 } texture = "gfx/interface/window_dynasty_house/small_arrow_left.dds" alwaystransparent = yes }
+                                        icon = { size = { 16 20 } texture = "gfx/interface/window_dynasty_house/small_arrow_left.dds" alwaystransparent = yes }
+                                    }
+                                }
+                                DI_UI_Button = {
+                                    size = { 58 36 }
+                                    enabled = "[GetScriptedGui('DI_ca_subtract').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                    onclick = "[GetScriptedGui('DI_ca_subtract').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('acceptance_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
+                                    tooltip = DI_ca_subtract_tt
+                                    hbox = {
+                                        parentanchor = center
+                                        alwaystransparent = yes
+                                        icon = { size = { 16 20 } texture = "gfx/interface/window_dynasty_house/small_arrow_left.dds" alwaystransparent = yes }
+                                    }
+                                }
+                                DI_UI_Button = {
+                                    size = { 58 36 }
+                                    enabled = "[GetScriptedGui('DI_ca_mid').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                    onclick = "[GetScriptedGui('DI_ca_mid').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                    tooltip = DI_ca_mid_tt
+                                    icon = { parentanchor = center size = { 20 20 } framesize = { 80 80 } texture = "gfx/interface/buttons/button_radio.dds" alwaystransparent = yes }
+                                }
+                                DI_UI_Button = {
+                                    size = { 58 36 }
+                                    enabled = "[GetScriptedGui('DI_ca_add').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                    onclick = "[GetScriptedGui('DI_ca_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('acceptance_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
+                                    tooltip = DI_ca_add_tt
+                                    hbox = {
+                                        parentanchor = center
+                                        alwaystransparent = yes
+                                        icon = { size = { 16 20 } texture = "gfx/interface/window_dynasty_house/small_arrow_right.dds" alwaystransparent = yes }
+                                    }
+                                }
+                                DI_UI_Button = {
+                                    size = { 58 36 }
+                                    enabled = "[GetScriptedGui('DI_ca_max').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                    onclick = "[GetScriptedGui('DI_ca_max').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                    tooltip = DI_ca_max_tt
+                                    hbox = {
+                                        parentanchor = center
+                                        alwaystransparent = yes
+                                        icon = { size = { 16 20 } texture = "gfx/interface/window_dynasty_house/small_arrow_right.dds" alwaystransparent = yes }
+                                        icon = { size = { 16 20 } texture = "gfx/interface/window_dynasty_house/small_arrow_right.dds" alwaystransparent = yes }
+                                    }
+                                }
+                            }
+
+                            hbox = {
+                                name = "DI_ca_culture_comparison"
+                                layoutpolicy_horizontal = expanding
+                                spacing = 20
+                                vbox = {
+                                    name = "DI_ca_primary_culture"
+                                    layoutpolicy_vertical = expanding
+                                    minimumsize = { 260 0 }
+                                    maximumsize = { 260 -1 }
+                                    spacing = 8
+                                    text_single = { text = DI_ca_primary_culture_heading default_format = "#bold" }
+                                    vbox = {
+                                        visible = "[GetPlayer.MakeScope.Var('DI_innovation_selected_char').Char.IsValid]"
+                                        datacontext = "[GetPlayer.MakeScope.Var('DI_innovation_selected_char').Char.GetCulture]"
+                                        using = DI_CA_Culture_Summary
+                                    }
+                                    text_multi = {
+                                        visible = "[Not(GetPlayer.MakeScope.Var('DI_innovation_selected_char').Char.IsValid)]"
+                                        text = DI_ca_summary_no_character
+                                        max_width = 260
+                                        autoresize = yes
+                                    }
+                                    expand = {}
+                                }
+                                vbox = {
+                                    name = "DI_ca_secondary_culture"
+                                    layoutpolicy_vertical = expanding
+                                    minimumsize = { 260 0 }
+                                    maximumsize = { 260 -1 }
+                                    spacing = 8
+                                    text_single = { text = DI_ca_secondary_culture_heading default_format = "#bold" }
+                                    vbox = {
+                                        visible = "[GetPlayer.MakeScope.Var('DI_innovation_selected_char_copy').Char.IsValid]"
+                                        datacontext = "[GetPlayer.MakeScope.Var('DI_innovation_selected_char_copy').Char.GetCulture]"
+                                        using = DI_CA_Culture_Summary
+                                    }
+                                    text_multi = {
+                                        visible = "[Not(GetPlayer.MakeScope.Var('DI_innovation_selected_char_copy').Char.IsValid)]"
+                                        text = DI_ca_summary_no_character
+                                        max_width = 260
+                                        autoresize = yes
+                                    }
+                                    expand = {}
+                                }
+                            }
+                        }
+                    }
+                }
+                vbox = {
+                    name = "innovations_area"
+                    size = { 100% 100% }
+                    ignoreinvisible = yes
+                    spacing = 6
+                    visible = "[And(GetVariableSystem.HasValue( 'DI_culture_view_tabs', 'innovations' ), GetPlayer.MakeScope.Var('DI_innovation_selected_char').Char.IsValid)]"
+                    vbox = {
+                        layoutpolicy_horizontal = expanding
+                        size = { 726 170 }
+                        minimumsize = { 0 170 }
+                        maximumsize = { 726 170 }
+                        using = DI_Innovation_Eras
+                    }
+                    DI_UI_Scrollbox = {
+                        size = { 726 0 }
+                        layoutpolicy_vertical = expanding
+                        blockoverride "scrollbox_content" {
+                            vbox = { using = DI_Innovation_Main }
+                        }
+                    }
+                    vbox = {
+                        layoutpolicy_horizontal = expanding
+                        ignoreinvisible = yes
+                        state = {
+                            name = init
+                            trigger_on_create = yes
+
+                            on_start = "[GetVariableSystem.Set( 'DI_cultural_editor_innovation_tabs', 'all' )]"
+                        }
+                        spacing = 4
+                        background = { using = DI_UI_Inset_Surface }
+
+                        hbox = {
+                            name = "DI_cultural_editor_innovation_tabs"
+                            size = { 726 34 }
+                            spacing = 6
+
+                            DI_UI_Tab = {
+                                size = { 360 34 }
+                                onclick = "[GetVariableSystem.Set( 'DI_cultural_editor_innovation_tabs', 'all' )]"
+                                down = "[GetVariableSystem.HasValue( 'DI_cultural_editor_innovation_tabs', 'all' )]"
+
+                                text = "DI_all_innovations"
+                            }
+
+                            # era tab
+                            DI_UI_Tab = {
+                                size = { 360 34 }
+                                onclick = "[GetVariableSystem.Set( 'DI_cultural_editor_innovation_tabs', 'era' )]"
+                                down = "[GetVariableSystem.HasValue( 'DI_cultural_editor_innovation_tabs', 'era' )]"
+
+                                text = "DI_innovations_by_era"
+                            }
+                        }
+
+                        hbox = {
+                            size = { 726 40 }
+                            expand = {}
+                            using = DI_innovation_bulk_template
+                            expand = {}
+                        }
+                    }
+                }
+            }
+        }
+        blockoverride "di_window_footer" {
+            DI_cc_conversion_footer = {}
+
+            DI_Window_Footer = {
+                size = { 726 34 }
+                visible = "[And(GetVariableSystem.HasValue('DI_culture_view_tabs', 'overview'), GetVariableSystem.HasValue('DI_cultural_editor_reformation_mode', 'hide'))]"
+                blockoverride "di_footer_contents" {
+                    expand = {}
+                    DI_UI_Button = {
+                        size = { 176 34 }
+                        name = "DI_edit_tradition"
+                        text = DI_edit_tradition
+                        onclick = "[GetScriptedGui('DI_tradition_clear_replacement_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                        onclick = "[GetVariableSystem.Toggle( 'DI_tradition_editor_window_visible')]"
+                        down = "[IsGameViewOpen('add_culture_tradition')]"
+                        tooltip = "ADD_TRADITION_TOOLTIP"
+                        using = tooltip_nw
+                    }
+
+                    DI_UI_Button = {
+                        size = { 176 34 }
+                        name = "DI_diverge_culture"
+                        visible = "[HasDlcFeature('diverge_culture')]"
+                        onclick = "[GetScriptedGui('DI_cd_pillar_catalogue_init_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                        onclick = "[GetScriptedGui('DI_tradition_picker_init_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                        onclick = "[GetScriptedGui('DI_cd_begin_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('source', Culture.MakeScope).AddScope('founder', GetPlayer.MakeScope.Var('DI_innovation_selected_char').Char.MakeScope).AddScope('ethos', Culture.GetEthos.MakeScope).AddScope('heritage', Culture.GetHeritage.MakeScope).AddScope('language', Culture.GetLanguage.MakeScope).AddScope('martial_custom', Culture.GetMartial.MakeScope).End)]"
+                        text = "DIVERGE_CULTURE_LABEL"
+                        tooltip = "DIVERGE_CULTURE_TOOLTIP"
+                        using = tooltip_nw
+                    }
+
+                    DI_UI_Button = {
+                        size = { 176 34 }
+                        name = "DI_hybridize_culture"
+                        visible = "[HasDlcFeature('hybridize_culture')]"
+                        enabled = "[And(GetPlayer.MakeScope.Var('DI_innovation_selected_char_copy').Char.IsValid, Not(ObjectsEqual(Culture.Self, GetPlayer.MakeScope.Var('DI_innovation_selected_char_copy').Char.GetCulture)))]"
+                        onclick = "[GetScriptedGui('DI_cd_pillar_catalogue_init_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                        onclick = "[GetScriptedGui('DI_tradition_picker_init_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                        onclick = "[GetScriptedGui('DI_cd_begin_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('source', Culture.MakeScope).AddScope('secondary', GetPlayer.MakeScope.Var('DI_innovation_selected_char_copy').Char.GetCulture.MakeScope).AddScope('founder', GetPlayer.MakeScope.Var('DI_innovation_selected_char').Char.MakeScope).AddScope('ethos', Culture.GetEthos.MakeScope).AddScope('heritage', Culture.GetHeritage.MakeScope).AddScope('language', Culture.GetLanguage.MakeScope).AddScope('martial_custom', Culture.GetMartial.MakeScope).End)]"
+                        text = "HYBRIDIZE_CULTURE_LABEL"
+                        tooltip = "DI_ch_begin_tt"
+                        using = tooltip_nw
+                    }
+                }
+            }
+            DI_Window_Footer = {
+                size = { 726 34 }
+                visible = "[And(GetVariableSystem.HasValue('DI_culture_view_tabs', 'overview'), GetVariableSystem.HasValue('DI_cultural_editor_reformation_mode', 'show'))]"
+                blockoverride "di_footer_contents" {
+                    expand = {}
+                    DI_UI_Button = {
+                        size = { 176 34 }
+                        name = "cancel_reform_culture"
+                        text = "REFORM_CULTURE_CLOSE_LABEL"
+                        onclick = "[GetVariableSystem.Set( 'DI_cultural_editor_reformation_mode', 'hide' )]"
+                        down = "[IsGameViewOpen('add_culture_tradition')]"
+                        tooltip = "REFORM_CULTURE_CLOSE_TOOLTIP"
+                        using = tooltip_nw
+                    }
+                }
+            }
         }
     }
 }
@@ -884,7 +882,7 @@ types CulturalEditorShared
 
         highlight_icon = {
             name = "icon"
-            size = { 592 130 }
+            block "icon_size" { size = { 592 130 } }
             texture = "[CulturePillar.GetIcon]"
             using = Mask_Rough_Edges
         }
@@ -1478,27 +1476,6 @@ template DI_Innovation_Anim
     }
 }
 
-template DI_Cultural_Editor_Header
-{
-    using = Window_Margins
-
-    header_pattern = {
-        layoutpolicy_horizontal = expanding
-
-        blockoverride "header_text"
-        {
-            text = "CULTURE_WINDOW_CULTURE"
-
-        }
-
-        blockoverride "button_close"
-        {
-            onclick = "[GetVariableSystem.Toggle('DI_cultural_editor_window_visible')]"
-
-        }
-    }
-}
-
 template DI_culture_era_tooltip {
     container = {
         using = GeneralTooltipSetup
@@ -1560,13 +1537,25 @@ template DI_culture_era_tooltip {
 
 
 # Shared by the regular editor and the divergence/hybridization draft pickers.
+template DI_Cultural_Card_Texture
+{
+    using = DI_UI_Button_Texture
+    texture = "gfx/interface/di_workspaces/card_states.dds"
+    upframe = 1
+    downhoverframe = 5
+    downpressedframe = 6
+    blockoverride "DI_card_background" {}
+}
+
 types DI_CulturePickerCardTypes
 {
     type DI_picker_selection_card = button_standard_hover {
         size = { 276 76 }
         button_ignore = none
         using = tooltip_es
-        background = { using = Background_Area }
+        block "DI_card_background" {
+            background = { using = Background_Area }
+        }
 
         widget = {
             name = "DI_picker_selection_highlight"
