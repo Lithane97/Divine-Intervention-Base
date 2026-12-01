@@ -1,0 +1,193 @@
+DI_tm_title_filter_active = {
+    scope = character
+    is_valid = { has_variable_list = DI_tm_title_filters }
+}
+
+DI_tm_title_filter_checked = {
+    scope = character
+    saved_scopes = { filter }
+    is_valid = { is_target_in_variable_list = { name = DI_tm_title_filters target = scope:filter } }
+}
+
+DI_tm_title_roster_has_view = {
+    scope = character
+    is_valid = { DI_tm_title_roster_has_view_trigger = yes }
+}
+
+DI_tm_toggle_title_filter = {
+    scope = character
+    saved_scopes = { filter }
+    effect = {
+        DI_pins_toggle_filter_option_effect = { LIST = DI_tm_title_filters }
+        DI_tm_refresh_title_roster_effect = yes
+    }
+}
+
+DI_tm_clear_title_filters = {
+    scope = character
+    effect = {
+        clear_variable_list = DI_tm_title_filters
+        DI_tm_refresh_title_roster_effect = yes
+    }
+}
+
+DI_tm_select_title_matches = {
+    scope = character
+    saved_scopes = { replace_selection }
+    effect = {
+        if = {
+            limit = { scope:replace_selection = yes }
+            clear_variable_list = DI_selected_titles
+        }
+        if = {
+            limit = { DI_tm_title_roster_has_view_trigger = yes }
+            DI_tm_add_visible_to_selection_effect = { SOURCE = DI_tm_filtered_titles SELECTION = DI_selected_titles }
+        }
+        else = {
+            DI_tm_add_visible_to_selection_effect = { SOURCE = DI_pinned_titles SELECTION = DI_selected_titles }
+        }
+        DI_recount_title_counters = yes
+    }
+}
+
+DI_tm_clear_title_selection = {
+    scope = character
+    effect = {
+        clear_variable_list = DI_selected_titles
+        set_variable = { name = DI_selected_count value = 0 }
+        DI_tm_clear_province_roster_if_no_selected_titles_effect = yes
+    }
+}
+
+DI_tm_province_filter_active = {
+    scope = character
+    is_valid = { has_variable_list = DI_tm_province_filters }
+}
+
+DI_tm_province_filter_checked = {
+    scope = character
+    saved_scopes = { filter }
+    is_valid = { is_target_in_variable_list = { name = DI_tm_province_filters target = scope:filter } }
+}
+
+DI_tm_toggle_province_filter = {
+    scope = character
+    saved_scopes = { filter }
+    effect = {
+        DI_pins_toggle_filter_option_effect = { LIST = DI_tm_province_filters }
+        DI_tm_refresh_province_roster_effect = yes
+    }
+}
+
+DI_tm_clear_province_filters = {
+    scope = character
+    effect = {
+        clear_variable_list = DI_tm_province_filters
+        DI_tm_refresh_province_roster_effect = yes
+    }
+}
+
+DI_tm_select_province_matches = {
+    scope = character
+    saved_scopes = { replace_selection }
+    effect = {
+        if = {
+            limit = { scope:replace_selection = yes }
+            clear_variable_list = DI_action_provinces
+        }
+        DI_tm_add_visible_to_selection_effect = { SOURCE = DI_shown_provinces SELECTION = DI_action_provinces }
+    }
+}
+
+DI_tm_clear_province_selection = {
+    scope = character
+    effect = {
+        clear_variable_list = DI_action_provinces
+    }
+}
+
+
+DI_tm_domicile_filter_active = {
+    scope = character
+    is_valid = { has_variable_list = DI_tm_domicile_filters }
+}
+
+DI_tm_domicile_filter_checked = {
+    scope = character
+    saved_scopes = { filter }
+    is_valid = { is_target_in_variable_list = { name = DI_tm_domicile_filters target = scope:filter } }
+}
+
+DI_tm_toggle_domicile_filter = {
+    scope = character
+    saved_scopes = { filter }
+    effect = {
+        save_scope_as = DI_dm_player
+        DI_pins_toggle_filter_option_effect = { LIST = DI_tm_domicile_filters }
+        DI_dm_refresh_effect = yes
+    }
+}
+
+DI_tm_clear_domicile_filters = {
+    scope = character
+    effect = {
+        save_scope_as = DI_dm_player
+        clear_variable_list = DI_tm_domicile_filters
+        DI_dm_refresh_effect = yes
+    }
+}
+
+DI_tm_select_domicile_matches = {
+    scope = character
+    saved_scopes = { replace_selection }
+    effect = {
+        save_scope_as = DI_dm_player
+        DI_dm_refresh_effect = yes
+        if = {
+            limit = { scope:replace_selection = yes }
+            clear_variable_list = DI_dm_selected
+        }
+        DI_tm_add_visible_to_selection_effect = {
+            SOURCE = DI_tm_filtered_domiciles
+            SELECTION = DI_dm_selected
+        }
+        DI_dm_recount_effect = yes
+    }
+}
+
+DI_tm_unpin_domicile = {
+    scope = character
+    saved_scopes = { domicile }
+    is_valid = { is_target_in_variable_list = { name = DI_dm_candidates target = scope:domicile } }
+    effect = {
+        save_scope_as = DI_dm_player
+        add_to_variable_list = { name = DI_dm_unpinned target = scope:domicile }
+        DI_dm_refresh_effect = yes
+    }
+}
+
+DI_tm_unpin_selected_domiciles = {
+    scope = character
+    is_valid = { has_variable_list = DI_dm_selected }
+    effect = {
+        save_scope_as = DI_dm_player
+        DI_tm_add_visible_to_selection_effect = {
+            SOURCE = DI_dm_selected
+            SELECTION = DI_dm_unpinned
+        }
+        clear_variable_list = DI_dm_selected
+        DI_dm_refresh_effect = yes
+    }
+}
+
+DI_tm_unpin_all_domiciles = {
+    scope = character
+    is_valid = { has_variable_list = DI_dm_sources }
+    effect = {
+        save_scope_as = DI_dm_player
+        clear_variable_list = DI_dm_sources
+        clear_variable_list = DI_dm_unpinned
+        clear_variable_list = DI_dm_selected
+        DI_dm_refresh_effect = yes
+    }
+}

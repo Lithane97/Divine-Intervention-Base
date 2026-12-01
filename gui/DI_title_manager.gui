@@ -4,14 +4,9 @@ window = {
     name = "DI_title_manager_window"
     parentanchor = top|right
     position = { -50 100 }
-    layer = windows_layer
-    filter_mouse = all
-    allow_outside = yes
+    using = DI_Window_Size_Wide
+    using = DI_Window_Frame
     alwaystransparent = no
-
-    using = Window_Background
-    using = Window_Decoration
-    movable = yes
 
     visible = "[GetVariableSystem.Exists('DI_title_manager_window_visible')]"
 
@@ -28,9 +23,10 @@ window = {
         # Consume the request before allowing the loading view to paint.
         state = {
             name = request
-            trigger_when = "[And(GetVariableSystem.Exists('DI_title_manager_window_visible'), GetVariableSystem.Exists('DI_tm_province_load_requested'))]"
+            trigger_when = "[And(GetVariableSystem.Exists('DI_title_manager_window_visible'), GetVariableSystem.HasValue('DI_tm_province_load_requested', 'yes'))]"
             duration = 0.05
             on_start = "[GetVariableSystem.Clear('DI_tm_province_load_requested')]"
+            on_start = "[GetVariableSystem.Clear('DI_tm_roster_menu')]"
             on_start = "[GetVariableSystem.Set('DI_loading', 'true')]"
             on_start = "[GetVariableSystem.Set('title_manager_tab', 'province_management')]"
             on_finish = "[PdxGuiWidget.TriggerAnimation('reload')]"
@@ -44,772 +40,104 @@ window = {
         }
     }
 
-    vbox = {
-        using = Window_Margins
-        using = DI_Title_Manager_Header
+    DI_Window_Layout = {
+        parentanchor = top|left
+        widgetanchor = top|left
+        restrictparent_min = no
+        ignoreinvisible = yes
 
-        hbox = {
-            name = "tabs"
-            layoutpolicy_horizontal = expanding
-            margin_top = 10
-
-            # Quick Actions
-            button_tab = {
+        blockoverride "di_window_header" {
+            DI_Window_Header = {
+                blockoverride "di_header_size" { size = { 726 56 } }
+                blockoverride "di_header_title" { text = DI_title_manager }
+                blockoverride "di_header_close" {
+                    onclick = "[GetVariableSystem.Clear('DI_title_manager_window_visible')]"
+                }
+            }
+        }
+        blockoverride "di_window_tabs" {
+            hbox = {
+                name = "tabs"
                 layoutpolicy_horizontal = expanding
-                onclick = "[GetVariableSystem.Set('title_manager_tab', 'quick_actions')]"
-                down = "[GetVariableSystem.HasValue('title_manager_tab', 'quick_actions')]"
+                spacing = 6
 
-                text_single = {
-                    parentanchor = center
+                # Quick Actions
+                DI_UI_Tab = {
+                    size = { 140 34 }
+                    onclick = "[GetVariableSystem.Set('title_manager_tab', 'quick_actions')]"
+                    onclick = "[GetVariableSystem.Clear('DI_tm_roster_menu')]"
+                    down = "[GetVariableSystem.HasValue('title_manager_tab', 'quick_actions')]"
+
                     text = DI_tab_quick_actions
-                    maximumsize = { 400 -1 }
-                    default_format = "#low"
                 }
-            }
 
-            # Conversion tab
-            button_tab = {
-                layoutpolicy_horizontal = expanding
-                onclick = "[GetScriptedGui('DI_tm_rite_init_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                onclick = "[GetVariableSystem.Set('title_manager_tab', 'conversion')]"
-                down = "[GetVariableSystem.HasValue('title_manager_tab', 'conversion')]"
+                # Conversion tab
+                DI_UI_Tab = {
+                    size = { 140 34 }
+                    onclick = "[GetScriptedGui('DI_tm_rite_init_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                    onclick = "[GetVariableSystem.Set('title_manager_tab', 'conversion')]"
+                    onclick = "[GetVariableSystem.Clear('DI_tm_roster_menu')]"
+                    down = "[GetVariableSystem.HasValue('title_manager_tab', 'conversion')]"
 
-                text_single = {
-                    parentanchor = center
                     text = DI_tab_conversion
-                    maximumsize = { 400 -1 }
-                    default_format = "#low"
                 }
-            }
 
-            # Province Management
-            button_tab = {
-                layoutpolicy_horizontal = expanding
-                enabled = "[Not(GetVariableSystem.HasValue('DI_loading', 'true'))]"
-                onclick = "[GetVariableSystem.Set('DI_tm_province_load_requested', 'yes')]"
-                down = "[GetVariableSystem.HasValue('title_manager_tab', 'province_management')]"
+                # Province Management
+                DI_UI_Tab = {
+                    size = { 140 34 }
+                    enabled = "[Not(GetVariableSystem.HasValue('DI_loading', 'true'))]"
+                    onclick = "[GetVariableSystem.Set('DI_tm_province_load_requested', 'yes')]"
+                    onclick = "[GetVariableSystem.Clear('DI_tm_roster_menu')]"
+                    down = "[GetVariableSystem.HasValue('title_manager_tab', 'province_management')]"
 
-                text_single = {
-                    parentanchor = center
                     text = DI_tab_province_management
-                    maximumsize = { 400 -1 }
-                    default_format = "#low"
                 }
-            }
 
-            button_tab = {
-                name = "domiciles_tab"
-                layoutpolicy_horizontal = expanding
-                onclick = "[GetScriptedGui('DI_dm_refresh_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                onclick = "[GetVariableSystem.Set('title_manager_tab', 'domiciles')]"
-                down = "[GetVariableSystem.HasValue('title_manager_tab', 'domiciles')]"
-                text_single = { parentanchor = center text = DI_dm_tab default_format = "#low" }
-            }
+                DI_UI_Tab = {
+                    name = "domiciles_tab"
+                    size = { 140 34 }
+                    onclick = "[GetScriptedGui('DI_dm_refresh_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                    onclick = "[GetVariableSystem.Set('title_manager_tab', 'domiciles')]"
+                    onclick = "[GetVariableSystem.Clear('DI_tm_roster_menu')]"
+                    down = "[GetVariableSystem.HasValue('title_manager_tab', 'domiciles')]"
+                    text = DI_dm_tab
+                }
 
-        }
+                DI_UI_Tab = {
+                    size = { 140 34 }
+                    onclick = "[GetScriptedGui('DI_title_manager_county_stats_load').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                    onclick = "[GetVariableSystem.Set('title_manager_tab', 'county_stats')]"
+                    onclick = "[GetVariableSystem.Clear('DI_tm_roster_menu')]"
+                    down = "[GetVariableSystem.HasValue('title_manager_tab', 'county_stats')]"
 
-        hbox = {
-            name = "tabs_secondary"
-            layoutpolicy_horizontal = expanding
-            margin_top = 0
-
-            # County stats
-            button_tab = {
-                layoutpolicy_horizontal = expanding
-                onclick = "[GetScriptedGui('DI_title_manager_county_stats_load').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                onclick = "[GetVariableSystem.Set('title_manager_tab', 'county_stats')]"
-                down = "[GetVariableSystem.HasValue('title_manager_tab', 'county_stats')]"
-
-                text_single = {
-                    parentanchor = center
                     text = DI_tab_county_stats
-                    maximumsize = { 400 -1 }
-                    default_format = "#low"
+                    tooltip = DI_tab_county_stats_tt
                 }
-                tooltip = DI_tab_county_stats_tt
             }
-
         }
+        blockoverride "di_window_content" {
+            using = DI_TM_Quick_Actions
+            using = DI_TM_Title_Roster
+            using = DI_TM_Province_Roster
+            using = DI_TM_Domicile_Content
+            using = DI_TM_County_Content
 
-        widget = {
-            size = { 600 640 }
-
-            vbox = {
-                layoutpolicy_vertical = expanding
-
-                expand = {
-                    visible = "[And(Not(GetVariableSystem.HasValue('title_manager_tab', 'county_stats')), Not(GetVariableSystem.HasValue('title_manager_tab', 'domiciles')))]"
-                }
-
-                using = DI_TM_Domicile_Content
-
-                # Quick Actions Tab
-                vbox = {
-                    name = "quick_actions_tab"
-                    visible = "[GetVariableSystem.HasValue('title_manager_tab', 'quick_actions')]"
-                    layoutpolicy_horizontal = expanding
-                    layoutpolicy_vertical = expanding
-
-                    margin = { 20 10 }
-
-                    using = Animation_Tab_Switch
-
+            DI_TM_Tab_Content = {
+                name = "di_tm_province_loading_view"
+                visible = "[And(GetVariableSystem.HasValue('title_manager_tab', 'province_management'), GetVariableSystem.HasValue('DI_loading', 'true'))]"
+                blockoverride "di_tm_tab_content" {
                     vbox = {
-                        spacing = 10
-
-                        button_standard = {
-                            text = DI_tm_browser_header
-                            onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_refresh')).End)]"
-                            onclick = "[GetVariableSystem.Set('DI_tm_browser_visible', 'yes')]"
-                        }
-
-                        hbox = {
-                            layoutpolicy_horizontal = expanding
-                            spacing = 20
-
-                            # claim titles
-                            vbox = {
-                                button_standard = {
-                                    onclick = "[GetScriptedGui('DI_claim_titles_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    text = DI_claim_titles
-                                }
-                            }
-
-                            # take titles
-                            vbox = {
-                                button_standard = {
-                                    onclick = "[GetScriptedGui('DI_take_titles_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    text = DI_take_titles
-                                }
-                            }
-
-                            # destroy titles
-                            vbox = {
-                                button_standard = {
-                                    onclick = "[GetScriptedGui('DI_destroy_titles_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    text = DI_destroy_titles
-                                }
-                            }
-                        }
-
-                        hbox = {
-                            layoutpolicy_horizontal = expanding
-                            spacing = 20
-
-                            # create dejure liege title
-                            vbox = {
-                                button_standard = {
-                                    onclick = "[GetScriptedGui('DI_create_dejure_liege_title_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    text = DI_create_dejure_liege_title
-                                    tooltip = DI_create_dejure_liege_title_tt
-                                }
-                            }
-
-                            # create dejure vassal titles
-                            vbox = {
-                                button_standard = {
-                                    onclick = "[GetScriptedGui('DI_create_direct_dejure_vassals_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    text = DI_create_dejure_vassal_titles
-                                    tooltip = DI_create_dejure_vassal_titles_tt
-                                }
-                            }
-
-                            # create entire dejure tree
-                            vbox = {
-                                button_standard = {
-                                    onclick = "[GetScriptedGui('DI_create_dejure_tree_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    text = DI_create_entire_dejure_tree
-                                    tooltip = DI_create_entire_dejure_tree_tt
-                                }
-                            }
-                        }
-                    }
-
-                    expand = {}
-
-                    hbox = {
-                        margin_top = 10
-                        spacing = 20
-                        vbox = {
-                            using = DI_title_manager_filter
-                        }
-
-                        hbox = {
-                            spacing = 5
-                            # counter: "selected / pinned"
-                            text_single = {
-                                text = "[GetPlayer.MakeScope.Var('DI_selected_count').GetValue]"
-                                default_format = "#bold"
-                                tooltip = DI_selected_over_pinned_tt    # optional
-                            }
-
-                            text_single = {
-                                raw_text = " / "
-                                default_format = "#bold"
-                            }
-
-                            text_single = {
-                                text = "[GetPlayer.MakeScope.Var('DI_pinned_count').GetValue]"
-                                default_format = "#bold"
-                                tooltip = DI_pinned_over_pinned_tt    # optional
-                            }
-                        }
-                    }
-                }
-
-                # Conversion Tab
-                vbox = {
-                    name = "conversion_tab"
-                    visible = "[GetVariableSystem.HasValue('title_manager_tab', 'conversion')]"
-                    layoutpolicy_horizontal = expanding
-                    layoutpolicy_vertical = expanding
-
-                    margin = { 20 10 }
-
-                    using = Animation_Tab_Switch
-
-                    vbox = {
-                        spacing = 10
-
-                        hbox = {
-                            layoutpolicy_horizontal = expanding
-                            spacing = 20
-
-                            # convert religion
-                            vbox = {
-                                button_standard = {
-                                    onclick = "[GetScriptedGui('DI_convert_titles_faith_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    enabled = "[GetScriptedGui('DI_convert_titles_faith_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    tooltip = DI_tm_convert_rite_tt
-                                    text = DI_tm_convert_rite
-                                }
-                            }
-
-                            # convert culture
-                            vbox = {
-                                button_standard = {
-                                    onclick = "[GetScriptedGui('DI_convert_titles_culture_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    text = DI_convert_culture
-                                }
-                            }
-
-                            # convert dejure
-                            vbox = {
-                                button_standard = {
-                                    onclick = "[GetScriptedGui('DI_convert_titles_dejure_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    text = DI_convert_dejure
-                                }
-                            }
-                        }
-
-                        hbox = {
-                            layoutpolicy_horizontal = expanding
-                            spacing = 20
-
-                            # religion selector
-                            button_standard = {
-                                datacontext = "[GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_title_manager_rite').Rite]"
-                                tooltip = DI_tm_select_rite_tt
-                                onclick = "[GetVariableSystem.Toggle('DI_TM_religion_window_visible')]"
-
-                                hbox = {
-                                    icon = {
-                                        size = { 30 30 }
-                                        texture = "[Rite.GetFaith.GetIcon]"
-                                    }
-
-                                    text_single = {
-                                        layoutpolicy_horizontal = expanding
-                                        text = "[Rite.GetNameNoTooltip]"
-                                        default_format = "#clickable"
-                                    }
-                                }
-                            }
-
-                            # culture selector
-                            button_standard = {
-                                datacontext = "[GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_title_manager_culture').Culture]"
-                                onclick = "[GetVariableSystem.Toggle('DI_culture_window_visible')]"
-                                onclick = "[GetVariableSystem.Set('DI_culture_window_mode', 'title_manager')]"
-
-                                hbox = {
-                                    icon = {
-                                        size = { 30 30 }
-                                        texture = "gfx/interface/icons/icon_culture.dds"
-                                    }
-                                    text_single = {
-                                        layoutpolicy_horizontal = expanding
-                                        text = "[Culture.GetNameNoTooltip]"
-                                        default_format = "#clickable"
-                                    }
-                                }
-                            }
-
-                            # dejure selector
-                            button_standard = {
-                                datacontext = "[GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_title_manager_dejure').Title]"
-                                onclick = "[GetVariableSystem.Toggle('DI_TM_dejure_window_visible')]"
-
-                                hbox = {
-                                    layoutpolicy_horizontal = expanding
-                                    margin_left = 5
-                                    spacing = 5
-
-                                    coat_of_arms_icon = {
-                                        size = { 20 20 }
-                                        coat_of_arms = "[Title.GetTitleCoA.GetTexture('(int32)56','(int32)56')]"
-                                        coat_of_arms_slot = "[Title.GetTitleCoA.GetSlot('(int32)56','(int32)56')]"
-                                        coat_of_arms_mask = "gfx/interface/coat_of_arms/title_mask.dds"
-
-                                        using = CoA_Title_Hover_Glow
-
-                                        block "coa_icon" {}
-
-                                        coa_title_frame = {
-                                            parentanchor = center
-                                            texture = "gfx/interface/coat_of_arms/title_28.dds"
-                                            size = { 26 26 }
-                                        }
-
-                                        coa_title_frame_no_holder = {
-                                            parentanchor = center
-                                            texture = "gfx/interface/coat_of_arms/title_no_holder_28.dds"
-                                            size = { 30 30 }
-                                        }
-                                    }
-                                    text_single = {
-                                        layoutpolicy_horizontal = expanding
-                                        maximumsize = { 135 0 }
-                                        text = "[Title.GetNameNoTooltip]"
-                                        default_format = "#clickable"
-                                    }
-                                    expand = {}
-                                }
-                            }
-                        }
-                    }
-
-                    expand = {}
-
-                    hbox = {
-                        spacing = 20
-                        vbox = {
-                            using = DI_title_manager_filter
-                        }
-
-                        hbox = {
-                            spacing = 5
-                            # counter: "selected / pinned"
-                            text_single = {
-                                text = "[GetPlayer.MakeScope.Var('DI_selected_count').GetValue]"
-                                default_format = "#bold"
-                                tooltip = DI_selected_over_pinned_tt    # optional
-                            }
-
-                            text_single = {
-                                raw_text = " / "
-                                default_format = "#bold"
-                            }
-
-                            text_single = {
-                                text = "[GetPlayer.MakeScope.Var('DI_pinned_count').GetValue]"
-                                default_format = "#bold"
-                                tooltip = DI_pinned_over_pinned_tt    # optional
-                            }
-                        }
-                    }
-                }
-
-                # Province Management Tab
-                vbox = {
-                    name = "province_management_tab"
-                    visible = "[GetVariableSystem.HasValue('title_manager_tab', 'province_management')]"
-                    layoutpolicy_horizontal = expanding
-
-                    margin = { 20 10 }
-
-                    using = Animation_Tab_Switch
-
-                    state = {
-                        name = init
-                        trigger_on_create = yes
-                        trigger_when = "[GetScriptedGui('DI_load_province_dropdown').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-
-                        on_start = "[GetScriptedGui('DI_load_province_dropdown').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                    }
-
-                    vbox = {
-                        visible = "[GetVariableSystem.HasValue('DI_loading', 'false')]"
-                        spacing = 10
-
-                        hbox = {
-                            layoutpolicy_horizontal = expanding
-                            spacing = 20
-
-                            # remove holding
-                            vbox = {
-                                button_standard = {
-                                    onclick = "[GetScriptedGui('DI_remove_holding_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    text = DI_remove_holding
-                                    tooltip = DI_remove_holding_tt
-                                }
-                            }
-
-                            # add building slot
-                            vbox = {
-                                button_standard = {
-                                    onclick = "[GetVariableSystem.Set('DI_TM_holding_type_window_visible', 'yes')]"
-                                    onclick = "[GetVariableSystem.Set('holding_type_window_mode', 'manage_slots')]"
-                                    button_ignore = none
-                                    text = DI_tm_manage_slots
-                                    tooltip = DI_tm_manage_slots_tt
-                                }
-                            }
-
-                            # set holding type
-                            vbox = {
-                                button_standard = {
-                                    onclick = "[GetVariableSystem.Toggle('DI_TM_holding_type_window_visible')]"
-                                    onclick = "[GetVariableSystem.Set('holding_type_window_mode', 'set_holding_type')]"
-                                    text = DI_set_holding_type
-                                    tooltip = DI_set_holding_type_tt
-                                }
-                            }
-                        }
-
-                        hbox = {
-                            layoutpolicy_horizontal = expanding
-                            spacing = 20
-
-                            # remove buildings
-                            vbox = {
-                                button_standard = {
-                                    onclick = "[GetScriptedGui('DI_remove_buildings_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    text = DI_remove_buildings
-                                }
-                            }
-
-                            # max building upgrades
-                            vbox = {
-                                button_standard = {
-                                    onclick = "[GetScriptedGui('DI_max_building_upgrades_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    text = DI_max_building_upgrades
-                                }
-                            }
-
-                            # generate buildings
-                            vbox = {
-                                button_standard = {
-                                    onclick = "[GetScriptedGui('DI_generate_buildings_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    text = DI_generate_buildings
-                                }
-                            }
-                        }
-
-                        hbox = {
-                            layoutpolicy_horizontal = expanding
-                            spacing = 20
-
-                            # construct building
-                            vbox = {
-                                button_standard = {
-                                    onclick = "[GetVariableSystem.Toggle('DI_TM_holding_type_window_visible')]"
-                                    onclick = "[GetVariableSystem.Set('holding_type_window_mode', 'construct_building')]"
-                                    text = DI_construct_building
-                                }
-                            }
-                        }
-
-                        # --- Province filter dropdown (standard Paradox pattern) ---
-                        dropdown_menu_standard = {
-                            name = "di_province_dropdown"
-
-                            # Size of the button itself and the max list height
-                            blockoverride "dropdown_size" { size = { 220 32 } }
-                            blockoverride "dropdown_list_maxsize" { maximumsize = { 260 260 } }
-
-                            # Feed it the list + tell it what to do when a choice is picked
-                            blockoverride "dropdown_properties" {
-                                datamodel = "[GetGlobalList('DI_province_filter_choices')]"
-                                onselectionchanged = "[PdxGuiWidget.FindChild('di_province_dropdown_active').TriggerAnimation('apply_filter_choice')]"
-                            }
-
-                            # What the closed button shows (pick static or dynamic)
-                            blockoverride "dropdown_active_item_properties" {
-                                name = "di_province_dropdown_active"
-                                text = "DI_province_manager_filter_loc"
-
-                                state = {
-                                    name = apply_filter_choice
-                                    # Dispatch by the selected flag name; easiest is to call a tiny SGUI
-                                    on_finish = "[GetScriptedGui('DI_apply_province_filter_choice').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('filter_choice', MakeScopeFlag(Scope.GetFlagName)).End)]"
-                                }
-                            }
-
-                            # How each row is labeled
-                            blockoverride "dropdown_item_properties" {
-                                text = "[Localize(Concatenate(Scope.GetFlagName,'_loc'))]"
-                            }
-                        }
-                    }
-                }
-
-                # County Stats Tab
-                vbox = {
-                    name = "county_stats_tab"
-                    visible = "[GetVariableSystem.HasValue('title_manager_tab', 'county_stats')]"
-                    layoutpolicy_horizontal = expanding
-                    margin = { 20 10 }
-                    using = Animation_Tab_Switch
-
-                    scrollbox = {
-                        name = "di_tm_county_stats_scroll"
-                        size = { 380 600 }
-                        layoutpolicy_horizontal = expanding
-                        blockoverride "scrollbox_content" {
-                            vbox = {
-                                spacing = 12
-
-                                dropdown_menu_standard = {
-                                    name = "di_county_dropdown"
-
-                                    # Size of the button itself and the max list height
-                                    blockoverride "dropdown_size" { size = { 220 32 } }
-                                    blockoverride "dropdown_list_maxsize" { maximumsize = { 260 260 } }
-
-                                    # Feed it the list + tell it what to do when a choice is picked
-                                    blockoverride "dropdown_properties" {
-                                        datamodel = "[GetGlobalList('DI_county_filter_choices')]"
-                                        onselectionchanged = "[PdxGuiWidget.FindChild('di_county_dropdown_active').TriggerAnimation('apply_filter_choice')]"
-                                    }
-
-                                    # What the closed button shows (pick static or dynamic)
-                                    blockoverride "dropdown_active_item_properties" {
-                                        name = "di_county_dropdown_active"
-                                        text = "DI_tm_filter_label"
-
-                                        state = {
-                                            name = apply_filter_choice
-                                            # Dispatch by the selected flag name; easiest is to call a tiny SGUI
-                                            on_finish = "[GetScriptedGui('DI_tm_choose_county_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('filter_choice', MakeScopeFlag(Scope.GetFlagName)).End)]"
-                                        }
-                                    }
-
-                                    # How each row is labeled
-                                    blockoverride "dropdown_item_properties" {
-                                        text = "[Localize(Concatenate(Scope.GetFlagName,'_loc'))]"
-                                    }
-                                }
-                                hbox = {
-                                    spacing = 12
-                                    text_single = { text = DI_tm_county_count }
-                                    button_replace = {
-                                        size = { 30 30 }
-                                        tooltip = DI_tm_county_refresh
-                                        onclick = "[GetScriptedGui('DI_title_manager_county_stats_load').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    }
-                                }
-                                text_single = {
-                                    text = DI_tm_county_stats_scope
-                                    default_format = "#low"
-                                }
-
-                                vbox = {
-                                    spacing = 8
-                                    text_single = {
-                                        size = { 150 36 }
-                                        text = DI_tm_county_control
-                                        default_format = "#bold"
-                                    }
-                                    vbox = {
-                                        using = DI_TM_County_Control_Stat_Buttons
-                                    }
-                                }
-
-                                vbox = {
-                                    spacing = 8
-                                    text_single = {
-                                        size = { 150 36 }
-                                        text = game_concept_prosperity
-                                        default_format = "#bold"
-                                    }
-                                    vbox = {
-                                        using = DI_TM_County_Prosperity_Stat_Buttons
-                                    }
-                                }
-
-                                vbox = {
-                                    spacing = 8
-                                    text_single = { size = { 200 36 } text = game_concept_popular_opinion default_format = "#bold" }
-                                    vbox = { using = DI_TM_County_Popular_Opinion_Stat_Buttons }
-                                }
-                                text_single = { text = DI_tm_county_modifiers default_format = "#bold" }
-                                button_standard = {
-                                    size = { 340 36 }
-                                    button_ignore = none
-                                    text = DI_tm_county_settlement_baseline
-                                    tooltip = DI_tm_county_settlement_baseline_tt
-                                    enabled = "[GetScriptedGui('DI_title_manager_county_stats_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onclick = "[GetScriptedGui('DI_tm_settlement_baseline_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onrightclick = "[GetScriptedGui('DI_tm_settlement_baseline_remove').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                }
-                                button_standard = {
-                                    size = { 340 36 }
-                                    button_ignore = none
-                                    text = DI_tm_county_control_baseline
-                                    tooltip = DI_tm_county_control_baseline_tt
-                                    enabled = "[GetScriptedGui('DI_title_manager_county_stats_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onclick = "[GetScriptedGui('DI_tm_control_baseline_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onrightclick = "[GetScriptedGui('DI_tm_control_baseline_remove').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                }
-                                button_standard = {
-                                    size = { 340 36 }
-                                    button_ignore = none
-                                    text = DI_tm_county_prosperity_growth
-                                    tooltip = DI_tm_county_prosperity_growth_tt
-                                    enabled = "[GetScriptedGui('DI_title_manager_county_stats_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onclick = "[GetScriptedGui('DI_tm_prosperity_growth_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onrightclick = "[GetScriptedGui('DI_tm_prosperity_growth_remove').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                }
-                                button_standard = {
-                                    size = { 340 36 }
-                                    button_ignore = none
-                                    text = DI_tm_county_food_flat
-                                    tooltip = DI_tm_county_food_flat_tt
-                                    enabled = "[GetScriptedGui('DI_title_manager_county_stats_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onclick = "[GetScriptedGui('DI_tm_food_flat_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onrightclick = "[GetScriptedGui('DI_tm_food_flat_remove').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                }
-                                button_standard = {
-                                    size = { 340 36 }
-                                    button_ignore = none
-                                    text = DI_tm_county_food_percent
-                                    tooltip = DI_tm_county_food_percent_tt
-                                    enabled = "[GetScriptedGui('DI_title_manager_county_stats_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onclick = "[GetScriptedGui('DI_tm_food_percent_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onrightclick = "[GetScriptedGui('DI_tm_food_percent_remove').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                }
-                                button_standard = {
-                                    size = { 340 36 }
-                                    button_ignore = none
-                                    text = DI_tm_county_opinion
-                                    tooltip = DI_tm_county_opinion_tt
-                                    enabled = "[GetScriptedGui('DI_title_manager_county_stats_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onclick = "[GetScriptedGui('DI_tm_opinion_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onrightclick = "[GetScriptedGui('DI_tm_opinion_remove').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                }
-                                button_standard = {
-                                    size = { 340 36 }
-                                    button_ignore = none
-                                    text = DI_tm_county_taxes
-                                    tooltip = DI_tm_county_taxes_tt
-                                    enabled = "[GetScriptedGui('DI_title_manager_county_stats_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onclick = "[GetScriptedGui('DI_tm_taxes_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onrightclick = "[GetScriptedGui('DI_tm_taxes_remove').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                }
-                                button_standard = {
-                                    size = { 340 36 }
-                                    button_ignore = none
-                                    text = DI_tm_county_levies
-                                    tooltip = DI_tm_county_levies_tt
-                                    enabled = "[GetScriptedGui('DI_title_manager_county_stats_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onclick = "[GetScriptedGui('DI_tm_levies_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onrightclick = "[GetScriptedGui('DI_tm_levies_remove').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                }
-                                button_standard = {
-                                    size = { 340 36 }
-                                    button_ignore = none
-                                    text = DI_tm_county_supply
-                                    tooltip = DI_tm_county_supply_tt
-                                    enabled = "[GetScriptedGui('DI_title_manager_county_stats_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onclick = "[GetScriptedGui('DI_tm_supply_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onrightclick = "[GetScriptedGui('DI_tm_supply_remove').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                }
-                                button_standard = {
-                                    size = { 340 36 }
-                                    button_ignore = none
-                                    text = DI_tm_county_plague
-                                    tooltip = DI_tm_county_plague_tt
-                                    enabled = "[GetScriptedGui('DI_title_manager_county_stats_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onclick = "[GetScriptedGui('DI_tm_plague_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    onrightclick = "[GetScriptedGui('DI_tm_plague_remove').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                }
-                                text_single = {
-                                    visible = "[Not(GetScriptedGui('DI_title_manager_county_stats_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
-                                    text = DI_tm_county_stats_no_counties
-                                    default_format = "#low"
-                                }
-                            }
-                        }
-                    }
-                }
-
-                expand = {
-                    visible = "[GetVariableSystem.HasValue('title_manager_tab', 'county_stats')]"
-                }
-
-                vbox = {
-                    visible = "[Not(GetVariableSystem.HasValue('title_manager_tab', 'domiciles'))]"
-
-                    # Hide the entire loading layout outside Province, including
-                    # its spacer. The independent controller continues running.
-                    vbox = {
-                        name = "di_tm_province_loading_view"
-                        visible = "[And(GetVariableSystem.HasValue('title_manager_tab', 'province_management'), GetVariableSystem.HasValue('DI_loading', 'true'))]"
                         using = DI_Loading_Screen
                     }
-
-                    vbox = {
-                        visible = "[And(Not(GetVariableSystem.HasValue('title_manager_tab', 'filter')), And(Not(GetVariableSystem.HasValue('title_manager_tab', 'province_management')), Not(GetVariableSystem.HasValue('title_manager_tab', 'county_stats'))))]"
-                        hbox = {
-                            scrollbox = {
-                                layoutpolicy_horizontal = expanding
-                                size = { 400 450 }
-
-                                blockoverride "scrollbox_content"
-                                {
-                                    vbox = {
-                                        name = "filter_list"
-                                        layoutpolicy_horizontal = expanding
-                                        spacing = 5
-
-                                        vbox_DI_title_selection_content = {
-                                            layoutpolicy_horizontal = expanding
-                                            datamodel = "[GetPlayer.MakeScope.GetList('DI_pinned_titles')]"
-
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    hbox = {
-                        visible = "[And(GetVariableSystem.HasValue('DI_loading', 'false'), GetVariableSystem.HasValue('title_manager_tab', 'province_management'))]"
-
-                        scrollbox = {
-                            layoutpolicy_horizontal = expanding
-                            size = { 400 450 }
-
-                            blockoverride "scrollbox_content"
-                            {
-                                vbox = {
-                                    name = "province_list"
-                                    layoutpolicy_horizontal = expanding
-                                    margin_right = 10
-                                    spacing = 5
-
-                                    vbox_DI_title_province_content = {
-                                        layoutpolicy_horizontal = expanding
-                                        datamodel = "[GetPlayer.MakeScope.GetList('DI_shown_provinces')]"
-
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    margin_bottom = 30
                 }
+            }
+        }
+        blockoverride "di_window_footer" {
+            using = DI_TM_Title_Footer
+            using = DI_TM_Domicile_Footer
+            spacer = {
+                size = { 726 34 }
+                visible = "[Not(Or3(GetVariableSystem.HasValue('title_manager_tab', 'quick_actions'), GetVariableSystem.HasValue('title_manager_tab', 'conversion'), GetVariableSystem.HasValue('title_manager_tab', 'domiciles')))]"
             }
         }
     }
@@ -819,39 +147,309 @@ window = {
 ################ TYPES AND TEMPLATES #################
 ######################################################
 
+template DI_TM_Quick_Actions
+{
+    DI_TM_Tab_Content = {
+        name = "quick_actions_tab"
+        visible = "[GetVariableSystem.HasValue('title_manager_tab', 'quick_actions')]"
+        blockoverride "di_tm_tab_content" {
+            DI_UI_Button = {
+                size = { 710 34 }
+                text = DI_tm_browser_header
+                onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_refresh')).End)]"
+                onclick = "[GetVariableSystem.Set('DI_tm_browser_visible', 'yes')]"
+            }
+
+            hbox = {
+                size = { 710 34 }
+                spacing = 8
+                DI_UI_Button = {
+                    size = { 231 34 }
+                    onclick = "[GetScriptedGui('DI_claim_titles_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                    text = DI_claim_titles
+                }
+
+                DI_UI_Button = {
+                    size = { 231 34 }
+                    onclick = "[GetScriptedGui('DI_take_titles_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                    text = DI_take_titles
+                }
+
+                DI_UI_Button = {
+                    size = { 231 34 }
+                    onclick = "[GetScriptedGui('DI_destroy_titles_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                    text = DI_destroy_titles
+                }
+            }
+
+            hbox = {
+                size = { 710 34 }
+                spacing = 8
+                DI_UI_Button = {
+                    size = { 231 34 }
+                    onclick = "[GetScriptedGui('DI_create_dejure_liege_title_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                    text = DI_create_dejure_liege_title
+                    tooltip = DI_create_dejure_liege_title_tt
+                }
+
+                DI_UI_Button = {
+                    size = { 231 34 }
+                    onclick = "[GetScriptedGui('DI_create_direct_dejure_vassals_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                    text = DI_create_dejure_vassal_titles
+                    tooltip = DI_create_dejure_vassal_titles_tt
+                }
+
+                DI_UI_Button = {
+                    size = { 231 34 }
+                    onclick = "[GetScriptedGui('DI_create_dejure_tree_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                    text = DI_create_entire_dejure_tree
+                    tooltip = DI_create_entire_dejure_tree_tt
+                }
+            }
+
+            DI_TM_Title_Filter_Bar = {}
+
+            widget = {
+                size = { 710 400 }
+
+                DI_UI_Scrollbox = {
+                    parentanchor = top|left
+                    widgetanchor = top|left
+                    size = { 710 400 }
+                    blockoverride "scrollbox_margins" {
+                        layoutpolicy_horizontal = expanding
+                        margin = { 8 8 }
+                    }
+                    blockoverride "scrollbox_content" {
+                        using = DI_TM_Title_List_Rows
+                    }
+                    blockoverride "scrollbox_empty" {
+                        using = DI_TM_Title_List_Empty
+                    }
+                }
+
+                DI_TM_Title_Filter_Menu = {
+                    using = DI_TM_Filter_Overlay
+                    size = { 192 202 }
+                }
+            }
+        }
+    }
+}
+
+template DI_TM_County_Content
+{
+    DI_TM_Tab_Content = {
+        name = "county_stats_tab"
+        visible = "[GetVariableSystem.HasValue('title_manager_tab', 'county_stats')]"
+        blockoverride "di_tm_tab_content" {
+            widget = {
+                size = { 710 32 }
+
+                DI_UI_Filter_Menu_Button = {
+                    parentanchor = top|left
+                    widgetanchor = top|left
+                    size = { 168 32 }
+                    text = DI_tm_filter_label
+                    down = "[Or(GetVariableSystem.HasValue('DI_tm_roster_menu', 'county'), Or3(GetPlayer.MakeScope.Var('DI_tm_filter_active_control').IsSet, GetPlayer.MakeScope.Var('DI_tm_filter_active_prosperity').IsSet, GetPlayer.MakeScope.Var('DI_tm_filter_active_domain').IsSet))]"
+                    onclick = "[GetVariableSystem.SetOrToggle('DI_tm_roster_menu', 'county')]"
+                }
+            }
+
+            widget = {
+                size = { 710 522 }
+
+                DI_UI_Scrollbox = {
+                    parentanchor = top|left
+                    widgetanchor = top|left
+                    size = { 710 522 }
+                    name = "di_tm_county_stats_scroll"
+                    blockoverride "scrollbox_content" {
+                        vbox = {
+                            spacing = 12
+
+                            hbox = {
+                                spacing = 12
+                                text_single = { text = DI_tm_county_count }
+                                button_replace = {
+                                    size = { 30 30 }
+                                    tooltip = DI_tm_county_refresh
+                                    onclick = "[GetScriptedGui('DI_title_manager_county_stats_load').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                }
+                            }
+                            text_single = {
+                                text = DI_tm_county_stats_scope
+                                default_format = "#low"
+                            }
+
+                            vbox = {
+                                spacing = 8
+                                text_single = {
+                                    size = { 150 36 }
+                                    text = DI_tm_county_control
+                                    default_format = "#bold"
+                                }
+                                vbox = {
+                                    using = DI_TM_County_Control_Stat_Buttons
+                                }
+                            }
+
+                            vbox = {
+                                spacing = 8
+                                text_single = {
+                                    size = { 150 36 }
+                                    text = game_concept_prosperity
+                                    default_format = "#bold"
+                                }
+                                vbox = {
+                                    using = DI_TM_County_Prosperity_Stat_Buttons
+                                }
+                            }
+
+                            vbox = {
+                                spacing = 8
+                                text_single = { size = { 200 36 } text = game_concept_popular_opinion default_format = "#bold" }
+                                vbox = { using = DI_TM_County_Popular_Opinion_Stat_Buttons }
+                            }
+                            text_single = { text = DI_tm_county_modifiers default_format = "#bold" }
+                            DI_TM_Action_Button = {
+                                size = { 340 36 }
+                                button_ignore = none
+                                text = DI_tm_county_settlement_baseline
+                                tooltip = DI_tm_county_settlement_baseline_tt
+                                enabled = "[GetScriptedGui('DI_title_manager_county_stats_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                onclick = "[GetScriptedGui('DI_tm_settlement_baseline_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                onrightclick = "[GetScriptedGui('DI_tm_settlement_baseline_remove').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                            }
+                            DI_TM_Action_Button = {
+                                size = { 340 36 }
+                                button_ignore = none
+                                text = DI_tm_county_control_baseline
+                                tooltip = DI_tm_county_control_baseline_tt
+                                enabled = "[GetScriptedGui('DI_title_manager_county_stats_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                onclick = "[GetScriptedGui('DI_tm_control_baseline_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                onrightclick = "[GetScriptedGui('DI_tm_control_baseline_remove').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                            }
+                            DI_TM_Action_Button = {
+                                size = { 340 36 }
+                                button_ignore = none
+                                text = DI_tm_county_prosperity_growth
+                                tooltip = DI_tm_county_prosperity_growth_tt
+                                enabled = "[GetScriptedGui('DI_title_manager_county_stats_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                onclick = "[GetScriptedGui('DI_tm_prosperity_growth_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                onrightclick = "[GetScriptedGui('DI_tm_prosperity_growth_remove').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                            }
+                            DI_TM_Action_Button = {
+                                size = { 340 36 }
+                                button_ignore = none
+                                text = DI_tm_county_food_flat
+                                tooltip = DI_tm_county_food_flat_tt
+                                enabled = "[GetScriptedGui('DI_title_manager_county_stats_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                onclick = "[GetScriptedGui('DI_tm_food_flat_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                onrightclick = "[GetScriptedGui('DI_tm_food_flat_remove').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                            }
+                            DI_TM_Action_Button = {
+                                size = { 340 36 }
+                                button_ignore = none
+                                text = DI_tm_county_food_percent
+                                tooltip = DI_tm_county_food_percent_tt
+                                enabled = "[GetScriptedGui('DI_title_manager_county_stats_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                onclick = "[GetScriptedGui('DI_tm_food_percent_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                onrightclick = "[GetScriptedGui('DI_tm_food_percent_remove').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                            }
+                            DI_TM_Action_Button = {
+                                size = { 340 36 }
+                                button_ignore = none
+                                text = DI_tm_county_opinion
+                                tooltip = DI_tm_county_opinion_tt
+                                enabled = "[GetScriptedGui('DI_title_manager_county_stats_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                onclick = "[GetScriptedGui('DI_tm_opinion_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                onrightclick = "[GetScriptedGui('DI_tm_opinion_remove').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                            }
+                            DI_TM_Action_Button = {
+                                size = { 340 36 }
+                                button_ignore = none
+                                text = DI_tm_county_taxes
+                                tooltip = DI_tm_county_taxes_tt
+                                enabled = "[GetScriptedGui('DI_title_manager_county_stats_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                onclick = "[GetScriptedGui('DI_tm_taxes_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                onrightclick = "[GetScriptedGui('DI_tm_taxes_remove').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                            }
+                            DI_TM_Action_Button = {
+                                size = { 340 36 }
+                                button_ignore = none
+                                text = DI_tm_county_levies
+                                tooltip = DI_tm_county_levies_tt
+                                enabled = "[GetScriptedGui('DI_title_manager_county_stats_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                onclick = "[GetScriptedGui('DI_tm_levies_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                onrightclick = "[GetScriptedGui('DI_tm_levies_remove').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                            }
+                            DI_TM_Action_Button = {
+                                size = { 340 36 }
+                                button_ignore = none
+                                text = DI_tm_county_supply
+                                tooltip = DI_tm_county_supply_tt
+                                enabled = "[GetScriptedGui('DI_title_manager_county_stats_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                onclick = "[GetScriptedGui('DI_tm_supply_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                onrightclick = "[GetScriptedGui('DI_tm_supply_remove').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                            }
+                            DI_TM_Action_Button = {
+                                size = { 340 36 }
+                                button_ignore = none
+                                text = DI_tm_county_plague
+                                tooltip = DI_tm_county_plague_tt
+                                enabled = "[GetScriptedGui('DI_title_manager_county_stats_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                onclick = "[GetScriptedGui('DI_tm_plague_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                onrightclick = "[GetScriptedGui('DI_tm_plague_remove').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                            }
+                            text_single = {
+                                visible = "[Not(GetScriptedGui('DI_title_manager_county_stats_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
+                                text = DI_tm_county_stats_no_counties
+                                default_format = "#low"
+                            }
+                        }
+                    }
+                }
+
+                using = DI_TM_County_Filter_Menu
+            }
+        }
+    }
+}
+
 template DI_TM_County_Control_Stat_Buttons
 {
     hbox = {
         spacing = 8
-        button_standard = {
+        DI_UI_Button = {
             raw_text = "0"
             size = { 58 36 }
             enabled = "[GetScriptedGui('DI_tm_control_min_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
             onclick = "[GetScriptedGui('DI_title_manager_county_stats_apply').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('stat', MakeScopeFlag('DI_tm_county_stat_control')).AddScope('operation', MakeScopeFlag('DI_tm_county_op_min')).End)]"
             tooltip = DI_tm_county_stats_min_tt
         }
-        button_standard = {
+        DI_UI_Button = {
             raw_text = "-"
             size = { 58 36 }
             enabled = "[GetScriptedGui('DI_tm_control_subtract_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
             onclick = "[GetScriptedGui('DI_title_manager_county_stats_apply').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('stat', MakeScopeFlag('DI_tm_county_stat_control')).AddScope('operation', MakeScopeFlag('DI_tm_county_op_subtract')).AddScope('step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
             tooltip = DI_tm_county_stats_subtract_tt
         }
-        button_standard = {
+        DI_UI_Button = {
             raw_text = "50"
             size = { 58 36 }
             enabled = "[GetScriptedGui('DI_tm_control_mid_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
             onclick = "[GetScriptedGui('DI_title_manager_county_stats_apply').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('stat', MakeScopeFlag('DI_tm_county_stat_control')).AddScope('operation', MakeScopeFlag('DI_tm_county_op_mid')).End)]"
             tooltip = DI_tm_county_stats_mid_tt
         }
-        button_standard = {
+        DI_UI_Button = {
             raw_text = "+"
             size = { 58 36 }
             enabled = "[GetScriptedGui('DI_tm_control_add_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
             onclick = "[GetScriptedGui('DI_title_manager_county_stats_apply').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('stat', MakeScopeFlag('DI_tm_county_stat_control')).AddScope('operation', MakeScopeFlag('DI_tm_county_op_add')).AddScope('step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
             tooltip = DI_tm_county_stats_add_tt
         }
-        button_standard = {
+        DI_UI_Button = {
             raw_text = "100"
             size = { 58 36 }
             enabled = "[GetScriptedGui('DI_tm_control_max_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
@@ -865,35 +463,35 @@ template DI_TM_County_Prosperity_Stat_Buttons
 {
     hbox = {
         spacing = 8
-        button_standard = {
+        DI_UI_Button = {
             raw_text = "0"
             size = { 58 36 }
             enabled = "[GetScriptedGui('DI_tm_prosperity_min_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
             onclick = "[GetScriptedGui('DI_title_manager_county_stats_apply').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('stat', MakeScopeFlag('DI_tm_county_stat_prosperity')).AddScope('operation', MakeScopeFlag('DI_tm_county_op_min')).End)]"
             tooltip = DI_tm_county_stats_min_tt
         }
-        button_standard = {
+        DI_UI_Button = {
             raw_text = "-"
             size = { 58 36 }
             enabled = "[GetScriptedGui('DI_tm_prosperity_subtract_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
             onclick = "[GetScriptedGui('DI_title_manager_county_stats_apply').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('stat', MakeScopeFlag('DI_tm_county_stat_prosperity')).AddScope('operation', MakeScopeFlag('DI_tm_county_op_subtract')).AddScope('step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
             tooltip = DI_tm_county_stats_subtract_tt
         }
-        button_standard = {
+        DI_UI_Button = {
             raw_text = "50"
             size = { 58 36 }
             enabled = "[GetScriptedGui('DI_tm_prosperity_mid_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
             onclick = "[GetScriptedGui('DI_title_manager_county_stats_apply').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('stat', MakeScopeFlag('DI_tm_county_stat_prosperity')).AddScope('operation', MakeScopeFlag('DI_tm_county_op_mid')).End)]"
             tooltip = DI_tm_county_stats_mid_tt
         }
-        button_standard = {
+        DI_UI_Button = {
             raw_text = "+"
             size = { 58 36 }
             enabled = "[GetScriptedGui('DI_tm_prosperity_add_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
             onclick = "[GetScriptedGui('DI_title_manager_county_stats_apply').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('stat', MakeScopeFlag('DI_tm_county_stat_prosperity')).AddScope('operation', MakeScopeFlag('DI_tm_county_op_add')).AddScope('step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
             tooltip = DI_tm_county_stats_add_tt
         }
-        button_standard = {
+        DI_UI_Button = {
             raw_text = "100"
             size = { 58 36 }
             enabled = "[GetScriptedGui('DI_tm_prosperity_max_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
@@ -903,126 +501,186 @@ template DI_TM_County_Prosperity_Stat_Buttons
     }
 }
 
+template DI_TM_Roster_Row_Style
+{
+    size = { 666 58 }
+    margin = { 10 0 }
+    spacing = 8
+
+    background = {
+        texture = "gfx/interface/colors/white.dds"
+        color = { 0.135 0.166 0.205 1 }
+    }
+}
+
+template DI_TM_Roster_Holder_Label
+{
+    autoresize = no
+    align = left|vcenter
+    using = DI_UI_Secondary_Text
+    text = "[Select_CString(Title.HasHolder, Title.GetHolder.GetShortUINameNoTooltip, Localize('TV_NO_HOLDER'))]"
+    tooltip = "[Select_CString(Title.HasHolder, Title.GetHolder.GetFullNameNoTooltip, Localize('TV_NO_HOLDER'))]"
+}
+
 types DITitleManagerShared
 {
+    type DI_TM_Construction_Level_Scrollbox = scrollarea {
+        parentanchor = top|left
+        widgetanchor = top|left
+        size = { 600 90 }
+        scrollbarpolicy_horizontal = always_off
+        scrollbarpolicy_vertical = as_needed
+        background = { using = DI_UI_Inset_Surface }
+        scrollbar_vertical = { using = Scrollbar_Vertical }
+        scrollwidget = {
+            vbox = {
+                parentanchor = top|left
+                widgetanchor = top|left
+                layoutpolicy_horizontal = expanding
+                margin_left = 8
+                margin_right = 8
+                margin_bottom = 3
+                block "di_tm_construction_levels" {}
+            }
+        }
+    }
+
+    type DI_TM_Construction_Level_Heading = text_single {
+        size = { 0 22 }
+        layoutpolicy_horizontal = expanding
+        autoresize = no
+        align = left|vcenter
+        using = DI_UI_Label_Text
+    }
+
+    type DI_TM_Construction_Catalogue_Scrollbox = DI_UI_Scrollbox {
+        parentanchor = top|left
+        widgetanchor = top|left
+        position = { 0 96 }
+        size = { 600 520 }
+    }
+
     # type pinned_titles
-    type vbox_DI_title_selection_content = vbox
+    type DI_TM_Action_Button = DI_UI_Button {
+        size = { 0 34 }
+        minimumsize = { 166 34 }
+        layoutpolicy_horizontal = expanding
+    }
+
+    type vbox_DI_title_selection_content = fixedgridbox
     {
-        datacontext = "[GetPlayer]"
-        spacing = 3
+        minimumsize = { 666 62 }
+        maxhorizontalslots = 1
+        addcolumn = 666
+        addrow = 62
+        datamodel_reuse_widgets = yes
 
         item = {
-            hbox = {
-                datacontext = "[Scope.Title]"
-                layoutpolicy_horizontal = expanding
-                visible = "[Or(Not(GetScriptedGui('DI_selected_titles_exists').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)), Or(GetScriptedGui('DI_title_selected').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('title', Title.MakeScope).End), Not(GetScriptedGui('DI_titles_hide_toggle_on').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End))))]"
-
-                background = {
-                    using = Background_Area_Dark
-
-                    modify_texture = {
-                        texture = "gfx/interface/component_masks/mask_fade_vertical.dds"
-                        blend_mode = alphamultiply
-                        alpha = 0.5
-                        rotate_uv = 180
-                        mirror = horizontal
-                    }
-                }
-
+            widget = {
+                size = { 666 58 }
                 hbox = {
-                    layoutpolicy_horizontal = expanding
-                    spacing = 10
+                    datacontext = "[Scope.Title]"
+                    using = DI_TM_Roster_Row_Style
 
-                    coa_title_tiny_crown = {
-                        datacontext = "[Scope.Title]"
+                    hbox = {
+                        size = { 306 58 }
+                        spacing = 10
+
+                        coa_title_tiny_crown = {
+                            datacontext = "[Scope.Title]"
+                        }
+
+                        text_single = {
+                            size = { 256 32 }
+                            autoresize = no
+                            align = left|vcenter
+                            text = "[Scope.Title.GetNameNoTooltip]"
+                            tooltip = "[Scope.Title.GetNameNoTooltip]"
+                            using = DI_UI_Label_Text
+                        }
                     }
 
                     text_single = {
-                        text = "[Scope.Title.GetNameNoTooltip]"
-                        default_format = "#bold"
+                        size = { 208 32 }
+                        using = DI_TM_Roster_Holder_Label
                     }
+
                     expand = {}
-                }
 
-                expand = {}
+                    DI_UI_Checkbox = {
+                        onclick = "[GetScriptedGui('DI_selected_title_toggle').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('title', Title.MakeScope).End)]"
 
-                button_checkbox_label = {
-                    onclick = "[GetScriptedGui('DI_selected_title_toggle').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('title', Title.MakeScope).End)]"
+                        blockoverride "checkbox_label_spacing" { spacing = 0 }
+                        blockoverride "checkbox"
+                        {
+                            size = { 36 36 }
+                            checked = "[GetScriptedGui('DI_title_selected').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('title', Title.MakeScope).End)]"
+                        }
 
-                    blockoverride "checkbox"
-                    {
-                        checked = "[GetScriptedGui('DI_title_selected').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('title', Title.MakeScope).End)]"
+                        blockoverride "text"
+                        {
+                            text = ""
+                        }
                     }
 
-                    blockoverride "text"
-                    {
-                        text = ""
-                    }
-                }
-
-                hbox = {
                     button_unpin = {
                         name = "button_unpin"
                         onclick = "[GetScriptedGui('DI_unpin_title').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('title', Title.MakeScope).End)]"
-                        size = { 25 25 }
+                        size = { 36 36 }
                     }
-                    margin_right = 10
                 }
             }
         }
     }
 
     # type selected titles provinces
-    # Keep the existing type name for callers; use the tested fixed-grid layout.
-    # Leave 10px between the rows and the scrollbar in the 400px scrollbox.
     type vbox_DI_title_province_content = fixedgridbox
     {
         layoutpolicy_horizontal = expanding
-        minimumsize = { 370 39 }
+        minimumsize = { 666 62 }
         maxhorizontalslots = 1
-        addcolumn = 370
-        addrow = 39
+        addcolumn = 666
+        addrow = 62
         datamodel_reuse_widgets = yes
 
         item = {
             widget = {
                 datacontext = "[Scope.Province]"
-                size = { 370 36 }
+                size = { 666 58 }
                 hbox = {
-                    size = { 370 36 }
-                    layoutpolicy_horizontal = expanding
-                    background = {
-                        using = Background_Area_Dark
-
-                        modify_texture = {
-                            texture = "gfx/interface/component_masks/mask_fade_vertical.dds"
-                            blend_mode = alphamultiply
-                            alpha = 0.5
-                            rotate_uv = 180
-                            mirror = horizontal
-                        }
-                    }
+                    using = DI_TM_Roster_Row_Style
+                    ignoreinvisible = yes
 
                     hbox = {
-                        layoutpolicy_horizontal = expanding
+                        size = { 306 58 }
                         spacing = 10
 
                         coa_title_tiny_crown = {
                             datacontext = "[Province.GetCoATitle]"
+                            scale = 1.08
                         }
 
                         text_single = {
+                            size = { 256 32 }
+                            autoresize = no
+                            align = left|vcenter
                             text = "[Province.GetNameNoTooltip]"
-                            default_format = "#bold"
+                            tooltip = "[Province.GetNameNoTooltip]"
+                            using = DI_UI_Label_Text
                         }
-                        expand = {}
+                    }
+
+                    text_single = {
+                        datacontext = "[Province.GetTitle]"
+                        size = { 186 32 }
+                        using = DI_TM_Roster_Holder_Label
                     }
 
                     expand = {}
 
                     button_move_capital = {
                         name = "button_set_realm_capital"
-                        size = { 25 25 }
+                        size = { 36 36 }
                         visible = "[GetScriptedGui('DI_tm_move_realm_capital').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('barony', Province.GetCoATitle.MakeScope).AddScope('province', Province.MakeScope).End)]"
                         onclick = "[GetScriptedGui('DI_tm_move_realm_capital').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('barony', Province.GetCoATitle.MakeScope).AddScope('province', Province.MakeScope).End)]"
                         tooltip = DI_tm_realm_capital_tt
@@ -1031,7 +689,7 @@ types DITitleManagerShared
                     # Clickable only when NOT already the county capital
                     button_move_capital = {
                         name = "button_set_county_capital"
-                        size = { 25 25 }
+                        size = { 36 36 }
                         visible = "[GetScriptedGui('DI_set_county_capital_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('barony', Province.GetCoATitle.MakeScope).AddScope('province', Province.MakeScope).End)]"
                         onclick = "[GetScriptedGui('DI_set_county_capital_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('barony', Province.GetCoATitle.MakeScope).AddScope('province', Province.MakeScope).End)]"
                         tooltip = DI_make_county_capital_tt
@@ -1040,17 +698,18 @@ types DITitleManagerShared
                     # Optional: show a non-clickable crown when it’s already the county capital
                     button_move_capital = {
                         name = "button_is_county_capital"
-                        size = { 25 25 }
+                        size = { 36 36 }
                         visible = "[Not(GetScriptedGui('DI_set_county_capital_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('barony', Province.GetCoATitle.MakeScope).AddScope('province', Province.MakeScope).End))]"
                         enabled = no
                         tooltip = DI_already_county_capital_tt
                     }
 
-                    # --- NEW: checkbox that toggles province in/out of DI_action_provinces ---
-                    button_checkbox_label = {
+                    DI_UI_Checkbox = {
                         onclick = "[GetScriptedGui('DI_toggle_action_province').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('province', Province.MakeScope).End)]"
 
+                        blockoverride "checkbox_label_spacing" { spacing = 0 }
                         blockoverride "checkbox" {
+                            size = { 36 36 }
                             checked = "[GetScriptedGui('DI_is_action_province').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('province', Province.MakeScope).End)]"
                         }
 
@@ -1068,8 +727,8 @@ types DITitleManagerShared
         spacing = 3
 
         item = {
-            button_standard = {
-                size = { 200 60 }
+            DI_UI_List_Row = {
+                size = { 0 52 }
                 datacontext = "[Scope.Title]"
 
                 onclick = "[GetScriptedGui('DI_select_dejure_title').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('title', Title.MakeScope).End)]"
@@ -1102,15 +761,9 @@ window = {
     name = "DI_TM_religion_window"
     parentanchor = top|right
     position = { -600 100 }
-    size = { 600 700 }
-    layer = windows_layer
-    filter_mouse = all
-    allow_outside = yes
+    using = DI_Window_Size_Standard
+    using = DI_Window_Frame
     alwaystransparent = no
-
-    using = Window_Background
-    using = Window_Decoration
-    movable = yes
 
     datacontext = "[GetVariableSystem]"
 
@@ -1130,40 +783,46 @@ window = {
         using = Animation_FadeOut_Quick
     }
 
-    vbox = {
-        restrictparent_min = yes
-        using = Window_Margins
+    DI_Window_Layout = {
+        parentanchor = top|left
+        widgetanchor = top|left
+        restrictparent_min = no
 
-        header_pattern = {
-            layoutpolicy_horizontal = expanding
-
-            blockoverride "header_text"
-            {
-                text = DI_tm_rite_menu_title
-            }
-
-            blockoverride "button_close"
-            {
-                onclick = "[GetVariableSystem.Toggle('DI_TM_religion_window_visible')]"
-
+        blockoverride "di_window_header" {
+            DI_Window_Header = {
+                blockoverride "di_header_size" { size = { 600 56 } }
+                blockoverride "di_header_title_width" { maximumsize = { 536 -1 } }
+                blockoverride "di_header_title" { text = DI_tm_rite_menu_title }
+                blockoverride "di_header_close" {
+                    onclick = "[GetVariableSystem.Clear('DI_TM_religion_window_visible')]"
+                }
             }
         }
-
-        DI_fe_rite_picker = {
-            blockoverride "DI_rite_picker_model" {
-                datamodel = "[DataModelFirst(GetGlobalList('DI_religion_list'), Select_int32(GetVariableSystem.Exists('DI_TM_religion_window_visible'), GetDataModelSize(GetGlobalList('DI_religion_list')), '(int32)0'))]"
-            }
-            blockoverride "DI_rite_picker_religion_selection" {
-                down = "[ObjectsEqual(Religion.Self, GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_title_manager_rite').Rite.GetFaith.GetReligion)]"
-            }
-            blockoverride "DI_rite_picker_faith_selection" {
-                down = "[ObjectsEqual(Faith.Self, GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_title_manager_rite').Rite.GetFaith)]"
-            }
-            blockoverride "DI_rite_picker_action" {
-                enabled = "[Rite.IsValid]"
-                down = "[ObjectsEqual(Rite.Self, GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_title_manager_rite').Rite)]"
-                tooltip = DI_tm_pick_rite_tt
-                onclick = "[GetScriptedGui('DI_tm_select_rite_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('selected_rite', Rite.MakeScope).End)]"
+        blockoverride "di_window_content" {
+            widget = {
+                using = DI_Standard_Picker_Bounds
+                DI_fe_rite_picker = {
+                    using = DI_Standard_Picker_Bounds
+                    blockoverride "DI_rite_picker_scrollbox_bounds" {
+                        using = DI_Standard_Picker_Bounds
+                    }
+                    blockoverride "DI_rite_picker_footer" {}
+                    blockoverride "DI_rite_picker_model" {
+                        datamodel = "[DataModelFirst(GetGlobalList('DI_religion_list'), Select_int32(GetVariableSystem.Exists('DI_TM_religion_window_visible'), GetDataModelSize(GetGlobalList('DI_religion_list')), '(int32)0'))]"
+                    }
+                    blockoverride "DI_rite_picker_religion_selection" {
+                        down = "[ObjectsEqual(Religion.Self, GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_title_manager_rite').Rite.GetFaith.GetReligion)]"
+                    }
+                    blockoverride "DI_rite_picker_faith_selection" {
+                        down = "[ObjectsEqual(Faith.Self, GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_title_manager_rite').Rite.GetFaith)]"
+                    }
+                    blockoverride "DI_rite_picker_action" {
+                        enabled = "[Rite.IsValid]"
+                        down = "[ObjectsEqual(Rite.Self, GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_title_manager_rite').Rite)]"
+                        tooltip = DI_tm_pick_rite_tt
+                        onclick = "[GetScriptedGui('DI_tm_select_rite_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('selected_rite', Rite.MakeScope).End)]"
+                    }
+                }
             }
         }
     }
@@ -1173,15 +832,9 @@ window = {
     name = "DI_TM_dejure_window"
     parentanchor = top|right
     position = { -600 100 }
-    size = { 500 700 }
-    layer = windows_layer
-    filter_mouse = all
-    allow_outside = yes
+    using = DI_Window_Size_Standard
+    using = DI_Window_Frame
     alwaystransparent = no
-
-    using = Window_Background
-    using = Window_Decoration
-    movable = yes
 
     datacontext = "[GetVariableSystem]"
 
@@ -1199,40 +852,37 @@ window = {
         using = Animation_FadeOut_Quick
     }
 
-    vbox = {
-        restrictparent_min = yes
-        using = Window_Margins
-
-        header_pattern = {
-            layoutpolicy_horizontal = expanding
-
-            blockoverride "header_text"
-            {
-                text = DI_dejure_title
-            }
-
-            blockoverride "button_close"
-            {
-                onclick = "[GetVariableSystem.Toggle('DI_TM_dejure_window_visible')]"
-
+    DI_Window_Layout = {
+        blockoverride "di_window_header" {
+            DI_Window_Header = {
+                blockoverride "di_header_size" { size = { 600 56 } }
+                blockoverride "di_header_title_width" { maximumsize = { 536 -1 } }
+                blockoverride "di_header_title" { text = DI_dejure_title }
+                blockoverride "di_header_close" {
+                    onclick = "[GetVariableSystem.Clear('DI_TM_dejure_window_visible')]"
+                }
             }
         }
+        blockoverride "di_window_content" {
+            vbox = {
+                size = { 600 616 }
+                hbox = {
+                    DI_UI_Scrollbox = {
+                        size = { 600 616 }
 
-        hbox = {
-            scrollbox = {
-                size = { 400 600 }
+                        blockoverride "scrollbox_content"
+                        {
+                            vbox = {
+                                name = "filter_list"
+                                layoutpolicy_horizontal = expanding
+                                spacing = 5
 
-                blockoverride "scrollbox_content"
-                {
-                    vbox = {
-                        name = "filter_list"
-                        layoutpolicy_horizontal = expanding
-                        spacing = 5
+                                vbox_DI_title_dejure_selected_section_content = {
+                                    layoutpolicy_horizontal = expanding
+                                    datamodel = "[GetPlayer.MakeScope.GetList('DI_selected_titles')]"
 
-                        vbox_DI_title_dejure_selected_section_content = {
-                            layoutpolicy_horizontal = expanding
-                            datamodel = "[GetPlayer.MakeScope.GetList('DI_selected_titles')]"
-
+                                }
+                            }
                         }
                     }
                 }
@@ -1245,15 +895,9 @@ window = {
     name = "DI_TM_holding_type_window"
     parentanchor = top|right
     position = { -600 100 }
-    size = { 500 700 }
-    layer = windows_layer
-    filter_mouse = all
-    allow_outside = yes
+    using = DI_Window_Size_Standard
+    using = DI_Window_Frame
     alwaystransparent = no
-
-    using = Window_Background
-    using = Window_Decoration
-    movable = yes
 
     datacontext = "[GetVariableSystem]"
 
@@ -1271,55 +915,53 @@ window = {
         using = Animation_FadeOut_Quick
     }
 
-    vbox = {
-        restrictparent_min = yes
-        using = Window_Margins
+    DI_Window_Layout = {
+        parentanchor = top|left
+        widgetanchor = top|left
+        restrictparent_min = no
 
-        header_pattern = {
-            layoutpolicy_horizontal = expanding
-
-            blockoverride "header_text"
-            {
-                text = "[Select_CString(GetVariableSystem.HasValue('holding_type_window_mode', 'manage_slots'), Localize('DI_tm_manage_slots'), Localize('DI_select_holding_type'))]"
-            }
-
-            blockoverride "button_close"
-            {
-                onclick = "[GetVariableSystem.Toggle('DI_TM_holding_type_window_visible')]"
-
+        blockoverride "di_window_header" {
+            DI_Window_Header = {
+                blockoverride "di_header_size" { size = { 600 56 } }
+                blockoverride "di_header_title_width" { maximumsize = { 536 -1 } }
+                blockoverride "di_header_title" {
+                    text = "[Select_CString(GetVariableSystem.HasValue('holding_type_window_mode', 'manage_slots'), Localize('DI_tm_manage_slots'), Select_CString(GetVariableSystem.HasValue('holding_type_window_mode', 'construct_building'), Localize('DI_construct_building'), Localize('DI_set_holding_type')))]"
+                }
+                blockoverride "di_header_close" {
+                    onclick = "[GetVariableSystem.Clear('DI_TM_holding_type_window_visible')]"
+                }
             }
         }
+        blockoverride "di_window_content" {
+            widget = {
+                using = DI_Standard_Picker_Bounds
 
-        vbox = {
-            layoutpolicy_horizontal = expanding
-
-            vbox = {
-                layoutpolicy_horizontal = expanding
-                margin = { 20 0 }
-
-                using = DI_TM_Building_Level_Selector_Template
-            }
-
-            scrollbox = {
-                size = { 400 600 }
-                layoutpolicy_horizontal = expanding
-
-                blockoverride "scrollbox_content"
-                {
-                    vbox = {
-                        layoutpolicy_horizontal = expanding
-                        using = DI_TM_Holding_Type_List_Template
+                DI_TM_Construction_Level_Scrollbox = {
+                    visible = "[GetVariableSystem.HasValue('holding_type_window_mode', 'construct_building')]"
+                    blockoverride "di_tm_construction_levels" {
+                        using = DI_TM_Building_Level_Selector_Template
                     }
+                }
 
-                    # AUTO-GENERATED by generate_buildings_gui.py - do not edit by hand
-                    # Moved to gui/DI_title_manager_building_list_template.gui
-                    vbox = {
-                        layoutpolicy_horizontal = expanding
+                DI_TM_Construction_Catalogue_Scrollbox = {
+                    visible = "[GetVariableSystem.HasValue('holding_type_window_mode', 'construct_building')]"
+                    blockoverride "scrollbox_content" {
                         using = DI_TM_Building_List_Template
                     }
+                }
 
-                    vbox = {
-                        layoutpolicy_horizontal = expanding
+                DI_UI_Scrollbox = {
+                    using = DI_Standard_Picker_Bounds
+                    visible = "[GetVariableSystem.HasValue('holding_type_window_mode', 'set_holding_type')]"
+                    blockoverride "scrollbox_content" {
+                        using = DI_TM_Holding_Type_List_Template
+                    }
+                }
+
+                DI_UI_Scrollbox = {
+                    using = DI_Standard_Picker_Bounds
+                    visible = "[GetVariableSystem.HasValue('holding_type_window_mode', 'manage_slots')]"
+                    blockoverride "scrollbox_content" {
                         using = DI_TM_Slot_Manager_Template
                     }
                 }
@@ -1388,7 +1030,7 @@ template DI_TM_County_Popular_Opinion_Stat_Buttons
 {
     hbox = {
         spacing = 8
-        button_standard = {
+        DI_UI_Button = {
             size = { 58 36 }
             button_ignore = none
             raw_text = "-100"
@@ -1396,7 +1038,7 @@ template DI_TM_County_Popular_Opinion_Stat_Buttons
             enabled = "[GetScriptedGui('DI_tm_popular_opinion_min_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
             onclick = "[GetScriptedGui('DI_tm_popular_opinion_apply').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('operation', MakeScopeFlag('DI_tm_county_op_min')).End)]"
         }
-        button_standard = {
+        DI_UI_Button = {
             size = { 58 36 }
             button_ignore = none
             raw_text = "-"
@@ -1404,7 +1046,7 @@ template DI_TM_County_Popular_Opinion_Stat_Buttons
             enabled = "[GetScriptedGui('DI_tm_popular_opinion_subtract_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
             onclick = "[GetScriptedGui('DI_tm_popular_opinion_apply').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('operation', MakeScopeFlag('DI_tm_county_op_subtract')).AddScope('step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
         }
-        button_standard = {
+        DI_UI_Button = {
             size = { 58 36 }
             button_ignore = none
             raw_text = "0"
@@ -1412,7 +1054,7 @@ template DI_TM_County_Popular_Opinion_Stat_Buttons
             enabled = "[GetScriptedGui('DI_tm_popular_opinion_mid_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
             onclick = "[GetScriptedGui('DI_tm_popular_opinion_apply').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('operation', MakeScopeFlag('DI_tm_county_op_mid')).End)]"
         }
-        button_standard = {
+        DI_UI_Button = {
             size = { 58 36 }
             button_ignore = none
             raw_text = "+"
@@ -1420,7 +1062,7 @@ template DI_TM_County_Popular_Opinion_Stat_Buttons
             enabled = "[GetScriptedGui('DI_tm_popular_opinion_add_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
             onclick = "[GetScriptedGui('DI_tm_popular_opinion_apply').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('operation', MakeScopeFlag('DI_tm_county_op_add')).AddScope('step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
         }
-        button_standard = {
+        DI_UI_Button = {
             size = { 58 36 }
             button_ignore = none
             raw_text = "+100"

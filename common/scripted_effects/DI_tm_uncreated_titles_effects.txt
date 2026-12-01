@@ -1,0 +1,41 @@
+DI_tm_browser_pin_and_select_effect = {
+    if = {
+        limit = { NOT = { is_target_in_variable_list = { name = DI_pinned_titles target = $TITLE$ } } }
+        add_to_variable_list = { name = DI_pinned_titles target = $TITLE$ }
+    }
+    if = {
+        limit = { NOT = { is_target_in_variable_list = { name = DI_selected_titles target = $TITLE$ } } }
+        add_to_variable_list = { name = DI_selected_titles target = $TITLE$ }
+    }
+}
+
+DI_tm_browser_pin_result_list_effect = {
+    every_in_list = {
+        variable = $LIST$
+        save_temporary_scope_as = DI_tm_browser_bulk_title
+        prev = { DI_tm_browser_pin_and_select_effect = { TITLE = scope:DI_tm_browser_bulk_title } }
+    }
+    DI_recount_title_counters = yes
+}
+
+DI_tm_browser_prune_pins_effect = {
+    every_in_list = {
+        variable = DI_pinned_titles
+        limit = {
+            prev = { NOT = { is_target_in_variable_list = { name = $LIST$ target = prev } } }
+        }
+        add_to_list = DI_tm_browser_pins_to_remove
+    }
+    every_in_list = {
+        list = DI_tm_browser_pins_to_remove
+        save_temporary_scope_as = DI_tm_browser_nonmatching_title
+        prev = { remove_list_variable = { name = DI_pinned_titles target = scope:DI_tm_browser_nonmatching_title } }
+    }
+    clear_variable_list = DI_selected_titles
+}
+
+DI_tm_browser_clear_bulk_request_effect = {
+    clear_variable_list = DI_tm_browser_bulk_matches
+    remove_variable = DI_tm_browser_bulk_remaining
+    remove_variable = DI_tm_browser_bulk_replace
+}

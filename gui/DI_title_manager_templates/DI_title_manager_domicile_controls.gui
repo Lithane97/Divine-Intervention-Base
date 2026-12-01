@@ -3,128 +3,219 @@
 
 template DI_TM_Domicile_Content
 {
-    vbox = {
+    DI_TM_Tab_Content = {
+        name = "domiciles_tab"
         visible = "[GetVariableSystem.HasValue('title_manager_tab', 'domiciles')]"
-        layoutpolicy_horizontal = expanding
-        spacing = 5
-        margin = { 15 5 }
-        hbox = {
-            spacing = 5
-            layoutpolicy_horizontal = expanding
+        blockoverride "di_tm_tab_content" {
+            hbox = {
+                size = { 710 34 }
+                spacing = 8
 
-button_standard = {
-    layoutpolicy_horizontal = expanding
-    text = DI_dm_load_pinned
-    onclick = "[GetScriptedGui('DI_dm_load_pinned_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-}
-button_standard = {
-    layoutpolicy_horizontal = expanding
-    text = DI_dm_load_self
-    onclick = "[GetScriptedGui('DI_dm_load_self_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-}
-button_standard = {
-    layoutpolicy_horizontal = expanding
-    text = DI_dm_refresh
-    onclick = "[GetScriptedGui('DI_dm_refresh_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-}
-        }
-        hbox = { spacing = 5 layoutpolicy_horizontal = expanding
-button_standard = {
-    layoutpolicy_horizontal = expanding
-    text = DI_dm_select_all
-    tooltip = DI_dm_select_all_tt
-    onclick = "[GetScriptedGui('DI_dm_select_all_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-}
-button_standard = {
-    layoutpolicy_horizontal = expanding
-    text = DI_dm_clear
-    onclick = "[GetScriptedGui('DI_dm_clear_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-}
-        }
+                DI_UI_Button = {
+                    size = { 351 34 }
+                    text = DI_dm_load_pinned
+                    onclick = "[GetScriptedGui('DI_dm_load_pinned_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                }
 
-        dropdown_menu_standard = {
-            name = "DI_dm_type_dropdown"
-            blockoverride "dropdown_size" { size = { 260 32 } }
-            blockoverride "dropdown_list_maxsize" { maximumsize = { 300 300 } }
-            blockoverride "dropdown_properties" {
-                datamodel = "[GetPlayer.MakeScope.GetList('DI_dm_filter_choices')]"
-                onselectionchanged = "[PdxGuiWidget.FindChild('DI_dm_type_dropdown_active').TriggerAnimation('apply_domicile_filter')]"
-            }
-            blockoverride "dropdown_active_item_properties" {
-                name = "DI_dm_type_dropdown_active"
-                tooltip = DI_dm_filter_help
-                text = "[Localize(Concatenate(GetPlayer.MakeScope.Var('DI_dm_filter_choice').GetFlagName, '_loc'))]"
-                state = {
-                    name = apply_domicile_filter
-                    on_finish = "[GetScriptedGui('DI_dm_apply_filter_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('filter_choice', MakeScopeFlag(Scope.GetFlagName)).End)]"
+                DI_UI_Button = {
+                    size = { 351 34 }
+                    text = DI_dm_load_self
+                    onclick = "[GetScriptedGui('DI_dm_load_self_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
                 }
             }
-            blockoverride "dropdown_item_properties" {
-                text = "[Localize(Concatenate(Scope.GetFlagName, '_loc'))]"
-            }
-        }
 
-        text_single = { text = DI_dm_counts }
-        text_single = { text = DI_dm_selection_help default_format = "#low" }
-        scrollbox = {
-            size = { 540 320 }
-            layoutpolicy_horizontal = expanding
-            blockoverride "scrollbox_content" {
-                vbox = {
-                    layoutpolicy_horizontal = expanding
-                    # Fixed vertical rows avoid recursive dynamic-grid sizing on bulk loads.
-                    vbox = {
-                        spacing = 3
-                        datamodel = "[GetPlayer.MakeScope.GetList('DI_dm_shown')]"
-                        layoutpolicy_horizontal = expanding
-                        item = {
-                            hbox = {
-                                datacontext = "[Scope.Domicile]"
-                                size = { 520 48 }
-                                spacing = 5
-                                vbox = {
-                                    size = { 470 48 }
-                                    text_single = {
-                                        maximumsize = { 470 24 }
-                                        elide = right
-                                        raw_text = "[Domicile.GetName] ([Domicile.GetType.GetNameNoTooltip])"
+            hbox = {
+                size = { 710 34 }
+                spacing = 8
+
+                DI_UI_Button = {
+                    size = { 351 34 }
+                    text = DI_dm_upgrade
+                    tooltip = DI_dm_upgrade_tt
+                    enabled = "[GetScriptedGui('DI_dm_upgrade_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                    onclick = "[GetScriptedGui('DI_dm_upgrade_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                }
+
+                DI_UI_Button = {
+                    size = { 351 34 }
+                    text = DI_dm_construct
+                    tooltip = DI_dm_construct_tt
+                    enabled = "[GetScriptedGui('DI_dm_upgrade_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                    onclick = "[GetScriptedGui('DI_dm_construction_open_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                    onclick = "[GetVariableSystem.Set('DI_dm_construction_window_visible', 'true')]"
+                }
+            }
+
+            widget = {
+                size = { 710 32 }
+
+                DI_UI_Filter_Menu_Button = {
+                    parentanchor = top|left
+                    widgetanchor = top|left
+                    size = { 168 32 }
+                    text = DI_tm_domicile_filter_label
+                    down = "[Or(GetVariableSystem.HasValue('DI_tm_roster_menu', 'domicile'), GetScriptedGui('DI_tm_domicile_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
+                    onclick = "[GetVariableSystem.SetOrToggle('DI_tm_roster_menu', 'domicile')]"
+                }
+
+                DI_UI_Button = {
+                    parentanchor = top|left
+                    widgetanchor = top|left
+                    position = { 176 0 }
+                    size = { 142 32 }
+                    text = DI_pins_select_visible
+                    tooltip = DI_tm_select_visible_tt
+                    enabled = "[Not(IsDataModelEmpty(GetPlayer.MakeScope.GetList('DI_tm_filtered_domiciles')))]"
+                    onclick = "[GetScriptedGui('DI_tm_select_domicile_matches').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('replace_selection', MakeScopeBool('(bool)no')).End)]"
+                    onclick = "[GetVariableSystem.Clear('DI_tm_roster_menu')]"
+                }
+
+                DI_UI_Button = {
+                    parentanchor = top|left
+                    widgetanchor = top|left
+                    position = { 326 0 }
+                    size = { 142 32 }
+                    text = DI_pins_select_only_matches
+                    tooltip = DI_tm_select_matches_tt
+                    enabled = "[Not(IsDataModelEmpty(GetPlayer.MakeScope.GetList('DI_tm_filtered_domiciles')))]"
+                    onclick = "[GetScriptedGui('DI_tm_select_domicile_matches').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('replace_selection', MakeScopeBool('(bool)yes')).End)]"
+                    onclick = "[GetVariableSystem.Clear('DI_tm_roster_menu')]"
+                }
+
+                DI_UI_Button = {
+                    parentanchor = top|left
+                    widgetanchor = top|left
+                    position = { 476 0 }
+                    size = { 142 32 }
+                    text = DI_pins_clear_selection
+                    enabled = "[Not(IsDataModelEmpty(GetPlayer.MakeScope.GetList('DI_dm_selected')))]"
+                    onclick = "[GetScriptedGui('DI_dm_clear_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                    onclick = "[GetVariableSystem.Clear('DI_tm_roster_menu')]"
+                }
+            }
+
+            text_single = {
+                size = { 710 20 }
+                autoresize = no
+                align = left|vcenter
+                using = DI_UI_Label_Text
+                text = DI_dm_counts
+            }
+
+            text_single = {
+                size = { 710 20 }
+                autoresize = no
+                align = left|vcenter
+                using = DI_UI_Secondary_Text
+                text = DI_dm_selection_help
+            }
+
+            widget = {
+                size = { 710 356 }
+
+                DI_UI_Scrollbox = {
+                    parentanchor = top|left
+                    widgetanchor = top|left
+                    size = { 710 356 }
+                    blockoverride "scrollbox_content" {
+                        fixedgridbox = {
+                            layoutpolicy_horizontal = expanding
+                            minimumsize = { 666 62 }
+                            maxhorizontalslots = 1
+                            addcolumn = 666
+                            addrow = 62
+                            datamodel = "[GetPlayer.MakeScope.GetList('DI_tm_filtered_domiciles')]"
+                            datamodel_reuse_widgets = yes
+                            item = {
+                                widget = {
+                                    size = { 666 58 }
+                                    datacontext = "[Scope.Domicile]"
+                                    hbox = {
+                                        using = DI_TM_Roster_Row_Style
+
+                                        vbox = {
+                                            size = { 540 44 }
+                                            text_single = {
+                                                size = { 540 22 }
+                                                autoresize = no
+                                                align = left|vcenter
+                                                elide = right
+                                                using = DI_UI_Label_Text
+                                                text = "[Domicile.GetName] ([Domicile.GetType.GetNameNoTooltip])"
+                                                tooltip = "[Domicile.GetName] ([Domicile.GetType.GetNameNoTooltip])"
+                                            }
+                                            text_single = {
+                                                size = { 540 22 }
+                                                autoresize = no
+                                                align = left|vcenter
+                                                elide = right
+                                                using = DI_UI_Secondary_Text
+                                                text = "[Domicile.GetOwner.GetShortUINameNoTooltip] - [Domicile.GetLocation.GetNameNoTooltip]"
+                                                tooltip = "[Domicile.GetOwner.GetShortUINameNoTooltip] - [Domicile.GetLocation.GetNameNoTooltip]"
+                                            }
+                                        }
+
+                                        expand = {}
+
+                                        DI_UI_Checkbox = {
+                                            onclick = "[GetScriptedGui('DI_dm_toggle_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('domicile', Domicile.MakeScope).End)]"
+                                            blockoverride "checkbox_label_spacing" { spacing = 0 }
+                                            blockoverride "checkbox" {
+                                                size = { 36 36 }
+                                                checked = "[GetScriptedGui('DI_dm_selected_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('domicile', Domicile.MakeScope).End)]"
+                                            }
+                                            blockoverride "text" { text = "" }
+                                        }
+
+                                        button_unpin = {
+                                            size = { 36 36 }
+                                            tooltip = DI_tm_unpin_domicile_label
+                                            onclick = "[GetScriptedGui('DI_tm_unpin_domicile').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('domicile', Domicile.MakeScope).End)]"
+                                        }
                                     }
-                                    text_single = {
-                                        maximumsize = { 470 24 }
-                                        elide = right
-                                        raw_text = "[Domicile.GetOwner.GetShortUINameNoTooltip] - [Domicile.GetLocation.GetNameNoTooltip]"
-                                        default_format = "#low"
-                                    }
-                                }
-                                button_checkbox_label = {
-                                    onclick = "[GetScriptedGui('DI_dm_toggle_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('domicile', Domicile.MakeScope).End)]"
-                                    blockoverride "checkbox" {
-                                        checked = "[GetScriptedGui('DI_dm_selected_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('domicile', Domicile.MakeScope).End)]"
-                                    }
-                                    blockoverride "text" { text = "" }
                                 }
                             }
                         }
                     }
                 }
+
+                using = DI_TM_Domicile_Filter_Menu
+            }
+
+            text_single = {
+                size = { 710 20 }
+                autoresize = no
+                align = left|vcenter
+                using = DI_UI_Secondary_Text
+                text = DI_dm_last_action
+                tooltip = DI_dm_construct_tt
             }
         }
-        button_standard = {
-            layoutpolicy_horizontal = expanding
-            text = DI_dm_upgrade
-            tooltip = DI_dm_upgrade_tt
-            enabled = "[GetScriptedGui('DI_dm_upgrade_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-            onclick = "[GetScriptedGui('DI_dm_upgrade_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+    }
+}
+
+template DI_TM_Domicile_Footer
+{
+    DI_Window_Footer = {
+        size = { 726 34 }
+        visible = "[GetVariableSystem.HasValue('title_manager_tab', 'domiciles')]"
+        blockoverride "di_footer_contents" {
+            expand = {}
+            DI_UI_Button = {
+                size = { 220 34 }
+                text = DI_tm_unpin_selected_domiciles_label
+                enabled = "[GetScriptedGui('DI_tm_unpin_selected_domiciles').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                onclick = "[GetScriptedGui('DI_tm_unpin_selected_domiciles').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                onclick = "[GetVariableSystem.Clear('DI_tm_roster_menu')]"
+            }
+            DI_UI_Button = {
+                size = { 190 34 }
+                text = DI_tm_unpin_all_domiciles_label
+                enabled = "[GetScriptedGui('DI_tm_unpin_all_domiciles').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                onclick = "[GetScriptedGui('DI_tm_unpin_all_domiciles').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                onclick = "[GetVariableSystem.Clear('DI_tm_roster_menu')]"
+            }
         }
-        button_standard = {
-            layoutpolicy_horizontal = expanding
-            text = DI_dm_construct
-            tooltip = DI_dm_construct_tt
-            enabled = "[GetScriptedGui('DI_dm_upgrade_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-            onclick = "[GetScriptedGui('DI_dm_construction_open_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-            onclick = "[GetVariableSystem.Set('DI_dm_construction_window_visible', 'true')]"
-        }
-        text_single = { text = DI_dm_last_action tooltip = DI_dm_construct_tt }
     }
 }
 
@@ -134,14 +225,9 @@ window = {
     name = "DI_dm_construction_window"
     parentanchor = top|right
     position = { -600 100 }
-    size = { 500 760 }
-    layer = windows_layer
-    filter_mouse = all
-    allow_outside = yes
+    using = DI_Window_Size_Standard
+    using = DI_Window_Frame
     alwaystransparent = no
-    using = Window_Background
-    using = Window_Decoration
-    movable = yes
     visible = "[And(GetVariableSystem.Exists('DI_dm_construction_window_visible'), GetVariableSystem.Exists('DI_title_manager_window_visible'))]"
 
     state = {
@@ -151,28 +237,34 @@ window = {
     }
     state = { name = _hide using = Animation_FadeOut_Quick }
 
-    vbox = {
-        restrictparent_min = yes
-        using = Window_Margins
-        header_pattern = {
-            layoutpolicy_horizontal = expanding
-            blockoverride "header_text" { text = DI_dm_construction_title }
-            blockoverride "button_close" {
-                onclick = "[GetVariableSystem.Toggle('DI_dm_construction_window_visible')]"
+    DI_Window_Layout = {
+        parentanchor = top|left
+        widgetanchor = top|left
+        restrictparent_min = no
+
+        blockoverride "di_window_header" {
+            DI_Window_Header = {
+                blockoverride "di_header_size" { size = { 600 56 } }
+                blockoverride "di_header_title_width" { maximumsize = { 536 -1 } }
+                blockoverride "di_header_title" { text = DI_dm_construction_title }
+                blockoverride "di_header_close" {
+                    onclick = "[GetVariableSystem.Clear('DI_dm_construction_window_visible')]"
+                }
             }
         }
-        vbox = {
-            layoutpolicy_horizontal = expanding
-            margin = { 0 6 }
-            using = DI_DM_Level_Selector_Template
-        }
-        scrollbox = {
-            size = { 400 600 }
-            layoutpolicy_horizontal = expanding
-            blockoverride "scrollbox_content" {
-                vbox = {
-                    layoutpolicy_horizontal = expanding
-                    using = DI_TM_Domicile_Building_Catalogue
+        blockoverride "di_window_content" {
+            widget = {
+                using = DI_Standard_Picker_Bounds
+
+                DI_TM_Construction_Level_Scrollbox = {
+                    blockoverride "di_tm_construction_levels" {
+                        using = DI_DM_Level_Selector_Template
+                    }
+                }
+                DI_TM_Construction_Catalogue_Scrollbox = {
+                    blockoverride "scrollbox_content" {
+                        using = DI_TM_Domicile_Building_Catalogue
+                    }
                 }
             }
         }

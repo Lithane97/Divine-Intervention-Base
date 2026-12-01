@@ -23,6 +23,7 @@ DI_selected_title_toggle = {
                 }
 
                 change_variable = { name = DI_selected_count subtract = 1 }
+                DI_tm_clear_province_roster_if_no_selected_titles_effect = yes
             }
         }
         else = {
@@ -71,6 +72,8 @@ DI_unpin_title = {
                 name = DI_selected_titles
                 target = scope:title
             }
+            DI_tm_refresh_title_roster_effect = yes
+            DI_tm_clear_province_roster_if_no_selected_titles_effect = yes
         }
     }
 }
@@ -88,24 +91,6 @@ DI_title_selected = {
             name = DI_selected_titles
             target = scope:title
         }
-    }
-}
-
-### Check if hiding titles ###
-DI_titles_hide_toggle_on = {
-    scope = character # Player Character
-
-    is_valid = {
-        has_variable = DI_titles_hide
-    }
-}
-
-### Check if selected titles exists ###
-DI_selected_titles_exists = {
-    scope = character # Player Character
-
-    is_valid = {
-        has_variable_list = DI_selected_titles
     }
 }
 
@@ -259,397 +244,97 @@ DI_create_dejure_tree_sgui = {
 }
 
 
-### Load Title Manager Dropdown ###
-DI_load_title_manager_dropdown = {
-    scope = character # Player Character
-
-    is_valid = {
-        OR = {
-            NOT = { has_global_variable_list = DI_title_manager_filter_choices }
-            NOT = { has_global_variable = DI_title_filters_3f8a92c4e1b7_loaded }
-        }
-    }
-
+DI_tm_open_title_roster = {
+    scope = character
     effect = {
-        save_scope_as = player
-
-        clear_global_variable_list = DI_title_manager_filter_choices
-        set_global_variable = DI_title_filters_3f8a92c4e1b7_loaded
-
-        add_to_global_variable_list = { name = DI_title_manager_filter_choices target = flag:DI_title_filter_sort_rank }
-        add_to_global_variable_list = { name = DI_title_manager_filter_choices target = flag:DI_title_filter_all }
-        add_to_global_variable_list = { name = DI_title_manager_filter_choices target = flag:DI_title_filter_hide }
-        add_to_global_variable_list = { name = DI_title_manager_filter_choices target = flag:DI_title_filter_hegemony }
-        add_to_global_variable_list = { name = DI_title_manager_filter_choices target = flag:DI_title_filter_empire }
-        add_to_global_variable_list = { name = DI_title_manager_filter_choices target = flag:DI_title_filter_kingdom }
-        add_to_global_variable_list = { name = DI_title_manager_filter_choices target = flag:DI_title_filter_duchy }
-        add_to_global_variable_list = { name = DI_title_manager_filter_choices target = flag:DI_title_filter_county }
-        add_to_global_variable_list = { name = DI_title_manager_filter_choices target = flag:DI_title_filter_pinned_characters }
-        add_to_global_variable_list = { name = DI_title_manager_filter_choices target = flag:DI_title_filter_unpin_selected }
-        add_to_global_variable_list = { name = DI_title_manager_filter_choices target = flag:DI_title_filter_clear_pinned }
+        DI_recount_title_counters = yes
+        if = {
+            limit = { NOT = { has_variable = DI_title_manager_building_level } }
+            set_variable = { name = DI_title_manager_building_level value = 1 }
+        }
     }
 }
 
-### Apply Title Manager Filter Choice ###
-DI_apply_title_manager_filter_choice = {
-    scope = character # Player Character
-
-    saved_scopes = {
-        filter_choice # Filter choice to apply
+DI_tm_sort_pinned_titles = {
+    scope = character
+    effect = {
+        if = {
+            limit = { has_variable = DI_tm_rank_sort_descending }
+            remove_variable = DI_tm_rank_sort_descending
+        }
+        else_if = {
+            limit = { has_variable = DI_tm_rank_sort_ascending }
+            remove_variable = DI_tm_rank_sort_ascending
+            set_variable = DI_tm_rank_sort_descending
+        }
+        else = { set_variable = DI_tm_rank_sort_ascending }
+        DI_tm_refresh_title_roster_effect = yes
     }
+}
 
+DI_tm_pin_character_titles = {
+    scope = character
+    is_valid = { has_variable_list = pinned_characters }
     effect = {
         save_scope_as = player
-
-        if = {
-            limit = { scope:filter_choice = flag:DI_title_filter_sort_rank }
-
-            # Ordered iterators default to one result; sort the entire pinned list.
-            DI_recount_title_counters = yes
-            clear_variable_list = DI_sorted_titles
-
-            if = {
-                limit = {
-                    NOT = { has_variable = DI_sort_descending }
-                    NOT = { has_variable = DI_sort_ascending }
-                }
-
-                set_variable = DI_sort_descending
-            }
-
-            if = {
-                limit = { has_variable = DI_sort_descending }
-
-                ordered_in_list = {
-                    variable = DI_pinned_titles
-                    max = scope:player.var:DI_pinned_count
-                    check_range_bounds = no
-                    order_by = tier
-                    save_scope_as = title
-                    scope:player = {
-                        add_to_variable_list = {
-                            name = DI_sorted_titles
-                            target = scope:title
-                        }
-                    }
-                }
-
-                remove_variable = DI_sort_descending
-                set_variable = DI_sort_ascending
-            }
-            else_if = {
-                limit = { has_variable = DI_sort_ascending }
-
-                ordered_in_list = {
-                    variable = DI_pinned_titles
-                    max = scope:player.var:DI_pinned_count
-                    check_range_bounds = no
-                    order_by = {
-                        value = tier
-                        multiply = -1
-                    }
-                    save_scope_as = title
-                    scope:player = {
-                        add_to_variable_list = {
-                            name = DI_sorted_titles
-                            target = scope:title
-                        }
-                    }
-                }
-
-                remove_variable = DI_sort_ascending
-                set_variable = DI_sort_descending
-            }
-
-            clear_variable_list = DI_pinned_titles
-            every_in_list = {
-                variable = DI_sorted_titles
-                save_scope_as = title
-
+        every_in_list = {
+            variable = pinned_characters
+            limit = { is_alive = yes }
+            every_held_title = {
+                limit = { tier > tier_barony }
+                save_temporary_scope_as = DI_tm_held_title
                 scope:player = {
-                    add_to_variable_list = {
-                        name = DI_pinned_titles
-                        target = scope:title
-                    }
-                }
-            }
-            clear_variable_list = DI_sorted_titles
-        }
-        else_if = {
-            limit = { scope:filter_choice = flag:DI_title_filter_all }
-
-            if = {
-                limit = { has_variable_list = DI_selected_titles }
-
-                clear_variable_list = DI_selected_titles
-            }
-            else = {
-                every_in_list = {
-                    variable = DI_pinned_titles
-                    save_scope_as = title
-
-                    scope:player = {
-                        add_to_variable_list = {
-                            name = DI_selected_titles
-                            target = scope:title
-                        }
+                    if = {
+                        limit = { NOT = { is_target_in_variable_list = { name = DI_pinned_titles target = scope:DI_tm_held_title } } }
+                        add_to_variable_list = { name = DI_pinned_titles target = scope:DI_tm_held_title }
                     }
                 }
             }
         }
-        else_if = {
-            limit = { scope:filter_choice = flag:DI_title_filter_hide }
-
-            if = {
-                limit = { has_variable = DI_titles_hide }
-
-                remove_variable = DI_titles_hide
-            }
-            else = {
-                set_variable = DI_titles_hide
-            }
-        }
-        else_if = {
-            limit = { scope:filter_choice = flag:DI_title_filter_hegemony }
-
-            clear_variable_list = DI_selected_titles
-
-            # Select all hegemony titles
-            every_in_list = {
-                variable = DI_pinned_titles
-                limit = {
-                    tier = tier_hegemony
-                }
-                save_scope_as = title
-
-                scope:player = {
-                    add_to_variable_list = {
-                        name = DI_selected_titles
-                        target = scope:title
-                    }
-                }
-            }
-        }
-        else_if = {
-            limit = { scope:filter_choice = flag:DI_title_filter_empire }
-
-            clear_variable_list = DI_selected_titles
-
-            # Select all empire titles
-            every_in_list = {
-                variable = DI_pinned_titles
-                limit = {
-                    tier = tier_empire
-                }
-                save_scope_as = title
-
-                scope:player = {
-                    add_to_variable_list = {
-                        name = DI_selected_titles
-                        target = scope:title
-                    }
-                }
-            }
-        }
-        else_if = {
-            limit = { scope:filter_choice = flag:DI_title_filter_kingdom }
-
-            clear_variable_list = DI_selected_titles
-
-            # Select all kingdom titles
-            every_in_list = {
-                variable = DI_pinned_titles
-                limit = {
-                    tier = tier_kingdom
-                }
-                save_scope_as = title
-
-                scope:player = {
-                    add_to_variable_list = {
-                        name = DI_selected_titles
-                        target = scope:title
-                    }
-                }
-            }
-        }
-        else_if = {
-            limit = { scope:filter_choice = flag:DI_title_filter_duchy }
-
-            clear_variable_list = DI_selected_titles
-
-            # Select all duchy titles
-            every_in_list = {
-                variable = DI_pinned_titles
-                limit = {
-                    tier = tier_duchy
-                }
-                save_scope_as = title
-
-                scope:player = {
-                    add_to_variable_list = {
-                        name = DI_selected_titles
-                        target = scope:title
-                    }
-                }
-            }
-        }
-        else_if = {
-            limit = { scope:filter_choice = flag:DI_title_filter_county }
-
-            clear_variable_list = DI_selected_titles
-
-            # Select all county titles
-            every_in_list = {
-                variable = DI_pinned_titles
-                limit = {
-                    tier = tier_county
-                }
-                save_scope_as = title
-
-                scope:player = {
-                    add_to_variable_list = {
-                        name = DI_selected_titles
-                        target = scope:title
-                    }
-                }
-            }
-        }
-        else_if = {
-            limit = { scope:filter_choice = flag:DI_title_filter_pinned_characters }
-
-            clear_variable_list = DI_selected_titles
-
-            # Select all titles held by pinned characters
-            every_in_list = {
-                variable = pinned_characters
-                limit = { is_alive = yes }
-
-                every_held_title = {
-                    limit = {
-                        tier > tier_barony
-                    }
-                    save_scope_as = title
-
-                    scope:player = {
-                        add_to_variable_list = {
-                            name = DI_pinned_titles
-                            target = scope:title
-                        }
-                        add_to_variable_list = {
-                            name = DI_selected_titles
-                            target = scope:title
-                        }
-                    }
-                }
-            }
-        }
-        else_if = {
-            limit = { scope:filter_choice = flag:DI_title_filter_unpin_selected }
-
-            every_in_list = {
-                variable = DI_selected_titles
-                save_scope_as = title
-
-                scope:player = {
-                    remove_list_variable = {
-                        name = DI_pinned_titles
-                        target = scope:title
-                    }
-                    remove_list_variable = {
-                        name = DI_selected_titles
-                        target = scope:title
-                    }
-                }
-            }
-        }
-        else_if = {
-            limit = { scope:filter_choice = flag:DI_title_filter_clear_pinned }
-
-            clear_variable_list = DI_pinned_titles
-            clear_variable_list = DI_selected_titles
-        }
-
         DI_recount_title_counters = yes
     }
 }
 
-### Load Province Dropdown ###
-### Apply Filter Choice ###
-### Deselect Province ###
-DI_toggle_action_province = {
-    scope = character # Player Character
-
-    saved_scopes = {
-        province # Province to deselect
-    }
-
+DI_tm_unpin_selected_titles = {
+    scope = character
+    is_valid = { has_variable_list = DI_selected_titles }
     effect = {
-        save_scope_as = player
-        # Else, toggle the province in DI_action_provinces
+        every_in_list = {
+            variable = DI_selected_titles
+            save_temporary_scope_as = DI_tm_unpinned_title
+            prev = {
+                remove_list_variable = { name = DI_pinned_titles target = scope:DI_tm_unpinned_title }
+            }
+        }
+        clear_variable_list = DI_selected_titles
+        DI_recount_title_counters = yes
+    }
+}
+
+DI_tm_clear_pinned_titles = {
+    scope = character
+    is_valid = { has_variable_list = DI_pinned_titles }
+    effect = {
+        clear_variable_list = DI_pinned_titles
+        clear_variable_list = DI_selected_titles
+        DI_recount_title_counters = yes
+    }
+}
+
+DI_toggle_action_province = {
+    scope = character
+    saved_scopes = { province }
+    effect = {
         if = {
-            limit = {
-                is_target_in_variable_list = {
-                    name = DI_action_provinces
-                    target = scope:province
-                }
-            }
-            scope:player = {
-                remove_list_variable = {
-                    name = DI_action_provinces
-                    target = scope:province
-                }
-                if = {
-                    limit = {
-                        has_variable = DI_provinces_hide
-                    }
-                    remove_list_variable = {
-                        name = DI_shown_provinces
-                        target = scope:province
-                    }
-                }
-            }
+            limit = { is_target_in_variable_list = { name = DI_action_provinces target = scope:province } }
+            remove_list_variable = { name = DI_action_provinces target = scope:province }
         }
         else = {
-            scope:player = {
-                add_to_variable_list = {
-                    name = DI_action_provinces
-                    target = scope:province
-                }
-                if = {
-                    limit = {
-                        has_variable = DI_provinces_hide
-                    }
-                    remove_list_variable = {
-                        name = DI_shown_provinces
-                        target = scope:province
-                    }
-                }
-            }
-        }
-
-        if = {
-            limit = {
-                has_variable = DI_provinces_hide
-                NOT = { has_variable_list = DI_shown_provinces }
-            }
-            remove_variable = DI_provinces_hide
-
-            every_in_list = {
-                variable = DI_selected_titles_provinces
-                save_scope_as = province
-
-                scope:player = {
-                    add_to_variable_list = {
-                        name = DI_shown_provinces
-                        target = scope:province
-                    }
-                }
-            }
+            add_to_variable_list = { name = DI_action_provinces target = scope:province }
         }
     }
 }
 
-### Check Province In List ###
 DI_is_action_province = {
     scope = character # Player Character
 
@@ -977,6 +662,10 @@ DI_set_county_capital_sgui = {
 
     effect = {
         scope:barony = { set_capital_barony = yes }
+        if = {
+            limit = { has_variable_list = DI_tm_province_filters }
+            DI_tm_refresh_province_roster_effect = yes
+        }
     }
 }
 
@@ -1025,6 +714,10 @@ DI_remove_holding_sgui = {
                 else_if = { limit = { has_building = temple_citadel_03 } remove_building = temple_citadel_03 }
                 else_if = { limit = { has_building = temple_citadel_04 } remove_building = temple_citadel_04 }
             }
+        }
+        if = {
+            limit = { has_variable_list = DI_tm_province_filters }
+            DI_tm_refresh_province_roster_effect = yes
         }
     }
 }

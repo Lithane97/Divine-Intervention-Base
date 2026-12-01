@@ -6,21 +6,34 @@
     effect = {
         save_scope_as = player
 
-        remove_variable = DI_tm_filter_active_control
-        remove_variable = DI_tm_filter_active_prosperity
-        remove_variable = DI_tm_filter_active_domain
-
-        if = {
-            limit = { scope:filter_choice = flag:DI_tm_filter_control }
-            set_variable = DI_tm_filter_active_control
-        }
-        else_if = {
-            limit = { scope:filter_choice = flag:DI_tm_filter_prosperity }
-            set_variable = DI_tm_filter_active_prosperity
-        }
-        else_if = {
-            limit = { scope:filter_choice = flag:DI_tm_filter_domain }
-            set_variable = DI_tm_filter_active_domain
+        switch = {
+            trigger = scope:filter_choice
+            flag:DI_tm_filter_all = {
+                remove_variable = DI_tm_filter_active_control
+                remove_variable = DI_tm_filter_active_prosperity
+                remove_variable = DI_tm_filter_active_domain
+            }
+            flag:DI_tm_filter_control = {
+                if = {
+                    limit = { has_variable = DI_tm_filter_active_control }
+                    remove_variable = DI_tm_filter_active_control
+                }
+                else = { set_variable = DI_tm_filter_active_control }
+            }
+            flag:DI_tm_filter_prosperity = {
+                if = {
+                    limit = { has_variable = DI_tm_filter_active_prosperity }
+                    remove_variable = DI_tm_filter_active_prosperity
+                }
+                else = { set_variable = DI_tm_filter_active_prosperity }
+            }
+            flag:DI_tm_filter_domain = {
+                if = {
+                    limit = { has_variable = DI_tm_filter_active_domain }
+                    remove_variable = DI_tm_filter_active_domain
+                }
+                else = { set_variable = DI_tm_filter_active_domain }
+            }
         }
 
         DI_tm_refresh_counties_effect = yes

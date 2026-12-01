@@ -3,6 +3,7 @@
     saved_scopes = { choice }
     effect = {
         save_scope_as = DI_tm_browser_player
+        DI_tm_browser_clear_bulk_request_effect = yes
         if = {
             limit = { NOT = { has_variable = DI_tm_browser_initialized } }
             set_variable = DI_tm_browser_initialized
@@ -85,6 +86,7 @@ DI_tm_browser_toggle_type = {
     scope = character
     saved_scopes = { choice }
     effect = {
+        DI_tm_browser_clear_bulk_request_effect = yes
         if = {
             limit = { is_target_in_variable_list = { name = DI_tm_browser_selected_types target = scope:choice } }
             remove_list_variable = { name = DI_tm_browser_selected_types target = scope:choice }
@@ -118,18 +120,69 @@ DI_tm_browser_type_matches = {
 DI_tm_browser_pin = {
     scope = character
     saved_scopes = { title }
-    is_valid = { DI_tm_browser_can_pin = yes }
+    is_valid = { exists = scope:title }
     effect = {
         if = {
-            limit = { DI_tm_browser_can_pin = yes }
-            add_to_variable_list = { name = DI_pinned_titles target = scope:title }
-            if = {
-                limit = {
-                    NOT = { is_target_in_variable_list = { name = DI_selected_titles target = scope:title } }
-                }
-                add_to_variable_list = { name = DI_selected_titles target = scope:title }
-            }
+            limit = { exists = scope:title }
+            DI_tm_browser_pin_and_select_effect = { TITLE = scope:title }
             DI_recount_title_counters = yes
+        }
+    }
+}
+
+DI_tm_browser_select_results = {
+    scope = character
+    saved_scopes = { replace_selection visible_count }
+    effect = {
+        if = {
+            limit = {
+                NOT = { has_variable = DI_tm_browser_bulk_remaining }
+                has_variable_list = DI_tm_uncreated_results
+            }
+            if = {
+                limit = { NOT = { has_variable_list = DI_tm_browser_selected_types } }
+                if = {
+                    limit = { scope:replace_selection = yes }
+                    DI_tm_browser_prune_pins_effect = { LIST = DI_tm_uncreated_results }
+                }
+                DI_tm_browser_pin_result_list_effect = { LIST = DI_tm_uncreated_results }
+            }
+            else_if = {
+                limit = { scope:visible_count > 0 }
+                set_variable = { name = DI_tm_browser_bulk_remaining value = scope:visible_count }
+                if = {
+                    limit = { scope:replace_selection = yes }
+                    set_variable = DI_tm_browser_bulk_replace
+                }
+            }
+        }
+    }
+}
+
+# Title type is available through the GUI row. Finish once every matching row
+# has supplied its title, before changing the selection used by area filters.
+DI_tm_browser_collect_bulk_match = {
+    scope = character
+    saved_scopes = { title choice }
+    effect = {
+        if = {
+            limit = {
+                has_variable = DI_tm_browser_bulk_remaining
+                is_target_in_variable_list = { name = DI_tm_browser_selected_types target = scope:choice }
+                is_target_in_variable_list = { name = DI_tm_uncreated_results target = scope:title }
+                NOT = { is_target_in_variable_list = { name = DI_tm_browser_bulk_matches target = scope:title } }
+            }
+            add_to_variable_list = { name = DI_tm_browser_bulk_matches target = scope:title }
+            change_variable = { name = DI_tm_browser_bulk_remaining subtract = 1 }
+            if = {
+                limit = { var:DI_tm_browser_bulk_remaining = 0 }
+                if = {
+                    limit = { has_variable = DI_tm_browser_bulk_replace }
+                    DI_tm_browser_prune_pins_effect = { LIST = DI_tm_browser_bulk_matches }
+                }
+                DI_tm_browser_pin_result_list_effect = { LIST = DI_tm_browser_bulk_matches }
+                DI_tm_browser_clear_bulk_request_effect = yes
+            }
         }
     }
 }
@@ -137,6 +190,7 @@ DI_tm_browser_pin = {
 DI_tm_browser_close = {
     scope = character
     effect = {
+        DI_tm_browser_clear_bulk_request_effect = yes
         clear_variable_list = DI_tm_uncreated_results
         clear_variable_list = DI_tm_browser_types
     }

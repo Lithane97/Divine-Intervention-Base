@@ -302,16 +302,10 @@ Open the skull button menu, then select **Title Manager**. Titles are normally l
 
 The manager tracks pinned titles and selected titles separately. Selected titles are the action target for most operations.
 
-Available organization/filtering features include:
-
-- Toggle all selected titles.
-- Clear all pinned titles.
-- Unpin selected titles.
-- Pin titles of all pinned characters.
-- Sort by rank.
-- Select or deselect empires, kingdoms, duchies, and counties.
-- Toggle visibility/filter modes, including capital, castle, temple, city, tribe, nomad, herder, temple citadel, and unheld checks.
-- Filter by special title groups such as hegemony, empire, kingdom, duchy, county, and pinned-character titles.
+- Pick one or more ranks to show matching titles. Changing ranks leaves the checked titles as they are.
+- Select Visible adds the visible rows to the selection. Select Only Matches replaces the selection with those rows. Clear Selection clears the checks.
+- Use the footer to pin titles held by pinned characters, sort by rank, unpin selected titles, or clear all pinned titles.
+- Sort by Rank cycles through off, ascending, and descending. Active sorting stays in effect as pins change. Turning it off shows the underlying pin order.
 
 ### Quick Actions Tab
 
@@ -339,7 +333,7 @@ Converts selected or pinned title data:
 
 Edits the deduplicated counties resolved from selected titles. Primary titles include the holder's subrealm; other higher titles include de jure counties within that holder's subrealm.
 
-- Filter to all eligible counties, control below 100, development below 100, or the player's personal domain.
+- Show all eligible counties or combine filters for control below 100, prosperity below 100, and the player's personal domain.
 - Show affected / total eligible counties and refresh the selection on demand.
 - Adjust control/development to 0, 50, or 100, or by 1 (Shift: 5, Control: 10). Buttons disable when every affected county is already at the relevant value or limit.
 - Apply permanent, non-stacking +100 popular opinion, +50% taxes, or +50% levies. Right-click removes that DI modifier.
@@ -349,8 +343,9 @@ Edits the deduplicated counties resolved from selected titles. Primary titles in
 
 Works on provinces/holdings belonging to selected titles:
 
-- Load and filter province lists.
-- Select action provinces with checkboxes.
+- Filter loaded provinces by county capital, holding type, or empty holdings. Multiple choices show provinces matching any chosen option.
+- Select action provinces with individual checkboxes or the bulk selection buttons.
+- Opening Province Manager with an empty list checks all provinces loaded from the selected titles. Reloading a populated list retains existing checks, adds newly eligible provinces unchecked, and removes provinces outside the selected titles.
 - Make a barony the county capital where valid.
 - Move the realm capital to a county capital personally held by the independent top liege; the current realm capital is excluded.
 - Remove holdings, except protected county capitals.

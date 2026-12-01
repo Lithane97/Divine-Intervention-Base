@@ -236,12 +236,128 @@ types DIStandardWidgets
         texture = "gfx/interface/di_workspaces/card_states.dds"
     }
 
+    type DI_UI_Section_Divider = icon {
+        size = { 0 2 }
+        layoutpolicy_horizontal = expanding
+        texture = "gfx/interface/colors/white.dds"
+        color = { 0.43 0.36 0.25 1 }
+        alwaystransparent = yes
+    }
+
+    # Fixed-width choices stay grouped at the left of each row.
+    type DI_UI_Choice_Row = hbox {
+        layoutpolicy_horizontal = expanding
+        spacing = 4
+        block "di_choices" {}
+        expand = {}
+    }
+
+    type DI_UI_Choice_Button = DI_UI_Button {
+        size = { 42 38 }
+        buttonText = {
+            text_single = {
+                using = DI_UI_Label_Text
+                size = { 100% 100% }
+                autoresize = no
+                margin = { 4 0 }
+                align = center|nobaseline
+                fontsize_min = 12
+                alwaystransparent = yes
+            }
+        }
+    }
+
+    # Place the collapsible content immediately after the row. Bind its
+    # visibility, both chevrons, and the optional accent to the same state.
+    type DI_UI_Accordion_Row = DI_UI_Button {
+        size = { 0 36 }
+        layoutpolicy_horizontal = expanding
+        texture = "gfx/interface/di_workspaces/accordion_states.dds"
+        buttonText = {
+            text_single = {
+                using = DI_UI_Label_Text
+                size = { 100% 100% }
+                autoresize = no
+                margin_left = 12
+                margin_right = 34
+                align = left|nobaseline
+                fontsize_min = 12
+                alwaystransparent = yes
+            }
+        }
+        icon = {
+            texture = "gfx/interface/buttons/button_tree_expand.dds"
+            framesize = { 36 36 }
+            frame = 1
+            size = { 18 18 }
+            parentanchor = right|vcenter
+            widgetanchor = right|vcenter
+            position = { -12 0 }
+            alwaystransparent = yes
+            block "di_accordion_collapsed" {}
+        }
+        icon = {
+            texture = "gfx/interface/buttons/button_tree_expand.dds"
+            framesize = { 36 36 }
+            frame = 2
+            size = { 18 18 }
+            parentanchor = right|vcenter
+            widgetanchor = right|vcenter
+            position = { -12 0 }
+            alwaystransparent = yes
+            block "di_accordion_expanded" { visible = no }
+        }
+    }
+
+    type DI_UI_Accordion_Section = DI_UI_Accordion_Row {
+        icon = {
+            texture = "gfx/interface/colors/white.dds"
+            color = { 0.65 0.49 0.26 1 }
+            size = { 2 22 }
+            parentanchor = left|vcenter
+            widgetanchor = left|vcenter
+            alwaystransparent = yes
+            block "di_accordion_accent" { visible = no }
+        }
+    }
+
     # Use the native scrollbox content, margin, empty-state and scrollbar blocks.
     type DI_UI_Scrollbox = scrollbox {
         blockoverride "scrollbox_background" {
             background = { using = DI_UI_Inset_Surface }
         }
         blockoverride "scrollbox_background_fade" {}
+    }
+
+    type DI_UI_Filter_Menu_Button = DI_UI_Button {
+        using = DI_UI_Dropdown_Text
+        icon_flat_standard_gold = {
+            texture = "gfx/interface/icons/flat_icons/arrow_down.dds"
+            size = { 15 15 }
+            parentanchor = right|vcenter
+            widgetanchor = right|vcenter
+            position = { -8 0 }
+            alwaystransparent = yes
+        }
+    }
+
+    # Put this between the filter row and the results in the same vbox.
+    type DI_UI_Filter_Menu = widget {
+        layoutpolicy_horizontal = expanding
+        DI_UI_Scrollbox = {
+            parentanchor = top|left
+            widgetanchor = top|left
+            filter_mouse = all
+            block "di_filter_menu_panel_size" { size = { 230 100% } }
+            blockoverride "scrollbox_margins" {
+                layoutpolicy_horizontal = expanding
+                margin = { 5 5 }
+                spacing = 3
+            }
+            blockoverride "scrollbox_content" {
+                block "di_filter_menu_options" {}
+            }
+        }
     }
 
     # Reuses the engine's dropdown lifecycle and the standard option blocks.
@@ -348,6 +464,14 @@ template DI_Window_Size_Compact
 template DI_Window_Size_Standard
 {
     size = { 640 720 }
+}
+
+# Content area of a standard window with a header and no footer.
+template DI_Standard_Picker_Bounds
+{
+    parentanchor = top|left
+    widgetanchor = top|left
+    size = { 600 616 }
 }
 
 template DI_Window_Size_Wide

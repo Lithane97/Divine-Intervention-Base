@@ -2,15 +2,9 @@ window = {
     name = "DI_culture_window"
     parentanchor = top|right
     position = { -600 200 }
-    size = { 500 700 }
-    layer = windows_layer
-    filter_mouse = all
-    allow_outside = yes
+    using = DI_Window_Size_Standard
+    using = DI_Window_Frame
     alwaystransparent = no
-
-    using = Window_Background
-    using = Window_Decoration
-    movable = yes
 
     datacontext = "[GetVariableSystem]"
     datacontext = "[GetPlayer]"
@@ -30,68 +24,79 @@ window = {
         using = Animation_FadeOut_Quick
     }
 
-    vbox = {
-        restrictparent_min = yes
-        using = Window_Margins
+    DI_Window_Layout = {
+        parentanchor = top|left
+        widgetanchor = top|left
+        restrictparent_min = no
 
-        header_pattern = {
-            layoutpolicy_horizontal = expanding
-
-
-            blockoverride "header_text"
-            {
-                text = DI_culture_menu_title
-            }
-
-            blockoverride "button_close"
-            {
-                onclick = "[GetVariableSystem.Toggle('DI_culture_window_visible')]"
-
+        blockoverride "di_window_header" {
+            DI_Window_Header = {
+                blockoverride "di_header_size" { size = { 600 56 } }
+                blockoverride "di_header_title" { text = DI_culture_menu_title }
+                blockoverride "di_header_close" {
+                    onclick = "[GetVariableSystem.Clear('DI_culture_window_visible')]"
+                }
             }
         }
-
-        DI_culture_scrollbox = {
-            datacontext = "[GetPlayer.MakeScope.Var('DI_primary_character').Char]"
-            visible = "[GetVariableSystem.HasValue('DI_culture_window_mode', 'pinned_character')]"
-            blockoverride "DI_culture_picker_category_selection" {
-                down = "[ObjectsEqual(CulturePillar.Self, Character.GetCulture.GetHeritage)]"
-            }
-            blockoverride "DI_culture_picker_selection" {
-                down = "[ObjectsEqual(Culture.Self, Character.GetCulture)]"
-            }
+        blockoverride "di_window_content" {
+            widget = {
+                using = DI_Standard_Picker_Bounds
+                DI_culture_scrollbox = {
+                    using = DI_Standard_Picker_Bounds
+                    blockoverride "DI_culture_picker_scrollbox_bounds" {
+                        using = DI_Standard_Picker_Bounds
+                    }
+                    datacontext = "[GetPlayer.MakeScope.Var('DI_primary_character').Char]"
+                    visible = "[GetVariableSystem.HasValue('DI_culture_window_mode', 'pinned_character')]"
+                    blockoverride "DI_culture_picker_category_selection" {
+                        down = "[ObjectsEqual(CulturePillar.Self, Character.GetCulture.GetHeritage)]"
+                    }
+                    blockoverride "DI_culture_picker_selection" {
+                        down = "[ObjectsEqual(Culture.Self, Character.GetCulture)]"
+                    }
 
 			
 
-            blockoverride "onclick"
-            {
-                onclick = "[GetScriptedGui('DI_PC_culture_change').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('selected_culture', Culture.MakeScope).AddScope('target', Character.MakeScope).End)]"
-            }
-        }
+                    blockoverride "onclick"
+                    {
+                        onclick = "[GetScriptedGui('DI_PC_culture_change').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('selected_culture', Culture.MakeScope).AddScope('target', Character.MakeScope).End)]"
+                    }
+                }
 
-        DI_culture_scrollbox = {
-            datacontext = "[GetPlayer.MakeScope.Var('DI_primary_character').Char]"
-            visible = "[GetVariableSystem.HasValue('DI_culture_window_mode', 'title_manager')]"
-            blockoverride "DI_culture_picker_category_selection" {
-                down = "[ObjectsEqual(CulturePillar.Self, GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_title_manager_culture').Culture.GetHeritage)]"
-            }
-            blockoverride "DI_culture_picker_selection" {
-                down = "[ObjectsEqual(Culture.Self, GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_title_manager_culture').Culture)]"
-            }
+                DI_culture_scrollbox = {
+                    using = DI_Standard_Picker_Bounds
+                    blockoverride "DI_culture_picker_scrollbox_bounds" {
+                        using = DI_Standard_Picker_Bounds
+                    }
+                    datacontext = "[GetPlayer.MakeScope.Var('DI_primary_character').Char]"
+                    visible = "[GetVariableSystem.HasValue('DI_culture_window_mode', 'title_manager')]"
+                    blockoverride "DI_culture_picker_category_selection" {
+                        down = "[ObjectsEqual(CulturePillar.Self, GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_title_manager_culture').Culture.GetHeritage)]"
+                    }
+                    blockoverride "DI_culture_picker_selection" {
+                        down = "[ObjectsEqual(Culture.Self, GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_title_manager_culture').Culture)]"
+                    }
 
 
-            blockoverride "onclick"
-            {
-                onclick = "[GetScriptedGui('DI_title_manager_culture').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('selected_culture', Culture.MakeScope).End)]"
-            }
-        }
+                    blockoverride "onclick"
+                    {
+                        onclick = "[GetScriptedGui('DI_title_manager_culture').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('selected_culture', Culture.MakeScope).End)]"
+                    }
+                }
 
-        DI_culture_scrollbox = {
-            visible = "[GetVariableSystem.HasValue('DI_culture_window_mode', 'char_spawner')]"
+                DI_culture_scrollbox = {
+                    using = DI_Standard_Picker_Bounds
+                    blockoverride "DI_culture_picker_scrollbox_bounds" {
+                        using = DI_Standard_Picker_Bounds
+                    }
+                    visible = "[GetVariableSystem.HasValue('DI_culture_window_mode', 'char_spawner')]"
 
-            blockoverride "onclick"
-            {
-                onclick = "[GetScriptedGui('DI_char_spawner_select_culture').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('selected_culture', Culture.MakeScope).End)]"
-                onclick = "[GetVariableSystem.Toggle('DI_culture_window_visible')]"
+                    blockoverride "onclick"
+                    {
+                        onclick = "[GetScriptedGui('DI_char_spawner_select_culture').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('selected_culture', Culture.MakeScope).End)]"
+                        onclick = "[GetVariableSystem.Toggle('DI_culture_window_visible')]"
+                    }
+                }
             }
         }
     }

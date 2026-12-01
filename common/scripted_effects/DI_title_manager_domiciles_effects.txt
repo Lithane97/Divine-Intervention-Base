@@ -8,7 +8,12 @@ DI_dm_add_candidate_effect = {
         save_scope_as = DI_dm_candidate
         scope:DI_dm_player = {
             if = {
-                limit = { NOT = { is_target_in_variable_list = { name = DI_dm_candidates target = scope:DI_dm_candidate } } }
+                limit = {
+                    NOR = {
+                        is_target_in_variable_list = { name = DI_dm_candidates target = scope:DI_dm_candidate }
+                        is_target_in_variable_list = { name = DI_dm_unpinned target = scope:DI_dm_candidate }
+                    }
+                }
                 add_to_variable_list = { name = DI_dm_candidates target = scope:DI_dm_candidate }
             }
         }
@@ -68,6 +73,7 @@ DI_dm_refresh_effect = {
     clear_variable_list = DI_dm_retained
     DI_dm_ensure_filter_effect = yes
     DI_dm_update_shown_effect = yes
+    DI_tm_rebuild_domicile_roster_effect = yes
     DI_dm_recount_effect = yes
 }
 

@@ -1,0 +1,86 @@
+DI_tm_build_filtered_roster_effect = {
+    every_in_list = {
+        variable = $SOURCE$
+        limit = { $MATCHES$ = yes }
+        save_temporary_scope_as = DI_tm_roster_entry
+        prev = {
+            add_to_variable_list = { name = $RESULT$ target = scope:DI_tm_roster_entry }
+        }
+    }
+}
+
+DI_tm_rebuild_domicile_roster_effect = {
+    clear_variable_list = DI_tm_filtered_domiciles
+    DI_tm_build_filtered_roster_effect = {
+        SOURCE = DI_dm_candidates
+        RESULT = DI_tm_filtered_domiciles
+        MATCHES = DI_tm_domicile_matches_filters_trigger
+    }
+}
+
+DI_tm_add_visible_to_selection_effect = {
+    every_in_list = {
+        variable = $SOURCE$
+        save_temporary_scope_as = DI_tm_roster_entry
+        prev = {
+            if = {
+                limit = { NOT = { is_target_in_variable_list = { name = $SELECTION$ target = scope:DI_tm_roster_entry } } }
+                add_to_variable_list = { name = $SELECTION$ target = scope:DI_tm_roster_entry }
+            }
+        }
+    }
+}
+
+# Keep the original pin order and build the displayed order separately.
+DI_tm_append_titles_of_rank_effect = {
+    every_in_list = {
+        variable = DI_pinned_titles
+        limit = {
+            tier = $TIER$
+            DI_tm_title_matches_filters_trigger = yes
+        }
+        save_temporary_scope_as = DI_tm_roster_entry
+        prev = {
+            add_to_variable_list = { name = DI_tm_filtered_titles target = scope:DI_tm_roster_entry }
+        }
+    }
+}
+
+DI_tm_refresh_title_roster_effect = {
+    clear_variable_list = DI_tm_filtered_titles
+    if = {
+        limit = { has_variable = DI_tm_rank_sort_ascending }
+        DI_tm_append_titles_of_rank_effect = { TIER = tier_barony }
+        DI_tm_append_titles_of_rank_effect = { TIER = tier_county }
+        DI_tm_append_titles_of_rank_effect = { TIER = tier_duchy }
+        DI_tm_append_titles_of_rank_effect = { TIER = tier_kingdom }
+        DI_tm_append_titles_of_rank_effect = { TIER = tier_empire }
+        DI_tm_append_titles_of_rank_effect = { TIER = tier_hegemony }
+    }
+    else_if = {
+        limit = { has_variable = DI_tm_rank_sort_descending }
+        DI_tm_append_titles_of_rank_effect = { TIER = tier_hegemony }
+        DI_tm_append_titles_of_rank_effect = { TIER = tier_empire }
+        DI_tm_append_titles_of_rank_effect = { TIER = tier_kingdom }
+        DI_tm_append_titles_of_rank_effect = { TIER = tier_duchy }
+        DI_tm_append_titles_of_rank_effect = { TIER = tier_county }
+        DI_tm_append_titles_of_rank_effect = { TIER = tier_barony }
+    }
+    else_if = {
+        limit = { has_variable_list = DI_tm_title_filters }
+        DI_tm_build_filtered_roster_effect = {
+            SOURCE = DI_pinned_titles
+            RESULT = DI_tm_filtered_titles
+            MATCHES = DI_tm_title_matches_filters_trigger
+        }
+    }
+}
+
+DI_tm_refresh_province_roster_effect = {
+    clear_variable_list = DI_shown_provinces
+    DI_tm_build_filtered_roster_effect = {
+        SOURCE = DI_selected_titles_provinces
+        RESULT = DI_shown_provinces
+        MATCHES = DI_tm_province_matches_filters_trigger
+    }
+}

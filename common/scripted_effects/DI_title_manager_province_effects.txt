@@ -1,17 +1,23 @@
 ﻿# Current scope: a province. scope:player owns the Title Manager lists.
 DI_tm_add_loaded_province_effect = {
-    save_scope_as = province
-    scope:player = {
-        add_to_variable_list = { name = DI_selected_titles_provinces target = scope:province }
-        add_to_variable_list = { name = DI_action_provinces target = scope:province }
-        add_to_variable_list = { name = DI_shown_provinces target = scope:province }
+    if = {
+        limit = { NOT = { is_in_list = DI_tm_eligible_provinces } }
+        add_to_list = DI_tm_eligible_provinces
+        save_temporary_scope_as = DI_tm_loaded_province
+        scope:player = {
+            if = {
+                limit = {
+                    NOT = { is_target_in_variable_list = { name = DI_selected_titles_provinces target = scope:DI_tm_loaded_province } }
+                }
+                add_to_variable_list = { name = DI_selected_titles_provinces target = scope:DI_tm_loaded_province }
+            }
+        }
     }
 }
 
 # Current scope: one selected title. Check its current de jure ancestor chain,
 # rather than comparing every pair of selected titles or expanding overlapping
-# counties repeatedly. Saved scopes/values live only for this invocation chain;
-# nothing is cached between province-tab visits.
+# counties repeatedly. The ancestor check runs again on every visit.
 DI_tm_load_title_provinces_effect = {
     save_scope_as = DI_tm_province_ancestor
     save_scope_value_as = { name = DI_tm_province_covered value = 0 }
@@ -68,11 +74,60 @@ DI_tm_collect_selected_title_provinces_effect = {
     clear_local_variable_list = DI_tm_province_seen_titles
 }
 
-# Rebuild the full province lists on every visit to Province Management.
+DI_tm_clear_province_roster_if_no_selected_titles_effect = {
+    if = {
+        limit = { NOT = { has_variable_list = DI_selected_titles } }
+        clear_variable_list = DI_selected_titles_provinces
+        clear_variable_list = DI_action_provinces
+        clear_variable_list = DI_shown_provinces
+    }
+}
+
+# Keep existing rows and selections while they belong to a selected title.
 DI_tm_load_all_province_lists_effect = {
     save_scope_as = player
-    clear_variable_list = DI_selected_titles_provinces
-    clear_variable_list = DI_shown_provinces
-    clear_variable_list = DI_action_provinces
+    save_scope_value_as = {
+        name = DI_tm_province_roster_was_empty
+        value = {
+            value = 0
+            if = {
+                limit = { NOT = { has_variable_list = DI_selected_titles_provinces } }
+                value = 1
+            }
+        }
+    }
     DI_tm_collect_selected_title_provinces_effect = yes
+
+    every_in_list = {
+        variable = DI_selected_titles_provinces
+        limit = { NOT = { is_in_list = DI_tm_eligible_provinces } }
+        add_to_list = DI_tm_stale_provinces
+    }
+    every_in_list = {
+        variable = DI_action_provinces
+        limit = {
+            NOR = {
+                is_in_list = DI_tm_eligible_provinces
+                is_in_list = DI_tm_stale_provinces
+            }
+        }
+        add_to_list = DI_tm_stale_provinces
+    }
+    every_in_list = {
+        list = DI_tm_stale_provinces
+        save_temporary_scope_as = DI_tm_stale_province
+        scope:player = {
+            remove_list_variable = { name = DI_selected_titles_provinces target = scope:DI_tm_stale_province }
+            remove_list_variable = { name = DI_action_provinces target = scope:DI_tm_stale_province }
+        }
+    }
+
+    if = {
+        limit = { scope:DI_tm_province_roster_was_empty = 1 }
+        DI_tm_add_visible_to_selection_effect = {
+            SOURCE = DI_selected_titles_provinces
+            SELECTION = DI_action_provinces
+        }
+    }
+    DI_tm_refresh_province_roster_effect = yes
 }
