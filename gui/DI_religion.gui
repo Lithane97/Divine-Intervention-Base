@@ -1,16 +1,8 @@
 ﻿window = {
     name = "DI_religion_window"
-    parentanchor = top|right
-    position = { -600 100 }
-    size = { 500 700 }
-    layer = windows_layer
-    filter_mouse = all
-    allow_outside = yes
+    using = DI_Window_Size_Slim
+    using = DI_Window_Frame
     alwaystransparent = no
-
-    using = Window_Background
-    using = Window_Decoration
-    movable = yes
 
     datacontext = "[GetVariableSystem]"
 
@@ -29,65 +21,67 @@
         using = Animation_FadeOut_Quick
     }
 
-    vbox = {
-        layoutpolicy_horizontal = expanding
-        layoutpolicy_vertical = expanding
-        ignoreinvisible = yes
-        spacing = 0
-        using = Window_Margins
-        margin_top = 14
-        margin_bottom = 18
+    DI_Window_Layout = {
+        parentanchor = top|left
+        widgetanchor = top|left
+        restrictparent_min = no
 
-        header_pattern = {
-            layoutpolicy_horizontal = expanding
-
-
-            blockoverride "header_text"
-            {
-                text = "[SelectLocalization(GetVariableSystem.HasValue('DI_religion_window_mode', 'char_spawner'), 'DI_char_spawner_select_faith', 'DI_religion_menu_title')]"
-            }
-
-            blockoverride "button_close"
-            {
-                onclick = "[GetVariableSystem.Toggle('DI_religion_window_visible')]"
-
-            }
-        }
-
-        DI_religion_scrollbox = {
-            datacontext = "[GetPlayer.MakeScope.Var('DI_primary_character').Char]"
-            visible = "[GetVariableSystem.HasValue('DI_religion_window_mode', 'pinned_character')]"
-
-            blockoverride "footer" {}
-            blockoverride "onclick" {
-                onclick = "[GetScriptedGui('DI_PC_religion_change').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('selected_faith', Faith.MakeScope).AddScope('target', Character.MakeScope).End)]"
-            }
-            blockoverride "rite_onclick" {
-                onclick = "[GetScriptedGui('DI_PC_rite_change').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('selected_rite', Rite.MakeScope).AddScope('target', Character.MakeScope).End)]"
-            }
-        }
-
-        widget = {
-            visible = "[GetVariableSystem.HasValue('DI_religion_window_mode', 'char_spawner')]"
-            layoutpolicy_horizontal = expanding
-            layoutpolicy_vertical = expanding
-            DI_fe_rite_picker = {
-                size = { 100% 100% }
-                blockoverride "DI_rite_picker_footer" {}
-                blockoverride "DI_rite_picker_model" {
-                    datamodel = "[DataModelFirst(GetGlobalList('DI_religion_list'), Select_int32(And(GetVariableSystem.Exists('DI_religion_window_visible'), GetVariableSystem.HasValue('DI_religion_window_mode', 'char_spawner')), GetDataModelSize(GetGlobalList('DI_religion_list')), '(int32)0'))]"
+        blockoverride "di_window_header" {
+            DI_Window_Header = {
+                blockoverride "di_header_size" { size = { 400 56 } }
+                blockoverride "di_header_title_width" { maximumsize = { 336 -1 } }
+                blockoverride "di_header_title" {
+                    text = "[SelectLocalization(GetVariableSystem.HasValue('DI_religion_window_mode', 'char_spawner'), 'DI_char_spawner_select_faith', 'DI_religion_menu_title')]"
                 }
-                blockoverride "DI_rite_picker_religion_selection" {
-                    down = "[ObjectsEqual(Religion.Self, GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_selected_rite').Rite.GetFaith.GetReligion)]"
-                }
-                blockoverride "DI_rite_picker_faith_selection" {
-                    down = "[ObjectsEqual(Faith.Self, GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_selected_rite').Rite.GetFaith)]"
-                }
-                blockoverride "DI_rite_picker_action" {
-                    enabled = "[Rite.IsValid]"
-                    down = "[ObjectsEqual(Rite.Self, GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_selected_rite').Rite)]"
-                    onclick = "[GetScriptedGui('DI_char_spawner_select_rite').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('selected_rite', Rite.MakeScope).End)]"
+                blockoverride "di_header_close" {
                     onclick = "[GetVariableSystem.Toggle('DI_religion_window_visible')]"
+                }
+            }
+        }
+
+        blockoverride "di_window_content" {
+            widget = {
+                using = DI_Slim_Picker_Bounds
+
+                DI_religion_scrollbox = {
+                    using = DI_Slim_Picker_Bounds
+                    blockoverride "DI_religion_picker_scrollbox_bounds" {
+                        using = DI_Slim_Picker_Bounds
+                    }
+                    datacontext = "[GetPlayer.MakeScope.Var('DI_primary_character').Char]"
+                    visible = "[GetVariableSystem.HasValue('DI_religion_window_mode', 'pinned_character')]"
+
+                    blockoverride "footer" {}
+                    blockoverride "onclick" {
+                        onclick = "[GetScriptedGui('DI_PC_religion_change').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('selected_faith', Faith.MakeScope).AddScope('target', Character.MakeScope).End)]"
+                    }
+                    blockoverride "rite_onclick" {
+                        onclick = "[GetScriptedGui('DI_PC_rite_change').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('selected_rite', Rite.MakeScope).AddScope('target', Character.MakeScope).End)]"
+                    }
+                }
+
+                DI_fe_rite_picker = {
+                    using = DI_Slim_Picker_Bounds
+                    visible = "[GetVariableSystem.HasValue('DI_religion_window_mode', 'char_spawner')]"
+                    blockoverride "DI_rite_picker_scrollbox_bounds" {
+                        using = DI_Slim_Picker_Bounds
+                    }
+                    blockoverride "DI_rite_picker_footer" {}
+                    blockoverride "DI_rite_picker_model" {
+                        datamodel = "[DataModelFirst(GetGlobalList('DI_religion_list'), Select_int32(And(GetVariableSystem.Exists('DI_religion_window_visible'), GetVariableSystem.HasValue('DI_religion_window_mode', 'char_spawner')), GetDataModelSize(GetGlobalList('DI_religion_list')), '(int32)0'))]"
+                    }
+                    blockoverride "DI_rite_picker_religion_selection" {
+                        down = "[ObjectsEqual(Religion.Self, GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_selected_rite').Rite.GetFaith.GetReligion)]"
+                    }
+                    blockoverride "DI_rite_picker_faith_selection" {
+                        down = "[ObjectsEqual(Faith.Self, GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_selected_rite').Rite.GetFaith)]"
+                    }
+                    blockoverride "DI_rite_picker_action" {
+                        enabled = "[Rite.IsValid]"
+                        down = "[ObjectsEqual(Rite.Self, GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_selected_rite').Rite)]"
+                        onclick = "[GetScriptedGui('DI_char_spawner_select_rite').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('selected_rite', Rite.MakeScope).End)]"
+                        onclick = "[GetVariableSystem.Toggle('DI_religion_window_visible')]"
+                    }
                 }
             }
         }
@@ -101,10 +95,11 @@ types DIReligionShared
         layoutpolicy_vertical = expanding
         layoutpolicy_horizontal = expanding
 
-        scrollbox = {
-            layoutpolicy_vertical = expanding
-            layoutpolicy_horizontal = expanding
-            minimumsize = { 400 100% }
+        DI_UI_Scrollbox = {
+            block "DI_religion_picker_scrollbox_bounds" {
+                layoutpolicy_vertical = expanding
+                layoutpolicy_horizontal = expanding
+            }
 
             blockoverride "scrollbox_content"
             {

@@ -1,16 +1,8 @@
 ﻿window = {
     name = "DI_char_spawner_window"
-    parentanchor = top|right
-    position = { -50 115 }
-    size = { 150 100 }
-    layer = windows_layer
-    filter_mouse = all
-    allow_outside = yes
+    using = DI_Window_Size_Standard
+    using = DI_Window_Frame
     alwaystransparent = no
-
-    using = Window_Background
-    using = Window_Decoration
-    movable = yes
     visible = "[GetVariableSystem.Exists('DI_char_spawner_window_visible')]"
 
     datacontext = "[GetVariableSystem]"
@@ -26,6 +18,7 @@
     state = {
         name = _hide
         using = Animation_FadeOut_Quick
+        on_start = "[GetVariableSystem.Clear('DI_cs_options_menu')]"
     }
 
     state = {
@@ -36,979 +29,510 @@
         on_finish = "[GetVariableSystem.Set('show_char_spawner', 'family')]"
     }
 
-    vbox = {
-        margin_left = 40
-        margin_right = 40
-        margin_bottom = 40
-        margin_top = 20
-        ignoreinvisible = yes
-        restrictparent_min = yes
+    DI_Window_Layout = {
+        parentanchor = top|left
+        widgetanchor = top|left
+        restrictparent_min = no
 
-        header_pattern = {
-            layoutpolicy_horizontal = expanding
-
-
-            blockoverride "header_text"
-            {
-                text = DI_char_spawner
-            }
-
-            blockoverride "button_close"
-            {
-                onclick = "[GetVariableSystem.Toggle('DI_char_spawner_window_visible')]"
+        blockoverride "di_window_header" {
+            DI_Window_Header = {
+                blockoverride "di_header_size" { size = { 600 56 } }
+                blockoverride "di_header_title_width" { maximumsize = { 536 -1 } }
+                blockoverride "di_header_title" { text = DI_char_spawner }
+                blockoverride "di_header_close" {
+                    onclick = "[GetVariableSystem.Toggle('DI_char_spawner_window_visible')]"
+                }
             }
         }
 
-        vbox = {
-            name = "origin_options"
-            layoutpolicy_horizontal = expanding
-            margin = { 10 5 }
-            spacing = 5
+        blockoverride "di_window_target" {
+            widget = {
+                size = { 600 34 }
 
-            text_label_center = {
-                layoutpolicy_horizontal = expanding
-                text = DI_char_spawner_origins
-                default_format = "#bold"
+                text_single = {
+                    size = { 92 34 }
+                    parentanchor = center
+                    widgetanchor = right|vcenter
+                    position = { -150 0 }
+                    autoresize = no
+                    align = right|vcenter
+                    using = DI_UI_Label_Text
+                    text = DI_modifier_target
+                }
+
+                DI_UI_Button = {
+                    size = { 96 34 }
+                    parentanchor = center
+                    widgetanchor = center
+                    position = { -96 0 }
+                    text = DI_modifier_target_player
+                    down = "[Or(Not(GetPlayer.MakeScope.Var('DI_cs_target_mode').IsSet), EqualTo_string('player', GetPlayer.MakeScope.Var('DI_cs_target_mode').GetFlagName))]"
+                    onclick = "[GetScriptedGui('DI_char_spawner_set_target_mode').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('mode', MakeScopeFlag('player')).End)]"
+                    onclick = "[GetVariableSystem.Clear('DI_cs_options_menu')]"
+                }
+
+                DI_UI_Button = {
+                    size = { 96 34 }
+                    parentanchor = center
+                    widgetanchor = center
+                    text = DI_pinned_char_var
+                    down = "[EqualTo_string('pinned', GetPlayer.MakeScope.Var('DI_cs_target_mode').GetFlagName)]"
+                    onclick = "[GetScriptedGui('DI_char_spawner_set_target_mode').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('mode', MakeScopeFlag('pinned')).End)]"
+                    onclick = "[GetVariableSystem.Clear('DI_cs_options_menu')]"
+                }
+
+                DI_UI_Button = {
+                    size = { 96 34 }
+                    parentanchor = center
+                    widgetanchor = center
+                    position = { 96 0 }
+                    text = DI_ce_target_list
+                    down = "[EqualTo_string('list', GetPlayer.MakeScope.Var('DI_cs_target_mode').GetFlagName)]"
+                    onclick = "[GetScriptedGui('DI_char_spawner_set_target_mode').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('mode', MakeScopeFlag('list')).End)]"
+                    onclick = "[GetVariableSystem.Clear('DI_cs_options_menu')]"
+                    button_ignore = none
+                    tooltip = DI_cs_target_list_tt
+                    onrightclick = "[GetScriptedGui('DI_char_spawner_set_target_mode').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('mode', MakeScopeFlag('list')).End)]"
+                    onrightclick = "[GetVariableSystem.Clear('DI_cs_options_menu')]"
+                    onrightclick = "[GetVariableSystem.Set('DI_pinned_characters_window_visible', 'yes')]"
+                }
             }
+        }
 
-            hbox = {
-                layoutpolicy_horizontal = expanding
-                spacing = 5
+        blockoverride "di_window_content" {
+            widget = {
+                size = { 600 572 }
 
-                widget = {
-                    minimumsize = { 40 35 }
-                    maximumsize = { 40 35 }
-                    icon = {
-                        parentanchor = center
-                        size = { 30 30 }
-                        texture = "[GetPlayer.GetRite.GetIcon]"
-                        tooltip = DI_char_spawner_faith
+                vbox = {
+                    size = { 600 572 }
+                    spacing = 8
+
+                    hbox = {
+                        size = { 600 32 }
+                        hbox = {
+                            spacing = 5
+                            margin = { 10 0 }
+
+                            DI_UI_Step_Button = {
+                                enabled = "[GetScriptedGui('DI_char_spawner_count_subtract_increment').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                onclick = "[GetScriptedGui('DI_char_spawner_count_subtract_increment').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                raw_text = "-"
+                            }
+
+                            text_label_center = {
+                                name = "increment"
+                                size = { 180 30 }
+
+                                text = DI_char_spawner_count_increment
+                                tooltip = DI_char_spawner_count_increment_tt
+                                using = DI_UI_Label_Text
+                            }
+
+                            DI_UI_Step_Button = {
+                                enabled = "[GetScriptedGui('DI_char_spawner_count_add_increment').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                onclick = "[GetScriptedGui('DI_char_spawner_count_add_increment').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                raw_text = "+"
+                            }
+                        }
+                        hbox = {
+                            spacing = 5
+                            margin = { 10 0 }
+
+                            DI_UI_Step_Button = {
+                                enabled = "[GetScriptedGui('DI_char_spawner_age_subtract_increment').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_char_spawner_age_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
+                                onclick = "[GetScriptedGui('DI_char_spawner_age_subtract_increment').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_char_spawner_age_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
+                                tooltip = DI_modifier_scale_step_tt
+                                raw_text = "-"
+                            }
+
+                            text_label_center = {
+                                name = "increment"
+                                size = { 180 30 }
+
+                                text = DI_char_spawner_age_increment
+                                tooltip = DI_char_spawner_age_increment_tt
+                                using = DI_UI_Label_Text
+                            }
+
+                            DI_UI_Step_Button = {
+                                enabled = "[GetScriptedGui('DI_char_spawner_age_add_increment').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_char_spawner_age_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
+                                onclick = "[GetScriptedGui('DI_char_spawner_age_add_increment').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_char_spawner_age_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
+                                tooltip = DI_modifier_scale_step_tt
+                                raw_text = "+"
+                            }
+                        }
+                    }
+
+                    widget = {
+                        size = { 600 34 }
+
+                        DI_UI_Filter_Menu_Button = {
+                            parentanchor = top|left
+                            widgetanchor = top|left
+                            position = { 0 0 }
+                            size = { 180 34 }
+                            text = DI_cs_rite_origin
+                            tooltip = DI_cs_rite_origin
+                            down = "[GetVariableSystem.HasValue('DI_cs_options_menu', 'faith')]"
+                            onclick = "[GetVariableSystem.SetOrToggle('DI_cs_options_menu', 'faith')]"
+                        }
+
+                        DI_UI_Filter_Menu_Button = {
+                            parentanchor = top|left
+                            widgetanchor = top|left
+                            position = { 188 0 }
+                            size = { 180 34 }
+                            text = DI_cs_culture_origin
+                            tooltip = DI_cs_culture_origin
+                            down = "[GetVariableSystem.HasValue('DI_cs_options_menu', 'culture')]"
+                            onclick = "[GetVariableSystem.SetOrToggle('DI_cs_options_menu', 'culture')]"
+                        }
+
+                        DI_UI_Filter_Menu_Button = {
+                            parentanchor = top|left
+                            widgetanchor = top|left
+                            position = { 376 0 }
+                            size = { 120 34 }
+                            text = OPTIONS
+                            down = "[GetVariableSystem.HasValue('DI_cs_options_menu', 'options')]"
+                            onclick = "[GetVariableSystem.SetOrToggle('DI_cs_options_menu', 'options')]"
+                        }
+
+                        DI_UI_Filter_Menu_Button = {
+                            parentanchor = top|left
+                            widgetanchor = top|left
+                            position = { 504 0 }
+                            size = { 96 34 }
+                            text = "[SelectLocalization(GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_female').IsSet, 'female_gender_filter', 'male_gender_filter')]"
+                            down = "[GetVariableSystem.HasValue('DI_cs_options_menu', 'sex')]"
+                            onclick = "[GetVariableSystem.SetOrToggle('DI_cs_options_menu', 'sex')]"
+                        }
+                    }
+
+                    hbox = {
+                        name = "tabs"
+                        size = { 600 34 }
+                        spacing = 6
+                        DI_UI_Tab = {
+                            size = { 196 34 }
+                            text = DI_family_char_spawner
+                            onclick = "[GetVariableSystem.Set('show_char_spawner', 'family')]"
+                            down = "[GetVariableSystem.HasValue('show_char_spawner', 'family')]"
+                        }
+                        DI_UI_Tab = {
+                            size = { 196 34 }
+                            text = DI_councillors_char_spawner
+                            onclick = "[GetVariableSystem.Set('show_char_spawner', 'councillors')]"
+                            down = "[GetVariableSystem.HasValue('show_char_spawner', 'councillors')]"
+                        }
+                        DI_UI_Tab = {
+                            size = { 196 34 }
+                            text = DI_court_char_spawner
+                            onclick = "[GetVariableSystem.Set('show_char_spawner', 'court')]"
+                            down = "[GetVariableSystem.HasValue('show_char_spawner', 'court')]"
+                        }
+                    }
+
+                    widget = {
+                        size = { 600 448 }
+
+                        DI_UI_Scrollbox = {
+                            name = "family_char_spawner_selection_panel"
+                            parentanchor = top|left
+                            widgetanchor = top|left
+                            size = { 600 448 }
+                            visible = "[GetVariableSystem.HasValue( 'show_char_spawner', 'family' )]"
+                            blockoverride "scrollbox_content" {
+                                vbox = {
+                                    layoutpolicy_horizontal = expanding
+                                    spacing = 5
+
+                                    DI_CS_Spawn_Row = {
+                                        name = "DI_child"
+                                        onclick = "[GetScriptedGui('DI_child').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                        tooltip = "DI_child_tt"
+                                        blockoverride "di_cs_spawn_icon" { texture = "gfx/interface/icons/DI_child.dds" }
+                                        blockoverride "di_cs_spawn_label" { text = DI_child }
+                                    }
+                                    DI_CS_Spawn_Row = {
+                                        name = "DI_sibling"
+                                        onclick = "[GetScriptedGui('DI_sibling').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                        tooltip = "DI_sibling_tt"
+                                        blockoverride "di_cs_spawn_icon" { texture = "gfx/interface/icons/DI_siblings.dds" }
+                                        blockoverride "di_cs_spawn_label" { text = DI_sibling }
+                                    }
+                                    DI_CS_Spawn_Row = {
+                                        name = "DI_parent"
+                                        onclick = "[GetScriptedGui('DI_parent').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                        tooltip = "DI_parent_tt"
+                                        blockoverride "di_cs_spawn_icon" { texture = "gfx/interface/icons/DI_parent.dds" }
+                                        blockoverride "di_cs_spawn_label" { text = DI_parent }
+                                    }
+                                    DI_CS_Spawn_Row = {
+                                        name = "DI_spouse"
+                                        onclick = "[GetScriptedGui('DI_spouse').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                        tooltip = "DI_spouse_tt"
+                                        blockoverride "di_cs_spawn_icon" { visible = no }
+                                        blockoverride "di_cs_spawn_label" { text = DI_spouse }
+                                    }
+                                }
+                            }
+                        }
+
+                        DI_UI_Scrollbox = {
+                            name = "councillors_char_spawner_selection_panel"
+                            parentanchor = top|left
+                            widgetanchor = top|left
+                            size = { 600 448 }
+                            visible = "[GetVariableSystem.HasValue( 'show_char_spawner', 'councillors' )]"
+                            blockoverride "scrollbox_content" {
+                                vbox = {
+                                    layoutpolicy_horizontal = expanding
+                                    spacing = 5
+
+                                    DI_CS_Spawn_Row = {
+                                        name = "DI_chancellor"
+                                        onclick = "[GetScriptedGui('DI_diplomacy_councillor').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                        blockoverride "di_cs_spawn_icon" { texture = "gfx/interface/icons/DI_Chancellor.dds" }
+                                        blockoverride "di_cs_spawn_label" { text = DI_diplomacy_councillor }
+                                    }
+                                    DI_CS_Spawn_Row = {
+                                        name = "DI_martial_councillor"
+                                        onclick = "[GetScriptedGui('DI_martial_councillor').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                        blockoverride "di_cs_spawn_icon" { texture = "gfx/interface/icons/DI_Marshal.dds" }
+                                        blockoverride "di_cs_spawn_label" { text = DI_martial_councillor }
+                                    }
+                                    DI_CS_Spawn_Row = {
+                                        name = "DI_steward"
+                                        onclick = "[GetScriptedGui('DI_stewardship_councillor').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                        blockoverride "di_cs_spawn_icon" { texture = "gfx/interface/icons/DI_Steward.dds" }
+                                        blockoverride "di_cs_spawn_label" { text = DI_stewardship_councillor }
+                                    }
+                                    DI_CS_Spawn_Row = {
+                                        name = "DI_spymaster"
+                                        onclick = "[GetScriptedGui('DI_intrigue_councillor').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                        blockoverride "di_cs_spawn_icon" { texture = "gfx/interface/icons/DI_Spymaster.dds" }
+                                        blockoverride "di_cs_spawn_label" { text = DI_intrigue_councillor }
+                                    }
+                                    DI_CS_Spawn_Row = {
+                                        name = "DI_chaplain"
+                                        onclick = "[GetScriptedGui('DI_learning_councillor').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                        blockoverride "di_cs_spawn_icon" { texture = "gfx/interface/icons/DI_Chaplain.dds" }
+                                        blockoverride "di_cs_spawn_label" { text = DI_learning_councillor }
+                                    }
+                                    DI_CS_Spawn_Row = {
+                                        name = "DI_knight"
+                                        onclick = "[GetScriptedGui('DI_knight').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                        blockoverride "di_cs_spawn_icon" { texture = "gfx/interface/icons/DI_Knight.dds" }
+                                        blockoverride "di_cs_spawn_label" { text = DI_knight }
+                                    }
+                                    DI_CS_Spawn_Row = {
+                                        name = "DI_commander"
+                                        onclick = "[GetScriptedGui('DI_commander').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                        blockoverride "di_cs_spawn_icon" { texture = "gfx/interface/icons/DI_Commander.dds" }
+                                        blockoverride "di_cs_spawn_label" { text = DI_commander }
+                                    }
+                                }
+                            }
+                        }
+
+                        DI_UI_Scrollbox = {
+                            name = "court_char_spawner_selection_panel"
+                            parentanchor = top|left
+                            widgetanchor = top|left
+                            size = { 600 448 }
+                            visible = "[GetVariableSystem.HasValue( 'show_char_spawner', 'court' )]"
+                            blockoverride "scrollbox_content" {
+                                vbox = {
+                                    layoutpolicy_horizontal = expanding
+                                    spacing = 5
+
+                                    DI_CS_Spawn_Row = {
+                                        name = "DI_normal_courtier"
+                                        onclick = "[GetScriptedGui('DI_normal_courtier').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                        blockoverride "di_cs_spawn_icon" { visible = no }
+                                        blockoverride "di_cs_spawn_label" { text = DI_normal_courtier }
+                                    }
+                                    DI_CS_Spawn_Row = {
+                                        name = "DI_low_normal_courtier"
+                                        onclick = "[GetScriptedGui('DI_low_normal_courtier').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                        blockoverride "di_cs_spawn_icon" { visible = no }
+                                        blockoverride "di_cs_spawn_label" { text = DI_low_normal_courtier }
+                                    }
+                                    DI_character_spawner_court_position_list = {}
+                                }
+                            }
+                        }
                     }
                 }
 
-                button_tab = {
-                    minimumsize = { 65 35 }
-                    maximumsize = { 65 35 }
-                    tooltip = DI_char_spawner_origin_target_tt
-                    onclick = "[GetScriptedGui('DI_char_spawner_faith_target').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                    down = "[EqualTo_string('target', GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_faith_mode').GetFlagName)]"
-                    text_single = { parentanchor = center text = DI_char_spawner_origin_target default_format = "#low" }
-                }
-
-                button_tab = {
-                    datacontext = "[GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_selected_rite').Rite]"
-                    minimumsize = { 210 35 }
-                    maximumsize = { 210 35 }
-                    tooltip = DI_char_spawner_select_faith_tt
-                    onclick = "[GetScriptedGui('DI_char_spawner_faith_selected').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                    onrightclick = "[GetVariableSystem.Set('DI_religion_window_mode', 'char_spawner')]"
-                    onrightclick = "[GetVariableSystem.Toggle('DI_religion_window_visible')]"
-                    down = "[EqualTo_string('selected', GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_faith_mode').GetFlagName)]"
-                    button_ignore = none
-
-                    hbox = {
-                        margin = { 5 0 }
-                        spacing = 5
-                        icon = { size = { 25 25 } texture = "[Rite.GetIcon]" }
-                        text_single = {
-                            layoutpolicy_horizontal = expanding
+                DI_UI_Filter_Menu = {
+                    using = DI_TM_Filter_Overlay
+                    position = { 0 74 }
+                    size = { 230 180 }
+                    visible = "[GetVariableSystem.HasValue('DI_cs_options_menu', 'faith')]"
+                    blockoverride "di_filter_menu_panel_size" { size = { 230 180 } }
+                    blockoverride "di_filter_menu_options" {
+                        DI_UI_Button = {
+                            size = { 210 30 }
+                            text = DI_char_spawner_origin_target
+                            tooltip = DI_char_spawner_origin_target_tt
+                            down = "[EqualTo_string('target', GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_faith_mode').GetFlagName)]"
+                            onclick = "[GetScriptedGui('DI_char_spawner_faith_target').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_cs_options_menu')]"
+                        }
+                        DI_UI_Button = {
+                            size = { 210 30 }
                             text = "[Rite.GetNameNoTooltip]"
-                            default_format = "#clickable"
+                            tooltip = DI_char_spawner_select_faith_tt
+                            datacontext = "[GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_selected_rite').Rite]"
+                            down = "[EqualTo_string('selected', GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_faith_mode').GetFlagName)]"
+                            onclick = "[GetScriptedGui('DI_char_spawner_faith_selected').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_cs_options_menu')]"
+                            button_ignore = none
+                            onrightclick = "[GetVariableSystem.Set('DI_religion_window_mode', 'char_spawner')]"
+                            onrightclick = "[GetVariableSystem.Toggle('DI_religion_window_visible')]"
+                        }
+                        DI_UI_Button = {
+                            size = { 210 30 }
+                            text = DI_char_spawner_origin_random
+                            tooltip = DI_char_spawner_random_faith_tt
+                            down = "[EqualTo_string('random', GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_faith_mode').GetFlagName)]"
+                            onclick = "[GetScriptedGui('DI_char_spawner_faith_random').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_cs_options_menu')]"
+                            button_ignore = none
+                            onrightclick = "[GetVariableSystem.Set('DI_CS_random_window_mode', 'faith')]"
+                            onrightclick = "[GetVariableSystem.Toggle('DI_CS_random_window_visible')]"
+                        }
+                        DI_UI_Button = {
+                            size = { 210 30 }
+                            text = DI_char_spawner_select_faith
+                            onclick = "[GetVariableSystem.Set('DI_religion_window_mode', 'char_spawner')]"
+                            onclick = "[GetVariableSystem.Set('DI_religion_window_visible', 'yes')]"
+                        }
+                        DI_UI_Button = {
+                            size = { 210 30 }
+                            text = DI_char_spawner_random_options
+                            onclick = "[GetVariableSystem.Set('DI_CS_random_window_mode', 'faith')]"
+                            onclick = "[GetVariableSystem.Set('DI_CS_random_window_visible', 'yes')]"
                         }
                     }
                 }
 
-                button_tab = {
-                    minimumsize = { 65 35 }
-                    maximumsize = { 65 35 }
-                    tooltip = DI_char_spawner_random_faith_tt
-                    onclick = "[GetScriptedGui('DI_char_spawner_faith_random').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                    onrightclick = "[GetVariableSystem.Set('DI_CS_random_window_mode', 'faith')]"
-                    onrightclick = "[GetVariableSystem.Toggle('DI_CS_random_window_visible')]"
-                    down = "[EqualTo_string('random', GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_faith_mode').GetFlagName)]"
-                    button_ignore = none
-                    text_single = { parentanchor = center text = DI_char_spawner_origin_random default_format = "#low" }
-                }
-            }
-
-            hbox = {
-                layoutpolicy_horizontal = expanding
-                spacing = 5
-
-                widget = {
-                    minimumsize = { 40 35 }
-                    maximumsize = { 40 35 }
-                    icon = {
-                        parentanchor = center
-                        size = { 30 30 }
-                        texture = "gfx/interface/icons/message_feed/culture.dds"
-                        tooltip = DI_char_spawner_culture
-                    }
-                }
-
-                button_tab = {
-                    minimumsize = { 65 35 }
-                    maximumsize = { 65 35 }
-                    tooltip = DI_char_spawner_origin_target_tt
-                    onclick = "[GetScriptedGui('DI_char_spawner_culture_target').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                    down = "[EqualTo_string('target', GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_culture_mode').GetFlagName)]"
-                    text_single = { parentanchor = center text = DI_char_spawner_origin_target default_format = "#low" }
-                }
-
-                button_tab = {
-                    datacontext = "[GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_selected_culture').Culture]"
-                    minimumsize = { 210 35 }
-                    maximumsize = { 210 35 }
-                    tooltip = DI_char_spawner_select_culture_tt
-                    onclick = "[GetScriptedGui('DI_char_spawner_culture_selected').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                    onrightclick = "[GetVariableSystem.Set('DI_culture_window_mode', 'char_spawner')]"
-                    onrightclick = "[GetVariableSystem.Toggle('DI_culture_window_visible')]"
-                    down = "[EqualTo_string('selected', GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_culture_mode').GetFlagName)]"
-                    button_ignore = none
-
-                    hbox = {
-                        margin = { 5 0 }
-                        spacing = 5
-                        icon = { size = { 25 25 } texture = "gfx/interface/icons/icon_culture.dds" }
-                        text_single = {
-                            layoutpolicy_horizontal = expanding
+                DI_UI_Filter_Menu = {
+                    using = DI_TM_Filter_Overlay
+                    position = { 188 74 }
+                    size = { 230 180 }
+                    visible = "[GetVariableSystem.HasValue('DI_cs_options_menu', 'culture')]"
+                    blockoverride "di_filter_menu_panel_size" { size = { 230 180 } }
+                    blockoverride "di_filter_menu_options" {
+                        DI_UI_Button = {
+                            size = { 210 30 }
+                            text = DI_char_spawner_origin_target
+                            tooltip = DI_char_spawner_origin_target_tt
+                            down = "[EqualTo_string('target', GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_culture_mode').GetFlagName)]"
+                            onclick = "[GetScriptedGui('DI_char_spawner_culture_target').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_cs_options_menu')]"
+                        }
+                        DI_UI_Button = {
+                            size = { 210 30 }
                             text = "[Culture.GetNameNoTooltip]"
-                            default_format = "#clickable"
+                            tooltip = DI_char_spawner_select_culture_tt
+                            datacontext = "[GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_selected_culture').Culture]"
+                            down = "[EqualTo_string('selected', GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_culture_mode').GetFlagName)]"
+                            onclick = "[GetScriptedGui('DI_char_spawner_culture_selected').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_cs_options_menu')]"
+                            button_ignore = none
+                            onrightclick = "[GetVariableSystem.Set('DI_culture_window_mode', 'char_spawner')]"
+                            onrightclick = "[GetVariableSystem.Toggle('DI_culture_window_visible')]"
+                        }
+                        DI_UI_Button = {
+                            size = { 210 30 }
+                            text = DI_char_spawner_origin_random
+                            tooltip = DI_char_spawner_random_culture_tt
+                            down = "[EqualTo_string('random', GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_culture_mode').GetFlagName)]"
+                            onclick = "[GetScriptedGui('DI_char_spawner_culture_random').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_cs_options_menu')]"
+                            button_ignore = none
+                            onrightclick = "[GetVariableSystem.Set('DI_CS_random_window_mode', 'culture')]"
+                            onrightclick = "[GetVariableSystem.Toggle('DI_CS_random_window_visible')]"
+                        }
+                        DI_UI_Button = {
+                            size = { 210 30 }
+                            text = DI_cs_choose_culture
+                            onclick = "[GetVariableSystem.Set('DI_culture_window_mode', 'char_spawner')]"
+                            onclick = "[GetVariableSystem.Set('DI_culture_window_visible', 'yes')]"
+                        }
+                        DI_UI_Button = {
+                            size = { 210 30 }
+                            text = DI_char_spawner_random_options
+                            onclick = "[GetVariableSystem.Set('DI_CS_random_window_mode', 'culture')]"
+                            onclick = "[GetVariableSystem.Set('DI_CS_random_window_visible', 'yes')]"
                         }
                     }
                 }
 
-                button_tab = {
-                    minimumsize = { 65 35 }
-                    maximumsize = { 65 35 }
-                    tooltip = DI_char_spawner_random_culture_tt
-                    onclick = "[GetScriptedGui('DI_char_spawner_culture_random').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                    onrightclick = "[GetVariableSystem.Set('DI_CS_random_window_mode', 'culture')]"
-                    onrightclick = "[GetVariableSystem.Toggle('DI_CS_random_window_visible')]"
-                    down = "[EqualTo_string('random', GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_culture_mode').GetFlagName)]"
-                    button_ignore = none
-                    text_single = { parentanchor = center text = DI_char_spawner_origin_random default_format = "#low" }
-                }
-            }
-        }
-
-        hbox = {
-            hbox = {
-                spacing = 5
-                margin = { 10 0 }
-                margin_bottom = 5
-
-                button_round = {
-                    size = { 28 28 }
-                    enabled = "[GetScriptedGui('DI_char_spawner_count_subtract_increment').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                    onclick = "[GetScriptedGui('DI_char_spawner_count_subtract_increment').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-
-                    button_minus_small = {
-                        name = "decrease_skill"
-                        parentanchor = center
-                        alwaystransparent = yes
-                    }
-                }
-
-                text_label_center = {
-                    name = "increment"
-                    size = { 30 30 }
-
-                    text = DI_char_spawner_count_increment
-                    tooltip = DI_char_spawner_count_increment_tt
-                    default_format = "#low"
-                }
-
-                button_round = {
-                    size = { 28 28 }
-                    enabled = "[GetScriptedGui('DI_char_spawner_count_add_increment').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                    onclick = "[GetScriptedGui('DI_char_spawner_count_add_increment').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-
-                    button_plus_small = {
-                        name = "decrease_skill"
-                        parentanchor = center
-                        alwaystransparent = yes
-                    }
-                }
-            }
-            hbox = {
-                spacing = 5
-                margin = { 10 0 }
-                margin_bottom = 5
-
-                button_round = {
-                    size = { 28 28 }
-                    enabled = "[GetScriptedGui('DI_char_spawner_age_subtract_increment').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                    onclick = "[GetScriptedGui('DI_char_spawner_age_subtract_increment').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-
-                    button_minus_small = {
-                        name = "decrease_skill"
-                        parentanchor = center
-                        alwaystransparent = yes
-                    }
-                }
-
-                text_label_center = {
-                    name = "increment"
-                    size = { 30 30 }
-
-                    text = DI_char_spawner_age_increment
-                    tooltip = DI_char_spawner_age_increment_tt
-                    default_format = "#low"
-                }
-
-                button_round = {
-                    size = { 28 28 }
-                    enabled = "[GetScriptedGui('DI_char_spawner_age_add_increment').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                    onclick = "[GetScriptedGui('DI_char_spawner_age_add_increment').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-
-                    button_plus_small = {
-                        name = "decrease_skill"
-                        parentanchor = center
-                        alwaystransparent = yes
-                    }
-                }
-            }
-        }
-
-        vbox = {
-            margin_top = 5
-            spacing = 5
-
-            hbox = {
-                spacing = 30
-                layoutpolicy_horizontal = expanding
-
-                vbox = {
-                    margin_left = 20
-                    button_checkbox_label = {
-                        layoutpolicy_horizontal = expanding
-                        onclick = "[GetScriptedGui('DI_char_spawner_immortal_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-
-                        blockoverride "checkbox"
-                        {
-                            checked = "[GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_immortal').IsSet]"
-                        }
-
-                        blockoverride "text"
-                        {
+                DI_UI_Filter_Menu = {
+                    using = DI_TM_Filter_Overlay
+                    position = { 376 74 }
+                    size = { 214 180 }
+                    visible = "[GetVariableSystem.HasValue('DI_cs_options_menu', 'options')]"
+                    blockoverride "di_filter_menu_panel_size" { size = { 214 180 } }
+                    blockoverride "di_filter_menu_options" {
+                        DI_UI_Button = {
+                            size = { 194 30 }
                             text = DI_char_spawner_immortal
+                            down = "[GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_immortal').IsSet]"
+                            onclick = "[GetScriptedGui('DI_char_spawner_immortal_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
                         }
-                    }
-                }
-
-                vbox = {
-                    button_checkbox_label = {
-                        layoutpolicy_horizontal = expanding
-                        onclick = "[GetScriptedGui('DI_char_spawner_100_stat_man_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-
-                        blockoverride "checkbox"
-                        {
-                            checked = "[GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_100_stat_man').IsSet]"
-                        }
-
-                        blockoverride "text"
-                        {
+                        DI_UI_Button = {
+                            size = { 194 30 }
                             text = DI_char_spawner_100_stat_man
+                            down = "[GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_100_stat_man').IsSet]"
+                            onclick = "[GetScriptedGui('DI_char_spawner_100_stat_man_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
                         }
-                    }
-                }
-
-                vbox = {
-                    button_checkbox_label = {
-                        layoutpolicy_horizontal = expanding
-                        onclick = "[GetScriptedGui('DI_char_spawner_good_traits_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-
-                        blockoverride "checkbox"
-                        {
-                            checked = "[GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_good_traits').IsSet]"
-                        }
-
-                        blockoverride "text"
-                        {
+                        DI_UI_Button = {
+                            size = { 194 30 }
                             text = DI_char_spawner_good_traits
+                            down = "[GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_good_traits').IsSet]"
+                            onclick = "[GetScriptedGui('DI_char_spawner_good_traits_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
                         }
-                    }
-                }
-
-                expand = {}
-            }
-
-            hbox = {
-                spacing = 43
-                layoutpolicy_horizontal = expanding
-
-                vbox = {
-                    margin_left = 20
-
-                    button_checkbox_label = {
-                        layoutpolicy_horizontal = expanding
-                        onclick = "[GetScriptedGui('DI_char_spawner_female_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-
-
-                        blockoverride "checkbox"
-                        {
-                            checked = "[GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_female').IsSet]"
-                        }
-
-                        blockoverride "text"
-                        {
-                            text = DI_char_spawner_female
-                        }
-                    }
-                }
-
-                # pinned char
-                vbox = {
-                    button_checkbox_label = {
-                        layoutpolicy_horizontal = expanding
-                        onclick = "[GetScriptedGui('DI_pinned_char_var_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-
-
-                        blockoverride "checkbox"
-                        {
-                            checked = "[GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_pinned_char_var').IsSet]"
-                        }
-
-                        blockoverride "text"
-                        {
-                            text = DI_pinned_char_var
-                        }
-                    }
-                }
-
-                # no traits
-                vbox = {
-                    margin_left = 29
-
-                    button_checkbox_label = {
-                        layoutpolicy_horizontal = expanding
-                        onclick = "[GetScriptedGui('DI_char_spawner_no_traits_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-
-
-                        blockoverride "checkbox"
-                        {
-                            checked = "[GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_no_traits').IsSet]"
-                        }
-
-                        blockoverride "text"
-                        {
+                        DI_UI_Button = {
+                            size = { 194 30 }
                             text = DI_char_spawner_no_traits
+                            down = "[GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_no_traits').IsSet]"
+                            onclick = "[GetScriptedGui('DI_char_spawner_no_traits_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                        }
+                        DI_UI_Button = {
+                            size = { 194 30 }
+                            text = DI_cs_copy_target_dna
+                            tooltip = DI_cs_copy_target_dna_tt
+                            down = "[GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_cs_copy_target_dna').IsSet]"
+                            onclick = "[GetScriptedGui('DI_char_spawner_toggle_copy_dna').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
                         }
                     }
                 }
-                expand = {}
-            }
-        }
 
-        hbox = {
-            name = "tabs"
-            layoutpolicy_horizontal = expanding
-            margin_top = 10
-
-            # family tab
-            button_tab = {
-                layoutpolicy_horizontal = expanding
-                onclick = "[GetVariableSystem.Set('show_char_spawner', 'family')]"
-                down = "[GetVariableSystem.HasValue('show_char_spawner', 'family')]"
-
-                text_single = {
-                    parentanchor = center
-                    text = DI_family_char_spawner
-                    maximumsize = { 400 -1 }
-                    default_format = "#low"
-                }
-            }
-
-            # Quick Actions
-            button_tab = {
-                layoutpolicy_horizontal = expanding
-                onclick = "[GetVariableSystem.Set('show_char_spawner', 'councillors')]"
-                down = "[GetVariableSystem.HasValue('show_char_spawner', 'councillors')]"
-
-                text_single = {
-                    parentanchor = center
-                    text = DI_councillors_char_spawner
-                    maximumsize = { 400 -1 }
-                    default_format = "#low"
-                }
-            }
-
-            # Conversion tab
-            button_tab = {
-                layoutpolicy_horizontal = expanding
-                onclick = "[GetVariableSystem.Set('show_char_spawner', 'court')]"
-                down = "[GetVariableSystem.HasValue('show_char_spawner', 'court')]"
-
-                text_single = {
-                    parentanchor = center
-                    text = DI_court_char_spawner
-                    maximumsize = { 400 -1 }
-                    default_format = "#low"
-                }
-            }
-        }
-
-        widget = {
-            size = { 420 460 }
-            ### FAMILY SPAWNER PANEL ###
-            vbox = {
-                name = "family_char_spawner_selection_panel"
-                visible = "[GetVariableSystem.HasValue( 'show_char_spawner', 'family' )]"
-                margin = { 10 15 }
-
-                scrollbox = {
-                    layoutpolicy_horizontal = expanding
-                    size = { 400 450 }
-
-                    blockoverride "scrollbox_content"
-                    {
-                        vbox = {
-                            name = "family_list"
-                            layoutpolicy_horizontal = expanding
-                            spacing = 5
-
-                            # Child Button
-                            button_standard_clean = {
-                                name = "DI_child"
-                                layoutpolicy_horizontal = expanding
-                                size = { 0 60 }
-                                onclick = "[GetScriptedGui('DI_child').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-
-                                background = {
-                                    using = Background_Area_Dark
-
-                                    modify_texture = {
-                                        texture = "gfx/interface/component_masks/mask_fade_vertical.dds"
-                                        blend_mode = alphamultiply
-                                        alpha = 0.3
-                                        rotate_uv = 90
-                                        mirror = vertical
-                                    }
-                                }
-
-                                hbox = {
-                                    margin = { 5 0 }
-                                    margin_right = 10
-                                    spacing = 10
-
-                                    icon = {
-                                        size = { 50 50 }
-                                        texture = "gfx/interface/icons/DI_child.dds"
-                                    }
-
-                                    text_single = {
-                                        layoutpolicy_horizontal = expanding
-                                        text = DI_child
-                                        default_format = "#bold"
-                                    }
-                                }
-
-                                tooltip = "DI_child_tt"
-                            }
-
-                            # Sibling Button
-                            button_standard_clean = {
-                                name = "DI_sibling"
-                                layoutpolicy_horizontal = expanding
-                                size = { 0 60 }
-                                onclick = "[GetScriptedGui('DI_sibling').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-
-                                background = {
-                                    using = Background_Area_Dark
-
-                                    modify_texture = {
-                                        texture = "gfx/interface/component_masks/mask_fade_vertical.dds"
-                                        blend_mode = alphamultiply
-                                        alpha = 0.3
-                                        rotate_uv = 90
-                                        mirror = vertical
-                                    }
-                                }
-
-                                hbox = {
-                                    margin = { 5 0 }
-                                    margin_right = 10
-                                    spacing = 10
-
-                                    icon = {
-                                        size = { 50 50 }
-                                        texture = "gfx/interface/icons/DI_siblings.dds"
-                                    }
-
-                                    text_single = {
-                                        layoutpolicy_horizontal = expanding
-                                        text = DI_sibling
-                                        default_format = "#bold"
-                                    }
-                                }
-
-                                tooltip = "DI_sibling_tt"
-                            }
-
-                            # Parent Button
-                            button_standard_clean = {
-                                name = "DI_parent"
-                                layoutpolicy_horizontal = expanding
-                                size = { 0 60 }
-                                onclick = "[GetScriptedGui('DI_parent').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-
-                                background = {
-                                    using = Background_Area_Dark
-
-                                    modify_texture = {
-                                        texture = "gfx/interface/component_masks/mask_fade_vertical.dds"
-                                        blend_mode = alphamultiply
-                                        alpha = 0.3
-                                        rotate_uv = 90
-                                        mirror = vertical
-                                    }
-                                }
-
-                                hbox = {
-                                    margin = { 5 0 }
-                                    margin_right = 10
-                                    spacing = 10
-
-                                    icon = {
-                                        size = { 50 50 }
-                                        texture = "gfx/interface/icons/DI_parent.dds"
-                                    }
-
-                                    text_single = {
-                                        layoutpolicy_horizontal = expanding
-                                        text = DI_parent
-                                        default_format = "#bold"
-                                    }
-                                }
-
-                                tooltip = "DI_parent_tt"
-                            }
-
-                            # Spouse Button
-                            button_standard_clean = {
-                                name = "DI_spouse"
-                                layoutpolicy_horizontal = expanding
-                                size = { 0 60 }
-                                onclick = "[GetScriptedGui('DI_spouse').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-
-                                background = {
-                                    using = Background_Area_Dark
-
-                                    modify_texture = {
-                                        texture = "gfx/interface/component_masks/mask_fade_vertical.dds"
-                                        blend_mode = alphamultiply
-                                        alpha = 0.3
-                                        rotate_uv = 90
-                                        mirror = vertical
-                                    }
-                                }
-
-                                hbox = {
-                                    margin = { 5 0 }
-                                    margin_right = 10
-                                    spacing = 10
-
-                                    # icon = {
-                                    #     size = { 50 50 }
-                                    #     texture = "gfx/interface/icons/DI_spouse.dds"
-                                    # }
-
-                                    text_single = {
-                                        margin_left = 60
-                                        layoutpolicy_horizontal = expanding
-                                        text = DI_spouse
-                                        default_format = "#bold"
-                                    }
-                                }
-
-                                tooltip = "DI_spouse_tt"
-                            }
+                DI_UI_Filter_Menu = {
+                    using = DI_TM_Filter_Overlay
+                    position = { 426 74 }
+                    size = { 174 78 }
+                    visible = "[GetVariableSystem.HasValue('DI_cs_options_menu', 'sex')]"
+                    blockoverride "di_filter_menu_panel_size" { size = { 174 78 } }
+                    blockoverride "di_filter_menu_options" {
+                        DI_UI_Button = {
+                            size = { 154 30 }
+                            text = male_gender_filter
+                            down = "[Not(GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_female').IsSet)]"
+                            onclick = "[GetScriptedGui('DI_char_spawner_set_sex').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('female', MakeScopeBool('(bool)no')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_cs_options_menu')]"
                         }
-                    }
-                }
-            }
-
-            ### COUNCILLORS SPAWNER PANEL ###
-            vbox = {
-                name = "councillors_char_spawner_selection_panel"
-                visible = "[GetVariableSystem.HasValue( 'show_char_spawner', 'councillors' )]"
-                margin = { 10 15 }
-
-                scrollbox = {
-                    layoutpolicy_horizontal = expanding
-                    size = { 400 450 }
-
-                    blockoverride "scrollbox_content" {
-                        vbox = {
-                            name = "family_list"
-                            layoutpolicy_horizontal = expanding
-                            spacing = 5
-
-                            # diplomacy councillor button standard clean
-                            button_standard_clean = {
-                                name = "DI_chancellor"
-                                layoutpolicy_horizontal = expanding
-                                size = { 0 60 }
-                                onclick = "[GetScriptedGui('DI_diplomacy_councillor').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-
-                                background = {
-                                    using = Background_Area_Dark
-
-                                    modify_texture = {
-                                        texture = "gfx/interface/component_masks/mask_fade_vertical.dds"
-                                        blend_mode = alphamultiply
-                                        alpha = 0.3
-                                        rotate_uv = 90
-                                        mirror = vertical
-                                    }
-                                }
-
-                                hbox = {
-                                    margin = { 5 0 }
-                                    margin_right = 10
-                                    spacing = 10
-
-                                    icon = {
-                                        size = { 50 50 }
-                                        texture = "gfx/interface/icons/DI_Chancellor.dds"
-                                    }
-
-                                    text_single = {
-                                        layoutpolicy_horizontal = expanding
-                                        text = DI_diplomacy_councillor
-                                        default_format = "#bold"
-                                    }
-                                }
-
-                                # tooltip = ""
-                            }
-
-                            # marshal councillor button standard clean
-                            button_standard_clean = {
-                                name = "DI_martial_councillor"
-                                layoutpolicy_horizontal = expanding
-                                size = { 0 60 }
-                                onclick = "[GetScriptedGui('DI_martial_councillor').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-
-                                background = {
-                                    using = Background_Area_Dark
-
-                                    modify_texture = {
-                                        texture = "gfx/interface/component_masks/mask_fade_vertical.dds"
-                                        blend_mode = alphamultiply
-                                        alpha = 0.3
-                                        rotate_uv = 90
-                                        mirror = vertical
-                                    }
-                                }
-
-                                hbox = {
-                                    margin = { 5 0 }
-                                    margin_right = 10
-                                    spacing = 10
-
-                                    icon = {
-                                        size = { 50 50 }
-                                        texture = "gfx/interface/icons/DI_Marshal.dds"
-                                    }
-
-                                    text_single = {
-                                        layoutpolicy_horizontal = expanding
-                                        text = DI_martial_councillor
-                                        default_format = "#bold"
-                                    }
-                                }
-
-                                # tooltip = ""
-                            }
-
-                            # steward councillor button standard clean
-                            button_standard_clean = {
-                                name = "DI_steward"
-                                layoutpolicy_horizontal = expanding
-                                size = { 0 60 }
-                                onclick = "[GetScriptedGui('DI_stewardship_councillor').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-
-                                background = {
-                                    using = Background_Area_Dark
-
-                                    modify_texture = {
-                                        texture = "gfx/interface/component_masks/mask_fade_vertical.dds"
-                                        blend_mode = alphamultiply
-                                        alpha = 0.3
-                                        rotate_uv = 90
-                                        mirror = vertical
-                                    }
-                                }
-
-                                hbox = {
-                                    margin = { 5 0 }
-                                    margin_right = 10
-                                    spacing = 10
-
-                                    icon = {
-                                        size = { 50 50 }
-                                        texture = "gfx/interface/icons/DI_Steward.dds"
-                                    }
-
-                                    text_single = {
-                                        layoutpolicy_horizontal = expanding
-                                        text = DI_stewardship_councillor
-                                        default_format = "#bold"
-                                    }
-                                }
-
-                                # tooltip = ""
-                            }
-
-                            # spymaster councillor button standard clean
-                            button_standard_clean = {
-                                name = "DI_spymaster"
-                                layoutpolicy_horizontal = expanding
-                                size = { 0 60 }
-                                onclick = "[GetScriptedGui('DI_intrigue_councillor').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-
-                                background = {
-                                    using = Background_Area_Dark
-
-                                    modify_texture = {
-                                        texture = "gfx/interface/component_masks/mask_fade_vertical.dds"
-                                        blend_mode = alphamultiply
-                                        alpha = 0.3
-                                        rotate_uv = 90
-                                        mirror = vertical
-                                    }
-                                }
-
-                                hbox = {
-                                    margin = { 5 0 }
-                                    margin_right = 10
-                                    spacing = 10
-
-                                    icon = {
-                                        size = { 50 50 }
-                                        texture = "gfx/interface/icons/DI_Spymaster.dds"
-                                    }
-
-                                    text_single = {
-                                        layoutpolicy_horizontal = expanding
-                                        text = DI_intrigue_councillor
-                                        default_format = "#bold"
-                                    }
-                                }
-
-                                # tooltip = ""
-                            }
-
-                            # chaplain councillor button standard clean
-                            button_standard_clean = {
-                                name = "DI_chaplain"
-                                layoutpolicy_horizontal = expanding
-                                size = { 0 60 }
-                                onclick = "[GetScriptedGui('DI_learning_councillor').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-
-                                background = {
-                                    using = Background_Area_Dark
-
-                                    modify_texture = {
-                                        texture = "gfx/interface/component_masks/mask_fade_vertical.dds"
-                                        blend_mode = alphamultiply
-                                        alpha = 0.3
-                                        rotate_uv = 90
-                                        mirror = vertical
-                                    }
-                                }
-
-                                hbox = {
-                                    margin = { 5 0 }
-                                    margin_right = 10
-                                    spacing = 10
-
-                                    icon = {
-                                        size = { 50 50 }
-                                        texture = "gfx/interface/icons/DI_Chaplain.dds"
-                                    }
-
-                                    text_single = {
-                                        layoutpolicy_horizontal = expanding
-                                        text = DI_learning_councillor
-                                        default_format = "#bold"
-                                    }
-                                }
-
-                                # tooltip = ""
-                            }
-
-                            # knight councillor button standard clean
-                            button_standard_clean = {
-                                name = "DI_knight"
-                                layoutpolicy_horizontal = expanding
-                                size = { 0 60 }
-                                onclick = "[GetScriptedGui('DI_knight').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-
-                                background = {
-                                    using = Background_Area_Dark
-
-                                    modify_texture = {
-                                        texture = "gfx/interface/component_masks/mask_fade_vertical.dds"
-                                        blend_mode = alphamultiply
-                                        alpha = 0.3
-                                        rotate_uv = 90
-                                        mirror = vertical
-                                    }
-                                }
-
-                                hbox = {
-                                    margin = { 5 0 }
-                                    margin_right = 10
-                                    spacing = 10
-
-                                    icon = {
-                                        size = { 50 50 }
-                                        texture = "gfx/interface/icons/DI_Knight.dds"
-                                    }
-
-                                    text_single = {
-                                        layoutpolicy_horizontal = expanding
-                                        text = DI_knight
-                                        default_format = "#bold"
-                                    }
-                                }
-
-                                # tooltip = ""
-                            }
-
-                            # commander councillor button standard clean
-                            button_standard_clean = {
-                                name = "DI_commander"
-                                layoutpolicy_horizontal = expanding
-                                size = { 0 60 }
-                                onclick = "[GetScriptedGui('DI_commander').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-
-                                background = {
-                                    using = Background_Area_Dark
-
-                                    modify_texture = {
-                                        texture = "gfx/interface/component_masks/mask_fade_vertical.dds"
-                                        blend_mode = alphamultiply
-                                        alpha = 0.3
-                                        rotate_uv = 90
-                                        mirror = vertical
-                                    }
-                                }
-
-                                hbox = {
-                                    margin = { 5 0 }
-                                    margin_right = 10
-                                    spacing = 10
-
-                                    icon = {
-                                        size = { 50 50 }
-                                        texture = "gfx/interface/icons/DI_Commander.dds"
-                                    }
-
-                                    text_single = {
-                                        layoutpolicy_horizontal = expanding
-                                        text = DI_commander
-                                        default_format = "#bold"
-                                    }
-                                }
-
-                                # tooltip = ""
-                            }
-                        }
-                    }
-                }
-            }
-
-            ### COURT SPAWNER PANEL ###
-            vbox = {
-                name = "court_char_spawner_selection_panel"
-                visible = "[GetVariableSystem.HasValue( 'show_char_spawner', 'court' )]"
-                margin = { 10 15 }
-
-                scrollbox = {
-                    layoutpolicy_horizontal = expanding
-                    size = { 400 450 }
-
-                    blockoverride "scrollbox_content" {
-                        vbox = {
-                            name = "court_list"
-                            layoutpolicy_horizontal = expanding
-                            spacing = 5
-
-                            # normal courtier button standard clean
-                            button_standard_clean = {
-                                name = "DI_normal_courtier"
-                                layoutpolicy_horizontal = expanding
-                                size = { 0 60 }
-                                onclick = "[GetScriptedGui('DI_normal_courtier').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-
-                                background = {
-                                    using = Background_Area_Dark
-
-                                    modify_texture = {
-                                        texture = "gfx/interface/component_masks/mask_fade_vertical.dds"
-                                        blend_mode = alphamultiply
-                                        alpha = 0.3
-                                        rotate_uv = 90
-                                        mirror = vertical
-                                    }
-                                }
-
-                                hbox = {
-                                    margin = { 5 0 }
-                                    margin_right = 10
-                                    spacing = 10
-
-                                    text_single = {
-                                        margin_left = 60
-                                        layoutpolicy_horizontal = expanding
-                                        text = DI_normal_courtier
-                                        default_format = "#bold"
-                                    }
-                                }
-
-                                # tooltip = ""
-                            }
-
-                            # low normal courtier button standard clean
-                            button_standard_clean = {
-                                name = "DI_low_normal_courtier"
-                                layoutpolicy_horizontal = expanding
-                                size = { 0 60 }
-                                onclick = "[GetScriptedGui('DI_low_normal_courtier').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-
-                                background = {
-                                    using = Background_Area_Dark
-
-                                    modify_texture = {
-                                        texture = "gfx/interface/component_masks/mask_fade_vertical.dds"
-                                        blend_mode = alphamultiply
-                                        alpha = 0.3
-                                        rotate_uv = 90
-                                        mirror = vertical
-                                    }
-                                }
-
-                                hbox = {
-                                    margin = { 5 0 }
-                                    margin_right = 10
-                                    spacing = 10
-
-                                    text_single = {
-                                        margin_left = 60
-                                        layoutpolicy_horizontal = expanding
-                                        text = DI_low_normal_courtier
-                                        default_format = "#bold"
-                                    }
-                                }
-
-                                # tooltip = ""
-                            }
-                            # Court positions are populated dynamically.
-                            DI_character_spawner_court_position_list = {}
+                        DI_UI_Button = {
+                            size = { 154 30 }
+                            text = female_gender_filter
+                            down = "[GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_female').IsSet]"
+                            onclick = "[GetScriptedGui('DI_char_spawner_set_sex').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('female', MakeScopeBool('(bool)yes')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_cs_options_menu')]"
                         }
                     }
                 }
@@ -1019,17 +543,9 @@
 
 window = {
     name = "DI_CS_random_window"
-    parentanchor = top|right
-    position = { -520 220 }
-    size = { 360 500 }
-    layer = windows_layer
-    filter_mouse = all
-    allow_outside = yes
+    using = DI_Window_Size_Compact
+    using = DI_Window_Frame
     alwaystransparent = no
-
-    using = Window_Background
-    using = Window_Decoration
-    movable = yes
 
     datacontext = "[GetVariableSystem]"
     visible = "[GetVariableSystem.Exists('DI_CS_random_window_visible')]"
@@ -1044,150 +560,140 @@ window = {
         using = Animation_FadeOut_Quick
     }
 
-    vbox = {
-        layoutpolicy_horizontal = expanding
-        layoutpolicy_vertical = expanding
-        restrictparent_min = yes
-        using = Window_Margins
+    DI_Window_Layout = {
+        parentanchor = top|left
+        widgetanchor = top|left
+        restrictparent_min = no
 
-        header_pattern = {
-            layoutpolicy_horizontal = expanding
-            blockoverride "header_text" { text = DI_char_spawner_random_options }
-            blockoverride "button_close" {
-                onclick = "[GetVariableSystem.Toggle('DI_CS_random_window_visible')]"
+        blockoverride "di_window_header" {
+            DI_Window_Header = {
+                blockoverride "di_header_size" { size = { 480 56 } }
+                blockoverride "di_header_title_width" { maximumsize = { 416 -1 } }
+                blockoverride "di_header_title" { text = DI_char_spawner_random_options }
+                blockoverride "di_header_close" {
+                    onclick = "[GetVariableSystem.Toggle('DI_CS_random_window_visible')]"
+                }
             }
         }
 
-        widget = {
-            layoutpolicy_horizontal = expanding
-            layoutpolicy_vertical = expanding
-
-            # Dark rail behind the left edge of the vertical tabs.
+        blockoverride "di_window_content" {
             widget = {
-                parentanchor = top|left
-                size = { 8 100% }
-                alwaystransparent = yes
-                background = { using = Background_Tab_Area }
-            }
+                size = { 480 316 }
 
-            vbox = {
-                parentanchor = top|hcenter
-                size = { 100% 100% }
-                visible = "[GetVariableSystem.HasValue('DI_CS_random_window_mode', 'culture')]"
-                margin_left = 5
-                margin_right = 5
+                vbox = {
+                    parentanchor = top|left
+                    widgetanchor = top|left
+                    size = { 480 316 }
+                    spacing = 6
+                    visible = "[GetVariableSystem.HasValue('DI_CS_random_window_mode', 'culture')]"
 
-                text_label_center = { text = DI_char_spawner_random_culture_title default_format = "#bold" }
+                    text_label_left = {
+                        size = { 480 22 }
+                        text = DI_char_spawner_random_culture_title
+                        using = DI_UI_Label_Text
+                    }
 
-                button_tab_vertical = {
-                    layoutpolicy_horizontal = expanding
-                    down = "[EqualTo_string('global', GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_random_culture_mode').GetFlagName)]"
-                    onclick = "[GetScriptedGui('DI_char_spawner_random_culture_global').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                    onclick = "[GetVariableSystem.Toggle('DI_CS_random_window_visible')]"
-                    text_single = { parentanchor = center text = DI_char_spawner_random_global default_format = "#low" }
-                }
-                button_tab_vertical = {
-                    layoutpolicy_horizontal = expanding
-                    down = "[EqualTo_string('heritage', GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_random_culture_mode').GetFlagName)]"
-                    onclick = "[GetScriptedGui('DI_char_spawner_random_culture_heritage').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                    onclick = "[GetVariableSystem.Toggle('DI_CS_random_window_visible')]"
-                    text_single = { parentanchor = center text = DI_char_spawner_random_same_heritage default_format = "#low" }
-                }
-                button_tab_vertical = {
-                    layoutpolicy_horizontal = expanding
-                    down = "[EqualTo_string('language', GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_random_culture_mode').GetFlagName)]"
-                    onclick = "[GetScriptedGui('DI_char_spawner_random_culture_language').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                    onclick = "[GetVariableSystem.Toggle('DI_CS_random_window_visible')]"
-                    text_single = { parentanchor = center text = DI_char_spawner_random_same_language default_format = "#low" }
-                }
-                button_tab_vertical = {
-                    layoutpolicy_horizontal = expanding
-                    down = "[EqualTo_string('realm', GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_random_culture_mode').GetFlagName)]"
-                    onclick = "[GetScriptedGui('DI_char_spawner_random_culture_realm').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                    onclick = "[GetVariableSystem.Toggle('DI_CS_random_window_visible')]"
-                    text_single = { parentanchor = center text = DI_char_spawner_random_realm default_format = "#low" }
+                    DI_CS_Random_Option = {
+                        text = DI_char_spawner_random_global
+                        down = "[EqualTo_string('global', GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_random_culture_mode').GetFlagName)]"
+                        onclick = "[GetScriptedGui('DI_char_spawner_random_culture_global').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                        onclick = "[GetVariableSystem.Toggle('DI_CS_random_window_visible')]"
+                    }
+                    DI_CS_Random_Option = {
+                        text = DI_char_spawner_random_same_heritage
+                        down = "[EqualTo_string('heritage', GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_random_culture_mode').GetFlagName)]"
+                        onclick = "[GetScriptedGui('DI_char_spawner_random_culture_heritage').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                        onclick = "[GetVariableSystem.Toggle('DI_CS_random_window_visible')]"
+                    }
+                    DI_CS_Random_Option = {
+                        text = DI_char_spawner_random_same_language
+                        down = "[EqualTo_string('language', GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_random_culture_mode').GetFlagName)]"
+                        onclick = "[GetScriptedGui('DI_char_spawner_random_culture_language').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                        onclick = "[GetVariableSystem.Toggle('DI_CS_random_window_visible')]"
+                    }
+                    DI_CS_Random_Option = {
+                        text = DI_char_spawner_random_realm
+                        down = "[EqualTo_string('realm', GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_random_culture_mode').GetFlagName)]"
+                        onclick = "[GetScriptedGui('DI_char_spawner_random_culture_realm').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                        onclick = "[GetVariableSystem.Toggle('DI_CS_random_window_visible')]"
+                    }
+                    DI_CS_Random_Option = {
+                        text = DI_char_spawner_random_high_acceptance
+                        down = "[EqualTo_string('high_acceptance', GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_random_culture_mode').GetFlagName)]"
+                        onclick = "[GetScriptedGui('DI_char_spawner_random_culture_high_acceptance').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                        onclick = "[GetVariableSystem.Toggle('DI_CS_random_window_visible')]"
+                    }
+                    DI_CS_Random_Option = {
+                        text = DI_char_spawner_random_moderate_acceptance
+                        down = "[EqualTo_string('moderate_acceptance', GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_random_culture_mode').GetFlagName)]"
+                        onclick = "[GetScriptedGui('DI_char_spawner_random_culture_moderate_acceptance').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                        onclick = "[GetVariableSystem.Toggle('DI_CS_random_window_visible')]"
+                    }
+                    DI_CS_Random_Option = {
+                        text = DI_char_spawner_random_low_acceptance
+                        down = "[EqualTo_string('low_acceptance', GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_random_culture_mode').GetFlagName)]"
+                        onclick = "[GetScriptedGui('DI_char_spawner_random_culture_low_acceptance').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                        onclick = "[GetVariableSystem.Toggle('DI_CS_random_window_visible')]"
+                    }
+                    expand = {}
                 }
 
-                button_tab_vertical = {
-                    layoutpolicy_horizontal = expanding
-                    down = "[EqualTo_string('high_acceptance', GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_random_culture_mode').GetFlagName)]"
-                    onclick = "[GetScriptedGui('DI_char_spawner_random_culture_high_acceptance').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                    onclick = "[GetVariableSystem.Toggle('DI_CS_random_window_visible')]"
-                    text_single = { parentanchor = center text = DI_char_spawner_random_high_acceptance default_format = "#low" }
-                }
-                button_tab_vertical = {
-                    layoutpolicy_horizontal = expanding
-                    down = "[EqualTo_string('moderate_acceptance', GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_random_culture_mode').GetFlagName)]"
-                    onclick = "[GetScriptedGui('DI_char_spawner_random_culture_moderate_acceptance').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                    onclick = "[GetVariableSystem.Toggle('DI_CS_random_window_visible')]"
-                    text_single = { parentanchor = center text = DI_char_spawner_random_moderate_acceptance default_format = "#low" }
-                }
-                button_tab_vertical = {
-                    layoutpolicy_horizontal = expanding
-                    down = "[EqualTo_string('low_acceptance', GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_random_culture_mode').GetFlagName)]"
-                    onclick = "[GetScriptedGui('DI_char_spawner_random_culture_low_acceptance').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                    onclick = "[GetVariableSystem.Toggle('DI_CS_random_window_visible')]"
-                    text_single = { parentanchor = center text = DI_char_spawner_random_low_acceptance default_format = "#low" }
-                }
-            }
+                vbox = {
+                    parentanchor = top|left
+                    widgetanchor = top|left
+                    size = { 480 316 }
+                    spacing = 6
+                    visible = "[GetVariableSystem.HasValue('DI_CS_random_window_mode', 'faith')]"
 
-            vbox = {
-                parentanchor = top|hcenter
-                size = { 100% 100% }
-                visible = "[GetVariableSystem.HasValue('DI_CS_random_window_mode', 'faith')]"
-                margin_left = 5
-                margin_right = 5
+                    text_label_left = {
+                        size = { 480 22 }
+                        text = DI_char_spawner_random_faith_title
+                        using = DI_UI_Label_Text
+                    }
 
-                text_label_center = { text = DI_char_spawner_random_faith_title default_format = "#bold" }
-
-                button_tab_vertical = {
-                    layoutpolicy_horizontal = expanding
-                    down = "[EqualTo_string('global', GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_random_faith_mode').GetFlagName)]"
-                    onclick = "[GetScriptedGui('DI_char_spawner_random_faith_global').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                    onclick = "[GetVariableSystem.Toggle('DI_CS_random_window_visible')]"
-                    text_single = { parentanchor = center text = DI_char_spawner_random_global default_format = "#low" }
-                }
-                button_tab_vertical = {
-                    layoutpolicy_horizontal = expanding
-                    down = "[EqualTo_string('religion', GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_random_faith_mode').GetFlagName)]"
-                    onclick = "[GetScriptedGui('DI_char_spawner_random_faith_religion').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                    onclick = "[GetVariableSystem.Toggle('DI_CS_random_window_visible')]"
-                    text_single = { parentanchor = center text = DI_char_spawner_random_same_religion default_format = "#low" }
-                }
-                button_tab_vertical = {
-                    layoutpolicy_horizontal = expanding
-                    down = "[EqualTo_string('family', GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_random_faith_mode').GetFlagName)]"
-                    onclick = "[GetScriptedGui('DI_char_spawner_random_faith_family').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                    onclick = "[GetVariableSystem.Toggle('DI_CS_random_window_visible')]"
-                    text_single = { parentanchor = center text = DI_char_spawner_random_same_family default_format = "#low" }
-                }
-                button_tab_vertical = {
-                    layoutpolicy_horizontal = expanding
-                    down = "[EqualTo_string('realm', GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_random_faith_mode').GetFlagName)]"
-                    onclick = "[GetScriptedGui('DI_char_spawner_random_faith_realm').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                    onclick = "[GetVariableSystem.Toggle('DI_CS_random_window_visible')]"
-                    text_single = { parentanchor = center text = DI_char_spawner_random_realm default_format = "#low" }
-                }
-                button_tab_vertical = {
-                    layoutpolicy_horizontal = expanding
-                    down = "[EqualTo_string('accepted', GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_random_faith_mode').GetFlagName)]"
-                    onclick = "[GetScriptedGui('DI_char_spawner_random_faith_accepted').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                    onclick = "[GetVariableSystem.Toggle('DI_CS_random_window_visible')]"
-                    text_single = { parentanchor = center text = DI_char_spawner_random_faith_accepted default_format = "#low" }
-                }
-                button_tab_vertical = {
-                    layoutpolicy_horizontal = expanding
-                    down = "[EqualTo_string('astray', GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_random_faith_mode').GetFlagName)]"
-                    onclick = "[GetScriptedGui('DI_char_spawner_random_faith_astray').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                    onclick = "[GetVariableSystem.Toggle('DI_CS_random_window_visible')]"
-                    text_single = { parentanchor = center text = DI_char_spawner_random_faith_astray default_format = "#low" }
-                }
-                button_tab_vertical = {
-                    layoutpolicy_horizontal = expanding
-                    down = "[EqualTo_string('hostile', GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_random_faith_mode').GetFlagName)]"
-                    onclick = "[GetScriptedGui('DI_char_spawner_random_faith_hostile').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                    onclick = "[GetVariableSystem.Toggle('DI_CS_random_window_visible')]"
-                    text_single = { parentanchor = center text = DI_char_spawner_random_faith_hostile default_format = "#low" }
+                    DI_CS_Random_Option = {
+                        text = DI_char_spawner_random_global
+                        down = "[EqualTo_string('global', GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_random_faith_mode').GetFlagName)]"
+                        onclick = "[GetScriptedGui('DI_char_spawner_random_faith_global').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                        onclick = "[GetVariableSystem.Toggle('DI_CS_random_window_visible')]"
+                    }
+                    DI_CS_Random_Option = {
+                        text = DI_char_spawner_random_same_religion
+                        down = "[EqualTo_string('religion', GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_random_faith_mode').GetFlagName)]"
+                        onclick = "[GetScriptedGui('DI_char_spawner_random_faith_religion').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                        onclick = "[GetVariableSystem.Toggle('DI_CS_random_window_visible')]"
+                    }
+                    DI_CS_Random_Option = {
+                        text = DI_char_spawner_random_same_family
+                        down = "[EqualTo_string('family', GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_random_faith_mode').GetFlagName)]"
+                        onclick = "[GetScriptedGui('DI_char_spawner_random_faith_family').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                        onclick = "[GetVariableSystem.Toggle('DI_CS_random_window_visible')]"
+                    }
+                    DI_CS_Random_Option = {
+                        text = DI_char_spawner_random_realm
+                        down = "[EqualTo_string('realm', GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_random_faith_mode').GetFlagName)]"
+                        onclick = "[GetScriptedGui('DI_char_spawner_random_faith_realm').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                        onclick = "[GetVariableSystem.Toggle('DI_CS_random_window_visible')]"
+                    }
+                    DI_CS_Random_Option = {
+                        text = DI_char_spawner_random_faith_accepted
+                        down = "[EqualTo_string('accepted', GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_random_faith_mode').GetFlagName)]"
+                        onclick = "[GetScriptedGui('DI_char_spawner_random_faith_accepted').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                        onclick = "[GetVariableSystem.Toggle('DI_CS_random_window_visible')]"
+                    }
+                    DI_CS_Random_Option = {
+                        text = DI_char_spawner_random_faith_astray
+                        down = "[EqualTo_string('astray', GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_random_faith_mode').GetFlagName)]"
+                        onclick = "[GetScriptedGui('DI_char_spawner_random_faith_astray').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                        onclick = "[GetVariableSystem.Toggle('DI_CS_random_window_visible')]"
+                    }
+                    DI_CS_Random_Option = {
+                        text = DI_char_spawner_random_faith_hostile
+                        down = "[EqualTo_string('hostile', GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_random_faith_mode').GetFlagName)]"
+                        onclick = "[GetScriptedGui('DI_char_spawner_random_faith_hostile').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                        onclick = "[GetVariableSystem.Toggle('DI_CS_random_window_visible')]"
+                    }
+                    expand = {}
                 }
             }
         }
@@ -1196,39 +702,45 @@ window = {
 
 types DICharSpawnerShared
 {
-    type DI_character_spawner_button = button_standard_clean {
-        layoutpolicy_horizontal = expanding
+    type DI_CS_Random_Option = DI_UI_Tab {
+        size = { 480 34 }
+    }
+
+    type DI_CS_Spawn_Row = DI_UI_List_Row {
         size = { 0 60 }
 
-        background = {
-            using = Background_Area_Dark
-
-            modify_texture = {
-                texture = "gfx/interface/component_masks/mask_fade_vertical.dds"
-                blend_mode = alphamultiply
-                alpha = 0.3
-                rotate_uv = 90
-                mirror = vertical
-            }
-        }
-
         hbox = {
-            margin = { 5 0 }
-            margin_right = 10
+            size = { 100% 100% }
+            margin = { 10 0 }
             spacing = 10
+            alwaystransparent = yes
 
-            icon = {
+            widget = {
                 size = { 50 50 }
-                texture = "[CourtPositionType.GetIcon]"
+                alwaystransparent = yes
+                icon = {
+                    parentanchor = center
+                    widgetanchor = center
+                    size = { 50 50 }
+                    alwaystransparent = yes
+                    block "di_cs_spawn_icon" {}
+                }
             }
 
             text_single = {
+                size = { 0 26 }
                 layoutpolicy_horizontal = expanding
-                text = "[CourtPositionType.GetNameNoTooltip]"
-                default_format = "#bold"
+                autoresize = no
+                align = left|vcenter
+                using = DI_UI_Label_Text
+                alwaystransparent = yes
+                block "di_cs_spawn_label" {}
             }
         }
+    }
 
-        # tooltip = ""
+    type DI_character_spawner_button = DI_CS_Spawn_Row {
+        blockoverride "di_cs_spawn_icon" { texture = "[CourtPositionType.GetIcon]" }
+        blockoverride "di_cs_spawn_label" { text = "[CourtPositionType.GetNameNoTooltip]" }
     }
 }

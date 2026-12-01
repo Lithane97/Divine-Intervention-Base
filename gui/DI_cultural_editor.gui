@@ -1229,31 +1229,21 @@ types CulturalEditorShared
 
                             datacontext = "[Scope.Culture.GetHeritage]"
 
-                            button_standard_hover = {
-                                layoutpolicy_horizontal = expanding
-
-                                size = { 0 40 }
+                            DI_UI_Accordion_Section = {
+                                text = "[CulturePillar.GetNameNoTooltip]"
+                                tooltip = DI_culture_picker_category_tt
                                 onclick = "[GetVariableSystem.Toggle(ConcatIfNeitherEmpty(CulturePillar.GetNameNoTooltip,'children_visible'))]"
                                 block "DI_culture_picker_category_selection" {
                                     down = "[ObjectsEqual(CulturePillar.Self, GetPlayer.GetCulture.GetHeritage)]"
                                 }
-                                tooltip = DI_culture_picker_category_tt
-
-                                hbox = {
-                                    margin = { 10 0 }
-                                    spacing = 5
-
-                                    button_list_expand = {
-                                        checked = "[GetVariableSystem.Exists(ConcatIfNeitherEmpty(CulturePillar.GetNameNoTooltip,'children_visible'))]"
-                                        onclick = "[GetVariableSystem.Toggle(ConcatIfNeitherEmpty(CulturePillar.GetNameNoTooltip,'children_visible'))]"
-                                    }
-
-                                    text_single = {
-                                        layoutpolicy_horizontal = expanding
-                                        text = "[CulturePillar.GetNameNoTooltip]"
-                                        default_format = "#clickable"
-                                        autoresize = no
-                                    }
+                                blockoverride "di_accordion_collapsed" {
+                                    visible = "[Not(GetVariableSystem.Exists(ConcatIfNeitherEmpty(CulturePillar.GetNameNoTooltip,'children_visible')))]"
+                                }
+                                blockoverride "di_accordion_expanded" {
+                                    visible = "[GetVariableSystem.Exists(ConcatIfNeitherEmpty(CulturePillar.GetNameNoTooltip,'children_visible'))]"
+                                }
+                                blockoverride "di_accordion_accent" {
+                                    visible = "[GetVariableSystem.Exists(ConcatIfNeitherEmpty(CulturePillar.GetNameNoTooltip,'children_visible'))]"
                                 }
                             }
 
@@ -1271,13 +1261,12 @@ types CulturalEditorShared
                                         layoutpolicy_horizontal = expanding
                                         datacontext = "[Culture.GetTemplate]"
 
-                                        button_standard_hover = {
+                                        DI_UI_List_Row = {
                                             name = "culture_item"
-                                            layoutpolicy_horizontal = expanding
+                                            size = { 0 44 }
                                             block "DI_culture_picker_selection" {
                                                 down = "[ObjectsEqual(Culture.Self, GetPlayer.GetCulture)]"
                                             }
-                                            min_height = 44
                                             tooltipwidget = {
                                                 ruler_designer_culture_tooltip = {}
                                             }
@@ -1288,7 +1277,7 @@ types CulturalEditorShared
                                             }
 
                                             hbox = {
-                                                layoutpolicy_horizontal = expanding
+                                                size = { 100% 100% }
                                                 margin = { 6 4 }
                                                 alwaystransparent = yes
 

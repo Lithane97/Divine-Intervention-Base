@@ -1,4 +1,20 @@
-﻿DI_random_faith_accepted_by_target = {
+﻿DI_char_spawner_targets_pins_trigger = {
+    OR = {
+        var:DI_cs_target_mode ?= flag:pinned
+        var:DI_cs_target_mode ?= flag:list
+    }
+}
+
+# Current scope is a pinned character. The roster owner is prev.
+DI_char_spawner_pinned_target_trigger = {
+    is_alive = yes
+    trigger_if = {
+        limit = { prev = { var:DI_cs_target_mode ?= flag:list } }
+        prev = { DI_pins_character_selected_trigger = { CHARACTER = prev } }
+    }
+}
+
+DI_random_faith_accepted_by_target = {
     this != scope:target.faith
     save_temporary_scope_as = DI_candidate_faith
     scope:target.faith = {

@@ -365,6 +365,7 @@ DI_char_spawner_count_add_increment = {
 
 DI_char_spawner_age_add_increment = {
     scope = character
+    saved_scopes = { DI_char_spawner_age_step }
 
     is_valid = {
         any_owned_story = {
@@ -380,7 +381,14 @@ DI_char_spawner_age_add_increment = {
             }
             change_variable = {
                 name = DI_char_spawner_age_increment_value
-                add = 1
+                add = scope:DI_char_spawner_age_step
+            }
+            if = {
+                limit = { var:DI_char_spawner_age_increment_value > 100 }
+                set_variable = {
+                    name = DI_char_spawner_age_increment_value
+                    value = 100
+                }
             }
         }
     }
@@ -497,6 +505,7 @@ DI_char_spawner_count_subtract_increment = {
 
 DI_char_spawner_age_subtract_increment = {
     scope = character
+    saved_scopes = { DI_char_spawner_age_step }
 
     is_valid = {
         any_owned_story = {
@@ -512,7 +521,14 @@ DI_char_spawner_age_subtract_increment = {
             }
             change_variable = {
                 name = DI_char_spawner_age_increment_value
-                subtract = 1
+                subtract = scope:DI_char_spawner_age_step
+            }
+            if = {
+                limit = { var:DI_char_spawner_age_increment_value < 1 }
+                set_variable = {
+                    name = DI_char_spawner_age_increment_value
+                    value = 1
+                }
             }
         }
     }
@@ -862,34 +878,20 @@ DI_pinned_char_var_sgui = {
     }
 }
 
-DI_char_spawner_female_sgui = {
+DI_char_spawner_set_sex = {
     scope = character
-
+    saved_scopes = { female }
     effect = {
         random_owned_story = {
-            limit = {
-                story_type = DI_misc_variables_story
-            }
-            save_scope_as = DI_story
-        }
-
-        scope:DI_story = {
+            limit = { story_type = DI_misc_variables_story }
             if = {
-                limit = {
-                    has_variable = DI_char_spawner_female
-                }
-                remove_variable = DI_char_spawner_female
-                set_variable = {
-                    name = DI_female_chance
-                    value = 0
-                }
+                limit = { scope:female = yes }
+                set_variable = DI_char_spawner_female
+                set_variable = { name = DI_female_chance value = 100 }
             }
             else = {
-                set_variable = DI_char_spawner_female
-                set_variable = {
-                    name = DI_female_chance
-                    value = 100
-                }
+                remove_variable = DI_char_spawner_female
+                set_variable = { name = DI_female_chance value = 0 }
             }
         }
     }

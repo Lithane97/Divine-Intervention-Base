@@ -3,6 +3,14 @@
 DI_char_spawner_initialize_origin = {
     scope = character
     effect = {
+        if = {
+            limit = { NOT = { has_variable = DI_cs_target_mode } }
+            if = {
+                limit = { var:DI_misc_variables_story = { has_variable = DI_pinned_char_var } }
+                set_variable = { name = DI_cs_target_mode value = flag:pinned }
+            }
+            else = { set_variable = { name = DI_cs_target_mode value = flag:player } }
+        }
         random_owned_story = {
             limit = { story_type = DI_misc_variables_story }
             if = {
@@ -41,6 +49,25 @@ DI_char_spawner_initialize_origin = {
             }
         }
     }
+}
+
+DI_char_spawner_toggle_copy_dna = {
+    scope = character
+    effect = {
+        var:DI_misc_variables_story = {
+            if = {
+                limit = { has_variable = DI_cs_copy_target_dna }
+                remove_variable = DI_cs_copy_target_dna
+            }
+            else = { set_variable = DI_cs_copy_target_dna }
+        }
+    }
+}
+
+DI_char_spawner_set_target_mode = {
+    scope = character
+    saved_scopes = { mode }
+    effect = { set_variable = { name = DI_cs_target_mode value = scope:mode } }
 }
 
 DI_char_spawner_culture_target = {
@@ -316,11 +343,11 @@ DI_martial_councillor = {
 
         if = {
             limit = {
-                scope:DI_story = { has_variable = DI_pinned_char_var }
+                DI_char_spawner_targets_pins_trigger = yes
             }
             every_in_list = {
                 variable = pinned_characters
-                limit = { is_alive = yes }
+                limit = { DI_char_spawner_pinned_target_trigger = yes }
 
                 save_scope_as = target
 
@@ -386,11 +413,11 @@ DI_diplomacy_councillor = {
 
         if = {
             limit = {
-                scope:DI_story = { has_variable = DI_pinned_char_var }
+                DI_char_spawner_targets_pins_trigger = yes
             }
             every_in_list = {
                 variable = pinned_characters
-                limit = { is_alive = yes }
+                limit = { DI_char_spawner_pinned_target_trigger = yes }
 
                 save_scope_as = target
 
@@ -456,11 +483,11 @@ DI_stewardship_councillor = {
 
         if = {
             limit = {
-                scope:DI_story = { has_variable = DI_pinned_char_var }
+                DI_char_spawner_targets_pins_trigger = yes
             }
             every_in_list = {
                 variable = pinned_characters
-                limit = { is_alive = yes }
+                limit = { DI_char_spawner_pinned_target_trigger = yes }
 
                 save_scope_as = target
 
@@ -526,11 +553,11 @@ DI_intrigue_councillor = {
 
         if = {
             limit = {
-                scope:DI_story = { has_variable = DI_pinned_char_var }
+                DI_char_spawner_targets_pins_trigger = yes
             }
             every_in_list = {
                 variable = pinned_characters
-                limit = { is_alive = yes }
+                limit = { DI_char_spawner_pinned_target_trigger = yes }
 
                 save_scope_as = target
 
@@ -596,11 +623,11 @@ DI_learning_councillor = {
 
         if = {
             limit = {
-                scope:DI_story = { has_variable = DI_pinned_char_var }
+                DI_char_spawner_targets_pins_trigger = yes
             }
             every_in_list = {
                 variable = pinned_characters
-                limit = { is_alive = yes }
+                limit = { DI_char_spawner_pinned_target_trigger = yes }
 
                 save_scope_as = target
 
@@ -749,11 +776,11 @@ DI_knight = {
 
         if = {
             limit = {
-                scope:DI_story = { has_variable = DI_pinned_char_var }
+                DI_char_spawner_targets_pins_trigger = yes
             }
             every_in_list = {
                 variable = pinned_characters
-                limit = { is_alive = yes }
+                limit = { DI_char_spawner_pinned_target_trigger = yes }
 
                 save_scope_as = target
 
@@ -819,11 +846,11 @@ DI_commander = {
 
         if = {
             limit = {
-                scope:DI_story = { has_variable = DI_pinned_char_var }
+                DI_char_spawner_targets_pins_trigger = yes
             }
             every_in_list = {
                 variable = pinned_characters
-                limit = { is_alive = yes }
+                limit = { DI_char_spawner_pinned_target_trigger = yes }
 
                 save_scope_as = target
 
@@ -892,11 +919,11 @@ DI_parent = {
 
         if = {
             limit = {
-                scope:DI_story = { has_variable = DI_pinned_char_var }
+                DI_char_spawner_targets_pins_trigger = yes
             }
             every_in_list = {
                 variable = pinned_characters
-                limit = { is_alive = yes }
+                limit = { DI_char_spawner_pinned_target_trigger = yes }
 
                 save_scope_as = target
 
@@ -994,11 +1021,11 @@ DI_child = {
 
         if = {
             limit = {
-                scope:DI_story = { has_variable = DI_pinned_char_var }
+                DI_char_spawner_targets_pins_trigger = yes
             }
             every_in_list = {
                 variable = pinned_characters
-                limit = { is_alive = yes }
+                limit = { DI_char_spawner_pinned_target_trigger = yes }
 
                 save_scope_as = target
 
@@ -1084,11 +1111,11 @@ DI_sibling = {
 
         if = {
             limit = {
-                scope:DI_story = { has_variable = DI_pinned_char_var }
+                DI_char_spawner_targets_pins_trigger = yes
             }
             every_in_list = {
                 variable = pinned_characters
-                limit = { is_alive = yes }
+                limit = { DI_char_spawner_pinned_target_trigger = yes }
 
                 save_scope_as = target
 
@@ -1169,11 +1196,11 @@ DI_spouse = {
 
         if = {
             limit = {
-                scope:DI_story = { has_variable = DI_pinned_char_var }
+                DI_char_spawner_targets_pins_trigger = yes
             }
             every_in_list = {
                 variable = pinned_characters
-                limit = { is_alive = yes }
+                limit = { DI_char_spawner_pinned_target_trigger = yes }
 
                 save_scope_as = target
 
@@ -1235,11 +1262,11 @@ DI_normal_courtier = {
 
         if = {
             limit = {
-                scope:DI_story = { has_variable = DI_pinned_char_var }
+                DI_char_spawner_targets_pins_trigger = yes
             }
             every_in_list = {
                 variable = pinned_characters
-                limit = { is_alive = yes }
+                limit = { DI_char_spawner_pinned_target_trigger = yes }
 
                 save_scope_as = target
 
@@ -1282,11 +1309,11 @@ DI_low_normal_courtier = {
 
         if = {
             limit = {
-                scope:DI_story = { has_variable = DI_pinned_char_var }
+                DI_char_spawner_targets_pins_trigger = yes
             }
             every_in_list = {
                 variable = pinned_characters
-                limit = { is_alive = yes }
+                limit = { DI_char_spawner_pinned_target_trigger = yes }
 
                 save_scope_as = target
 
