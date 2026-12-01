@@ -242,7 +242,7 @@ Additional custom modifiers include **Permanent Health Cleanup**, which runs the
 
 ### Traits Tab
 
-Adds, removes, pins, and tracks traits. Left-click adds a trait, right-click removes it. Trait XP buttons can add or remove trait XP where the trait supports XP.
+Adds, removes, pins, and tracks traits. Left-click adds a trait, right-click removes it. In the Tracked category, XP bars and controls are visible beneath each trait. Traits are grouped by the number of tracks.
 
 Trait categories include:
 
