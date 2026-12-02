@@ -1,260 +1,200 @@
-﻿### ARMY SPAWNING EFFECTS ###
-DI_army_spawner_add_increment = {
+﻿# Amounts and selected units are kept on the controlling player.
+DI_AS_toggle_unit = {
     scope = character
-
-    is_valid = {
-        any_owned_story = {
-            story_type = DI_misc_variables_story
-            var:DI_army_spawner_increment_value < 1000000
-        }
-    }
+    saved_scopes = { unit }
+    is_valid = { DI_AS_can_toggle_unit_trigger = yes }
 
     effect = {
-        random_owned_story = {
-            limit = {
-                story_type = DI_misc_variables_story
-            }
-            save_scope_as = DI_story
-        }
-        scope:DI_story = {
-            # if less than 1 million and greater than 100000 add 100000
-            if = {
-                limit = {
-                    var:DI_army_spawner_increment_value >= 100000
-                    var:DI_army_spawner_increment_value < 1000000
-                }
-                change_variable = {
-                    name = DI_army_spawner_increment_value
-                    add = 100000
-                }
-            }
-            else_if = {
-                limit = {
-                    var:DI_army_spawner_increment_value >= 100000
-                    var:DI_army_spawner_increment_value < 1000000
-                }
-                change_variable = {
-                    name = DI_army_spawner_increment_value
-                    add = 10000
-                }
-            }
-            else_if = {
-                limit = {
-                    var:DI_army_spawner_increment_value < 100000
-                    var:DI_army_spawner_increment_value >= 10000
-                }
-                change_variable = {
-                    name = DI_army_spawner_increment_value
-                    add = 5000
-                }
-            }
-            else_if = {
-                limit = {
-                    var:DI_army_spawner_increment_value < 10000
-                    var:DI_army_spawner_increment_value >= 5000
-                }
-                change_variable = {
-                    name = DI_army_spawner_increment_value
-                    add = 1000
-                }
-            }
-            # else if <= 5000 and > 500 add 500
-            else_if = {
-                limit = {
-                    var:DI_army_spawner_increment_value < 5000
-                    var:DI_army_spawner_increment_value >= 500
-                }
-                change_variable = {
-                    name = DI_army_spawner_increment_value
-                    add = 500
-                }
-            }
-            # else if <= 500 and > 100 add 100
-            else_if = {
-                limit = {
-                    var:DI_army_spawner_increment_value < 500
-                    var:DI_army_spawner_increment_value >= 100
-                }
-                change_variable = {
-                    name = DI_army_spawner_increment_value
-                    add = 100
-                }
-            }
-            # else if <= 100 and > 10 add 10
-            else_if = {
-                limit = {
-                    var:DI_army_spawner_increment_value < 100
-                    var:DI_army_spawner_increment_value >= 10
-                }
-                change_variable = {
-                    name = DI_army_spawner_increment_value
-                    add = 10
-                }
-            }
-            # else if <= 10 and > 1 add 1
-            else_if = {
-                limit = {
-                    var:DI_army_spawner_increment_value < 10
-                    var:DI_army_spawner_increment_value >= 1
-                }
-                change_variable = {
-                    name = DI_army_spawner_increment_value
-                    add = 1
-                }
-            }
-        }
-    }
-}
-
-DI_army_spawner_subtract_increment = {
-    scope = character
-
-    is_valid = {
-        any_owned_story = {
-            story_type = DI_misc_variables_story
-            var:DI_army_spawner_increment_value > 1
-        }
-    }
-
-    effect = {
-        random_owned_story = {
-            limit = {
-                story_type = DI_misc_variables_story
-            }
-            save_scope_as = DI_story
-        }
-
-        scope:DI_story = {
-            # if greater than 100000 subtract 100000
-            if = {
-                limit = {
-                    var:DI_army_spawner_increment_value > 100000
-                }
-                change_variable = {
-                    name = DI_army_spawner_increment_value
-                    subtract = 100000
-                }
-            }
-            else_if = {
-                limit = {
-                    var:DI_army_spawner_increment_value > 50000
-                    var:DI_army_spawner_increment_value <= 100000
-                }
-                change_variable = {
-                    name = DI_army_spawner_increment_value
-                    subtract = 10000
-                }
-            }
-            else_if = {
-                limit = {
-                    var:DI_army_spawner_increment_value <= 50000
-                    var:DI_army_spawner_increment_value > 10000
-                }
-                change_variable = {
-                    name = DI_army_spawner_increment_value
-                    subtract = 5000
-                }
-            }
-            else_if = {
-                limit = {
-                    var:DI_army_spawner_increment_value <= 10000
-                    var:DI_army_spawner_increment_value > 5000
-                }
-                change_variable = {
-                    name = DI_army_spawner_increment_value
-                    subtract = 1000
-                }
-            }
-            else_if = {
-                limit = {
-                    var:DI_army_spawner_increment_value <= 5000
-                    var:DI_army_spawner_increment_value > 500
-                }
-                change_variable = {
-                    name = DI_army_spawner_increment_value
-                    subtract = 500
-                }
-            }
-            # else if <= 500 and > 100 subtract 100
-            else_if = {
-                limit = {
-                    var:DI_army_spawner_increment_value <= 500
-                    var:DI_army_spawner_increment_value > 100
-                }
-                change_variable = {
-                    name = DI_army_spawner_increment_value
-                    subtract = 100
-                }
-            }
-            # else if <= 100 and > 10 subtract 10
-            else_if = {
-                limit = {
-                    var:DI_army_spawner_increment_value <= 100
-                    var:DI_army_spawner_increment_value > 10
-                }
-                change_variable = {
-                    name = DI_army_spawner_increment_value
-                    subtract = 10
-                }
-            }
-            # else if <= 10 and > 1 subtract 1
-            else_if = {
-                limit = {
-                    var:DI_army_spawner_increment_value <= 10
-                    var:DI_army_spawner_increment_value > 1
-                }
-                change_variable = {
-                    name = DI_army_spawner_increment_value
-                    subtract = 1
-                }
-            }
-        }
-    }
-}
-
-### BASIC MAA ###
-### Levy ###
-DI_levy_effect = {
-    scope = character
-
-    effect = {
-        random_owned_story = {
-            limit = {
-                story_type = DI_misc_variables_story
-            }
-            save_scope_as = DI_story
-        }
-
         if = {
-            limit = {
-                scope:DI_story = { has_variable = DI_pinned_char_var }
+            limit = { is_target_in_variable_list = { name = DI_AS_composition target = scope:unit } }
+            remove_list_variable = { name = DI_AS_composition target = scope:unit }
+        }
+        else_if = {
+            limit = { DI_AS_can_toggle_unit_trigger = yes }
+            add_to_variable_list = { name = DI_AS_composition target = scope:unit }
+        }
+    }
+}
+
+DI_AS_adjust_unit = {
+    scope = character
+    saved_scopes = { unit step }
+
+    effect = {
+        if = {
+            limit = { is_target_in_variable_list = { name = DI_AS_composition target = scope:unit } }
+            DI_AS_dispatch_catalog_unit_effect = { UNIT = scope:unit COPY = no }
+            set_variable = { name = DI_AS_has_custom_amounts value = yes }
+        }
+    }
+}
+
+DI_AS_adjust_copy_amount = {
+    scope = character
+    saved_scopes = { step }
+
+    effect = {
+        DI_AS_unit_amount_effect = { VAR = DI_AS_copy_amount COPY = no }
+    }
+}
+
+DI_AS_copy_composition_amount = {
+    scope = character
+    saved_scopes = { unit }
+
+    is_valid = {
+        is_target_in_variable_list = { name = DI_AS_composition target = scope:unit }
+    }
+
+    effect = {
+        DI_AS_dispatch_catalog_unit_effect = { UNIT = scope:unit COPY = yes }
+        set_variable = { name = DI_AS_has_custom_amounts value = yes }
+    }
+}
+
+DI_AS_copy_all_amounts = {
+    scope = character
+    is_valid = { DI_AS_has_composition_trigger = yes }
+
+    effect = {
+        DI_AS_apply_selected_catalog_effect = { COPY = yes }
+        set_variable = { name = DI_AS_has_custom_amounts value = yes }
+    }
+}
+
+DI_AS_clear_composition = {
+    scope = character
+    effect = {
+        clear_variable_list = DI_AS_composition
+        DI_AS_clear_catalog_amounts_effect = yes
+        remove_variable ?= DI_AS_has_custom_amounts
+    }
+}
+
+DI_AS_open_army_name_event = {
+    scope = character
+    effect = { trigger_event = DI_army_spawner.1 }
+}
+
+DI_AS_spawn_composition = {
+    scope = character
+    saved_scopes = { recipient }
+
+    is_valid = { DI_AS_can_spawn_trigger = yes }
+
+    effect = {
+        if = {
+            limit = { DI_AS_can_spawn_trigger = yes }
+            save_scope_as = DI_AS_name_owner
+            DI_AS_prepare_composition_effect = yes
+            DI_AS_prune_armies_effect = yes
+
+            if = {
+                limit = { scope:recipient = flag:player }
+                DI_AS_spawn_for_character_effect = yes
             }
-            every_in_list = {
-                variable = pinned_characters
-                limit = { is_alive = yes }
-                save_scope_as = target
-
-                spawn_army = {
-                    levies = scope:DI_story.var:DI_army_spawner_increment_value
-
-                    location = scope:target.location
-
-                    inheritable = no
-
-                    name = game_concept_levies
+            else_if = {
+                limit = { scope:recipient = flag:pinned }
+                every_in_list = {
+                    variable = pinned_characters
+                    limit = { DI_AS_eligible_owner_trigger = yes }
+                    DI_AS_spawn_for_character_effect = yes
+                }
+            }
+            else = {
+                every_in_list = {
+                    variable = DI_selected_pinned_characters
+                    limit = { DI_AS_eligible_owner_trigger = yes }
+                    DI_AS_spawn_for_character_effect = yes
                 }
             }
         }
-        else = {
-            spawn_army = {
-                levies = scope:DI_story.var:DI_army_spawner_increment_value
+    }
+}
 
-                location = root.location
+DI_AS_refresh_armies = {
+    scope = character
+    saved_scopes = { target }
+    effect = {
+        DI_AS_prune_armies_effect = yes
+        switch = {
+            trigger = scope:target
+            flag:player = { DI_AS_discover_special_armies_effect = yes }
+            flag:pinned = {
+                every_in_list = {
+                    variable = pinned_characters
+                    limit = { is_alive = yes }
+                    DI_AS_discover_special_armies_effect = yes
+                }
+            }
+            flag:list = {
+                every_in_list = {
+                    variable = DI_selected_pinned_characters
+                    limit = { is_alive = yes }
+                    DI_AS_discover_special_armies_effect = yes
+                }
+            }
+            flag:all = { every_living_character = { DI_AS_discover_special_armies_effect = yes } }
+        }
+    }
+}
 
-                inheritable = no
+DI_AS_tracked_army_visible = {
+    scope = character
+    saved_scopes = { army target }
+    is_valid = {
+        exists = scope:army
+        scope:army = { DI_AS_army_matches_tracking_target_trigger = yes }
+    }
+}
 
-                name = game_concept_levies
+DI_AS_has_visible_tracked_armies = {
+    scope = character
+    saved_scopes = { target }
+    is_valid = {
+        any_in_list = {
+            variable = DI_AS_tracked_armies
+            exists = this
+            DI_AS_army_matches_tracking_target_trigger = yes
+        }
+    }
+}
+
+DI_AS_prune_tracked_armies = {
+    scope = character
+    effect = { DI_AS_prune_armies_effect = yes }
+}
+
+DI_AS_manage_army = {
+    scope = character
+    saved_scopes = { army action }
+
+    is_valid = { DI_AS_can_manage_army_trigger = yes }
+
+    effect = {
+        if = {
+            limit = { DI_AS_can_manage_army_trigger = yes }
+            switch = {
+                trigger = scope:action
+                flag:resupply = { scope:army = { refill_supply = yes } }
+                flag:restore_maa = {
+                    scope:army = {
+                        every_army_maa_regiment = {
+                            limit = { maa_current_troops_count < maa_max_troops_count }
+                            change_maa_troops_count = maa_max_troops_count
+                        }
+                    }
+                }
+                flag:recall = { scope:army = { set_army_location = army_owner.capital_province } }
+                flag:forget = { remove_list_variable = { name = DI_AS_tracked_armies target = scope:army } }
+                flag:remove_special_maa = { DI_AS_remove_special_maa_effect = yes }
             }
         }
     }
+}
+
+DI_AS_unit_selected = {
+    scope = character
+    saved_scopes = { unit }
+    is_valid = { is_target_in_variable_list = { name = DI_AS_composition target = scope:unit } }
 }

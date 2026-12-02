@@ -1,44 +1,500 @@
 template DI_Army_Spawner_Anim
-{	
-	state = {
-		name = _show
-		using = Animation_FadeIn_Quick
-		using = Sound_WindowShow_Standard
-
-		on_finish = "[PdxGuiWidget.StackTop]"
-	}
-
-	state = {
-		name = _hide
-		using = Animation_FadeOut_Quick
-		using = Sound_WindowHide_Standard
-	}
-
-	state = {
-		name = _init
-		using = Animation_FadeIn_Quick
-		trigger_on_create = yes
-
-		on_finish = "[GetVariableSystem.Set('show_army_spawner', 'basic')]"
-		on_finish = "[GetVariableSystem.Set('army_spawner_tab', Localize('skirmishers'))]"
-	}
+{
+    state = {
+        name = _show
+        using = Animation_FadeIn_Quick
+        using = Sound_WindowShow_Standard
+        on_finish = "[PdxGuiWidget.StackTop]"
+    }
+    state = {
+        name = _hide
+        using = Animation_FadeOut_Quick
+        using = Sound_WindowHide_Standard
+    }
 }
 
-template DI_Army_Spawner_Header
+types DIArmySpawnerWidgets
 {
-	restrictparent_min = yes
-	
-	header_pattern = {
-		layoutpolicy_horizontal = expanding
-		
-		blockoverride "header_text"
-		{
-			text = DI_army_spawner
-		}
-		
-		blockoverride "button_close"
-		{
-			onclick = "[GetVariableSystem.Toggle('DI_army_spawner_window_visible')]"
-		}
-	}
+    type DI_AS_Filter_Option = DI_UI_Button {
+        size = { 276 32 }
+        onclick = "[GetVariableSystem.Clear('DI_AS_category_menu')]"
+    }
+
+    type DI_AS_Unit_Toggle = DI_UI_List_Row {
+        size = { 0 38 }
+        block "DI_AS_unit_selection" {}
+    }
+
+    type DI_AS_Unit_Choice = DI_AS_Unit_Toggle {
+        block "DI_AS_unit_filter" {
+            visible = "[And(MenAtArmsType.IsValid, Or(Not(GetVariableSystem.Exists('DI_AS_category')), GetVariableSystem.HasValue('DI_AS_category', MenAtArmsType.GetBaseTypeName)))]"
+        }
+        icon = {
+            size = { 24 24 }
+            parentanchor = left|vcenter
+            widgetanchor = left|vcenter
+            position = { 8 0 }
+            texture = "[MenAtArmsType.GetIcon]"
+            alwaystransparent = yes
+        }
+        text_single = {
+            size = { 100% 100% }
+            using = DI_UI_Label_Text
+            margin_left = 40
+            margin_right = 8
+            align = left|vcenter
+            autoresize = no
+            elide = right
+            raw_text = "[MenAtArmsType.GetNameNoTooltip]"
+            alwaystransparent = yes
+        }
+    }
+
+    type DI_AS_Other_Unit_Choice = DI_AS_Unit_Choice {
+        blockoverride "DI_AS_unit_filter" {
+            visible = "[And(MenAtArmsType.IsValid, Or(Not(GetVariableSystem.Exists('DI_AS_category')), GetVariableSystem.HasValue('DI_AS_category', 'other')))]"
+        }
+    }
+
+    type DI_AS_Composition_Row = hbox {
+        size = { 0 38 }
+        layoutpolicy_horizontal = expanding
+        spacing = 3
+        background = { using = DI_UI_Surface }
+
+        text_single = {
+            size = { 0 38 }
+            layoutpolicy_horizontal = expanding
+            margin_left = 6
+            autoresize = no
+            elide = right
+            align = left|vcenter
+            using = DI_UI_Label_Text
+            block "composition_unit_name" {}
+        }
+
+        DI_UI_Button = {
+            size = { 32 34 }
+            raw_text = "-"
+            using = tooltip_below
+            tooltip = DI_AS_step_tt
+            block "composition_decrease" {}
+        }
+
+        DI_UI_Button = {
+            size = { 70 34 }
+            tooltip = DI_AS_amount_tt
+            button_ignore = none
+            block "composition_amount" {}
+        }
+
+        DI_UI_Button = {
+            size = { 32 34 }
+            raw_text = "+"
+            using = tooltip_below
+            tooltip = DI_AS_step_tt
+            block "composition_increase" {}
+        }
+
+    }
+
+    type DI_AS_Composition_MAA_Row = DI_AS_Composition_Row {
+        blockoverride "composition_unit_name" {
+            raw_text = "[MenAtArmsType.GetNameNoTooltip]"
+        }
+    }
+
+    type DI_AS_Header_Label = text_single {
+        size = { 296 34 }
+        autoresize = no
+        align = center|vcenter
+        using = DI_UI_Label_Text
+    }
+}
+
+template DI_AS_Composer
+{
+    widget = {
+        size = { 600 518 }
+        visible = "[Not(GetVariableSystem.Exists('DI_AS_armies_tab'))]"
+
+        vbox = {
+            size = { 600 518 }
+            parentanchor = top|left
+            widgetanchor = top|left
+            spacing = 8
+
+            hbox = {
+                size = { 600 34 }
+                spacing = 6
+                DI_UI_Button = {
+                    size = { 112 34 }
+                    text = DI_modifier_target_player
+                    down = "[Not(GetVariableSystem.Exists('DI_AS_recipient'))]"
+                    onclick = "[GetVariableSystem.Clear('DI_AS_recipient')]"
+                }
+                DI_UI_Button = {
+                    size = { 112 34 }
+                    text = DI_pinned_char_var
+                    down = "[GetVariableSystem.HasValue('DI_AS_recipient', 'pinned')]"
+                    onclick = "[GetVariableSystem.Set('DI_AS_recipient', 'pinned')]"
+                }
+                DI_UI_Button = {
+                    size = { 112 34 }
+                    text = DI_ce_target_list
+                    tooltip = DI_ce_target_list_tt
+                    down = "[GetVariableSystem.HasValue('DI_AS_recipient', 'list')]"
+                    onclick = "[GetVariableSystem.Set('DI_AS_recipient', 'list')]"
+                    button_ignore = none
+                    onrightclick = "[GetVariableSystem.Set('DI_AS_recipient', 'list')]"
+                    onrightclick = "[GetVariableSystem.Set('DI_pinned_characters_window_visible', 'yes')]"
+                }
+                expand = {}
+                hbox = {
+                    size = { 224 34 }
+                    spacing = 3
+
+                    DI_UI_Button = {
+                        size = { 32 34 }
+                        raw_text = "-"
+                        using = tooltip_below
+                        tooltip = DI_AS_step_tt
+                        enabled = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.Var('DI_AS_copy_amount').GetValueWithDefault('(CFixedPoint)500'), '(CFixedPoint)1')]"
+                        onclick = "[GetScriptedGui('DI_AS_adjust_copy_amount').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('step', MakeScopeValue(Select_CFixedPoint(And(IsCtrlDown, IsShiftDown), '(CFixedPoint)-1000', Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)-100', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)-10', '(CFixedPoint)-1'))))).End)]"
+                    }
+                    text_single = {
+                        size = { 154 34 }
+                        using = DI_UI_Label_Text
+                        align = center|vcenter
+                        autoresize = no
+                        text = DI_AS_copy_selector
+                        tooltip = DI_AS_copy_selector_tt
+                    }
+                    DI_UI_Button = {
+                        size = { 32 34 }
+                        raw_text = "+"
+                        using = tooltip_below
+                        tooltip = DI_AS_step_tt
+                        enabled = "[LessThan_CFixedPoint(GetPlayer.MakeScope.Var('DI_AS_copy_amount').GetValueWithDefault('(CFixedPoint)500'), '(CFixedPoint)1000000')]"
+                        onclick = "[GetScriptedGui('DI_AS_adjust_copy_amount').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('step', MakeScopeValue(Select_CFixedPoint(And(IsCtrlDown, IsShiftDown), '(CFixedPoint)1000', Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)100', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)10', '(CFixedPoint)1'))))).End)]"
+                    }
+                }
+            }
+
+            hbox = {
+                size = { 600 476 }
+                spacing = 8
+
+                vbox = {
+                    size = { 296 476 }
+                    spacing = 8
+
+                    DI_UI_Filter_Menu_Button = {
+                        size = { 296 34 }
+                        text = DI_AS_filter
+                        down = "[GetVariableSystem.Exists('DI_AS_category_menu')]"
+                        onclick = "[GetVariableSystem.Toggle('DI_AS_category_menu')]"
+                    }
+
+                    DI_UI_Scrollbox = {
+                        size = { 296 434 }
+                        blockoverride "scrollbox_margins" { margin = { 8 8 } }
+                        blockoverride "scrollbox_content" {
+                            vbox = {
+                                layoutpolicy_horizontal = expanding
+                                ignoreinvisible = yes
+                                spacing = 4
+
+                                DI_AS_Unit_Toggle = {
+                                    text = game_concept_levies
+                                    tooltip = DI_AS_levies_only_tt
+                                    visible = "[Or(Not(GetVariableSystem.Exists('DI_AS_category')), GetVariableSystem.HasValue('DI_AS_category', 'other'))]"
+                                    blockoverride "DI_AS_unit_selection" {
+                                        enabled = "[GetScriptedGui('DI_AS_toggle_unit').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('unit', MakeScopeFlag('DI_AS_levies')).End)]"
+                                        down = "[GetScriptedGui('DI_AS_unit_selected').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('unit', MakeScopeFlag('DI_AS_levies')).End)]"
+                                        onclick = "[GetScriptedGui('DI_AS_toggle_unit').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('unit', MakeScopeFlag('DI_AS_levies')).End)]"
+                                    }
+                                }
+                                using = DI_AS_Composer_Catalog
+                                expand = {}
+                            }
+                        }
+                    }
+                }
+
+                vbox = {
+                    size = { 296 476 }
+                    spacing = 8
+                    DI_AS_Header_Label = {
+                        text = DI_AS_composition_heading
+                        tooltip = DI_AS_composition_heading_tt
+                    }
+
+                    DI_UI_Scrollbox = {
+                        size = { 296 434 }
+                        blockoverride "scrollbox_margins" { margin = { 6 8 } }
+                        blockoverride "scrollbox_empty" {
+                            visible = "[IsDataModelEmpty(GetPlayer.MakeScope.GetList('DI_AS_composition'))]"
+                            text = DI_AS_empty_composition
+                            using = DI_UI_Secondary_Text
+                        }
+                        blockoverride "scrollbox_content" {
+                            vbox = {
+                                layoutpolicy_horizontal = expanding
+                                margin_right = 18
+                                spacing = 4
+                                ignoreinvisible = yes
+                                using = DI_AS_Composition_Catalog
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        # Render the filter panel after its scrollbox so choices overlay the roster.
+        widget = {
+            size = { 296 328 }
+            parentanchor = top|left
+            widgetanchor = top|left
+            position = { 0 76 }
+            visible = "[GetVariableSystem.Exists('DI_AS_category_menu')]"
+            background = { using = DI_UI_Inset_Surface }
+
+            vbox = {
+                size = { 276 322 }
+                parentanchor = top|hcenter
+                widgetanchor = top|hcenter
+                position = { 0 3 }
+
+                DI_AS_Filter_Option = {
+                    text = DI_AS_all_units
+                    down = "[Not(GetVariableSystem.Exists('DI_AS_category'))]"
+                    onclick = "[GetVariableSystem.Clear('DI_AS_category')]"
+                }
+                DI_AS_Filter_Option = {
+                    text = game_concept_skirmishers
+                    down = "[GetVariableSystem.HasValue('DI_AS_category', Localize('skirmishers'))]"
+                    onclick = "[GetVariableSystem.Set('DI_AS_category', Localize('skirmishers'))]"
+                }
+                DI_AS_Filter_Option = {
+                    text = game_concept_archers
+                    down = "[GetVariableSystem.HasValue('DI_AS_category', Localize('archers'))]"
+                    onclick = "[GetVariableSystem.Set('DI_AS_category', Localize('archers'))]"
+                }
+                DI_AS_Filter_Option = {
+                    text = game_concept_light_cavalry
+                    down = "[GetVariableSystem.HasValue('DI_AS_category', Localize('light_cavalry'))]"
+                    onclick = "[GetVariableSystem.Set('DI_AS_category', Localize('light_cavalry'))]"
+                }
+                DI_AS_Filter_Option = {
+                    text = game_concept_spearmen
+                    down = "[GetVariableSystem.HasValue('DI_AS_category', Localize('pikemen'))]"
+                    onclick = "[GetVariableSystem.Set('DI_AS_category', Localize('pikemen'))]"
+                }
+                DI_AS_Filter_Option = {
+                    text = game_concept_heavy_infantry
+                    down = "[GetVariableSystem.HasValue('DI_AS_category', Localize('heavy_infantry'))]"
+                    onclick = "[GetVariableSystem.Set('DI_AS_category', Localize('heavy_infantry'))]"
+                }
+                DI_AS_Filter_Option = {
+                    text = game_concept_siege_weapons
+                    down = "[GetVariableSystem.HasValue('DI_AS_category', Localize('siege_weapon'))]"
+                    onclick = "[GetVariableSystem.Set('DI_AS_category', Localize('siege_weapon'))]"
+                }
+                DI_AS_Filter_Option = {
+                    text = game_concept_heavy_cavalry
+                    down = "[GetVariableSystem.HasValue('DI_AS_category', Localize('heavy_cavalry'))]"
+                    onclick = "[GetVariableSystem.Set('DI_AS_category', Localize('heavy_cavalry'))]"
+                }
+                DI_AS_Filter_Option = {
+                    text = game_concept_archer_cavalry
+                    down = "[GetVariableSystem.HasValue('DI_AS_category', Localize('archer_cavalry'))]"
+                    onclick = "[GetVariableSystem.Set('DI_AS_category', Localize('archer_cavalry'))]"
+                }
+                DI_AS_Filter_Option = {
+                    text = DI_other_army_spawner
+                    down = "[GetVariableSystem.HasValue('DI_AS_category', 'other')]"
+                    onclick = "[GetVariableSystem.Set('DI_AS_category', 'other')]"
+                }
+            }
+        }
+    }
+}
+
+template DI_AS_Tracked_Armies
+{
+    vbox = {
+        size = { 600 562 }
+        spacing = 8
+        visible = "[GetVariableSystem.Exists('DI_AS_armies_tab')]"
+
+        hbox = {
+            size = { 600 34 }
+            spacing = 6
+
+            text_single = {
+                size = { 58 34 }
+                align = left|vcenter
+                autoresize = no
+                using = DI_UI_Label_Text
+                text = DI_modifier_target
+            }
+
+            DI_UI_Button = {
+                size = { 90 34 }
+                text = DI_modifier_target_player
+                down = "[Not(GetVariableSystem.Exists('DI_AS_tracking_target'))]"
+                onclick = "[GetVariableSystem.Clear('DI_AS_tracking_target')]"
+            }
+
+            DI_UI_Button = {
+                size = { 90 34 }
+                text = DI_pinned_char_var
+                down = "[GetVariableSystem.HasValue('DI_AS_tracking_target', 'pinned')]"
+                onclick = "[GetVariableSystem.Set('DI_AS_tracking_target', 'pinned')]"
+            }
+
+            DI_UI_Button = {
+                size = { 112 34 }
+                text = DI_ce_target_list
+                down = "[GetVariableSystem.HasValue('DI_AS_tracking_target', 'list')]"
+                onclick = "[GetVariableSystem.Set('DI_AS_tracking_target', 'list')]"
+                tooltip = DI_ce_target_list_tt
+                button_ignore = none
+                onrightclick = "[GetVariableSystem.Set('DI_AS_tracking_target', 'list')]"
+                onrightclick = "[GetVariableSystem.Set('DI_pinned_characters_window_visible', 'yes')]"
+            }
+
+            DI_UI_Button = {
+                size = { 64 34 }
+                text = DI_AS_track_all
+                down = "[GetVariableSystem.HasValue('DI_AS_tracking_target', 'all')]"
+                onclick = "[GetVariableSystem.Set('DI_AS_tracking_target', 'all')]"
+            }
+
+            expand = {}
+            DI_UI_Button = {
+                size = { 144 34 }
+                text = DI_AS_refresh
+                tooltip = DI_AS_refresh_tt
+                onclick = "[GetScriptedGui('DI_AS_refresh_armies').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_AS_tracking_target'), GetVariableSystem.Get('DI_AS_tracking_target'), 'player'))).End)]"
+            }
+        }
+
+        DI_UI_Scrollbox = {
+            size = { 600 520 }
+            blockoverride "scrollbox_margins" { margin = { 12 8 } }
+            blockoverride "scrollbox_empty" {
+                visible = "[Not(GetScriptedGui('DI_AS_has_visible_tracked_armies').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_AS_tracking_target'), GetVariableSystem.Get('DI_AS_tracking_target'), 'player'))).End))]"
+                text = DI_AS_no_armies
+                using = DI_UI_Secondary_Text
+            }
+            blockoverride "scrollbox_content" {
+                vbox = {
+                    layoutpolicy_horizontal = expanding
+                    ignoreinvisible = yes
+                    spacing = 8
+                    datamodel = "[GetPlayer.MakeScope.GetList('DI_AS_tracked_armies')]"
+                    item = { using = DI_AS_Tracked_Army_Row }
+                }
+            }
+        }
+    }
+}
+
+template DI_AS_Tracked_Army_Row
+{
+    vbox = {
+        layoutpolicy_horizontal = expanding
+        visible = "[And3(Scope.IsSet, Scope.Army.GetOwner.IsValid, GetScriptedGui('DI_AS_tracked_army_visible').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('army', Scope.Army.MakeScope).AddScope('target', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_AS_tracking_target'), GetVariableSystem.Get('DI_AS_tracking_target'), 'player'))).End))]"
+        datacontext = "[Scope.Army]"
+        background = { using = DI_UI_Surface }
+        margin = { 8 6 }
+        spacing = 5
+
+        hbox = {
+            layoutpolicy_horizontal = expanding
+            text_single = {
+                size = { 0 24 }
+                layoutpolicy_horizontal = expanding
+                autoresize = no
+                elide = right
+                align = left|vcenter
+                using = DI_UI_Label_Text
+                text = DI_AS_army_heading
+            }
+            text_single = {
+                size = { 95 24 }
+                autoresize = no
+                align = right|vcenter
+                using = DI_UI_Label_Text
+                text = DI_AS_army_count
+            }
+        }
+
+        text_single = {
+            size = { 0 20 }
+            layoutpolicy_horizontal = expanding
+            autoresize = no
+            elide = right
+            align = left|vcenter
+            using = DI_UI_Secondary_Text
+            text = DI_AS_army_detail
+        }
+
+        hbox = {
+            layoutpolicy_horizontal = expanding
+            spacing = 6
+
+            DI_UI_Button = {
+                size = { 172 32 }
+                text = DI_AS_focus
+                onclick = "[Army.GetLocation.PanCameraTo]"
+            }
+            DI_UI_Button = {
+                size = { 172 32 }
+                text = DI_AS_recall
+                tooltip = DI_AS_recall_tt
+                enabled = "[GetScriptedGui('DI_AS_manage_army').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('army', Army.MakeScope).AddScope('action', MakeScopeFlag('recall')).End)]"
+                onclick = "[GetScriptedGui('DI_AS_manage_army').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('army', Army.MakeScope).AddScope('action', MakeScopeFlag('recall')).End)]"
+            }
+            DI_UI_Button = {
+                size = { 172 32 }
+                text = DI_AS_forget
+                tooltip = DI_AS_forget_tt
+                enabled = "[GetScriptedGui('DI_AS_manage_army').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('army', Army.MakeScope).AddScope('action', MakeScopeFlag('forget')).End)]"
+                onclick = "[GetScriptedGui('DI_AS_manage_army').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('army', Army.MakeScope).AddScope('action', MakeScopeFlag('forget')).End)]"
+            }
+            expand = {}
+        }
+
+        hbox = {
+            layoutpolicy_horizontal = expanding
+            spacing = 6
+
+            DI_UI_Button = {
+                size = { 172 32 }
+                text = DI_AS_resupply
+                tooltip = DI_AS_resupply_tt
+                enabled = "[GetScriptedGui('DI_AS_manage_army').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('army', Army.MakeScope).AddScope('action', MakeScopeFlag('resupply')).End)]"
+                onclick = "[GetScriptedGui('DI_AS_manage_army').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('army', Army.MakeScope).AddScope('action', MakeScopeFlag('resupply')).End)]"
+            }
+            DI_UI_Button = {
+                size = { 172 32 }
+                text = DI_AS_restore_maa
+                tooltip = DI_AS_restore_maa_tt
+                enabled = "[GetScriptedGui('DI_AS_manage_army').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('army', Army.MakeScope).AddScope('action', MakeScopeFlag('restore_maa')).End)]"
+                onclick = "[GetScriptedGui('DI_AS_manage_army').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('army', Army.MakeScope).AddScope('action', MakeScopeFlag('restore_maa')).End)]"
+            }
+            DI_UI_Button = {
+                size = { 172 32 }
+                text = DI_AS_remove_special_maa
+                tooltip = DI_AS_remove_special_maa_tt
+                enabled = "[GetScriptedGui('DI_AS_manage_army').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('army', Army.MakeScope).AddScope('action', MakeScopeFlag('remove_special_maa')).End)]"
+                onclick = "[GetScriptedGui('DI_AS_manage_army').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('army', Army.MakeScope).AddScope('action', MakeScopeFlag('remove_special_maa')).End)]"
+            }
+            expand = {}
+        }
+    }
 }

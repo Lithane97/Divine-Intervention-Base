@@ -1,0 +1,147 @@
+﻿DI_AS_spawn_for_character_effect = {
+    location = { save_scope_as = DI_AS_spawn_location }
+    # At peace CK3 may create only the special regiments. Do not reuse the last recipient's army.
+    clear_saved_scope = DI_AS_spawned_army
+    DI_AS_spawn_mixed_army_effect = yes
+    if = {
+        limit = { exists = scope:DI_AS_spawned_army }
+        root = {
+            DI_AS_track_army_effect = { ARMY = scope:DI_AS_spawned_army }
+        }
+    }
+}
+
+DI_AS_apply_catalog_entry_effect = {
+    if = {
+        limit = { is_target_in_variable_list = { name = DI_AS_composition target = $UNIT$ } }
+        DI_AS_dispatch_catalog_unit_effect = { UNIT = $UNIT$ COPY = $COPY$ }
+    }
+}
+
+DI_AS_prepare_composition_effect = {
+    set_local_variable = { name = DI_AS_regiment_count value = 0 }
+    if = {
+        limit = { is_target_in_variable_list = { name = DI_AS_composition target = flag:DI_AS_levies } }
+        set_local_variable = {
+            name = DI_AS_levy_count
+            value = {
+                value = 500
+                if = {
+                    limit = { has_variable = DI_AS_amount_DI_AS_levies }
+                    value = var:DI_AS_amount_DI_AS_levies
+                }
+            }
+        }
+    }
+    else = { DI_AS_prepare_catalog_effect = yes }
+}
+
+DI_AS_prepare_selected_regiment_effect = {
+    if = {
+        limit = { is_target_in_variable_list = { name = DI_AS_composition target = flag:$TYPE$ } }
+        change_local_variable = { name = DI_AS_regiment_count add = 1 }
+        switch = {
+            trigger = local_var:DI_AS_regiment_count
+            1 = { DI_AS_store_regiment_slot_effect = { SLOT = 1 TYPE = $TYPE$ } }
+            2 = { DI_AS_store_regiment_slot_effect = { SLOT = 2 TYPE = $TYPE$ } }
+            3 = { DI_AS_store_regiment_slot_effect = { SLOT = 3 TYPE = $TYPE$ } }
+            4 = { DI_AS_store_regiment_slot_effect = { SLOT = 4 TYPE = $TYPE$ } }
+            5 = { DI_AS_store_regiment_slot_effect = { SLOT = 5 TYPE = $TYPE$ } }
+            6 = { DI_AS_store_regiment_slot_effect = { SLOT = 6 TYPE = $TYPE$ } }
+            7 = { DI_AS_store_regiment_slot_effect = { SLOT = 7 TYPE = $TYPE$ } }
+            8 = { DI_AS_store_regiment_slot_effect = { SLOT = 8 TYPE = $TYPE$ } }
+            9 = { DI_AS_store_regiment_slot_effect = { SLOT = 9 TYPE = $TYPE$ } }
+            10 = { DI_AS_store_regiment_slot_effect = { SLOT = 10 TYPE = $TYPE$ } }
+        }
+    }
+}
+
+DI_AS_store_regiment_slot_effect = {
+    set_local_variable = { name = DI_AS_regiment_type_$SLOT$ value = men_at_arms:$TYPE$ }
+    set_local_variable = {
+        name = DI_AS_regiment_amount_$SLOT$
+        value = {
+            value = 500
+            if = {
+                limit = { has_variable = DI_AS_amount_$TYPE$ }
+                value = var:DI_AS_amount_$TYPE$
+            }
+        }
+    }
+}
+
+DI_AS_unit_amount_effect = {
+    set_variable = {
+        name = $VAR$
+        value = {
+            value = 500
+            if = {
+                limit = { always = $COPY$ }
+                if = {
+                    limit = { has_variable = DI_AS_copy_amount }
+                    value = var:DI_AS_copy_amount
+                }
+            }
+            else = {
+                if = {
+                    limit = { has_variable = $VAR$ }
+                    value = var:$VAR$
+                }
+                add = scope:step
+                min = 1
+                max = 1000000
+            }
+        }
+    }
+}
+
+DI_AS_track_army_effect = {
+    if = {
+        limit = {
+            NOT = { is_target_in_variable_list = { name = DI_AS_tracked_armies target = $ARMY$ } }
+        }
+        add_to_variable_list = { name = DI_AS_tracked_armies target = $ARMY$ }
+    }
+}
+
+DI_AS_discover_special_armies_effect = {
+    every_army = {
+        limit = {
+            any_army_maa_regiment = { is_event_maa_regiment = yes }
+        }
+        save_scope_as = DI_AS_discovered_army
+        root = {
+            DI_AS_track_army_effect = { ARMY = scope:DI_AS_discovered_army }
+        }
+    }
+}
+
+DI_AS_remove_special_maa_effect = {
+    # Collect the regiments before destroying any of them, since that changes the army.
+    scope:army = {
+        every_army_maa_regiment = {
+            limit = { DI_AS_removable_special_regiment_trigger = yes }
+            add_to_temporary_list = DI_AS_special_regiments_to_remove
+        }
+    }
+    every_in_list = {
+        list = DI_AS_special_regiments_to_remove
+        limit = { exists = this }
+        destroy_maa_regiment = yes
+    }
+    DI_AS_prune_armies_effect = yes
+}
+
+DI_AS_prune_armies_effect = {
+    every_in_list = {
+        variable = DI_AS_tracked_armies
+        limit = { exists = this }
+        add_to_temporary_list = DI_AS_valid_armies
+    }
+    clear_variable_list = DI_AS_tracked_armies
+    every_in_list = {
+        list = DI_AS_valid_armies
+        save_scope_as = DI_AS_valid_army
+        root = { add_to_variable_list = { name = DI_AS_tracked_armies target = scope:DI_AS_valid_army } }
+    }
+}

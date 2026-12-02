@@ -1,0 +1,111 @@
+﻿DI_AS_eligible_owner_trigger = {
+    is_alive = yes
+    exists = location
+}
+
+DI_AS_has_composition_trigger = {
+    any_in_list = { variable = DI_AS_composition always = yes }
+}
+
+DI_AS_valid_composition_trigger = {
+    DI_AS_has_composition_trigger = yes
+    trigger_if = {
+        limit = { is_target_in_variable_list = { name = DI_AS_composition target = flag:DI_AS_levies } }
+        variable_list_size = { name = DI_AS_composition value = 1 }
+    }
+    trigger_else = {
+        variable_list_size = { name = DI_AS_composition value <= 10 }
+    }
+}
+
+DI_AS_army_matches_tracking_target_trigger = {
+    exists = army_owner
+    trigger_if = {
+        limit = { scope:target = flag:player }
+        army_owner = root
+    }
+    trigger_else_if = {
+        limit = { scope:target = flag:pinned }
+        root = {
+            is_target_in_variable_list = { name = pinned_characters target = prev.army_owner }
+        }
+    }
+    trigger_else_if = {
+        limit = { scope:target = flag:list }
+        root = {
+            is_target_in_variable_list = { name = DI_selected_pinned_characters target = prev.army_owner }
+        }
+    }
+    trigger_else = { scope:target = flag:all }
+}
+
+DI_AS_can_toggle_unit_trigger = {
+    trigger_if = {
+        limit = { is_target_in_variable_list = { name = DI_AS_composition target = scope:unit } }
+        always = yes
+    }
+    trigger_else_if = {
+        limit = { scope:unit = flag:DI_AS_levies }
+        NOT = { DI_AS_has_composition_trigger = yes }
+    }
+    trigger_else = {
+        NOT = { is_target_in_variable_list = { name = DI_AS_composition target = flag:DI_AS_levies } }
+        trigger_if = {
+            limit = { has_variable_list = DI_AS_composition }
+            variable_list_size = { name = DI_AS_composition value < 10 }
+        }
+        trigger_else = { always = yes }
+    }
+}
+
+DI_AS_can_spawn_trigger = {
+    DI_AS_valid_composition_trigger = yes
+    trigger_if = {
+        limit = { scope:recipient = flag:player }
+        DI_AS_eligible_owner_trigger = yes
+    }
+    trigger_else_if = {
+        limit = { scope:recipient = flag:pinned }
+        any_in_list = { variable = pinned_characters DI_AS_eligible_owner_trigger = yes }
+    }
+    trigger_else_if = {
+        limit = { scope:recipient = flag:list }
+        any_in_list = { variable = DI_selected_pinned_characters DI_AS_eligible_owner_trigger = yes }
+    }
+    trigger_else = { always = no }
+}
+
+DI_AS_removable_special_regiment_trigger = {
+    is_event_maa_regiment = yes
+    is_hired_maa_regiment = no
+}
+
+DI_AS_can_manage_army_trigger = {
+    exists = scope:army
+    is_target_in_variable_list = { name = DI_AS_tracked_armies target = scope:army }
+    trigger_if = {
+        limit = { scope:action = flag:recall }
+        scope:army = {
+            is_army_in_combat = no
+            exists = army_owner.capital_province
+        }
+    }
+    trigger_else_if = {
+        limit = { scope:action = flag:remove_special_maa }
+        scope:army = {
+            any_army_maa_regiment = { DI_AS_removable_special_regiment_trigger = yes }
+        }
+    }
+    trigger_else_if = {
+        limit = { scope:action = flag:restore_maa }
+        scope:army = {
+            any_army_maa_regiment = { maa_current_troops_count < maa_max_troops_count }
+        }
+    }
+    trigger_else = {
+        OR = {
+            scope:action = flag:resupply
+            scope:action = flag:forget
+        }
+    }
+}
