@@ -1,201 +1,304 @@
 ﻿# Independent faith editor. Never bind this window to FaithWindow.
 window = {
     name = "DI_faith_editor_window"
-    layer = windows_layer
-    position = { 680 80 }
-    size = { 760 88% }
-    movable = yes
-    using = Window_Background
-    using = Window_Decoration
+    using = DI_Window_Size_Wide
+    using = DI_Window_Frame
     using = DI_Faith_Editor_Anim
     visible = "[GetVariableSystem.Exists('DI_faith_editor_window_visible')]"
     datacontext = "[GetPlayer.MakeScope.Var('DI_primary_character').Char]"
     datacontext = "[Character.GetFaith]"
     datacontext = "[GetPlayer.MakeScope.Var('DI_fe_rite').Rite]"
 
-    vbox = {
-        layoutpolicy_horizontal = expanding
-        layoutpolicy_vertical = expanding
-        using = Window_Margins
+    DI_Window_Layout = {
+        parentanchor = top|left
+        widgetanchor = top|left
+        restrictparent_min = no
         ignoreinvisible = yes
-        header_pattern = {
-            layoutpolicy_horizontal = expanding
-            blockoverride "header_text" { text = "DI_FAITH_EDITOR_TITLE" }
-            blockoverride "button_close" {
-                onclick = "[GetScriptedGui('DI_fe_cancel_tenet_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                onclick = "[GetVariableSystem.Clear('DI_faith_editor_window_visible')]"
-            }
-        }
-        widget = {
-            size = { 600 200 }
-            using = DI_Select_Primary_Character
-            using = DI_Select_Secondary_Character
-        }
-        hbox = {
-            layoutpolicy_horizontal = expanding
-            visible = "[Character.IsValid]"
-            spacing = 12
 
-            # Icon+vbox are kept content-sized and flanked by expand spacers so the pair floats as one centered unit
-            expand = {}
-            icon = {
-                size = { 65 65 }
-                texture = "[Faith.GetIcon]"
-                tooltipwidget = { faith_tooltip = {} }
-            }
-            vbox = {
-                text_label_center = { text = "FAITH_VIEW_HEADING" }
-                text_single = { text = "FAITH_VIEW_SUBHEADING" align = center }
-                hbox = {
-                    layoutpolicy_horizontal = expanding
-                    expand = {}
-                    fervor_container_hbox = {}
-                    expand = {}
+        blockoverride "di_window_header" {
+            DI_Window_Header = {
+                blockoverride "di_header_size" { size = { 726 56 } }
+                blockoverride "di_header_title_width" { maximumsize = { 662 -1 } }
+                blockoverride "di_header_title" { text = DI_FAITH_EDITOR_TITLE }
+                blockoverride "di_header_close" {
+                    onclick = "[GetScriptedGui('DI_fe_cancel_tenet_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                    onclick = "[GetVariableSystem.Clear('DI_faith_editor_window_visible')]"
                 }
             }
-            # Mirrors the icon's footprint so the vbox (not just the group) centers on the window
-            spacer = { size = { 65 0 } }
-            expand = {}
         }
-        hbox = {
-            layoutpolicy_horizontal = expanding
-            button_tab = {
-                layoutpolicy_horizontal = expanding
-                text = "DI_fe_character_rite"
-                down = "[And(Not(GetVariableSystem.HasValue('DI_fe_tab', 'conversion')), Not(GetPlayer.MakeScope.Var('DI_fe_main_rite_mode').IsSet))]"
-                onclick = "[GetScriptedGui('DI_fe_use_character_rite_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                onclick = "[GetScriptedGui('DI_fe_sync_target_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                onclick = "[GetVariableSystem.Clear('DI_fe_tab')]"
-            }
-            button_tab = {
-                layoutpolicy_horizontal = expanding
-                text = "DI_fe_main_rite"
-                down = "[And(Not(GetVariableSystem.HasValue('DI_fe_tab', 'conversion')), GetPlayer.MakeScope.Var('DI_fe_main_rite_mode').IsSet)]"
-                onclick = "[GetScriptedGui('DI_fe_use_main_rite_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                onclick = "[GetScriptedGui('DI_fe_sync_target_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                onclick = "[GetVariableSystem.Clear('DI_fe_tab')]"
-            }
-            button_tab = {
-                layoutpolicy_horizontal = expanding
-                text = "DI_fe_conversion_tab"
-                down = "[GetVariableSystem.HasValue('DI_fe_tab', 'conversion')]"
-                onclick = "[GetScriptedGui('DI_fe_cancel_tenet_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                onclick = "[GetScriptedGui('DI_religion_list_load').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                onclick = "[GetScriptedGui('DI_fe_conversion_init_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                onclick = "[GetVariableSystem.Set('DI_fe_tab', 'conversion')]"
+
+        blockoverride "di_window_target" {
+            hbox = {
+                size = { 726 62 }
+                spacing = 8
+
+                DI_Diplomacy_Target_Card = {
+                    size = { 359 62 }
+                    datacontext = "[GetPlayer.MakeScope.Var('DI_primary_character').Char]"
+                    blockoverride "di_diplomacy_target_label" { text = DI_primary_character }
+                    blockoverride "di_diplomacy_target_action" {
+                        onclick = "[GetVariableSystem.Set('character_type', 'primary')]"
+                        onclick = "[GetVariableSystem.Toggle('DI_char_select_list_visible')]"
+                    }
+                }
+                DI_Diplomacy_Target_Card = {
+                    size = { 359 62 }
+                    datacontext = "[GetPlayer.MakeScope.Var('DI_secondary_character').Char]"
+                    blockoverride "di_diplomacy_target_label" { text = DI_secondary_character }
+                    blockoverride "di_diplomacy_target_action" {
+                        onclick = "[GetVariableSystem.Set('character_type', 'secondary')]"
+                        onclick = "[GetVariableSystem.Toggle('DI_char_select_list_visible')]"
+                    }
+                }
             }
         }
-        vbox = {
-            layoutpolicy_horizontal = expanding
-            layoutpolicy_vertical = expanding
-            spacing = 6
-            visible = "[Not(GetVariableSystem.HasValue('DI_fe_tab', 'conversion'))]"
-            text_single = {
-                layoutpolicy_horizontal = expanding
-                align = center
-                text = "DI_fe_editing_rite"
-                visible = "[Rite.IsValid]"
-                tooltip = "DI_fe_target_help"
+
+        blockoverride "di_window_tabs" {
+            hbox = {
+                size = { 726 34 }
+                spacing = 6
+                DI_UI_Tab = {
+                    size = { 238 34 }
+                    text = "DI_fe_character_rite"
+                    down = "[And(Not(GetVariableSystem.HasValue('DI_fe_tab', 'conversion')), Not(GetPlayer.MakeScope.Var('DI_fe_main_rite_mode').IsSet))]"
+                    onclick = "[GetScriptedGui('DI_fe_use_character_rite_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                    onclick = "[GetScriptedGui('DI_fe_sync_target_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                    onclick = "[GetVariableSystem.Clear('DI_fe_tab')]"
+                }
+                DI_UI_Tab = {
+                    size = { 238 34 }
+                    text = "DI_fe_main_rite"
+                    down = "[And(Not(GetVariableSystem.HasValue('DI_fe_tab', 'conversion')), GetPlayer.MakeScope.Var('DI_fe_main_rite_mode').IsSet)]"
+                    onclick = "[GetScriptedGui('DI_fe_use_main_rite_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                    onclick = "[GetScriptedGui('DI_fe_sync_target_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                    onclick = "[GetVariableSystem.Clear('DI_fe_tab')]"
+                }
+                DI_UI_Tab = {
+                    size = { 238 34 }
+                    text = "DI_fe_conversion_tab"
+                    down = "[GetVariableSystem.HasValue('DI_fe_tab', 'conversion')]"
+                    onclick = "[GetScriptedGui('DI_fe_cancel_tenet_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                    onclick = "[GetScriptedGui('DI_religion_list_load').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                    onclick = "[GetScriptedGui('DI_fe_conversion_init_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                    onclick = "[GetVariableSystem.Set('DI_fe_tab', 'conversion')]"
+                }
             }
-            scrollbox = {
-                layoutpolicy_horizontal = expanding
-                layoutpolicy_vertical = expanding
-                blockoverride "scrollbox_content" {
-                    vbox = {
-                        layoutpolicy_horizontal = expanding
-                        visible = "[GetScriptedGui('DI_fe_target_current_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                        spacing = 8
-                        margin = { 8 8 }
-                        hbox = {
-                            layoutpolicy_horizontal = expanding
-                            text_label_center = {
-                                layoutpolicy_horizontal = expanding
-                                text = "FAITH_CORE_TENETS_HEADING"
+        }
+
+        blockoverride "di_window_content" {
+            widget = {
+                size = { 726 540 }
+                layoutpolicy_vertical = fixed
+                visible = "[Not(GetVariableSystem.HasValue('DI_fe_tab', 'conversion'))]"
+
+                vbox = {
+                    parentanchor = top|left
+                    widgetanchor = top|left
+                    size = { 100% 100% }
+                    spacing = 6
+                    ignoreinvisible = yes
+                    widget = {
+                        size = { 726 74 }
+                        background = { using = DI_UI_Inset_Surface }
+                        visible = "[Or(Character.IsValid, Rite.IsValid)]"
+
+                        icon = {
+                            parentanchor = left|vcenter
+                            widgetanchor = left|vcenter
+                            position = { 10 0 }
+                            size = { 44 44 }
+                            visible = "[Character.IsValid]"
+                            texture = "[Faith.GetIcon]"
+                            tooltipwidget = { faith_tooltip = {} }
+                        }
+                        text_single = {
+                            using = DI_UI_Label_Text
+                            parentanchor = top|left
+                            widgetanchor = top|left
+                            position = { 64 7 }
+                            size = { 448 20 }
+                            align = left|vcenter
+                            autoresize = no
+                            elide = right
+                            visible = "[Character.IsValid]"
+                            text = "FAITH_VIEW_HEADING"
+                        }
+                        text_single = {
+                            using = DI_UI_Secondary_Text
+                            parentanchor = top|left
+                            widgetanchor = top|left
+                            position = { 64 27 }
+                            size = { 448 18 }
+                            align = left|vcenter
+                            autoresize = no
+                            elide = right
+                            visible = "[Character.IsValid]"
+                            text = "FAITH_VIEW_SUBHEADING"
+                        }
+                        text_single = {
+                            using = DI_UI_Secondary_Text
+                            parentanchor = top|left
+                            widgetanchor = top|left
+                            position = { 64 47 }
+                            size = { 448 18 }
+                            align = left|vcenter
+                            autoresize = no
+                            elide = right
+                            visible = "[Rite.IsValid]"
+                            text = "DI_fe_editing_rite"
+                            tooltip = "DI_fe_target_help"
+                        }
+
+                        widget = {
+                            parentanchor = right|vcenter
+                            widgetanchor = right|vcenter
+                            position = { -12 0 }
+                            size = { 174 44 }
+                            visible = "[Character.IsValid]"
+                            tooltip = "FERVOR_TT"
+
+                            icon = {
+                                parentanchor = left|vcenter
+                                widgetanchor = left|vcenter
+                                size = { 22 22 }
+                                texture = "gfx/interface/icons/icon_fervor.dds"
+                                alwaystransparent = yes
                             }
-                            button_standard = {
-                                text = "DI_add_tenet"
-                                tooltip = "DI_fe_add_tenet_tooltip"
-                                using = tooltip_ne
-                                enabled = "[GetScriptedGui('DI_fe_open_add_tenet_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target_rite', Rite.MakeScope).End)]"
-                                onclick = "[GetScriptedGui('DI_fe_open_add_tenet_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target_rite', Rite.MakeScope).End)]"
+                            text_single = {
+                                using = DI_UI_Label_Text
+                                parentanchor = top|left
+                                widgetanchor = top|left
+                                position = { 30 1 }
+                                size = { 144 21 }
+                                align = left|vcenter
+                                autoresize = no
+                                elide = right
+                                alwaystransparent = yes
+                                text = "FAITH_WINDOW_FERVOR"
+                            }
+                            text_single = {
+                                using = DI_UI_Secondary_Text
+                                parentanchor = top|left
+                                widgetanchor = top|left
+                                position = { 30 24 }
+                                size = { 144 18 }
+                                align = left|vcenter
+                                autoresize = no
+                                alwaystransparent = yes
+                                text = "[Faith.GetYearlyFervorChange|=+2]"
                             }
                         }
-                        flowcontainer = {
-                            layoutpolicy_horizontal = expanding
-                            wrap_count = 3
-                            spacing = 8
-                            datamodel = "[Rite.GetTenets]"
-                            item = {
-                                DI_fe_tenet_card = {
-                                    button_ignore = none
-                                    onrightclick = "[GetScriptedGui('DI_fe_remove_tenet_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target_rite', Rite.MakeScope).AddScope('tenet', TenetType.MakeScope).End)]"
-                                    tooltip = "DI_fe_tenet_core_tooltip"
-                                    blockoverride "DI_fe_tenet_action" {
-                                        onclick = "[GetScriptedGui('DI_fe_select_tenet_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target_rite', Rite.MakeScope).AddScope('tenet', TenetType.MakeScope).End)]"
+                    }
+                    DI_UI_Scrollbox = {
+                        size = { 726 0 }
+                        layoutpolicy_vertical = expanding
+                        blockoverride "scrollbox_content" {
+                            vbox = {
+                                layoutpolicy_horizontal = expanding
+                                visible = "[GetScriptedGui('DI_fe_target_current_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                spacing = 8
+                                margin = { 8 8 }
+                                hbox = {
+                                    layoutpolicy_horizontal = expanding
+                                    text_single = {
+                                        using = DI_UI_Heading_Text
+                                        fontsize = 18
+                                        layoutpolicy_horizontal = expanding
+                                        align = left|vcenter
+                                        text = "FAITH_CORE_TENETS_HEADING"
+                                    }
+                                    DI_UI_Button = {
+                                        size = { 160 34 }
+                                        text = "DI_add_tenet"
+                                        tooltip = "DI_fe_add_tenet_tooltip"
+                                        using = tooltip_ne
+                                        enabled = "[GetScriptedGui('DI_fe_open_add_tenet_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target_rite', Rite.MakeScope).End)]"
+                                        onclick = "[GetScriptedGui('DI_fe_open_add_tenet_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target_rite', Rite.MakeScope).End)]"
                                     }
                                 }
-                            }
-                        }
-                        # By God Alone: personal tenets of the selected character
-                        hbox = {
-                            layoutpolicy_horizontal = expanding
-                            visible = "[HasDlcFeature( 'by_god_alone' )]"
-                            spacing = 8
-                            text_label_center = {
-                                layoutpolicy_horizontal = expanding
-                                text = "DI_fe_personal_tenets_heading"
-                                tooltip = "DI_fe_personal_tenets_heading_tt"
-                            }
-                            button_standard = {
-                                text = "DI_fe_add_personal_tenet"
-                                tooltip = "DI_fe_add_personal_tenet_tt"
-                                using = tooltip_ne
-                                enabled = "[GetScriptedGui('DI_fe_open_personal_add_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                onclick = "[GetScriptedGui('DI_fe_open_personal_add_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                            }
-                            button_standard = {
-                                text = "DI_fe_remove_personal_tenet"
-                                tooltip = "DI_fe_remove_personal_tenet_tt"
-                                using = tooltip_ne
-                                enabled = "[GetScriptedGui('DI_fe_open_personal_remove_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                onclick = "[GetScriptedGui('DI_fe_open_personal_remove_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                            }
-                        }
-                        vbox = {
-                            layoutpolicy_horizontal = expanding
-                            spacing = 8
-                            margin = { 8 8 }
+                                flowcontainer = {
+                                    layoutpolicy_horizontal = expanding
+                                    wrap_count = 3
+                                    spacing = 8
+                                    datamodel = "[Rite.GetTenets]"
+                                    item = {
+                                        DI_fe_tenet_card = {
+                                            button_ignore = none
+                                            onrightclick = "[GetScriptedGui('DI_fe_remove_tenet_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target_rite', Rite.MakeScope).AddScope('tenet', TenetType.MakeScope).End)]"
+                                            tooltip = "DI_fe_tenet_core_tooltip"
+                                            blockoverride "DI_fe_tenet_action" {
+                                                onclick = "[GetScriptedGui('DI_fe_select_tenet_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target_rite', Rite.MakeScope).AddScope('tenet', TenetType.MakeScope).End)]"
+                                            }
+                                        }
+                                    }
+                                }
+                                # By God Alone: personal tenets of the selected character
+                                hbox = {
+                                    layoutpolicy_horizontal = expanding
+                                    visible = "[HasDlcFeature( 'by_god_alone' )]"
+                                    spacing = 8
+                                    text_single = {
+                                        using = DI_UI_Heading_Text
+                                        fontsize = 18
+                                        layoutpolicy_horizontal = expanding
+                                        align = left|vcenter
+                                        text = "DI_fe_personal_tenets_heading"
+                                        tooltip = "DI_fe_personal_tenets_heading_tt"
+                                    }
+                                    DI_UI_Button = {
+                                        size = { 160 34 }
+                                        text = "DI_fe_add_personal_tenet"
+                                        tooltip = "DI_fe_add_personal_tenet_tt"
+                                        using = tooltip_ne
+                                        enabled = "[GetScriptedGui('DI_fe_open_personal_add_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                        onclick = "[GetScriptedGui('DI_fe_open_personal_add_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                    }
+                                    DI_UI_Button = {
+                                        size = { 160 34 }
+                                        text = "DI_fe_remove_personal_tenet"
+                                        tooltip = "DI_fe_remove_personal_tenet_tt"
+                                        using = tooltip_ne
+                                        enabled = "[GetScriptedGui('DI_fe_open_personal_remove_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                        onclick = "[GetScriptedGui('DI_fe_open_personal_remove_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                    }
+                                }
+                                vbox = {
+                                    layoutpolicy_horizontal = expanding
+                                    spacing = 8
 
-                            using = DI_fe_generated_catalogue
+                                    using = DI_fe_generated_catalogue
+                                }
+                            }
+                            vbox = {
+                                layoutpolicy_horizontal = expanding
+                                layoutpolicy_vertical = expanding
+                                visible = "[Not(GetScriptedGui('DI_fe_target_current_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
+                                expand = {}
+                                text_multi = {
+                                    using = DI_UI_Secondary_Text
+                                    layoutpolicy_horizontal = expanding
+                                    align = center|vcenter|nobaseline
+                                    text = "DI_fe_invalid_target"
+                                }
+                                expand = {}
+                            }
                         }
-                    }
-                    vbox = {
-                        layoutpolicy_horizontal = expanding
-                        layoutpolicy_vertical = expanding
-                        visible = "[Not(GetScriptedGui('DI_fe_target_current_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
-                        expand = {}
-                        text_multi = {
-                            layoutpolicy_horizontal = expanding
-                            align = center|vcenter|nobaseline
-                            text = "DI_fe_invalid_target"
-                        }
-                        expand = {}
                     }
                 }
             }
+            DI_fe_conversion_panel = {}
         }
-        DI_fe_conversion_panel = {}
+
+        blockoverride "di_window_footer" {
+            DI_fe_conversion_footer = {}
+        }
     }
 }
 
 window = {
     name = "DI_select_tenet_window"
-    parentanchor = center
-    layer = windows_layer
-    size = { 800 75% }
-    movable = yes
-    using = Window_Background
-    using = Window_Decoration
+    using = DI_Window_Size_Standard
+    using = DI_Window_Frame
     # Keep window visibility free of 1.20-only datatypes so older engines can hide it.
     visible = "[And(GetVariableSystem.Exists('DI_faith_editor_window_visible'), Or(Or(GetPlayer.MakeScope.Var('DI_fe_old_tenet').IsSet, GetPlayer.MakeScope.Var('DI_fe_add_tenet_mode').IsSet), Or(GetPlayer.MakeScope.Var('DI_fe_personal_add_mode').IsSet, GetPlayer.MakeScope.Var('DI_fe_personal_remove_mode').IsSet)))]"
     datacontext = "[GetPlayer.MakeScope.Var('DI_fe_rite').Rite]"
@@ -205,96 +308,137 @@ window = {
         using = Animation_FadeIn_Quick
         on_finish = "[PdxGuiWidget.StackTop]"
     }
-    vbox = {
-        using = Window_Margins
-        layoutpolicy_horizontal = expanding
-        layoutpolicy_vertical = expanding
-        spacing = 10
-        header_pattern = {
-            layoutpolicy_horizontal = expanding
-            blockoverride "header_text" {
-                text = "[SelectLocalization(GetPlayer.MakeScope.Var('DI_fe_personal_add_mode').IsSet, 'DI_fe_add_personal_tenet', SelectLocalization(GetPlayer.MakeScope.Var('DI_fe_personal_remove_mode').IsSet, 'DI_fe_remove_personal_tenet', SelectLocalization(GetPlayer.MakeScope.Var('DI_fe_add_tenet_mode').IsSet, 'DI_add_tenet', 'DI_fe_replace_tenet_title')))]"
+    DI_Window_Layout = {
+        parentanchor = top|left
+        widgetanchor = top|left
+        restrictparent_min = no
+        ignoreinvisible = yes
+
+        blockoverride "di_window_header" {
+            DI_Window_Header = {
+                blockoverride "di_header_size" { size = { 600 56 } }
+                blockoverride "di_header_title_width" { maximumsize = { 536 -1 } }
+                blockoverride "di_header_title" {
+                    text = "[SelectLocalization(GetPlayer.MakeScope.Var('DI_fe_personal_add_mode').IsSet, 'DI_fe_add_personal_tenet', SelectLocalization(GetPlayer.MakeScope.Var('DI_fe_personal_remove_mode').IsSet, 'DI_fe_remove_personal_tenet', SelectLocalization(GetPlayer.MakeScope.Var('DI_fe_add_tenet_mode').IsSet, 'DI_add_tenet', 'DI_fe_replace_tenet_title')))]"
+                }
+                blockoverride "di_header_close" {
+                    onclick = "[GetScriptedGui('DI_fe_cancel_tenet_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                    onclick = "[GetScriptedGui('DI_fe_close_personal_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                }
             }
-            blockoverride "button_close" {
-                onclick = "[GetScriptedGui('DI_fe_cancel_tenet_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                onclick = "[GetScriptedGui('DI_fe_close_personal_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+        }
+
+        blockoverride "di_window_target" {
+            widget = {
+                size = { 600 48 }
+                background = { using = DI_UI_Inset_Surface }
+                text_multi = {
+                    using = DI_UI_Secondary_Text
+                    parentanchor = left|vcenter
+                    widgetanchor = left|vcenter
+                    position = { 10 0 }
+                    size = { 580 44 }
+                    maximumsize = { 580 44 }
+                    autoresize = no
+                    align = left|vcenter
+                    visible = "[And(GetPlayer.MakeScope.Var('DI_fe_add_tenet_mode').IsSet, Not(Or(GetPlayer.MakeScope.Var('DI_fe_personal_add_mode').IsSet, GetPlayer.MakeScope.Var('DI_fe_personal_remove_mode').IsSet)))]"
+                    text = "DI_select_tenet"
+                }
+                text_multi = {
+                    using = DI_UI_Secondary_Text
+                    parentanchor = left|vcenter
+                    widgetanchor = left|vcenter
+                    position = { 10 0 }
+                    size = { 580 44 }
+                    maximumsize = { 580 44 }
+                    autoresize = no
+                    align = left|vcenter
+                    visible = "[And(Not(GetPlayer.MakeScope.Var('DI_fe_add_tenet_mode').IsSet), Not(Or(GetPlayer.MakeScope.Var('DI_fe_personal_add_mode').IsSet, GetPlayer.MakeScope.Var('DI_fe_personal_remove_mode').IsSet)))]"
+                    text = "DI_fe_replacing_tenet"
+                }
+                text_multi = {
+                    using = DI_UI_Secondary_Text
+                    parentanchor = left|vcenter
+                    widgetanchor = left|vcenter
+                    position = { 10 0 }
+                    size = { 580 44 }
+                    maximumsize = { 580 44 }
+                    autoresize = no
+                    align = left|vcenter
+                    visible = "[GetPlayer.MakeScope.Var('DI_fe_personal_add_mode').IsSet]"
+                    text = "DI_fe_personal_add_help"
+                }
+                text_multi = {
+                    using = DI_UI_Secondary_Text
+                    parentanchor = left|vcenter
+                    widgetanchor = left|vcenter
+                    position = { 10 0 }
+                    size = { 580 44 }
+                    maximumsize = { 580 44 }
+                    autoresize = no
+                    align = left|vcenter
+                    visible = "[GetPlayer.MakeScope.Var('DI_fe_personal_remove_mode').IsSet]"
+                    text = "DI_fe_personal_remove_help"
+                }
             }
         }
-        text_multi = {
-            layoutpolicy_horizontal = expanding
-            visible = "[And(GetPlayer.MakeScope.Var('DI_fe_add_tenet_mode').IsSet, Not(Or(GetPlayer.MakeScope.Var('DI_fe_personal_add_mode').IsSet, GetPlayer.MakeScope.Var('DI_fe_personal_remove_mode').IsSet)))]"
-            text = "DI_select_tenet"
-        }
-        text_multi = {
-            layoutpolicy_horizontal = expanding
-            visible = "[And(Not(GetPlayer.MakeScope.Var('DI_fe_add_tenet_mode').IsSet), Not(Or(GetPlayer.MakeScope.Var('DI_fe_personal_add_mode').IsSet, GetPlayer.MakeScope.Var('DI_fe_personal_remove_mode').IsSet)))]"
-            text = "DI_fe_replacing_tenet"
-        }
-        text_multi = {
-            layoutpolicy_horizontal = expanding
-            visible = "[GetPlayer.MakeScope.Var('DI_fe_personal_add_mode').IsSet]"
-            text = "DI_fe_personal_add_help"
-        }
-        text_multi = {
-            layoutpolicy_horizontal = expanding
-            visible = "[GetPlayer.MakeScope.Var('DI_fe_personal_remove_mode').IsSet]"
-            text = "DI_fe_personal_remove_help"
-        }
-        scrollbox = {
-            layoutpolicy_horizontal = expanding
-            layoutpolicy_vertical = expanding
-            blockoverride "scrollbox_content" {
-                flowcontainer = {
-                    layoutpolicy_horizontal = expanding
-                    visible = "[Not(Or(GetPlayer.MakeScope.Var('DI_fe_personal_add_mode').IsSet, GetPlayer.MakeScope.Var('DI_fe_personal_remove_mode').IsSet))]"
-                    wrap_count = 4
-                    spacing = 12
-                    margin = { 8 8 }
-                    ignoreinvisible = yes
-                    datamodel = "[GetAllTenetTypes]"
-                    item = {
-                        DI_fe_tenet_picker_card = {
-                            visible = "[And(TenetType.IsVisible, Not(GetScriptedGui('DI_fe_tenet_dlc_required_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('tenet', TenetType.MakeScope).End)))]"
-                            enabled = "[GetScriptedGui('DI_fe_replace_tenet_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target_rite', Rite.MakeScope).AddScope('tenet', TenetType.MakeScope).End)]"
-                            blockoverride "DI_fe_tenet_action" {
-                                onclick = "[GetScriptedGui('DI_fe_replace_tenet_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target_rite', Rite.MakeScope).AddScope('tenet', TenetType.MakeScope).End)]"
+
+        blockoverride "di_window_content" {
+            DI_UI_Scrollbox = {
+                size = { 600 558 }
+                blockoverride "scrollbox_content" {
+                    flowcontainer = {
+                        layoutpolicy_horizontal = expanding
+                        visible = "[Not(Or(GetPlayer.MakeScope.Var('DI_fe_personal_add_mode').IsSet, GetPlayer.MakeScope.Var('DI_fe_personal_remove_mode').IsSet))]"
+                        wrap_count = 3
+                        spacing = 12
+                        margin = { 8 8 }
+                        ignoreinvisible = yes
+                        datamodel = "[GetAllTenetTypes]"
+                        item = {
+                            DI_fe_tenet_picker_card = {
+                                visible = "[And(TenetType.IsVisible, Not(GetScriptedGui('DI_fe_tenet_dlc_required_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('tenet', TenetType.MakeScope).End)))]"
+                                enabled = "[GetScriptedGui('DI_fe_replace_tenet_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target_rite', Rite.MakeScope).AddScope('tenet', TenetType.MakeScope).End)]"
+                                blockoverride "DI_fe_tenet_action" {
+                                    onclick = "[GetScriptedGui('DI_fe_replace_tenet_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target_rite', Rite.MakeScope).AddScope('tenet', TenetType.MakeScope).End)]"
+                                }
                             }
                         }
                     }
-                }
-                flowcontainer = {
-                    layoutpolicy_horizontal = expanding
-                    visible = "[Not(Or(GetPlayer.MakeScope.Var('DI_fe_personal_add_mode').IsSet, GetPlayer.MakeScope.Var('DI_fe_personal_remove_mode').IsSet))]"
-                    wrap_count = 4
-                    spacing = 12
-                    margin = { 8 8 }
-                    ignoreinvisible = yes
-                    datamodel = "[GetAllTenetTypes]"
-                    item = {
-                        DI_fe_tenet_picker_card = {
-                            visible = "[GetScriptedGui('DI_fe_tenet_dlc_required_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('tenet', TenetType.MakeScope).End)]"
-                            enabled = "[GetScriptedGui('DI_fe_replace_tenet_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target_rite', Rite.MakeScope).AddScope('tenet', TenetType.MakeScope).End)]"
-                            blockoverride "DI_fe_tenet_action" {
-                                onclick = "[GetScriptedGui('DI_fe_replace_tenet_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target_rite', Rite.MakeScope).AddScope('tenet', TenetType.MakeScope).End)]"
+                    flowcontainer = {
+                        layoutpolicy_horizontal = expanding
+                        visible = "[Not(Or(GetPlayer.MakeScope.Var('DI_fe_personal_add_mode').IsSet, GetPlayer.MakeScope.Var('DI_fe_personal_remove_mode').IsSet))]"
+                        wrap_count = 3
+                        spacing = 12
+                        margin = { 8 8 }
+                        ignoreinvisible = yes
+                        datamodel = "[GetAllTenetTypes]"
+                        item = {
+                            DI_fe_tenet_picker_card = {
+                                visible = "[GetScriptedGui('DI_fe_tenet_dlc_required_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('tenet', TenetType.MakeScope).End)]"
+                                enabled = "[GetScriptedGui('DI_fe_replace_tenet_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target_rite', Rite.MakeScope).AddScope('tenet', TenetType.MakeScope).End)]"
+                                blockoverride "DI_fe_tenet_action" {
+                                    onclick = "[GetScriptedGui('DI_fe_replace_tenet_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target_rite', Rite.MakeScope).AddScope('tenet', TenetType.MakeScope).End)]"
+                                }
                             }
                         }
                     }
-                }
-                # By God Alone: personal tenet picker (add: every visible tenet; remove: only the current personal tenets)
-                flowcontainer = {
-                    layoutpolicy_horizontal = expanding
-                    visible = "[Or(GetPlayer.MakeScope.Var('DI_fe_personal_add_mode').IsSet, GetPlayer.MakeScope.Var('DI_fe_personal_remove_mode').IsSet)]"
-                    wrap_count = 4
-                    spacing = 12
-                    margin = { 8 8 }
-                    ignoreinvisible = yes
-                    datamodel = "[GetAllTenetTypes]"
-                    item = {
-                        DI_fe_tenet_picker_card = {
-                            visible = "[And(TenetType.IsVisible, Or(Not(GetPlayer.MakeScope.Var('DI_fe_personal_remove_mode').IsSet), GetScriptedGui('DI_fe_has_personal_tenet_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('tenet', TenetType.MakeScope).End)))]"
-                            enabled = "[GetScriptedGui('DI_fe_personal_tenet_pick_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('tenet', TenetType.MakeScope).End)]"
-                            blockoverride "DI_fe_tenet_action" {
-                                onclick = "[GetScriptedGui('DI_fe_personal_tenet_pick_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('tenet', TenetType.MakeScope).End)]"
+                    # By God Alone: personal tenet picker (add: every visible tenet; remove: only the current personal tenets)
+                    flowcontainer = {
+                        layoutpolicy_horizontal = expanding
+                        visible = "[Or(GetPlayer.MakeScope.Var('DI_fe_personal_add_mode').IsSet, GetPlayer.MakeScope.Var('DI_fe_personal_remove_mode').IsSet)]"
+                        wrap_count = 3
+                        spacing = 12
+                        margin = { 8 8 }
+                        ignoreinvisible = yes
+                        datamodel = "[GetAllTenetTypes]"
+                        item = {
+                            DI_fe_tenet_picker_card = {
+                                visible = "[And(TenetType.IsVisible, Or(Not(GetPlayer.MakeScope.Var('DI_fe_personal_remove_mode').IsSet), GetScriptedGui('DI_fe_has_personal_tenet_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('tenet', TenetType.MakeScope).End)))]"
+                                enabled = "[GetScriptedGui('DI_fe_personal_tenet_pick_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('tenet', TenetType.MakeScope).End)]"
+                                blockoverride "DI_fe_tenet_action" {
+                                    onclick = "[GetScriptedGui('DI_fe_personal_tenet_pick_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('tenet', TenetType.MakeScope).End)]"
+                                }
                             }
                         }
                     }

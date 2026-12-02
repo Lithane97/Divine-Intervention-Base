@@ -26,22 +26,20 @@ template DI_Faith_Editor_Anim {
 }
 
 types DI_Faith_Editor_Types {
-    type DI_fe_tenet_card = button_standard_hover {
-        size = { 185 96 }
+    type DI_fe_tenet_card = DI_UI_List_Row {
+        size = { 218 96 }
+        layoutpolicy_horizontal = fixed
         enabled = "[GetScriptedGui('DI_fe_select_tenet_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target_rite', Rite.MakeScope).AddScope('tenet', TenetType.MakeScope).End)]"
         tooltip = "DI_fe_tenet_tooltip"
         using = tooltip_es
         block "DI_fe_tenet_action" {}
-        background = {
-            visible = "[Rite.HasTenet(TenetType.Self)]"
-            using = Status_Good
-            using = Color_Blue
-            alpha = 0.15
-        }
+        down = "[Rite.HasTenet(TenetType.Self)]"
         highlight_icon = {
             block "DI_fe_tenet_icon_layout" {
-                size = { 72 88 }
+                size = { 68 76 }
                 parentanchor = left|vcenter
+                widgetanchor = left|vcenter
+                position = { 4 0 }
             }
             texture = "[Faith.GetTenetBackgroundSmallIcon(Rite.Self, TenetType.Self)]"
             alwaystransparent = yes
@@ -53,57 +51,78 @@ types DI_Faith_Editor_Types {
                 alwaystransparent = yes
             }
         }
-        vbox = {
+        widget = {
             block "DI_fe_tenet_label_layout" {
-                position = { 40 4 }
-                size = { 104 88 }
+                parentanchor = top|left
+                widgetanchor = top|left
+                position = { 74 9 }
+                size = { 134 78 }
             }
             alwaystransparent = yes
+
             text_multi = {
-                autoresize = no
-                block "DI_fe_tenet_name_layout" {
-                    size = { 104 64 }
-                    max_width = 104
-                    align = vcenter|nobaseline
-                }
+                parentanchor = top|left
+                widgetanchor = top|left
+                using = DI_UI_Label_Text
                 text = "[TenetType.GetNameNoTooltip(Rite.Self)]"
-                default_format = "#high"
+                autoresize = no
+                multiline = yes
+                elide = right
                 fontsize_min = 12
+                alwaystransparent = yes
+                block "DI_fe_tenet_name_layout" {
+                    size = { 134 56 }
+                    maximumsize = { 134 56 }
+                    align = left|vcenter
+                }
             }
             text_single = {
-                block "DI_fe_tenet_status_layout" {
-                    max_width = 104
-                }
+                parentanchor = bottom|left
+                widgetanchor = bottom|left
                 visible = "[Rite.HasTenet(TenetType.Self)]"
+                using = DI_UI_Secondary_Text
                 text = "DI_fe_current"
-                default_format = "#low"
+                autoresize = no
+                elide = right
+                alwaystransparent = yes
+                block "DI_fe_tenet_status_layout" {
+                    size = { 134 18 }
+                    align = left|vcenter
+                }
             }
         }
     }
 
-    # Four 160px cards plus three 12px gaps occupy 676px, leaving room
-    # in the 800px picker for window margins, content padding and scrollbar.
     type DI_fe_tenet_picker_card = DI_fe_tenet_card {
-        size = { 160 140 }
+        size = { 174 140 }
         blockoverride "DI_fe_tenet_icon_layout" {
-            size = { 88 108 }
+            size = { 62 64 }
             parentanchor = top|hcenter
-            position = { 0 6 }
+            widgetanchor = top|hcenter
+            position = { 0 8 }
         }
         blockoverride "DI_fe_tenet_label_layout" {
-            position = { 0 50 }
-            size = { 144 80 }
+            parentanchor = top|hcenter
+            widgetanchor = top|hcenter
+            position = { 0 74 }
+            size = { 156 58 }
         }
         blockoverride "DI_fe_tenet_name_layout" {
-            size = { 144 56 }
-            max_width = 144
-            align = center|vcenter|nobaseline
+            size = { 156 40 }
+            maximumsize = { 156 40 }
+            align = center|vcenter
         }
         blockoverride "DI_fe_tenet_status_layout" {
-            size = { 144 24 }
-            max_width = 144
-            align = center
+            size = { 156 18 }
+            align = center|vcenter
         }
+    }
+
+    type DI_fe_doctrine_header = DI_UI_Accordion_Section {
+        onclick = "[PdxGuiFoldOut.Toggle]"
+        blockoverride "di_accordion_collapsed" { visible = "[Not(PdxGuiFoldOut.IsUnfolded)]" }
+        blockoverride "di_accordion_expanded" { visible = "[PdxGuiFoldOut.IsUnfolded]" }
+        blockoverride "di_accordion_accent" { visible = "[PdxGuiFoldOut.IsUnfolded]" }
     }
 
     type DI_fe_doctrine_category = vbox {
@@ -113,12 +132,7 @@ types DI_Faith_Editor_Types {
         block "DI_fe_initial_fold" {
             oncreate = "[PdxGuiFoldOut.Fold]"
         }
-        button_expandable_toggle_field = {
-            blockoverride "text" {
-                text = "[DoctrineCategoryType.GetName]"
-                default_format = "#T"
-            }
-        }
+        DI_fe_doctrine_header = { text = "[DoctrineCategoryType.GetName]" }
         vbox = {
             layoutpolicy_horizontal = expanding
             visible = "[PdxGuiFoldOut.IsUnfolded]"
@@ -146,19 +160,19 @@ types DI_Faith_Editor_Types {
         hbox = {
             layoutpolicy_horizontal = expanding
             min_height = 30
-            background = { using = Background_Area_Solid }
+            background = { using = DI_UI_Inset_Surface }
             text_single = {
                 layoutpolicy_horizontal = expanding
                 margin = { 8 3 }
                 text = "[DoctrineGroupType.GetName(Faith.Self)]"
-                default_format = "#S"
+                using = DI_UI_Label_Text
             }
         }
         text_multi = {
             visible = "[And(DoctrineGroupType.IsOnlyForMainRite, Not(Rite.IsMain))]"
             layoutpolicy_horizontal = expanding
             text = "DI_fe_main_rite_only"
-            default_format = "#low"
+            using = DI_UI_Secondary_Text
         }
         hbox = {
             layoutpolicy_horizontal = expanding
@@ -200,12 +214,7 @@ types DI_Faith_Editor_Types {
         layoutpolicy_horizontal = expanding
         oncreate = "[BindFoldOutContext]"
         oncreate = "[PdxGuiFoldOut.Fold]"
-        button_expandable_toggle_field = {
-            blockoverride "text" {
-                text = "DI_fe_overflow"
-                default_format = "#T"
-            }
-        }
+        DI_fe_doctrine_header = { text = "DI_fe_overflow" }
         vbox = {
             layoutpolicy_horizontal = expanding
             visible = "[PdxGuiFoldOut.IsUnfolded]"
@@ -213,7 +222,7 @@ types DI_Faith_Editor_Types {
             text_multi = {
                 layoutpolicy_horizontal = expanding
                 text = "DI_fe_overflow_help"
-                default_format = "#low"
+                using = DI_UI_Secondary_Text
             }
             vbox = {
                 layoutpolicy_horizontal = expanding
@@ -231,13 +240,13 @@ types DI_Faith_Editor_Types {
                                 margin = { 10 4 }
                                 text_single = {
                                     text = "[DoctrineGroupType.GetName(Faith.Self)]"
-                                    default_format = "#S"
+                                    using = DI_UI_Label_Text
                                 }
                                 text_multi = {
                                     layoutpolicy_horizontal = expanding
                                     visible = "[And(DoctrineGroupType.IsOnlyForMainRite, Not(Rite.IsMain))]"
                                     text = "DI_fe_main_rite_only"
-                                    default_format = "#low"
+                                    using = DI_UI_Secondary_Text
                                 }
                                 DI_fe_doctrine_row = {}
                             }
@@ -248,9 +257,8 @@ types DI_Faith_Editor_Types {
         }
     }
 
-    type DI_fe_doctrine_row = button_standard_hover {
-        layoutpolicy_horizontal = expanding
-        min_height = 30
+    type DI_fe_doctrine_row = DI_UI_List_Row {
+        size = { 0 40 }
         visible = "[And(ObjectsEqual(DoctrineType.GetGroup, DoctrineGroupType.Self), Or3(DoctrineType.IsVisible, ObjectsEqual(DoctrineGroupType.Self, GetDoctrineGroupType('doctrine_head_of_faith')), ObjectsEqual(DoctrineGroupType.Self, GetDoctrineGroupType('special_tolerance'))))]"
         enabled = "[And(GetScriptedGui('DI_fe_target_current_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), Or(Rite.IsMain, Not(DoctrineType.GetGroup.IsOnlyForMainRite)))]"
         onclick = "[GetScriptedGui('DI_fe_set_doctrine_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target_rite', Rite.MakeScope).AddScope('doctrine', DoctrineType.MakeScope).AddScope('main_only', MakeScopeFlag(Select_CString(DoctrineType.GetGroup.IsOnlyForMainRite, 'yes', 'no'))).End)]"
@@ -258,10 +266,6 @@ types DI_Faith_Editor_Types {
         button_ignore = none
         tooltip = "DI_fe_doctrine_tooltip"
         using = tooltip_ne
-        background = {
-            using = Background_Area
-            alpha = 0.6
-        }
         background = {
             visible = "[Rite.GetFaith.GetMainRite.HasDoctrine(DoctrineType.Self)]"
             using = Status_Good
@@ -276,7 +280,8 @@ types DI_Faith_Editor_Types {
         }
         hbox = {
             layoutpolicy_horizontal = expanding
-            margin = { 6 3 }
+            size = { 100% 100% }
+            margin = { 10 3 }
             spacing = 8
             alwaystransparent = yes
             text_multi = {
@@ -284,18 +289,18 @@ types DI_Faith_Editor_Types {
                 autoresize = no
                 min_height = 24
                 align = vcenter|nobaseline
+                using = DI_UI_Label_Text
                 text = "[DoctrineType.GetNameNoTooltip(Faith.Self)]"
-                default_format = "#high"
             }
             text_single = {
                 visible = "[Rite.HasDoctrine(DoctrineType.Self)]"
+                using = DI_UI_Label_Text
                 text = "DI_fe_current"
-                default_format = "#high"
             }
             text_single = {
                 visible = "[And(Rite.GetFaith.GetMainRite.HasDoctrine(DoctrineType.Self), Not(Rite.HasDoctrine(DoctrineType.Self)))]"
                 text = "DI_fe_mainline"
-                default_format = "#low"
+                using = DI_UI_Secondary_Text
             }
         }
     }

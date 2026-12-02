@@ -29,19 +29,13 @@ DI_fe_select_conversion_rite_sgui = {
 
 DI_fe_convert_sgui = {
     scope = character
-    saved_scopes = { area audience target_mode }
+    saved_scopes = { area audience }
     is_valid = { DI_fe_conversion_valid_trigger = yes }
     effect = {
         if = {
             limit = { DI_fe_conversion_valid_trigger = yes }
             # Save the actual destination before any character changes rite.
-            if = {
-                limit = { scope:target_mode = flag:player }
-                root.rite = { save_scope_as = DI_fe_destination }
-            }
-            else = {
-                var:DI_fe_conversion_rite = { save_scope_as = DI_fe_destination }
-            }
+            var:DI_fe_conversion_rite = { save_scope_as = DI_fe_destination }
             if = {
                 limit = { scope:audience = flag:selected }
                 var:DI_primary_character = { add_to_list = DI_fe_conversion_roots }
@@ -59,15 +53,11 @@ DI_fe_convert_sgui = {
                 add_to_list = DI_fe_conversion_roots
             }
             else_if = {
-                limit = { scope:audience = flag:courtiers }
-                var:DI_primary_character = {
-                    every_courtier = { DI_fe_collect_conversion_person_effect = yes }
-                }
-            }
-            else_if = {
-                limit = { scope:audience = flag:vassals }
-                var:DI_primary_character = {
-                    every_vassal = { DI_fe_collect_conversion_person_effect = yes }
+                limit = { scope:audience = flag:list }
+                every_in_list = {
+                    variable = DI_selected_pinned_characters
+                    limit = { is_alive = yes }
+                    add_to_list = DI_fe_conversion_roots
                 }
             }
             every_in_list = {
@@ -75,6 +65,14 @@ DI_fe_convert_sgui = {
                 if = {
                     limit = { scope:area = flag:people }
                     DI_fe_collect_conversion_person_effect = yes
+                }
+                else_if = {
+                    limit = { scope:area = flag:courtiers }
+                    every_courtier = { DI_fe_collect_conversion_person_effect = yes }
+                }
+                else_if = {
+                    limit = { scope:area = flag:vassals }
+                    every_vassal = { DI_fe_collect_conversion_person_effect = yes }
                 }
                 else_if = {
                     limit = { scope:area = flag:counties }

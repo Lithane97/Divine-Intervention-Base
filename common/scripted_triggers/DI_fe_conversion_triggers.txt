@@ -2,14 +2,13 @@
 DI_fe_conversion_valid_trigger = {
     OR = {
         scope:area = flag:people
+        scope:area = flag:courtiers
+        scope:area = flag:vassals
         scope:area = flag:counties
         scope:area = flag:sub_realm
         scope:area = flag:realm
     }
-    OR = {
-        AND = { scope:target_mode = flag:picked exists = var:DI_fe_conversion_rite }
-        AND = { scope:target_mode = flag:player exists = root.rite }
-    }
+    exists = var:DI_fe_conversion_rite
     OR = {
         AND = {
             scope:audience = flag:selected
@@ -22,10 +21,8 @@ DI_fe_conversion_valid_trigger = {
         }
         AND = { scope:audience = flag:player is_alive = yes }
         AND = {
-            scope:area = flag:people
-            OR = { scope:audience = flag:courtiers scope:audience = flag:vassals }
-            exists = var:DI_primary_character
-            var:DI_primary_character = { is_alive = yes }
+            scope:audience = flag:list
+            any_in_list = { variable = DI_selected_pinned_characters is_alive = yes }
         }
     }
 }
