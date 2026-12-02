@@ -107,412 +107,74 @@ DI_clear_tertiary_character = {
 
 ### Relations ###
 #################
-### Potential Friend Toggle ###
-DI_potential_friend_toggle = {
+
+### Relations between two independently selected sides ###
+DI_change_relation_batch = {
     scope = character # Player
+    saved_scopes = { operation relation primary_recipient secondary_recipient }
+
+    is_valid = { DI_relation_batch_valid_trigger = yes }
 
     effect = {
         if = {
-            limit = {
-                has_variable = DI_potential_friend
+            limit = { DI_relation_batch_valid_trigger = yes }
+            save_scope_as = DI_relation_player
+            DI_collect_relation_side_effect = {
+                RECIPIENT = scope:primary_recipient
+                CHARACTER = DI_primary_character
+                LIST = DI_relation_primary_targets
             }
-            remove_variable = DI_potential_friend
-        }
-        else = {
-            set_variable = DI_potential_friend
-        }
-    }
-}
-
-### Potential Rival Toggle ###
-DI_potential_rival_toggle = {
-    scope = character # Player
-
-    effect = {
-        if = {
-            limit = {
-                has_variable = DI_potential_rival
+            DI_collect_relation_side_effect = {
+                RECIPIENT = scope:secondary_recipient
+                CHARACTER = DI_secondary_character
+                LIST = DI_relation_secondary_targets
             }
-            remove_variable = DI_potential_rival
-        }
-        else = {
-            set_variable = DI_potential_rival
-        }
-    }
-}
 
-### Potential Lover Toggle ###
-DI_potential_lover_toggle = {
-    scope = character # Player
+            every_in_list = {
+                list = DI_relation_primary_targets
+                save_scope_as = DI_relation_first
 
-    effect = {
-        if = {
-            limit = {
-                has_variable = DI_potential_lover
-            }
-            remove_variable = DI_potential_lover
-        }
-        else = {
-            set_variable = DI_potential_lover
-        }
-    }
-}
-
-### Friend Toggle ###
-DI_friend_toggle = {
-    scope = character # Player
-
-    effect = {
-        if = {
-            limit = {
-                has_variable = DI_friend
-            }
-            remove_variable = DI_friend
-        }
-        else = {
-            set_variable = DI_friend
-        }
-    }
-}
-
-### Rival Toggle ###
-DI_rival_toggle = {
-    scope = character # Player
-
-    effect = {
-        if = {
-            limit = {
-                has_variable = DI_rival
-            }
-            remove_variable = DI_rival
-        }
-        else = {
-            set_variable = DI_rival
-        }
-    }
-}
-
-### Lover Toggle ###
-DI_lover_toggle = {
-    scope = character # Player
-
-    effect = {
-        if = {
-            limit = {
-                has_variable = DI_lover
-            }
-            remove_variable = DI_lover
-        }
-        else = {
-            set_variable = DI_lover
-        }
-    }
-}
-
-### Best Friend Toggle ###
-DI_best_friend_toggle = {
-    scope = character # Player
-
-    effect = {
-        if = {
-            limit = {
-                has_variable = DI_best_friend
-            }
-            remove_variable = DI_best_friend
-        }
-        else = {
-            set_variable = DI_best_friend
-        }
-    }
-}
-
-### Nemesis Toggle ###
-DI_nemesis_toggle = {
-    scope = character # Player
-
-    effect = {
-        if = {
-            limit = {
-                has_variable = DI_nemesis
-            }
-            remove_variable = DI_nemesis
-        }
-        else = {
-            set_variable = DI_nemesis
-        }
-    }
-}
-
-### Soulmate Toggle ###
-DI_soulmate_toggle = {
-    scope = character # Player
-
-    effect = {
-        if = {
-            limit = {
-                has_variable = DI_soulmate
-            }
-            remove_variable = DI_soulmate
-        }
-        else = {
-            set_variable = DI_soulmate
-        }
-    }
-}
-
-### Crush Toggle ###
-DI_crush_toggle = {
-    scope = character # Player
-
-    effect = {
-        if = {
-            limit = {
-                has_variable = DI_crush
-            }
-            remove_variable = DI_crush
-        }
-        else = {
-            set_variable = DI_crush
-        }
-    }
-}
-
-### Bully Toggle ###
-DI_bully_toggle = {
-    scope = character # Player
-
-    effect = {
-        if = {
-            limit = {
-                has_variable = DI_bully
-            }
-            remove_variable = DI_bully
-        }
-        else = {
-            set_variable = DI_bully
-        }
-    }
-}
-
-### Victim Toggle ###
-DI_victim_toggle = {
-    scope = character # Player
-
-    effect = {
-        if = {
-            limit = {
-                has_variable = DI_victim
-            }
-            remove_variable = DI_victim
-        }
-        else = {
-            set_variable = DI_victim
-        }
-    }
-}
-
-### Reset Relations ###
-DI_reset_relations = {
-    scope = character # Player
-
-    effect = {
-        save_scope_as = player
-        scope:player.var:DI_primary_character = { save_scope_as = primary_char }
-        scope:player.var:DI_secondary_character = { save_scope_as = secondary_char }
-
-        scope:primary_char = {
-            remove_relation_potential_friend = scope:secondary_char
-            remove_relation_potential_rival = scope:secondary_char
-            remove_relation_potential_lover = scope:secondary_char
-            remove_relation_friend = scope:secondary_char
-            remove_relation_rival = scope:secondary_char
-            remove_relation_lover = scope:secondary_char
-            remove_relation_best_friend = scope:secondary_char
-            remove_relation_nemesis = scope:secondary_char
-            remove_relation_soulmate = scope:secondary_char
-            remove_relation_bully = scope:secondary_char
-            remove_relation_victim = scope:secondary_char
-        }
-    }
-}
-
-### Reset Pinned Relations
-DI_reset_pinned_relations = {
-    scope = character # Player
-
-    effect = {
-        save_scope_as = player
-        scope:player.var:DI_primary_character = { save_scope_as = primary_char }
-
-        every_in_list = {
-            variable = pinned_characters
-            limit = { is_alive = yes }
-            save_scope_as = pinned_character
-
-            scope:primary_char = {
-                remove_relation_potential_friend = scope:pinned_character
-                remove_relation_potential_rival = scope:pinned_character
-                remove_relation_potential_lover = scope:pinned_character
-                remove_relation_friend = scope:pinned_character
-                remove_relation_rival = scope:pinned_character
-                remove_relation_lover = scope:pinned_character
-                remove_relation_best_friend = scope:pinned_character
-                remove_relation_nemesis = scope:pinned_character
-                remove_relation_soulmate = scope:pinned_character
-                remove_relation_bully = scope:pinned_character
-                remove_relation_victim = scope:pinned_character
-            }
-        }
-    }
-}
-
-### Reset All Pinned Relations ###
-DI_reset_all_pinned_relations = {
-    scope = character # Player
-
-    effect = {
-        save_scope_as = DI_relation_player
-
-        every_in_list = {
-            variable = pinned_characters
-            limit = { is_alive = yes }
-            save_scope_as = DI_relation_first
-
-            scope:DI_relation_player = {
                 every_in_list = {
-                    variable = pinned_characters
+                    list = DI_relation_secondary_targets
                     limit = {
-                        is_alive = yes
                         NOT = { this = scope:DI_relation_first }
-                        NOT = { is_in_list = DI_processed_pinned_characters }
+                        # The reverse pair exists only when both characters belong to both sides.
+                        NAND = {
+                            is_in_list = DI_relation_processed_primary
+                            scope:DI_relation_first = { is_in_list = DI_relation_secondary_targets }
+                        }
                     }
                     save_scope_as = DI_relation_second
-                    DI_reset_relations_for_pair_effect = yes
-                }
-            }
 
-            add_to_temporary_list = DI_processed_pinned_characters
-        }
-    }
-}
-
-### Apply Relations ###
-DI_apply_relations = {
-    scope = character # Player
-
-    is_valid = {
-        DI_has_selected_relation_trigger = yes
-        DI_selected_relations_are_compatible_trigger = yes
-    }
-
-    effect = {
-        save_scope_as = DI_relation_player
-        scope:DI_relation_player.var:DI_primary_character = { save_scope_as = primary_char }
-        scope:DI_relation_player.var:DI_secondary_character = { save_scope_as = secondary_char }
-
-        if = {
-            limit = { NOT = { scope:primary_char = scope:secondary_char } }
-            scope:primary_char = {
-                DI_add_selected_relations_to_target_effect = { TARGET = scope:secondary_char }
-            }
-        }
-    }
-}
-
-### Apply Pinned Relations ###
-DI_apply_pinned_relations = {
-    scope = character # Player
-
-    is_valid = {
-        DI_pins_has_living_characters_trigger = yes
-        DI_has_selected_relation_trigger = yes
-        DI_selected_relations_are_compatible_trigger = yes
-    }
-
-    effect = {
-        save_scope_as = DI_relation_player
-        scope:DI_relation_player.var:DI_primary_character = { save_scope_as = primary_char }
-
-        every_in_list = {
-            variable = pinned_characters
-            limit = {
-                is_alive = yes NOT = { this = scope:primary_char } }
-            save_scope_as = pinned_character
-
-            scope:primary_char = {
-                DI_add_selected_relations_to_target_effect = { TARGET = scope:pinned_character }
-            }
-        }
-    }
-}
-
-### Apply All Pinned Relations ###
-DI_apply_all_pinned_relations = {
-    scope = character # Player
-
-    is_valid = {
-        DI_pins_has_living_characters_trigger = yes
-        DI_has_selected_relation_trigger = yes
-        DI_selected_relations_are_compatible_trigger = yes
-    }
-
-    effect = {
-        save_scope_as = DI_relation_player
-
-        every_in_list = {
-            variable = pinned_characters
-            limit = { is_alive = yes }
-            save_scope_as = DI_relation_first
-
-            scope:DI_relation_player = {
-                every_in_list = {
-                    variable = pinned_characters
-                    limit = {
-                        is_alive = yes
-                        NOT = { this = scope:DI_relation_first }
-                        NOT = { is_in_list = DI_processed_pinned_characters }
+                    if = {
+                        limit = { scope:operation = flag:reset }
+                        DI_reset_relations_for_pair_effect = yes
                     }
-                    save_scope_as = DI_relation_second
-                    DI_add_selected_relations_for_pair_effect = yes
-                }
-            }
+                    else = {
+                        DI_change_one_relation_for_pair_effect = yes
 
-            add_to_temporary_list = DI_processed_pinned_characters
-        }
-    }
-}
-
-### Remove Selected Relations From All Pinned Characters ###
-DI_remove_selected_all_pinned_relations = {
-    scope = character # Player
-
-    is_valid = {
-        DI_pins_has_living_characters_trigger = yes
-        DI_has_selected_relation_trigger = yes
-    }
-
-    effect = {
-        save_scope_as = DI_relation_player
-
-        every_in_list = {
-            variable = pinned_characters
-            limit = { is_alive = yes }
-            save_scope_as = DI_relation_first
-
-            scope:DI_relation_player = {
-                every_in_list = {
-                    variable = pinned_characters
-                    limit = {
-                        is_alive = yes
-                        NOT = { this = scope:DI_relation_first }
-                        NOT = { is_in_list = DI_processed_pinned_characters }
+                        # A crush is directional. Apply the reverse whenever both sides include the pair.
+                        if = {
+                            limit = {
+                                scope:relation = flag:crush
+                                is_in_list = DI_relation_primary_targets
+                                scope:DI_relation_first = { is_in_list = DI_relation_secondary_targets }
+                            }
+                            scope:DI_relation_second = {
+                                if = {
+                                    limit = { scope:operation = flag:add }
+                                    DI_relation_add_crush_effect = { TARGET = scope:DI_relation_first }
+                                }
+                                else = {
+                                    DI_relation_remove_crush_effect = { TARGET = scope:DI_relation_first }
+                                }
+                            }
+                        }
                     }
-                    save_scope_as = DI_relation_second
-                    DI_remove_selected_relations_for_pair_effect = yes
                 }
-            }
 
-            add_to_temporary_list = DI_processed_pinned_characters
+                add_to_temporary_list = DI_relation_processed_primary
+            }
         }
     }
 }
@@ -520,518 +182,276 @@ DI_remove_selected_all_pinned_relations = {
 ### Add / Remove Relations ###
 ### Potential Friend ###
 DI_potential_friend = {
-    scope = character # Player Character
+    scope = character
 
     effect = {
-        save_scope_as = target
-        scope:target.var:DI_primary_character = { save_scope_as = primary_char }
-        scope:target.var:DI_secondary_character = { save_scope_as = secondary_char }
-
-        scope:primary_char = {
-            if = {
-                limit = {
-                    NOR = {
-                        has_relation_potential_friend = scope:secondary_char
-                        has_relation_friend = scope:secondary_char
-                        has_relation_best_friend = scope:secondary_char
-                    }
-                }
-                set_relation_potential_friend = scope:secondary_char
-            }
+        var:DI_secondary_character = { save_scope_as = DI_direct_relation_target }
+        var:DI_primary_character = {
+            DI_relation_add_potential_friend_effect = { TARGET = scope:DI_direct_relation_target }
         }
     }
 }
 
 DI_remove_potential_friend = {
-    scope = character # Player Character
+    scope = character
 
     effect = {
-        save_scope_as = target
-        scope:target.var:DI_primary_character = { save_scope_as = primary_char }
-        scope:target.var:DI_secondary_character = { save_scope_as = secondary_char }
-
-        scope:primary_char = {
-            if = {
-                limit = {
-                    has_relation_potential_friend = scope:secondary_char
-                }
-                remove_relation_potential_friend = scope:secondary_char
-            }
+        var:DI_secondary_character = { save_scope_as = DI_direct_relation_target }
+        var:DI_primary_character = {
+            DI_relation_remove_potential_friend_effect = { TARGET = scope:DI_direct_relation_target }
         }
     }
 }
 
 ### Potential Rival ###
 DI_potential_rival = {
-    scope = character # Player Character
+    scope = character
 
     effect = {
-        save_scope_as = target
-        scope:target.var:DI_primary_character = { save_scope_as = primary_char }
-        scope:target.var:DI_secondary_character = { save_scope_as = secondary_char }
-
-        scope:primary_char = {
-            if = {
-                limit = {
-                    NOR = {
-                        has_relation_potential_rival = scope:secondary_char
-                        has_relation_rival = scope:secondary_char
-                        has_relation_nemesis = scope:secondary_char
-                    }
-                }
-                set_relation_potential_rival = scope:secondary_char
-            }
+        var:DI_secondary_character = { save_scope_as = DI_direct_relation_target }
+        var:DI_primary_character = {
+            DI_relation_add_potential_rival_effect = { TARGET = scope:DI_direct_relation_target }
         }
     }
 }
 
 DI_remove_potential_rival = {
-    scope = character # Player Character
+    scope = character
 
     effect = {
-        save_scope_as = target
-        scope:target.var:DI_primary_character = { save_scope_as = primary_char }
-        scope:target.var:DI_secondary_character = { save_scope_as = secondary_char }
-
-        scope:primary_char = {
-            if = {
-                limit = {
-                    has_relation_potential_rival = scope:secondary_char
-                }
-                remove_relation_potential_rival = scope:secondary_char
-            }
+        var:DI_secondary_character = { save_scope_as = DI_direct_relation_target }
+        var:DI_primary_character = {
+            DI_relation_remove_potential_rival_effect = { TARGET = scope:DI_direct_relation_target }
         }
     }
 }
 
 ### Potential Lover ###
 DI_potential_lover = {
-    scope = character # Player Character
+    scope = character
 
     effect = {
-        save_scope_as = target
-        scope:target.var:DI_primary_character = { save_scope_as = primary_char }
-        scope:target.var:DI_secondary_character = { save_scope_as = secondary_char }
-
-        scope:primary_char = {
-            if = {
-                limit = {
-                    NOR = {
-                        has_relation_potential_lover = scope:secondary_char
-                        has_relation_lover = scope:secondary_char
-                        has_relation_soulmate = scope:secondary_char
-                    }
-                }
-                set_relation_potential_lover = scope:secondary_char
-            }
+        var:DI_secondary_character = { save_scope_as = DI_direct_relation_target }
+        var:DI_primary_character = {
+            DI_relation_add_potential_lover_effect = { TARGET = scope:DI_direct_relation_target }
         }
     }
 }
 
 DI_remove_potential_lover = {
-    scope = character # Player Character
+    scope = character
 
     effect = {
-        save_scope_as = target
-        scope:target.var:DI_primary_character = { save_scope_as = primary_char }
-        scope:target.var:DI_secondary_character = { save_scope_as = secondary_char }
-
-        scope:primary_char = {
-            if = {
-                limit = {
-                    has_relation_potential_lover = scope:secondary_char
-                }
-                remove_relation_potential_lover = scope:secondary_char
-            }
+        var:DI_secondary_character = { save_scope_as = DI_direct_relation_target }
+        var:DI_primary_character = {
+            DI_relation_remove_potential_lover_effect = { TARGET = scope:DI_direct_relation_target }
         }
     }
 }
 
 ### Friend ###
 DI_friend = {
-    scope = character # Player Character
+    scope = character
 
     effect = {
-        save_scope_as = target
-        scope:target.var:DI_primary_character = { save_scope_as = primary_char }
-        scope:target.var:DI_secondary_character = { save_scope_as = secondary_char }
-
-        scope:primary_char = {
-            if = {
-                limit = {
-                    NOR = {
-                        has_relation_friend = scope:secondary_char
-                        has_relation_best_friend = scope:secondary_char
-                    }
-                }
-                set_relation_friend = scope:secondary_char
-            }
+        var:DI_secondary_character = { save_scope_as = DI_direct_relation_target }
+        var:DI_primary_character = {
+            DI_relation_add_friend_effect = { TARGET = scope:DI_direct_relation_target }
         }
     }
 }
 
 DI_remove_friend = {
-    scope = character # Player Character
+    scope = character
 
     effect = {
-        save_scope_as = target
-        scope:target.var:DI_primary_character = { save_scope_as = primary_char }
-        scope:target.var:DI_secondary_character = { save_scope_as = secondary_char }
-
-        scope:primary_char = {
-            if = {
-                limit = {
-                    has_relation_friend = scope:secondary_char
-                }
-                remove_relation_friend = scope:secondary_char
-            }
+        var:DI_secondary_character = { save_scope_as = DI_direct_relation_target }
+        var:DI_primary_character = {
+            DI_relation_remove_friend_effect = { TARGET = scope:DI_direct_relation_target }
         }
     }
 }
 
 ### Rival ###
 DI_rival = {
-    scope = character # Player Character
+    scope = character
 
     effect = {
-        save_scope_as = target
-        scope:target.var:DI_primary_character = { save_scope_as = primary_char }
-        scope:target.var:DI_secondary_character = { save_scope_as = secondary_char }
-
-        scope:primary_char = {
-            if = {
-                limit = {
-                    NOR = {
-                        has_relation_rival = scope:secondary_char
-                        has_relation_nemesis = scope:secondary_char
-                    }
-                }
-                set_relation_rival = scope:secondary_char
-            }
+        var:DI_secondary_character = { save_scope_as = DI_direct_relation_target }
+        var:DI_primary_character = {
+            DI_relation_add_rival_effect = { TARGET = scope:DI_direct_relation_target }
         }
     }
 }
 
 DI_remove_rival = {
-    scope = character # Player Character
+    scope = character
 
     effect = {
-        save_scope_as = target
-        scope:target.var:DI_primary_character = { save_scope_as = primary_char }
-        scope:target.var:DI_secondary_character = { save_scope_as = secondary_char }
-
-        scope:primary_char = {
-            if = {
-                limit = {
-                    has_relation_rival = scope:secondary_char
-                }
-                remove_relation_rival = scope:secondary_char
-            }
+        var:DI_secondary_character = { save_scope_as = DI_direct_relation_target }
+        var:DI_primary_character = {
+            DI_relation_remove_rival_effect = { TARGET = scope:DI_direct_relation_target }
         }
     }
 }
 
 ### Lover ###
 DI_lover = {
-    scope = character # Player Character
+    scope = character
 
     effect = {
-        save_scope_as = target
-        scope:target.var:DI_primary_character = { save_scope_as = primary_char }
-        scope:target.var:DI_secondary_character = { save_scope_as = secondary_char }
-
-        scope:primary_char = {
-            if = {
-                limit = {
-                    has_relation_soulmate = scope:secondary_char
-                }
-                remove_relation_soulmate = scope:secondary_char
-            }
-            if = {
-                limit = {
-                    NOT = {
-                        has_relation_lover = scope:secondary_char
-                    }
-                }
-                set_relation_lover = scope:secondary_char
-            }
+        var:DI_secondary_character = { save_scope_as = DI_direct_relation_target }
+        var:DI_primary_character = {
+            DI_relation_add_lover_effect = { TARGET = scope:DI_direct_relation_target }
         }
     }
 }
 
 DI_remove_lover = {
-    scope = character # Player Character
+    scope = character
 
     effect = {
-        save_scope_as = target
-        scope:target.var:DI_primary_character = { save_scope_as = primary_char }
-        scope:target.var:DI_secondary_character = { save_scope_as = secondary_char }
-
-        scope:primary_char = {
-            if = {
-                limit = {
-                    has_relation_lover = scope:secondary_char
-                }
-                remove_relation_lover = scope:secondary_char
-            }
+        var:DI_secondary_character = { save_scope_as = DI_direct_relation_target }
+        var:DI_primary_character = {
+            DI_relation_remove_lover_effect = { TARGET = scope:DI_direct_relation_target }
         }
     }
 }
 
 ### Best Friend ###
 DI_best_friend = {
-    scope = character # Player Character
+    scope = character
 
     effect = {
-        save_scope_as = target
-        scope:target.var:DI_primary_character = { save_scope_as = primary_char }
-        scope:target.var:DI_secondary_character = { save_scope_as = secondary_char }
-
-        scope:primary_char = {
-            if = {
-                limit = {
-                    NOR = {
-                        has_relation_friend = scope:secondary_char
-                        has_relation_best_friend = scope:secondary_char
-                    }
-                }
-                set_relation_best_friend = scope:secondary_char
-            }
+        var:DI_secondary_character = { save_scope_as = DI_direct_relation_target }
+        var:DI_primary_character = {
+            DI_relation_add_best_friend_effect = { TARGET = scope:DI_direct_relation_target }
         }
     }
 }
 
 DI_remove_best_friend = {
-    scope = character # Player Character
+    scope = character
 
     effect = {
-        save_scope_as = target
-        scope:target.var:DI_primary_character = { save_scope_as = primary_char }
-        scope:target.var:DI_secondary_character = { save_scope_as = secondary_char }
-
-        scope:primary_char = {
-            if = {
-                limit = {
-                    has_relation_best_friend = scope:secondary_char
-                }
-                remove_relation_best_friend = scope:secondary_char
-            }
+        var:DI_secondary_character = { save_scope_as = DI_direct_relation_target }
+        var:DI_primary_character = {
+            DI_relation_remove_best_friend_effect = { TARGET = scope:DI_direct_relation_target }
         }
     }
 }
 
 ### Nemesis ###
 DI_nemesis = {
-    scope = character # Player Character
+    scope = character
 
     effect = {
-        save_scope_as = target
-        scope:target.var:DI_primary_character = { save_scope_as = primary_char }
-        scope:target.var:DI_secondary_character = { save_scope_as = secondary_char }
-
-        scope:primary_char = {
-            if = {
-                limit = {
-                    NOR = {
-                        has_relation_nemesis = scope:secondary_char
-                    }
-                }
-                set_relation_nemesis = scope:secondary_char
-            }
+        var:DI_secondary_character = { save_scope_as = DI_direct_relation_target }
+        var:DI_primary_character = {
+            DI_relation_add_nemesis_effect = { TARGET = scope:DI_direct_relation_target }
         }
     }
 }
 
 DI_remove_nemesis = {
-    scope = character # Player Character
+    scope = character
 
     effect = {
-        save_scope_as = target
-        scope:target.var:DI_primary_character = { save_scope_as = primary_char }
-        scope:target.var:DI_secondary_character = { save_scope_as = secondary_char }
-
-        scope:primary_char = {
-            if = {
-                limit = {
-                    has_relation_nemesis = scope:secondary_char
-                }
-                remove_relation_nemesis = scope:secondary_char
-            }
+        var:DI_secondary_character = { save_scope_as = DI_direct_relation_target }
+        var:DI_primary_character = {
+            DI_relation_remove_nemesis_effect = { TARGET = scope:DI_direct_relation_target }
         }
     }
 }
 
 ### Soulmate ###
 DI_soulmate = {
-    scope = character # Player Character
+    scope = character
 
     effect = {
-        save_scope_as = target
-        scope:target.var:DI_primary_character = { save_scope_as = primary_char }
-        scope:target.var:DI_secondary_character = { save_scope_as = secondary_char }
-
-        scope:primary_char = {
-            if = {
-                limit = {
-                    NOR = {
-                        has_relation_lover = scope:secondary_char
-                        has_relation_soulmate = scope:secondary_char
-                    }
-                }
-                set_relation_lover = scope:secondary_char
-            }
-            if = {
-                limit = {
-                    NOT = {
-                        has_relation_soulmate = scope:secondary_char
-                    }
-                }
-                set_relation_soulmate = scope:secondary_char
-            }
+        var:DI_secondary_character = { save_scope_as = DI_direct_relation_target }
+        var:DI_primary_character = {
+            DI_relation_add_soulmate_effect = { TARGET = scope:DI_direct_relation_target }
         }
     }
 }
 
 DI_remove_soulmate = {
-    scope = character # Player Character
+    scope = character
 
     effect = {
-        save_scope_as = target
-        scope:target.var:DI_primary_character = { save_scope_as = primary_char }
-        scope:target.var:DI_secondary_character = { save_scope_as = secondary_char }
-
-        scope:primary_char = {
-            if = {
-                limit = {
-                    has_relation_soulmate = scope:secondary_char
-                }
-                remove_relation_soulmate = scope:secondary_char
-            }
+        var:DI_secondary_character = { save_scope_as = DI_direct_relation_target }
+        var:DI_primary_character = {
+            DI_relation_remove_soulmate_effect = { TARGET = scope:DI_direct_relation_target }
         }
     }
 }
 
 ### Crush ###
 DI_crush = {
-    scope = character # Player Character
+    scope = character
 
     effect = {
-        save_scope_as = target
-        scope:target.var:DI_primary_character = { save_scope_as = primary_char }
-        scope:target.var:DI_secondary_character = { save_scope_as = secondary_char }
-
-        scope:primary_char = {
-            if = {
-                limit = {
-                    NOR = {
-                        has_relation_crush = scope:secondary_char
-                    }
-                }
-                set_relation_crush = scope:secondary_char
-            }
+        var:DI_secondary_character = { save_scope_as = DI_direct_relation_target }
+        var:DI_primary_character = {
+            DI_relation_add_crush_effect = { TARGET = scope:DI_direct_relation_target }
         }
     }
 }
 
 DI_remove_crush = {
-    scope = character # Player Character
+    scope = character
 
     effect = {
-        save_scope_as = target
-        scope:target.var:DI_primary_character = { save_scope_as = primary_char }
-        scope:target.var:DI_secondary_character = { save_scope_as = secondary_char }
-
-        scope:primary_char = {
-            if = {
-                limit = {
-                    has_relation_crush = scope:secondary_char
-                }
-                remove_relation_crush = scope:secondary_char
-            }
+        var:DI_secondary_character = { save_scope_as = DI_direct_relation_target }
+        var:DI_primary_character = {
+            DI_relation_remove_crush_effect = { TARGET = scope:DI_direct_relation_target }
         }
     }
 }
 
 ### Bully ###
 DI_bully = {
-    scope = character # Player Character
+    scope = character
 
     effect = {
-        save_scope_as = target
-        scope:target.var:DI_primary_character = { save_scope_as = primary_char }
-        scope:target.var:DI_secondary_character = { save_scope_as = secondary_char }
-
-        scope:primary_char = {
-            if = {
-                limit = {
-                    NOR = {
-                        has_relation_bully = scope:secondary_char
-                        has_relation_victim = scope:secondary_char
-                    }
-                }
-                set_relation_bully = scope:secondary_char
-            }
+        var:DI_secondary_character = { save_scope_as = DI_direct_relation_target }
+        var:DI_primary_character = {
+            DI_relation_add_bully_effect = { TARGET = scope:DI_direct_relation_target }
         }
     }
 }
 
 DI_remove_bully = {
-    scope = character # Player Character
+    scope = character
 
     effect = {
-        save_scope_as = target
-        scope:target.var:DI_primary_character = { save_scope_as = primary_char }
-        scope:target.var:DI_secondary_character = { save_scope_as = secondary_char }
-
-        scope:primary_char = {
-            if = {
-                limit = {
-                    has_relation_bully = scope:secondary_char
-                }
-                remove_relation_bully = scope:secondary_char
-            }
+        var:DI_secondary_character = { save_scope_as = DI_direct_relation_target }
+        var:DI_primary_character = {
+            DI_relation_remove_bully_effect = { TARGET = scope:DI_direct_relation_target }
         }
     }
 }
 
 ### Victim ###
 DI_victim = {
-    scope = character # Player Character
+    scope = character
 
     effect = {
-        save_scope_as = target
-        scope:target.var:DI_primary_character = { save_scope_as = primary_char }
-        scope:target.var:DI_secondary_character = { save_scope_as = secondary_char }
-
-        scope:primary_char = {
-            if = {
-                limit = {
-                    NOR = {
-                        has_relation_bully = scope:secondary_char
-                        has_relation_victim = scope:secondary_char
-                    }
-                }
-                set_relation_victim = scope:secondary_char
-            }
+        var:DI_secondary_character = { save_scope_as = DI_direct_relation_target }
+        var:DI_primary_character = {
+            DI_relation_add_victim_effect = { TARGET = scope:DI_direct_relation_target }
         }
     }
 }
 
 DI_remove_victim = {
-    scope = character # Player Character
+    scope = character
 
     effect = {
-        save_scope_as = target
-        scope:target.var:DI_primary_character = { save_scope_as = primary_char }
-        scope:target.var:DI_secondary_character = { save_scope_as = secondary_char }
-
-        scope:primary_char = {
-            if = {
-                limit = {
-                    has_relation_victim = scope:secondary_char
-                }
-                remove_relation_victim = scope:secondary_char
-            }
+        var:DI_secondary_character = { save_scope_as = DI_direct_relation_target }
+        var:DI_primary_character = {
+            DI_relation_remove_victim_effect = { TARGET = scope:DI_direct_relation_target }
         }
     }
 }
@@ -1070,40 +490,7 @@ DI_dip_treaty = {
     is_valid = { DI_dip_has_treaty_characters = yes }
 
     effect = {
-        save_scope_as = player
-        random_owned_story = {
-            limit = {
-                story_type = DI_misc_variables_story
-            }
-            save_scope_as = DI_story
-        }
-
-        if = {
-            limit = {
-                DI_dip_has_treaty_characters = yes
-            }
-            var:DI_primary_character = {
-                if = {
-                    limit = {
-                        scope:DI_story = { has_variable = DI_dip_length }
-                    }
-                    add_truce_both_ways = {
-                        character = scope:player.var:DI_secondary_character
-                        override = yes
-                        years = 9999
-                        name = TRUCE_DEBUG
-                    }
-                }
-                else = {
-                    add_truce_both_ways = {
-                        character = scope:player.var:DI_secondary_character
-                        override = yes
-                        years = 5
-                        name = TRUCE_DEBUG
-                    }
-                }
-            }
-        }
+        DI_dip_treaty_for_target_effect = { TARGET = root.var:DI_secondary_character }
     }
 }
 
@@ -1114,17 +501,7 @@ DI_dip_break_treaty = {
     is_valid = { DI_dip_has_treaty_characters = yes }
 
     effect = {
-        save_scope_as = player
-
-        if = {
-            limit = {
-                DI_dip_has_treaty_characters = yes
-            }
-            var:DI_primary_character = {
-                cancel_truce_both_ways = scope:player.var:DI_secondary_character
-
-            }
-        }
+        DI_dip_break_treaty_for_target_effect = { TARGET = root.var:DI_secondary_character }
     }
 }
 
@@ -1304,29 +681,7 @@ DI_dip_alliance = {
     is_valid = { DI_dip_has_treaty_characters = yes }
 
     effect = {
-        save_scope_as = player
-
-        if = {
-            limit = {
-                DI_dip_has_treaty_characters = yes
-            }
-            var:DI_primary_character = {
-                allow_alliance = scope:player.var:DI_secondary_character
-
-                create_alliance = {
-                    target = scope:player.var:DI_secondary_character
-                    allied_through_owner = scope:player.var:DI_primary_character
-                    allied_through_target = scope:player.var:DI_secondary_character
-                }
-            }
-
-            var:DI_secondary_character = {
-                add_opinion = {
-                    modifier = perk_negotiated_alliance_opinion
-                    target = scope:player.var:DI_primary_character
-                }
-            }
-        }
+        DI_dip_alliance_for_target_effect = { TARGET = root.var:DI_secondary_character }
     }
 }
 
@@ -1339,30 +694,7 @@ DI_dip_vassalize = {
     }
 
     effect = {
-        save_scope_as = player
-
-        if = {
-            limit = {
-                DI_dip_can_vassalize = yes
-            }
-
-            create_title_and_vassal_change = {
-                type = swear_fealty
-                save_scope_as = change
-            }
-            scope:player.var:DI_secondary_character = {
-                change_liege = {
-                    liege = scope:player.var:DI_primary_character
-                    change = scope:change
-                }
-                add_opinion = {
-                    modifier = became_vassal
-                    target = scope:player.var:DI_primary_character
-                    opinion = 10
-                }
-            }
-            resolve_title_and_vassal_change = scope:change
-        }
+        DI_dip_vassalize_for_target_effect = { TARGET = root.var:DI_secondary_character }
     }
 }
 
@@ -1425,24 +757,7 @@ DI_dip_break_alliance = {
     is_valid = { DI_dip_has_treaty_characters = yes }
 
     effect = {
-        save_scope_as = player
-
-        if = {
-            limit = {
-                DI_dip_has_treaty_characters = yes
-            }
-            var:DI_primary_character = {
-                if = {
-                    limit = {
-                        any_ally = {
-                            this = scope:player.var:DI_secondary_character
-                        }
-                    }
-
-                    break_alliance = scope:player.var:DI_secondary_character
-                }
-            }
-        }
+        DI_dip_break_alliance_for_target_effect = { TARGET = root.var:DI_secondary_character }
     }
 }
 
@@ -2112,44 +1427,7 @@ DI_dip_adoption = {
     is_valid = { DI_dip_can_set_parents = yes }
     # set_father/set_mother only: preserve the child's current house or lowborn status.
     effect = {
-        save_scope_as = player
-
-        if = {
-            limit = {
-                DI_dip_can_set_parents = yes
-                has_variable = DI_tertiary_character
-            }
-
-            var:DI_secondary_character = {
-                if = {
-                    limit = {
-                        scope:player.var:DI_primary_character = { is_male = yes }
-                    }
-                    set_father = scope:player.var:DI_primary_character
-                    set_mother = scope:player.var:DI_tertiary_character
-                }
-                else = {
-                    set_father = scope:player.var:DI_tertiary_character
-                    set_mother = scope:player.var:DI_primary_character
-                }
-            }
-        }
-        else_if = {
-            limit =  {
-                DI_dip_can_set_parents = yes
-            }
-            var:DI_secondary_character = {
-                if = {
-                    limit = {
-                        scope:player.var:DI_primary_character = { is_male = yes }
-                    }
-                    set_father = scope:player.var:DI_primary_character
-                }
-                else = {
-                    set_mother = scope:player.var:DI_primary_character
-                }
-            }
-        }
+        DI_dip_adoption_for_target_effect = { TARGET = root.var:DI_secondary_character }
     }
 }
 
@@ -2165,17 +1443,7 @@ DI_dip_adoption_house = {
     }
 
     effect = {
-        save_scope_as = player
-
-        if = {
-            limit = {
-                exists = var:DI_primary_character
-                exists = var:DI_secondary_character
-            }
-            var:DI_secondary_character = {
-                set_house = scope:player.var:DI_primary_character.house
-            }
-        }
+        DI_dip_adoption_house_for_target_effect = { TARGET = root.var:DI_secondary_character }
     }
 }
 
@@ -2436,18 +1704,7 @@ DI_dip_make_siblings = {
     }
 
     effect = {
-        save_scope_as = player
-
-        if = {
-            limit = {
-                exists = var:DI_primary_character
-                exists = var:DI_secondary_character
-            }
-            var:DI_secondary_character = {
-                set_mother = scope:player.var:DI_primary_character.mother
-                set_father = scope:player.var:DI_primary_character.father
-            }
-        }
+        DI_dip_make_siblings_for_target_effect = { TARGET = root.var:DI_secondary_character }
     }
 }
 

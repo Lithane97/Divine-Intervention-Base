@@ -26,21 +26,395 @@
 
 template DI_Diplomacy_Header
 {
-    restrictparent_min = yes
-
-    header_pattern = {
-        layoutpolicy_horizontal = expanding
-
-        blockoverride "header_text"
-        {
-            text = "DI_diplomacy"
-
-        }
-
-        blockoverride "button_close"
-        {
+    DI_Window_Header = {
+        blockoverride "di_header_size" { size = { 600 56 } }
+        blockoverride "di_header_title_width" { maximumsize = { 536 -1 } }
+        blockoverride "di_header_title" { text = DI_diplomacy }
+        blockoverride "di_header_close" {
             onclick = "[GetVariableSystem.Toggle('DI_diplomacy_window_visible')]"
             onclick = "[GetVariableSystem.Clear('DI_dip_peace_visible')]"
+        }
+    }
+}
+
+types DIDiplomacyTargetWidgets
+{
+    type DI_Diplomacy_Target_Card = DI_UI_List_Row {
+        parentanchor = top|left
+        widgetanchor = top|left
+        block "di_diplomacy_target_action" {}
+
+        hbox = {
+            size = { 100% 100% }
+            margin = { 8 0 }
+            spacing = 6
+            alwaystransparent = yes
+
+            widget = {
+                size = { 56 56 }
+                portrait_head_small = {
+                    visible = "[Character.IsValid]"
+                    parentanchor = center
+                    widgetanchor = center
+                    scale = 0.60
+                    blockoverride "coa" {}
+                    blockoverride "opinion_box" {}
+                    blockoverride "portrait_button_template_onclick" {
+                        block "di_diplomacy_target_action" {}
+                    }
+                }
+            }
+
+            vbox = {
+                layoutpolicy_horizontal = expanding
+                size = { 0 42 }
+                spacing = 2
+                alwaystransparent = yes
+
+                text_single = {
+                    using = DI_UI_Secondary_Text
+                    size = { 0 19 }
+                    layoutpolicy_horizontal = expanding
+                    autoresize = no
+                    fontsize_min = 12
+                    elide = right
+                    block "di_diplomacy_target_label" {}
+                }
+
+                text_single = {
+                    using = DI_UI_Label_Text
+                    size = { 0 21 }
+                    layoutpolicy_horizontal = expanding
+                    autoresize = no
+                    fontsize_min = 12
+                    elide = right
+                    visible = "[Character.IsValid]"
+                    text = "[Character.GetUINameNotMeNoTooltip]"
+                }
+            }
+        }
+    }
+
+    type DI_Diplomacy_Batch_Card = widget {
+        size = { 296 62 }
+        parentanchor = top|left
+        widgetanchor = top|left
+
+        icon = {
+            size = { 100% 100% }
+            using = DI_UI_Button_Texture
+            texture = "gfx/interface/di_workspaces/card_states.dds"
+            frame = 1
+            alwaystransparent = yes
+        }
+
+        text_single = {
+            using = DI_UI_Secondary_Text
+            size = { 86 24 }
+            parentanchor = top|left
+            widgetanchor = top|left
+            position = { 8 4 }
+            align = left|vcenter
+            autoresize = no
+            block "batch_role" {}
+        }
+
+        DI_UI_Button = {
+            size = { 198 24 }
+            parentanchor = top|right
+            widgetanchor = top|right
+            position = { -4 4 }
+            block "batch_selection" {}
+        }
+
+        text_single = {
+            using = DI_UI_Label_Text
+            size = { 198 24 }
+            parentanchor = top|right
+            widgetanchor = top|right
+            position = { -4 4 }
+            align = center|vcenter
+            autoresize = no
+            text = DI_diplomacy_batch_pinned_count
+            block "batch_pinned_count" {}
+        }
+
+        DI_UI_Button = {
+            size = { 198 24 }
+            parentanchor = top|right
+            widgetanchor = top|right
+            position = { -4 4 }
+            text = DI_diplomacy_batch_edit_list
+            onclick = "[GetVariableSystem.Set('DI_pinned_characters_window_visible', 'yes')]"
+            block "batch_edit_list" {}
+        }
+
+        DI_UI_Button = {
+            size = { 104 26 }
+            parentanchor = top|left
+            widgetanchor = top|left
+            position = { 4 32 }
+            text = DI_diplomacy_batch_character
+            block "batch_character" {}
+        }
+        DI_UI_Button = {
+            size = { 84 26 }
+            parentanchor = top|left
+            widgetanchor = top|left
+            position = { 112 32 }
+            text = DI_pinned_char_var
+            block "batch_pinned" {}
+        }
+        DI_UI_Button = {
+            size = { 92 26 }
+            parentanchor = top|left
+            widgetanchor = top|left
+            position = { 200 32 }
+            text = DI_ce_target_list
+            tooltip = DI_ce_target_list_tt
+            button_ignore = none
+            onrightclick = "[GetVariableSystem.Set('DI_pinned_characters_window_visible', 'yes')]"
+            block "batch_list" {}
+        }
+    }
+}
+
+template DI_Diplomacy_Target_Row
+{
+    vbox = {
+        ignoreinvisible = yes
+        spacing = 4
+
+        widget = {
+            size = { 600 92 }
+            background = { using = DI_UI_Inset_Surface }
+
+            widget = {
+                size = { 600 62 }
+                parentanchor = top|left
+                widgetanchor = top|left
+                visible = "[Not(Or(GetVariableSystem.HasValue('diplomacy_tab', 'family'), GetVariableSystem.Exists('DI_diplomacy_relation_batch')))]"
+
+                DI_Diplomacy_Target_Card = {
+                    size = { 296 62 }
+                    datacontext = "[GetPlayer.MakeScope.Var('DI_primary_character').Char]"
+                    blockoverride "di_diplomacy_target_label" { text = DI_primary_character }
+                    blockoverride "di_diplomacy_target_action" {
+                        onclick = "[GetVariableSystem.Set('character_type', 'primary')]"
+                        onclick = "[GetVariableSystem.Toggle('DI_char_select_list_visible')]"
+                    }
+                }
+
+                DI_Diplomacy_Target_Card = {
+                    size = { 296 62 }
+                    position = { 304 0 }
+                    datacontext = "[GetPlayer.MakeScope.Var('DI_secondary_character').Char]"
+                    blockoverride "di_diplomacy_target_label" { text = DI_secondary_character }
+                    blockoverride "di_diplomacy_target_action" {
+                        onclick = "[GetVariableSystem.Set('character_type', 'secondary')]"
+                        onclick = "[GetVariableSystem.Toggle('DI_char_select_list_visible')]"
+                    }
+                }
+
+            }
+
+            widget = {
+                size = { 600 62 }
+                parentanchor = top|left
+                widgetanchor = top|left
+                visible = "[And(GetVariableSystem.HasValue('diplomacy_tab', 'family'), Not(GetVariableSystem.Exists('DI_diplomacy_relation_batch')))]"
+
+                DI_Diplomacy_Target_Card = {
+                    size = { 194 62 }
+                    datacontext = "[GetPlayer.MakeScope.Var('DI_primary_character').Char]"
+                    blockoverride "di_diplomacy_target_label" { text = DI_primary_character }
+                    blockoverride "di_diplomacy_target_action" {
+                        onclick = "[GetVariableSystem.Set('character_type', 'primary')]"
+                        onclick = "[GetVariableSystem.Toggle('DI_char_select_list_visible')]"
+                    }
+                }
+
+                DI_Diplomacy_Target_Card = {
+                    size = { 196 62 }
+                    position = { 202 0 }
+                    datacontext = "[GetPlayer.MakeScope.Var('DI_tertiary_character').Char]"
+                    blockoverride "di_diplomacy_target_label" { text = DI_tertiary_character }
+                    blockoverride "di_diplomacy_target_action" {
+                        onclick = "[GetVariableSystem.Set('character_type', 'tertiary')]"
+                        onclick = "[GetVariableSystem.Toggle('DI_char_select_list_visible')]"
+                    }
+                }
+
+                DI_Diplomacy_Target_Card = {
+                    size = { 194 62 }
+                    position = { 406 0 }
+                    datacontext = "[GetPlayer.MakeScope.Var('DI_secondary_character').Char]"
+                    blockoverride "di_diplomacy_target_label" { text = DI_secondary_character }
+                    blockoverride "di_diplomacy_target_action" {
+                        onclick = "[GetVariableSystem.Set('character_type', 'secondary')]"
+                        onclick = "[GetVariableSystem.Toggle('DI_char_select_list_visible')]"
+                    }
+                }
+
+            }
+
+            widget = {
+                size = { 600 62 }
+                parentanchor = top|left
+                widgetanchor = top|left
+                visible = "[GetVariableSystem.Exists('DI_diplomacy_relation_batch')]"
+
+                DI_Diplomacy_Batch_Card = {
+                    position = { 0 0 }
+                    visible = "[GetVariableSystem.HasValue('diplomacy_tab', 'relations')]"
+                    blockoverride "batch_role" { text = DI_diplomacy_batch_primary }
+                    blockoverride "batch_selection" {
+                        visible = "[Not(GetVariableSystem.Exists('DI_diplomacy_primary_recipient'))]"
+                        text = "[SelectLocalization(GetPlayer.MakeScope.Var('DI_primary_character').Char.IsValid, 'DI_primary_character_1', 'DI_select_character')]"
+                        tooltip = DI_diplomacy_pick_batch_character_tt
+                        onclick = "[GetVariableSystem.Set('character_type', 'primary')]"
+                        onclick = "[GetVariableSystem.Toggle('DI_char_select_list_visible')]"
+                    }
+                    blockoverride "batch_pinned_count" {
+                        visible = "[GetVariableSystem.HasValue('DI_diplomacy_primary_recipient', 'pinned')]"
+                    }
+                    blockoverride "batch_edit_list" {
+                        visible = "[GetVariableSystem.HasValue('DI_diplomacy_primary_recipient', 'list')]"
+                    }
+                    blockoverride "batch_character" {
+                        down = "[Not(GetVariableSystem.Exists('DI_diplomacy_primary_recipient'))]"
+                        onclick = "[GetVariableSystem.Clear('DI_diplomacy_primary_recipient')]"
+                    }
+                    blockoverride "batch_pinned" {
+                        down = "[GetVariableSystem.HasValue('DI_diplomacy_primary_recipient', 'pinned')]"
+                        onclick = "[GetVariableSystem.Set('DI_diplomacy_primary_recipient', 'pinned')]"
+                    }
+                    blockoverride "batch_list" {
+                        down = "[GetVariableSystem.HasValue('DI_diplomacy_primary_recipient', 'list')]"
+                        onclick = "[GetVariableSystem.Set('DI_diplomacy_primary_recipient', 'list')]"
+                        onrightclick = "[GetVariableSystem.Set('DI_diplomacy_primary_recipient', 'list')]"
+                    }
+                }
+
+                DI_Diplomacy_Target_Card = {
+                    size = { 296 62 }
+                    position = { 0 0 }
+                    visible = "[Not(Or(GetVariableSystem.HasValue('diplomacy_tab', 'relations'), GetVariableSystem.HasValue('diplomacy_tab', 'family')))]"
+                    datacontext = "[GetPlayer.MakeScope.Var('DI_primary_character').Char]"
+                    blockoverride "di_diplomacy_target_label" { text = DI_primary_character }
+                    blockoverride "di_diplomacy_target_action" {
+                        onclick = "[GetVariableSystem.Set('character_type', 'primary')]"
+                        onclick = "[GetVariableSystem.Toggle('DI_char_select_list_visible')]"
+                    }
+                }
+
+                DI_Diplomacy_Target_Card = {
+                    size = { 148 62 }
+                    position = { 0 0 }
+                    visible = "[GetVariableSystem.HasValue('diplomacy_tab', 'family')]"
+                    datacontext = "[GetPlayer.MakeScope.Var('DI_primary_character').Char]"
+                    blockoverride "di_diplomacy_target_label" { text = DI_primary_character }
+                    blockoverride "di_diplomacy_target_action" {
+                        onclick = "[GetVariableSystem.Set('character_type', 'primary')]"
+                        onclick = "[GetVariableSystem.Toggle('DI_char_select_list_visible')]"
+                    }
+                }
+
+                DI_Diplomacy_Target_Card = {
+                    size = { 140 62 }
+                    position = { 156 0 }
+                    visible = "[GetVariableSystem.HasValue('diplomacy_tab', 'family')]"
+                    datacontext = "[GetPlayer.MakeScope.Var('DI_tertiary_character').Char]"
+                    blockoverride "di_diplomacy_target_label" { text = DI_tertiary_character }
+                    blockoverride "di_diplomacy_target_action" {
+                        onclick = "[GetVariableSystem.Set('character_type', 'tertiary')]"
+                        onclick = "[GetVariableSystem.Toggle('DI_char_select_list_visible')]"
+                    }
+                }
+
+                DI_Diplomacy_Batch_Card = {
+                    position = { 304 0 }
+                    blockoverride "batch_role" { text = DI_diplomacy_batch_secondary }
+                    blockoverride "batch_selection" {
+                        visible = "[Not(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'))]"
+                        text = "[SelectLocalization(GetPlayer.MakeScope.Var('DI_secondary_character').Char.IsValid, 'DI_secondary_character_1', 'DI_select_character')]"
+                        tooltip = DI_diplomacy_pick_batch_character_tt
+                        onclick = "[GetVariableSystem.Set('character_type', 'secondary')]"
+                        onclick = "[GetVariableSystem.Toggle('DI_char_select_list_visible')]"
+                    }
+                    blockoverride "batch_pinned_count" {
+                        visible = "[GetVariableSystem.HasValue('DI_diplomacy_secondary_recipient', 'pinned')]"
+                    }
+                    blockoverride "batch_edit_list" {
+                        visible = "[GetVariableSystem.HasValue('DI_diplomacy_secondary_recipient', 'list')]"
+                    }
+                    blockoverride "batch_character" {
+                        down = "[Not(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'))]"
+                        onclick = "[GetVariableSystem.Clear('DI_diplomacy_secondary_recipient')]"
+                    }
+                    blockoverride "batch_pinned" {
+                        down = "[GetVariableSystem.HasValue('DI_diplomacy_secondary_recipient', 'pinned')]"
+                        onclick = "[GetVariableSystem.Set('DI_diplomacy_secondary_recipient', 'pinned')]"
+                    }
+                    blockoverride "batch_list" {
+                        down = "[GetVariableSystem.HasValue('DI_diplomacy_secondary_recipient', 'list')]"
+                        onclick = "[GetVariableSystem.Set('DI_diplomacy_secondary_recipient', 'list')]"
+                        onrightclick = "[GetVariableSystem.Set('DI_diplomacy_secondary_recipient', 'list')]"
+                    }
+                }
+
+            }
+
+            text_single = {
+                name = "character_relation"
+                visible = "[Not(And(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Or(And(GetVariableSystem.HasValue('diplomacy_tab', 'relations'), GetVariableSystem.Exists('DI_diplomacy_primary_recipient')), GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'))))]"
+                using = DI_UI_Secondary_Text
+                size = { 584 28 }
+                parentanchor = top|hcenter
+                widgetanchor = top|hcenter
+                position = { 0 60 }
+                align = center|vcenter
+                autoresize = no
+                fontsize_min = 12
+                datacontext = "[GetPlayer.MakeScope.Var('DI_secondary_character').Char]"
+                text = "[Character.GetRelationToString( GetPlayer.MakeScope.Var('DI_primary_character').Char )]"
+                tooltip = "EXTENDED_RELATIONS_TOOLTIP"
+            }
+
+            text_single = {
+                using = DI_UI_Secondary_Text
+                size = { 584 28 }
+                parentanchor = top|hcenter
+                widgetanchor = top|hcenter
+                position = { 0 60 }
+                align = center|vcenter
+                autoresize = no
+                visible = "[And(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Or(And(GetVariableSystem.HasValue('diplomacy_tab', 'relations'), GetVariableSystem.Exists('DI_diplomacy_primary_recipient')), GetVariableSystem.Exists('DI_diplomacy_secondary_recipient')))]"
+                text = DI_diplomacy_batch_groups_hint
+            }
+        }
+
+        hbox = {
+            size = { 600 34 }
+            spacing = 6
+
+            DI_UI_Tab = {
+                size = { 297 34 }
+                text = DI_diplomacy_relation_direct
+                tooltip = DI_diplomacy_direct_tt
+                down = "[Not(GetVariableSystem.Exists('DI_diplomacy_relation_batch'))]"
+                onclick = "[GetVariableSystem.Clear('DI_diplomacy_relation_batch')]"
+            }
+
+            DI_UI_Tab = {
+                size = { 297 34 }
+                text = DI_diplomacy_relation_batch
+                tooltip = DI_diplomacy_relation_batch_tt
+                down = "[GetVariableSystem.Exists('DI_diplomacy_relation_batch')]"
+                onclick = "[GetVariableSystem.Set('DI_diplomacy_relation_batch', 'yes')]"
+                onclick = "[GetVariableSystem.Clear('DI_dip_peace_visible')]"
+                onclick = "[GetVariableSystem.Clear('DI_dip_CB_window_visible')]"
+            }
         }
     }
 }

@@ -1,23 +1,35 @@
 ﻿# These triggers are evaluated with the controlling player as root.
 # Family edits can target living or dead characters.
 DI_dip_family_pair_valid = {
+    DI_dip_family_pair_valid_for_target = { TARGET = root.var:DI_secondary_character }
+}
+
+DI_dip_family_pair_valid_for_target = {
     exists = var:DI_primary_character
-    exists = var:DI_secondary_character
-    NOT = { var:DI_primary_character = var:DI_secondary_character }
+    exists = $TARGET$
+    NOT = { var:DI_primary_character = $TARGET$ }
 }
 
 DI_dip_pair_valid = {
+    DI_dip_pair_valid_for_target = { TARGET = root.var:DI_secondary_character }
+}
+
+DI_dip_pair_valid_for_target = {
     exists = var:DI_primary_character
-    exists = var:DI_secondary_character
+    exists = $TARGET$
     var:DI_primary_character = { is_alive = yes }
-    var:DI_secondary_character = { is_alive = yes }
-    NOT = { var:DI_primary_character = var:DI_secondary_character }
+    $TARGET$ = { is_alive = yes }
+    NOT = { var:DI_primary_character = $TARGET$ }
 }
 
 DI_dip_can_add_to_court = {
-    DI_dip_pair_valid = yes
+    DI_dip_can_add_to_court_for_target = { TARGET = root.var:DI_secondary_character }
+}
+
+DI_dip_can_add_to_court_for_target = {
+    DI_dip_pair_valid_for_target = { TARGET = $TARGET$ }
     var:DI_primary_character = { is_playable_character = yes }
-    var:DI_secondary_character = {
+    $TARGET$ = {
         is_ruler = no
         is_imprisoned = no
         is_hostage = no
@@ -26,13 +38,17 @@ DI_dip_can_add_to_court = {
 }
 
 DI_dip_can_make_tributary = {
-    DI_dip_pair_valid = yes
+    DI_dip_can_make_tributary_for_target = { TARGET = root.var:DI_secondary_character }
+}
+
+DI_dip_can_make_tributary_for_target = {
+    DI_dip_pair_valid_for_target = { TARGET = $TARGET$ }
     var:DI_primary_character = {
         is_landed = yes
         is_independent_ruler = yes
-        NOT = { is_tributary_of_suzerain_or_above = root.var:DI_secondary_character }
+        NOT = { is_tributary_of_suzerain_or_above = $TARGET$ }
     }
-    var:DI_secondary_character = {
+    $TARGET$ = {
         is_landed = yes
         is_independent_ruler = yes
         is_tributary = no
@@ -40,38 +56,50 @@ DI_dip_can_make_tributary = {
 }
 
 DI_dip_can_make_puppet = {
-    DI_dip_pair_valid = yes
+    DI_dip_can_make_puppet_for_target = { TARGET = root.var:DI_secondary_character }
+}
+
+DI_dip_can_make_puppet_for_target = {
+    DI_dip_pair_valid_for_target = { TARGET = $TARGET$ }
     var:DI_primary_character = {
-        NOT = { puppeteer ?= root.var:DI_secondary_character }
+        NOT = { puppeteer ?= $TARGET$ }
     }
-    var:DI_secondary_character = {
+    $TARGET$ = {
         is_ai = yes
         NOT = { has_trait = incapable }
         NOT = { exists = puppeteer }
     }
     OR = {
-        DI_dip_realm_priest_puppet_available = yes
-        DI_dip_clerical_puppet_available = yes
-        DI_dip_ruler_puppet_available = yes
+        DI_dip_realm_priest_puppet_available_for_target = { TARGET = $TARGET$ }
+        DI_dip_clerical_puppet_available_for_target = { TARGET = $TARGET$ }
+        DI_dip_ruler_puppet_available_for_target = { TARGET = $TARGET$ }
     }
 }
 
 DI_dip_realm_priest_puppet_available = {
+    DI_dip_realm_priest_puppet_available_for_target = { TARGET = root.var:DI_secondary_character }
+}
+
+DI_dip_realm_priest_puppet_available_for_target = {
     var:DI_primary_character = {
         has_puppet_type = theological_agent_puppet
         NOT = { exists = puppet:theological_agent_puppet }
-        cp:councillor_court_chaplain ?= root.var:DI_secondary_character
+        cp:councillor_court_chaplain ?= $TARGET$
     }
-    var:DI_secondary_character = { is_clergy = yes is_adult = yes }
+    $TARGET$ = { is_clergy = yes is_adult = yes }
 }
 
 DI_dip_clerical_puppet_available = {
+    DI_dip_clerical_puppet_available_for_target = { TARGET = root.var:DI_secondary_character }
+}
+
+DI_dip_clerical_puppet_available_for_target = {
     var:DI_primary_character = {
         has_puppet_type = external_theological_agent_puppet
         NOT = { exists = puppet:external_theological_agent_puppet }
-        NOT = { cp:councillor_court_chaplain ?= root.var:DI_secondary_character }
+        NOT = { cp:councillor_court_chaplain ?= $TARGET$ }
     }
-    var:DI_secondary_character = {
+    $TARGET$ = {
         is_clergy = yes
         is_ruler = yes
         is_adult = yes
@@ -81,11 +109,15 @@ DI_dip_clerical_puppet_available = {
 }
 
 DI_dip_ruler_puppet_available = {
+    DI_dip_ruler_puppet_available_for_target = { TARGET = root.var:DI_secondary_character }
+}
+
+DI_dip_ruler_puppet_available_for_target = {
     var:DI_primary_character = {
         has_puppet_type = external_ruler_puppet
         NOT = { exists = puppet:external_ruler_puppet }
     }
-    var:DI_secondary_character = {
+    $TARGET$ = {
         is_clergy = no
         is_landed = yes
         is_ruler = yes
@@ -117,12 +149,16 @@ DI_dip_can_break_tributary = {
 }
 
 DI_dip_can_vassalize = {
-    DI_dip_pair_valid = yes
+    DI_dip_can_vassalize_for_target = { TARGET = root.var:DI_secondary_character }
+}
+
+DI_dip_can_vassalize_for_target = {
+    DI_dip_pair_valid_for_target = { TARGET = $TARGET$ }
     var:DI_primary_character = {
         is_landed = yes
-        primary_title.tier > root.var:DI_secondary_character.primary_title.tier
+        primary_title.tier > $TARGET$.primary_title.tier
     }
-    var:DI_secondary_character = {
+    $TARGET$ = {
         is_landed = yes
         NOT = { is_vassal_of = root.var:DI_primary_character }
     }
@@ -147,12 +183,16 @@ DI_dip_can_end_selected_war = {
 }
 
 DI_dip_can_set_parents = {
-    DI_dip_family_pair_valid = yes
-    var:DI_primary_character.age > var:DI_secondary_character.age
+    DI_dip_can_set_parents_for_target = { TARGET = root.var:DI_secondary_character }
+}
+
+DI_dip_can_set_parents_for_target = {
+    DI_dip_family_pair_valid_for_target = { TARGET = $TARGET$ }
+    var:DI_primary_character.age > $TARGET$.age
     trigger_if = {
         limit = { has_variable = DI_tertiary_character }
         exists = var:DI_tertiary_character
-        var:DI_tertiary_character.age > var:DI_secondary_character.age
+        var:DI_tertiary_character.age > $TARGET$.age
         NOT = { var:DI_tertiary_character = var:DI_primary_character }
         OR = {
             AND = {
@@ -167,12 +207,12 @@ DI_dip_can_set_parents = {
     }
     OR = {
         var:DI_primary_character = {
-            NOT = { is_parent_of = root.var:DI_secondary_character }
+            NOT = { is_parent_of = $TARGET$ }
         }
         AND = {
             exists = var:DI_tertiary_character
             var:DI_tertiary_character = {
-                NOT = { is_parent_of = root.var:DI_secondary_character }
+                NOT = { is_parent_of = $TARGET$ }
             }
         }
     }
@@ -212,4 +252,102 @@ DI_dip_pinned_defenders = {
         is_alive = yes
         is_defender_in_war = scope:DI_dip_bulk_war
     }
+}
+
+# Evaluated on the controlling player for each candidate before applying the action.
+DI_dip_bulk_action_valid_for_target = {
+    exists = var:DI_primary_character
+    NOT = { var:DI_primary_character = scope:DI_dip_bulk_target }
+    trigger_if = {
+        limit = { scope:action = flag:treaty }
+        DI_dip_has_treaty_characters_for_target = { TARGET = scope:DI_dip_bulk_target }
+    }
+    trigger_else_if = {
+        limit = { scope:action = flag:break_treaty }
+        DI_dip_has_treaty_characters_for_target = { TARGET = scope:DI_dip_bulk_target }
+    }
+    trigger_else_if = {
+        limit = { scope:action = flag:alliance }
+        DI_dip_has_treaty_characters_for_target = { TARGET = scope:DI_dip_bulk_target }
+    }
+    trigger_else_if = {
+        limit = { scope:action = flag:break_alliance }
+        DI_dip_has_treaty_characters_for_target = { TARGET = scope:DI_dip_bulk_target }
+    }
+    trigger_else_if = {
+        limit = { scope:action = flag:vassalize }
+        DI_dip_can_vassalize_for_target = { TARGET = scope:DI_dip_bulk_target }
+    }
+    trigger_else_if = {
+        limit = { scope:action = flag:adoption }
+        DI_dip_can_set_parents_for_target = { TARGET = scope:DI_dip_bulk_target }
+    }
+    trigger_else_if = {
+        limit = { scope:action = flag:adoption_house }
+        exists = var:DI_primary_character.house
+        exists = var:DI_primary_character
+        exists = scope:DI_dip_bulk_target
+
+        var:DI_primary_character.house != scope:DI_dip_bulk_target.house
+    }
+    trigger_else_if = {
+        limit = { scope:action = flag:make_siblings }
+        exists = var:DI_primary_character
+        exists = scope:DI_dip_bulk_target
+        NOT = {
+            OR = {
+                var:DI_primary_character = { is_sibling_of = scope:DI_dip_bulk_target }
+                var:DI_primary_character = { is_parent_of = scope:DI_dip_bulk_target }
+                var:DI_primary_character = { is_child_of = scope:DI_dip_bulk_target }
+            }
+        }
+        exists = var:DI_primary_character.mother
+        exists = var:DI_primary_character.father
+    }
+    trigger_else_if = {
+        limit = { scope:action = flag:add_to_court }
+        DI_dip_can_add_to_court_for_target = { TARGET = scope:DI_dip_bulk_target }
+    }
+    trigger_else_if = {
+        limit = { scope:action = flag:make_tributary }
+        DI_dip_can_make_tributary_for_target = { TARGET = scope:DI_dip_bulk_target }
+    }
+    trigger_else_if = {
+        limit = { scope:action = flag:make_puppet }
+        DI_dip_can_make_puppet_for_target = { TARGET = scope:DI_dip_bulk_target }
+    }
+    trigger_else_if = {
+        limit = {
+            OR = {
+                scope:action = flag:peace_win
+                scope:action = flag:peace_white
+                scope:action = flag:peace_lose
+            }
+        }
+        var:DI_primary_character = {
+            is_alive = yes
+            any_character_war = { DI_dip_bulk_target_is_war_enemy_trigger = yes }
+        }
+    }
+    trigger_else = { always = no }
+}
+
+DI_dip_bulk_target_is_war_enemy_trigger = {
+    save_temporary_scope_as = DI_dip_bulk_peace_war
+    OR = {
+        AND = {
+            root.var:DI_primary_character = { is_attacker_in_war = scope:DI_dip_bulk_peace_war }
+            scope:DI_dip_bulk_target = { is_defender_in_war = scope:DI_dip_bulk_peace_war }
+        }
+        AND = {
+            root.var:DI_primary_character = { is_defender_in_war = scope:DI_dip_bulk_peace_war }
+            scope:DI_dip_bulk_target = { is_attacker_in_war = scope:DI_dip_bulk_peace_war }
+        }
+    }
+}
+
+DI_dip_bulk_candidate_valid_trigger = {
+    is_alive = yes
+    save_temporary_scope_as = DI_dip_bulk_target
+    scope:DI_dip_bulk_player = { DI_dip_bulk_action_valid_for_target = yes }
 }

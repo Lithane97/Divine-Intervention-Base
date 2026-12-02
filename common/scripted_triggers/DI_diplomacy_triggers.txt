@@ -1,54 +1,4 @@
-﻿DI_has_selected_relation_trigger = {
-    OR = {
-        has_variable = DI_potential_friend
-        has_variable = DI_potential_rival
-        has_variable = DI_potential_lover
-        has_variable = DI_friend
-        has_variable = DI_rival
-        has_variable = DI_lover
-        has_variable = DI_best_friend
-        has_variable = DI_nemesis
-        has_variable = DI_soulmate
-        has_variable = DI_crush
-        has_variable = DI_bully
-        has_variable = DI_victim
-    }
-}
-
-DI_friendship_family_selected_trigger = {
-    OR = {
-        has_variable = DI_potential_friend
-        has_variable = DI_friend
-        has_variable = DI_best_friend
-    }
-}
-
-DI_rivalry_family_selected_trigger = {
-    OR = {
-        has_variable = DI_potential_rival
-        has_variable = DI_rival
-        has_variable = DI_nemesis
-    }
-}
-
-# Multiple levels from one relation family are valid; the add effect applies
-# only the highest selected level. Different, conflicting social families may
-# not be added together. Removal deliberately does not use this trigger, since
-# different pinned pairs may currently have relations from several families.
-DI_selected_relations_are_compatible_trigger = {
-    # Only one of the friendship, rivalry, bully, or victim families may be
-    # active. Each family trigger counts once regardless of how many levels
-    # within that family are selected.
-    calc_true_if = {
-        amount < 2
-        DI_friendship_family_selected_trigger = yes
-        DI_rivalry_family_selected_trigger = yes
-        has_variable = DI_bully
-        has_variable = DI_victim
-    }
-}
-
-# Shared requirements for the Diplomacy Manager title actions.
+﻿# Shared requirements for the Diplomacy Manager title actions.
 DI_dip_can_use_title_actions = {
     exists = var:DI_primary_character
     any_in_list = {
@@ -59,6 +9,72 @@ DI_dip_can_use_title_actions = {
 
 # Character selections required by the Treaty and Form Alliance buttons.
 DI_dip_has_treaty_characters = {
+    DI_dip_has_treaty_characters_for_target = { TARGET = root.var:DI_secondary_character }
+}
+
+DI_dip_has_treaty_characters_for_target = {
     exists = var:DI_primary_character
-    exists = var:DI_secondary_character
+    exists = $TARGET$
+}
+
+DI_relation_batch_valid_trigger = {
+    OR = {
+        scope:operation = flag:add
+        scope:operation = flag:remove
+        scope:operation = flag:reset
+    }
+
+    save_temporary_scope_as = DI_relation_batch_owner
+    trigger_if = {
+        limit = { scope:primary_recipient = flag:character }
+        exists = var:DI_primary_character
+        var:DI_primary_character = { DI_relation_primary_has_partner_trigger = yes }
+    }
+    trigger_else_if = {
+        limit = { scope:primary_recipient = flag:pinned }
+        any_in_list = {
+            variable = pinned_characters
+            DI_relation_primary_has_partner_trigger = yes
+        }
+    }
+    trigger_else_if = {
+        limit = { scope:primary_recipient = flag:list }
+        any_in_list = {
+            variable = DI_selected_pinned_characters
+            DI_relation_primary_has_partner_trigger = yes
+        }
+    }
+    trigger_else = { always = no }
+}
+
+DI_relation_primary_has_partner_trigger = {
+    is_alive = yes
+    save_temporary_scope_as = DI_relation_batch_primary
+    scope:DI_relation_batch_owner = {
+        trigger_if = {
+            limit = { scope:secondary_recipient = flag:character }
+            exists = var:DI_secondary_character
+            var:DI_secondary_character = {
+                is_alive = yes
+                NOT = { this = scope:DI_relation_batch_primary }
+            }
+        }
+        trigger_else_if = {
+            limit = { scope:secondary_recipient = flag:pinned }
+            any_in_list = {
+                variable = pinned_characters
+                is_alive = yes
+                NOT = { this = scope:DI_relation_batch_primary }
+            }
+        }
+        trigger_else_if = {
+            limit = { scope:secondary_recipient = flag:list }
+            any_in_list = {
+                variable = DI_selected_pinned_characters
+                is_alive = yes
+                NOT = { this = scope:DI_relation_batch_primary }
+            }
+        }
+        trigger_else = { always = no }
+    }
 }

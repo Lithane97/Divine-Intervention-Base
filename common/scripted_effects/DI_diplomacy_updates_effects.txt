@@ -40,3 +40,295 @@ DI_dip_load_pinned_wars_effect = {
         }
     }
 }
+
+DI_dip_treaty_for_target_effect = {
+    save_scope_as = player
+    random_owned_story = {
+        limit = {
+            story_type = DI_misc_variables_story
+        }
+        save_scope_as = DI_story
+    }
+
+    if = {
+        limit = {
+            DI_dip_has_treaty_characters_for_target = { TARGET = $TARGET$ }
+        }
+        var:DI_primary_character = {
+            if = {
+                limit = {
+                    scope:DI_story = { has_variable = DI_dip_length }
+                }
+                add_truce_both_ways = {
+                    character = $TARGET$
+                    override = yes
+                    years = 9999
+                    name = TRUCE_DEBUG
+                }
+            }
+            else = {
+                add_truce_both_ways = {
+                    character = $TARGET$
+                    override = yes
+                    years = 5
+                    name = TRUCE_DEBUG
+                }
+            }
+        }
+    }
+}
+
+DI_dip_break_treaty_for_target_effect = {
+    save_scope_as = player
+
+    if = {
+        limit = {
+            DI_dip_has_treaty_characters_for_target = { TARGET = $TARGET$ }
+        }
+        var:DI_primary_character = {
+            cancel_truce_both_ways = $TARGET$
+
+        }
+    }
+}
+
+DI_dip_alliance_for_target_effect = {
+    save_scope_as = player
+
+    if = {
+        limit = {
+            DI_dip_has_treaty_characters_for_target = { TARGET = $TARGET$ }
+        }
+        var:DI_primary_character = {
+            allow_alliance = $TARGET$
+
+            create_alliance = {
+                target = $TARGET$
+                allied_through_owner = scope:player.var:DI_primary_character
+                allied_through_target = $TARGET$
+            }
+        }
+
+        $TARGET$ = {
+            add_opinion = {
+                modifier = perk_negotiated_alliance_opinion
+                target = scope:player.var:DI_primary_character
+            }
+        }
+    }
+}
+
+DI_dip_break_alliance_for_target_effect = {
+    save_scope_as = player
+
+    if = {
+        limit = {
+            DI_dip_has_treaty_characters_for_target = { TARGET = $TARGET$ }
+        }
+        var:DI_primary_character = {
+            if = {
+                limit = {
+                    any_ally = {
+                        this = $TARGET$
+                    }
+                }
+
+                break_alliance = $TARGET$
+            }
+        }
+    }
+}
+
+DI_dip_vassalize_for_target_effect = {
+    save_scope_as = player
+
+    if = {
+        limit = {
+            DI_dip_can_vassalize_for_target = { TARGET = $TARGET$ }
+        }
+
+        create_title_and_vassal_change = {
+            type = swear_fealty
+            save_scope_as = change
+        }
+        $TARGET$ = {
+            change_liege = {
+                liege = scope:player.var:DI_primary_character
+                change = scope:change
+            }
+            add_opinion = {
+                modifier = became_vassal
+                target = scope:player.var:DI_primary_character
+                opinion = 10
+            }
+        }
+        resolve_title_and_vassal_change = scope:change
+    }
+}
+
+DI_dip_adoption_for_target_effect = {
+    save_scope_as = player
+
+    if = {
+        limit = {
+            DI_dip_can_set_parents_for_target = { TARGET = $TARGET$ }
+            has_variable = DI_tertiary_character
+        }
+
+        $TARGET$ = {
+            if = {
+                limit = {
+                    scope:player.var:DI_primary_character = { is_male = yes }
+                }
+                set_father = scope:player.var:DI_primary_character
+                set_mother = scope:player.var:DI_tertiary_character
+            }
+            else = {
+                set_father = scope:player.var:DI_tertiary_character
+                set_mother = scope:player.var:DI_primary_character
+            }
+        }
+    }
+    else_if = {
+        limit =  {
+            DI_dip_can_set_parents_for_target = { TARGET = $TARGET$ }
+        }
+        $TARGET$ = {
+            if = {
+                limit = {
+                    scope:player.var:DI_primary_character = { is_male = yes }
+                }
+                set_father = scope:player.var:DI_primary_character
+            }
+            else = {
+                set_mother = scope:player.var:DI_primary_character
+            }
+        }
+    }
+}
+
+DI_dip_adoption_house_for_target_effect = {
+    save_scope_as = player
+
+    if = {
+        limit = {
+            exists = var:DI_primary_character
+            exists = $TARGET$
+        }
+        $TARGET$ = {
+            set_house = scope:player.var:DI_primary_character.house
+        }
+    }
+}
+
+DI_dip_make_siblings_for_target_effect = {
+    save_scope_as = player
+
+    if = {
+        limit = {
+            exists = var:DI_primary_character
+            exists = $TARGET$
+        }
+        $TARGET$ = {
+            set_mother = scope:player.var:DI_primary_character.mother
+            set_father = scope:player.var:DI_primary_character.father
+        }
+    }
+}
+
+DI_dip_add_to_court_for_target_effect = {
+    if = {
+        limit = { DI_dip_can_add_to_court_for_target = { TARGET = $TARGET$ } }
+        var:DI_primary_character = { add_courtier = $TARGET$ }
+        $TARGET$ = {
+            set_location = root.var:DI_primary_character.location
+        }
+    }
+}
+
+DI_dip_make_tributary_for_target_effect = {
+    if = {
+        limit = { DI_dip_can_make_tributary_for_target = { TARGET = $TARGET$ } }
+        start_tributary_interaction_effect = {
+            TRIBUTARY = $TARGET$
+            SUZERAIN = root.var:DI_primary_character
+        }
+    }
+}
+
+DI_dip_make_puppet_for_target_effect = {
+    if = {
+        limit = { DI_dip_can_make_puppet_for_target = { TARGET = $TARGET$ } }
+        if = {
+            limit = { DI_dip_realm_priest_puppet_available_for_target = { TARGET = $TARGET$ } }
+            var:DI_primary_character = {
+                set_puppet = { target = $TARGET$ type = theological_agent_puppet }
+            }
+        }
+        else_if = {
+            limit = { DI_dip_clerical_puppet_available_for_target = { TARGET = $TARGET$ } }
+            var:DI_primary_character = {
+                set_puppet = { target = $TARGET$ type = external_theological_agent_puppet }
+            }
+        }
+        else_if = {
+            limit = { DI_dip_ruler_puppet_available_for_target = { TARGET = $TARGET$ } }
+            var:DI_primary_character = {
+                set_puppet = { target = $TARGET$ type = external_ruler_puppet }
+            }
+        }
+    }
+}
+
+DI_dip_run_bulk_action_for_target_effect = {
+    if = {
+        limit = { DI_dip_bulk_action_valid_for_target = yes }
+        switch = {
+            trigger = scope:action
+            flag:treaty = { DI_dip_treaty_for_target_effect = { TARGET = scope:DI_dip_bulk_target } }
+            flag:break_treaty = { DI_dip_break_treaty_for_target_effect = { TARGET = scope:DI_dip_bulk_target } }
+            flag:alliance = { DI_dip_alliance_for_target_effect = { TARGET = scope:DI_dip_bulk_target } }
+            flag:break_alliance = { DI_dip_break_alliance_for_target_effect = { TARGET = scope:DI_dip_bulk_target } }
+            flag:vassalize = { DI_dip_vassalize_for_target_effect = { TARGET = scope:DI_dip_bulk_target } }
+            flag:adoption = { DI_dip_adoption_for_target_effect = { TARGET = scope:DI_dip_bulk_target } }
+            flag:adoption_house = { DI_dip_adoption_house_for_target_effect = { TARGET = scope:DI_dip_bulk_target } }
+            flag:make_siblings = { DI_dip_make_siblings_for_target_effect = { TARGET = scope:DI_dip_bulk_target } }
+            flag:add_to_court = { DI_dip_add_to_court_for_target_effect = { TARGET = scope:DI_dip_bulk_target } }
+            flag:make_tributary = { DI_dip_make_tributary_for_target_effect = { TARGET = scope:DI_dip_bulk_target } }
+            flag:make_puppet = { DI_dip_make_puppet_for_target_effect = { TARGET = scope:DI_dip_bulk_target } }
+            flag:peace_win = { DI_dip_end_bulk_target_wars_effect = yes }
+            flag:peace_white = { DI_dip_end_bulk_target_wars_effect = yes }
+            flag:peace_lose = { DI_dip_end_bulk_target_wars_effect = yes }
+        }
+    }
+}
+
+# Each war is visited from the primary's current wars and can only end once.
+DI_dip_end_bulk_target_wars_effect = {
+    root.var:DI_primary_character = {
+        every_character_war = {
+            limit = { DI_dip_bulk_target_is_war_enemy_trigger = yes }
+            save_scope_as = DI_dip_bulk_current_war
+            if = {
+                limit = { scope:action = flag:peace_white }
+                end_war = white_peace
+            }
+            else_if = {
+                limit = {
+                    OR = {
+                        AND = {
+                            scope:action = flag:peace_win
+                            root.var:DI_primary_character = { is_attacker_in_war = scope:DI_dip_bulk_current_war }
+                        }
+                        AND = {
+                            scope:action = flag:peace_lose
+                            root.var:DI_primary_character = { is_defender_in_war = scope:DI_dip_bulk_current_war }
+                        }
+                    }
+                }
+                end_war = attacker
+            }
+            else = { end_war = defender }
+        }
+    }
+}

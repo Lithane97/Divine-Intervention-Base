@@ -8,13 +8,7 @@ DI_dip_add_to_court = {
     scope = character
     is_valid = { DI_dip_can_add_to_court = yes }
     effect = {
-        if = {
-            limit = { DI_dip_can_add_to_court = yes }
-            var:DI_primary_character = { add_courtier = root.var:DI_secondary_character }
-            var:DI_secondary_character = {
-                set_location = root.var:DI_primary_character.location
-            }
-        }
+        DI_dip_add_to_court_for_target_effect = { TARGET = root.var:DI_secondary_character }
     }
 }
 
@@ -22,13 +16,7 @@ DI_dip_make_tributary = {
     scope = character
     is_valid = { DI_dip_can_make_tributary = yes }
     effect = {
-        if = {
-            limit = { DI_dip_can_make_tributary = yes }
-            start_tributary_interaction_effect = {
-                TRIBUTARY = root.var:DI_secondary_character
-                SUZERAIN = root.var:DI_primary_character
-            }
-        }
+        DI_dip_make_tributary_for_target_effect = { TARGET = root.var:DI_secondary_character }
     }
 }
 
@@ -36,27 +24,7 @@ DI_dip_make_puppet = {
     scope = character
     is_valid = { DI_dip_can_make_puppet = yes }
     effect = {
-        if = {
-            limit = { DI_dip_can_make_puppet = yes }
-            if = {
-                limit = { DI_dip_realm_priest_puppet_available = yes }
-                var:DI_primary_character = {
-                    set_puppet = { target = root.var:DI_secondary_character type = theological_agent_puppet }
-                }
-            }
-            else_if = {
-                limit = { DI_dip_clerical_puppet_available = yes }
-                var:DI_primary_character = {
-                    set_puppet = { target = root.var:DI_secondary_character type = external_theological_agent_puppet }
-                }
-            }
-            else_if = {
-                limit = { DI_dip_ruler_puppet_available = yes }
-                var:DI_primary_character = {
-                    set_puppet = { target = root.var:DI_secondary_character type = external_ruler_puppet }
-                }
-            }
-        }
+        DI_dip_make_puppet_for_target_effect = { TARGET = root.var:DI_secondary_character }
     }
 }
 
@@ -315,5 +283,41 @@ DI_dip_peace_pinned_lose = {
             clear_variable_list = DI_dip_pinned_wars
         }
         DI_dip_load_primary_wars_effect = yes
+    }
+}
+
+DI_dip_bulk_action = {
+    scope = character
+    saved_scopes = { action recipient }
+    is_valid = {
+        save_temporary_scope_as = DI_dip_bulk_player
+        trigger_if = {
+            limit = { scope:recipient = flag:character }
+            exists = var:DI_secondary_character
+            var:DI_secondary_character = { DI_dip_bulk_candidate_valid_trigger = yes }
+        }
+        trigger_else_if = {
+            limit = { scope:recipient = flag:pinned }
+            any_in_list = { variable = pinned_characters DI_dip_bulk_candidate_valid_trigger = yes }
+        }
+        trigger_else_if = {
+            limit = { scope:recipient = flag:list }
+            any_in_list = { variable = DI_selected_pinned_characters DI_dip_bulk_candidate_valid_trigger = yes }
+        }
+        trigger_else = { always = no }
+    }
+
+    effect = {
+        save_scope_as = DI_dip_bulk_player
+        DI_collect_relation_side_effect = {
+            RECIPIENT = scope:recipient
+            CHARACTER = DI_secondary_character
+            LIST = DI_dip_bulk_targets
+        }
+        every_in_list = {
+            list = DI_dip_bulk_targets
+            save_scope_as = DI_dip_bulk_target
+            scope:DI_dip_bulk_player = { DI_dip_run_bulk_action_for_target_effect = yes }
+        }
     }
 }
