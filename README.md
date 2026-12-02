@@ -13,33 +13,10 @@ Manual install
   - Windows: %USERPROFILE%\Documents\Paradox Interactive\Crusader Kings III\mod
   - Linux: ~/.local/share/Paradox Interactive/Crusader Kings III/mod
   - macOS: ~/Documents/Paradox Interactive/Crusader Kings III/mod
-- Download the release ZIP or clone this repository and copy the folder named `Divine-Intervention` into the `mod` folder above.
-- Ensure the CK3 `mod` folder contains both:
-  - `Divine-Intervention/` (the folder with the mod contents)
-  - `Divine-Intervention.mod` (the launcher descriptor file placed next to the folder)
-- Start the Paradox Launcher, add this mod to your intended playset, and select the playset before launching the game.
-
-Local descriptor template
-- This repo includes `Divine Intervention.local_descriptor.template.txt` as a starter launcher descriptor.
-- Copy it into the CK3 `mod` folder alongside the `Divine-Intervention` folder, rename the copy to `Divine-Intervention.mod`, and update the `path=` value.
-- Use `path="mod/Divine-Intervention"` for a portable local install, or your own absolute path if located outside of the mod folder.
-
-```text
-version="0.4.0"
-tags={
-	"Utilities"
-}
-name="Divine Intervention Cheat Menu"
-supported_version="1.19.0.4"
-path="mod/Divine-Intervention"
-remote_file_id="2986538297"
-```
-
-Notes
-- Prefer a relative path for portability, e.g.:
-  path="mod/Divine-Intervention"
-- Use an absolute path only if you need the mod to point outside the mods folder; if so, replace <YOUR_USER> with your username and adjust the rest to match your system.
-- If distributing via Steam Workshop, `remote_file_id` may be used; otherwise it can be omitted.
+- Extract the ZIP (or use your clone). Place the folder that directly contains `descriptor.mod` inside the CK3 `mod` folder. You can rename this extracted folder to `Divine-Intervention`.
+- Copy `descriptor.mod` from that exact download into the CK3 `mod` folder and rename the copy to `Divine-Intervention.mod`. Keep the original `descriptor.mod` inside the extracted folder.
+- Open the external `Divine-Intervention.mod` in a text editor. Add a `path` line, or replace the existing one, to match the extracted folder name exactly. For a folder named `Divine-Intervention`, use `path="mod/Divine-Intervention"`. If you keep the mod elsewhere, use its absolute folder path. Save the copy with the `.mod` extension.
+- Start the Paradox Launcher, add the mod to your intended playset, and select that playset before launching the game.
 
 Troubleshooting
 - If changes are not visible after editing files, fully exit CK3 and the Paradox Launcher, then relaunch.
