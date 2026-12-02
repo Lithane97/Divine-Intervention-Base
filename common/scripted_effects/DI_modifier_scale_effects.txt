@@ -104,6 +104,45 @@ DI_set_domain_limit_neg_scale_effect = {
     }
 }
 
+DI_set_vassal_limit_scale_effect = {
+    DI_set_modifier_scale_effect = { MODIFIER = $MODIFIER$ }
+    # Reapply the cap at the new scale, or remove it when the bonus is cleared.
+    remove_all_character_modifier_instances = DI_republic_vassal_limit_cap
+    DI_sync_republic_vassal_cap_effect = { BONUS = $MODIFIER$ CAP = DI_republic_vassal_limit_cap }
+}
+
+DI_sync_republic_vassal_cap_effect = {
+    if = {
+        limit = {
+            government_has_flag = government_is_republic
+            has_character_modifier = $BONUS$
+        }
+        if = {
+            limit = { NOT = { has_character_modifier = $CAP$ } }
+            add_character_modifier = $CAP$
+        }
+    }
+    else_if = {
+        limit = { has_character_modifier = $CAP$ }
+        remove_all_character_modifier_instances = $CAP$
+    }
+}
+
+DI_sync_republic_vassal_caps_effect = {
+    DI_sync_republic_vassal_cap_effect = { BONUS = vassal_limit CAP = DI_republic_vassal_limit_cap }
+    DI_sync_republic_vassal_cap_effect = { BONUS = DI_imperial_march CAP = DI_imperial_march_republic_cap }
+}
+
+DI_add_imperial_march_effect = {
+    add_character_modifier = DI_imperial_march
+    DI_sync_republic_vassal_cap_effect = { BONUS = DI_imperial_march CAP = DI_imperial_march_republic_cap }
+}
+
+DI_remove_imperial_march_effect = {
+    remove_character_modifier = DI_imperial_march
+    DI_sync_republic_vassal_cap_effect = { BONUS = DI_imperial_march CAP = DI_imperial_march_republic_cap }
+}
+
 DI_migrate_modifier_scale_effect = {
     if = {
         limit = {
