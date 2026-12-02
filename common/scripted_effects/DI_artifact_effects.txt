@@ -1,5 +1,30 @@
 ﻿# === HELPER EFFECTS === #
 
+DI_collect_character_artifacts_effect = {
+    every_character_artifact = {
+        scope:DI_artifact_list_player = {
+            add_to_variable_list = { name = DI_artifact_list target = prev }
+        }
+    }
+}
+
+DI_rebuild_artifact_list_effect = {
+    clear_variable_list = DI_artifact_list
+    save_scope_as = DI_artifact_list_player
+
+    DI_collect_character_artifacts_effect = yes
+    every_in_list = {
+        variable = pinned_characters
+        limit = {
+            is_alive = yes
+            NOT = { this = scope:DI_artifact_list_player }
+        }
+        DI_collect_character_artifacts_effect = yes
+    }
+
+    clear_saved_scope = DI_artifact_list_player
+}
+
 # Convert quality flag to rarity string for create_artifact
 DI_get_rarity_string = {
     # Returns the rarity as a string that can be used in create_artifact
@@ -397,7 +422,10 @@ DI_create_weapon_final = {
         $DECORATION_EFFECT$ = yes
         get_artifact_feature_references_effect = yes
         set_artifact_description = $WEAPON_DESC$
-        DI_add_new_modifiers_effect = yes
+        if = {
+            limit = { NOT = { DI_AC_has_custom_artifact_modifiers_trigger = yes } }
+            DI_add_new_modifiers_effect = yes
+        }
     }
 }
 
@@ -479,7 +507,10 @@ DI_create_armor_final = {
         get_artifact_feature_references_effect = yes
         set_artifact_name = artifact_armor_name
         set_artifact_description = artifact_armor_description
-        DI_add_new_armor_modifiers_effect = yes
+        if = {
+            limit = { NOT = { DI_AC_has_custom_artifact_modifiers_trigger = yes } }
+            DI_add_new_armor_modifiers_effect = yes
+        }
     }
 }
 
@@ -535,23 +566,25 @@ DI_create_crown_final = {
         set_artifact_description = artifact_crown_description
         remove_artifact_modifier = artifact_placeholder_modifier
 
-        # Crown modifiers based on rarity
         if = {
-            limit = {
-                OR = {
-                    rarity = illustrious
-                    rarity = famed
+            limit = { NOT = { DI_AC_has_custom_artifact_modifiers_trigger = yes } }
+            # Crown modifiers based on rarity
+            if = {
+                limit = {
+                    OR = {
+                        rarity = illustrious
+                        rarity = famed
+                    }
                 }
+                add_2_scaled_artifact_modifier_rulership_effect = yes
+                add_scaled_artifact_modifier_majesty_effect = yes
+                add_scaled_artifact_modifier_minor_prestige_effect = yes
             }
-            add_2_scaled_artifact_modifier_rulership_effect = yes
-            add_scaled_artifact_modifier_majesty_effect = yes
-            add_scaled_artifact_modifier_minor_prestige_effect = yes
+            else = {
+                add_scaled_artifact_modifier_minor_prestige_effect = yes
+                add_scaled_artifact_modifier_rulership_effect = yes
+            }
         }
-        else = {
-            add_scaled_artifact_modifier_minor_prestige_effect = yes
-            add_scaled_artifact_modifier_rulership_effect = yes
-        }
-
     }
 }
 
@@ -570,15 +603,35 @@ DI_create_regalia_final = {
     }
 
     scope:newly_created_artifact = {
-        add_scaled_artifact_modifier_minor_prestige_effect = yes
+        if = {
+            limit = { NOT = { DI_AC_has_custom_artifact_modifiers_trigger = yes } }
+            add_scaled_artifact_modifier_minor_prestige_effect = yes
+        }
         get_artifact_feature_references_effect = yes
         set_artifact_description = artifact_regalia_description
         remove_artifact_modifier = artifact_placeholder_modifier
 
-        # Special regalia feature handling
         if = {
-            limit = { has_artifact_feature = regalia_accessory_orb }
-            add_artifact_modifier = artifact_monthly_prestige_penalty_modifier
+            limit = { NOT = { DI_AC_has_custom_artifact_modifiers_trigger = yes } }
+            # Special regalia feature handling
+            if = {
+                limit = { has_artifact_feature = regalia_accessory_orb }
+                add_artifact_modifier = artifact_monthly_prestige_penalty_modifier
+                if = {
+                    limit = {
+                        OR = {
+                            rarity = famed
+                            rarity = illustrious
+                        }
+                    }
+                    add_artifact_modifier = artifact_monthly_piety_5_modifier
+                }
+                else = {
+                    add_artifact_modifier = artifact_monthly_piety_2_modifier
+                }
+            }
+
+            # Majesty modifiers
             if = {
                 limit = {
                     OR = {
@@ -586,29 +639,14 @@ DI_create_regalia_final = {
                         rarity = illustrious
                     }
                 }
-                add_artifact_modifier = artifact_monthly_piety_5_modifier
+                add_2_scaled_artifact_modifier_majesty_effect = yes
             }
             else = {
-                add_artifact_modifier = artifact_monthly_piety_2_modifier
+                add_scaled_artifact_modifier_majesty_effect = yes
             }
-        }
 
-        # Majesty modifiers
-        if = {
-            limit = {
-                OR = {
-                    rarity = famed
-                    rarity = illustrious
-                }
-            }
-            add_2_scaled_artifact_modifier_majesty_effect = yes
+            add_scaled_artifact_modifier_attractiveness_effect = yes
         }
-        else = {
-            add_scaled_artifact_modifier_majesty_effect = yes
-        }
-
-        add_scaled_artifact_modifier_attractiveness_effect = yes
-
     }
 }
 
@@ -663,26 +701,28 @@ DI_create_necklace_final = {
         get_artifact_feature_references_effect = yes
         set_artifact_description = artifact_necklace_description
         remove_artifact_modifier = artifact_placeholder_modifier
-        add_scaled_artifact_modifier_minor_prestige_effect = yes
-
         if = {
-            limit = { rarity = illustrious }
-            add_artifact_modifier = artifact_attraction_opinion_4_modifier
-        }
-        else_if = {
-            limit = { rarity = famed }
-            add_artifact_modifier = artifact_attraction_opinion_3_modifier
-        }
-        else_if = {
-            limit = { rarity = masterwork }
-            add_artifact_modifier = artifact_attraction_opinion_2_modifier
-        }
-        else = {
-            add_artifact_modifier = artifact_attraction_opinion_1_modifier
-        }
+            limit = { NOT = { DI_AC_has_custom_artifact_modifiers_trigger = yes } }
+            add_scaled_artifact_modifier_minor_prestige_effect = yes
 
-        add_scaled_artifact_modifier_attractiveness_effect = yes
+            if = {
+                limit = { rarity = illustrious }
+                add_artifact_modifier = artifact_attraction_opinion_4_modifier
+            }
+            else_if = {
+                limit = { rarity = famed }
+                add_artifact_modifier = artifact_attraction_opinion_3_modifier
+            }
+            else_if = {
+                limit = { rarity = masterwork }
+                add_artifact_modifier = artifact_attraction_opinion_2_modifier
+            }
+            else = {
+                add_artifact_modifier = artifact_attraction_opinion_1_modifier
+            }
 
+            add_scaled_artifact_modifier_attractiveness_effect = yes
+        }
     }
 }
 
@@ -722,9 +762,11 @@ DI_create_brooch_final = {
         }
         get_artifact_feature_references_effect = yes
         set_artifact_description = artifact_brooch_description
-        add_scaled_artifact_modifier_minor_prestige_effect = yes
-        add_scaled_artifact_modifier_attractiveness_effect = yes
-
+        if = {
+            limit = { NOT = { DI_AC_has_custom_artifact_modifiers_trigger = yes } }
+            add_scaled_artifact_modifier_minor_prestige_effect = yes
+            add_scaled_artifact_modifier_attractiveness_effect = yes
+        }
     }
 }
 
@@ -770,19 +812,22 @@ DI_create_throne_final = {
 
     scope:newly_created_artifact = {
         set_artifact_description = artifact_throne_description
-        add_scaled_artifact_modifier_prestige_effect = yes
-
         if = {
-            limit = { rarity = illustrious }
-            add_scaled_artifact_modifier_majesty_effect = yes
-            add_scaled_artifact_modifier_rulership_effect = yes
-        }
-        else_if = {
-            limit = { rarity = famed }
-            add_scaled_artifact_modifier_majesty_effect = yes
-        }
+            limit = { NOT = { DI_AC_has_custom_artifact_modifiers_trigger = yes } }
+            add_scaled_artifact_modifier_prestige_effect = yes
 
-        add_scaled_artifact_modifier_grandeur_big_effect = yes
+            if = {
+                limit = { rarity = illustrious }
+                add_scaled_artifact_modifier_majesty_effect = yes
+                add_scaled_artifact_modifier_rulership_effect = yes
+            }
+            else_if = {
+                limit = { rarity = famed }
+                add_scaled_artifact_modifier_majesty_effect = yes
+            }
+
+            add_scaled_artifact_modifier_grandeur_big_effect = yes
+        }
         remove_artifact_modifier = artifact_placeholder_modifier
     }
 }
@@ -876,16 +921,19 @@ DI_create_pedestal_box_final = {
     scope:newly_created_artifact = {
         get_artifact_feature_references_effect = yes
         set_artifact_description = $DESCRIPTION$
-        add_scaled_artifact_modifier_grandeur_small_effect = yes
-        add_scaled_artifact_modifier_piety_effect = yes
         if = {
-            limit = {
-                OR = {
-                    rarity = famed
-                    rarity = illustrious
+            limit = { NOT = { DI_AC_has_custom_artifact_modifiers_trigger = yes } }
+            add_scaled_artifact_modifier_grandeur_small_effect = yes
+            add_scaled_artifact_modifier_piety_effect = yes
+            if = {
+                limit = {
+                    OR = {
+                        rarity = famed
+                        rarity = illustrious
+                    }
                 }
+                add_scaled_artifact_modifier_dynasty_prestige_effect = yes
             }
-            add_scaled_artifact_modifier_dynasty_prestige_effect = yes
         }
         remove_artifact_modifier = artifact_placeholder_modifier
     }
@@ -907,13 +955,16 @@ DI_create_goblet_final = {
     }
     scope:newly_created_artifact = {
         set_artifact_description = artifact_goblet_description
-        add_scaled_artifact_modifier_grandeur_small_effect = yes
-        random_list = {
-            10 = { add_scaled_artifact_modifier_minor_prestige_effect = yes }
-            10 = { add_scaled_artifact_modifier_majesty_effect = yes }
-            30 = {
-                trigger = { rarity = common }
-                # Common goblets have a chance to not get any extra modifiers
+        if = {
+            limit = { NOT = { DI_AC_has_custom_artifact_modifiers_trigger = yes } }
+            add_scaled_artifact_modifier_grandeur_small_effect = yes
+            random_list = {
+                10 = { add_scaled_artifact_modifier_minor_prestige_effect = yes }
+                10 = { add_scaled_artifact_modifier_majesty_effect = yes }
+                30 = {
+                    trigger = { rarity = common }
+                    # Common goblets have a chance to not get any extra modifiers
+                }
             }
         }
         remove_artifact_modifier = artifact_placeholder_modifier
@@ -936,16 +987,19 @@ DI_create_furniture_final = {
     }
     scope:newly_created_artifact = {
         get_artifact_feature_references_effect = yes
-        add_scaled_artifact_modifier_grandeur_small_effect = yes
-        add_scaled_artifact_modifier_piety_effect = yes
         if = {
-            limit = {
-                OR = {
-                    rarity = famed
-                    rarity = illustrious
+            limit = { NOT = { DI_AC_has_custom_artifact_modifiers_trigger = yes } }
+            add_scaled_artifact_modifier_grandeur_small_effect = yes
+            add_scaled_artifact_modifier_piety_effect = yes
+            if = {
+                limit = {
+                    OR = {
+                        rarity = famed
+                        rarity = illustrious
+                    }
                 }
+                add_scaled_artifact_modifier_dynasty_prestige_effect = yes
             }
-            add_scaled_artifact_modifier_dynasty_prestige_effect = yes
         }
         remove_artifact_modifier = artifact_placeholder_modifier
         if = {
@@ -971,16 +1025,19 @@ DI_create_shield_final = {
         save_scope_as = newly_created_artifact
     }
     scope:newly_created_artifact = {
-        add_scaled_artifact_modifier_grandeur_small_effect = yes
-        add_scaled_artifact_modifier_dynasty_prestige_effect = yes
         if = {
-            limit = {
-                OR = {
-                    rarity = famed
-                    rarity = illustrious
+            limit = { NOT = { DI_AC_has_custom_artifact_modifiers_trigger = yes } }
+            add_scaled_artifact_modifier_grandeur_small_effect = yes
+            add_scaled_artifact_modifier_dynasty_prestige_effect = yes
+            if = {
+                limit = {
+                    OR = {
+                        rarity = famed
+                        rarity = illustrious
+                    }
                 }
+                add_scaled_artifact_modifier_minor_prestige_effect = yes
             }
-            add_scaled_artifact_modifier_minor_prestige_effect = yes
         }
         remove_artifact_modifier = artifact_placeholder_modifier
     }
@@ -1002,16 +1059,19 @@ DI_create_tapestry_final = {
     }
     scope:newly_created_artifact = {
         set_artifact_description = artifact_wall_tapestry_description
-        add_scaled_artifact_modifier_grandeur_small_effect = yes
-        add_scaled_artifact_modifier_dynasty_prestige_effect = yes
         if = {
-            limit = {
-                OR = {
-                    rarity = famed
-                    rarity = illustrious
+            limit = { NOT = { DI_AC_has_custom_artifact_modifiers_trigger = yes } }
+            add_scaled_artifact_modifier_grandeur_small_effect = yes
+            add_scaled_artifact_modifier_dynasty_prestige_effect = yes
+            if = {
+                limit = {
+                    OR = {
+                        rarity = famed
+                        rarity = illustrious
+                    }
                 }
+                add_scaled_artifact_modifier_minor_prestige_effect = yes
             }
-            add_scaled_artifact_modifier_minor_prestige_effect = yes
         }
         remove_artifact_modifier = artifact_placeholder_modifier
     }
@@ -1083,4 +1143,57 @@ DI_create_animal_hide_test = {
     scope:owner = {
         remove_variable = animal_type
     }
+}
+
+DI_artifact_create_for_recipient_effect = {
+    clear_saved_scope = newly_created_artifact
+    # Set rarity bonus
+    DI_set_rarity_bonus = yes
+
+    # Get artifact parameters based on type
+    DI_get_artifact_params = yes
+
+    # Route to appropriate creation effect based on category
+    if = {
+        limit = { var:artifact_category = flag:weapon }
+        DI_create_weapon_internal = yes
+    }
+    else_if = {
+        limit = { var:artifact_category = flag:armor }
+        DI_create_armor_internal = yes
+    }
+    else_if = {
+        limit = { var:artifact_category = flag:regalia }
+        DI_create_regalia_internal = yes
+    }
+    else_if = {
+        limit = { var:artifact_category = flag:trinket }
+        DI_create_trinket_internal = yes
+    }
+    else_if = {
+        limit = { var:artifact_category = flag:throne }
+        DI_create_throne_internal = yes
+    }
+    else_if = {
+        limit = {
+            OR = {
+                var:artifact_category = flag:pedestal
+                var:artifact_category = flag:furniture
+                var:artifact_category = flag:ornament
+            }
+        }
+        DI_create_court_artifact_internal = yes
+    }
+    scope:newly_created_artifact ?= {
+        if = {
+            limit = { DI_AC_has_custom_artifact_modifiers_trigger = yes }
+            clear_artifact_modifiers = yes
+            DI_AC_apply_artifact_selection_effect = yes
+        }
+        if = {
+            limit = { scope:decay_mode = flag:no_decay }
+            set_should_decay = no
+        }
+    }
+    clear_saved_scope = newly_created_artifact
 }

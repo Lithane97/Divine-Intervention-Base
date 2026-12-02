@@ -1,0 +1,44 @@
+﻿DI_artifact_can_create_trigger = {
+    exists = var:DI_artifact_type
+    exists = var:DI_artifact_quality
+    OR = {
+        AND = { scope:recipient = flag:player is_alive = yes }
+        AND = {
+            scope:recipient = flag:pinned
+            any_in_list = { variable = pinned_characters is_alive = yes }
+        }
+        AND = {
+            scope:recipient = flag:list
+            any_in_list = { variable = DI_selected_pinned_characters is_alive = yes }
+        }
+    }
+}
+
+DI_AC_has_custom_artifact_modifiers_trigger = {
+    scope:player ?= { DI_AC_selected_modifier_count > 0 }
+}
+
+DI_AC_can_replace_artifact_modifiers_trigger = {
+    exists = scope:selected_artifact
+    is_target_in_variable_list = { name = DI_artifact_list target = scope:selected_artifact }
+    DI_AC_selected_modifier_count > 0
+}
+
+DI_AC_modifier_matches_slot_trigger = {
+    trigger_if = {
+        limit = { has_variable = DI_AC_slot_$SLOT$_modifier }
+        var:DI_AC_slot_$SLOT$_modifier = scope:modifier
+    }
+    trigger_else = { always = no }
+}
+
+DI_AC_modifier_selected_trigger = {
+    OR = {
+        DI_AC_modifier_matches_slot_trigger = { SLOT = 1 }
+        DI_AC_modifier_matches_slot_trigger = { SLOT = 2 }
+        DI_AC_modifier_matches_slot_trigger = { SLOT = 3 }
+        DI_AC_modifier_matches_slot_trigger = { SLOT = 4 }
+        DI_AC_modifier_matches_slot_trigger = { SLOT = 5 }
+        DI_AC_modifier_matches_slot_trigger = { SLOT = 6 }
+    }
+}

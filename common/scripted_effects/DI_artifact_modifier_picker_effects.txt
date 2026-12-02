@@ -1,0 +1,269 @@
+﻿# Each occupied slot stores a modifier flag and its stack count on the creating player.
+DI_AC_clear_modifier_slot_effect = {
+    remove_variable = DI_AC_slot_$SLOT$_modifier
+    remove_variable = DI_AC_slot_$SLOT$_count
+}
+
+DI_AC_set_modifier_slot_effect = {
+    set_variable = { name = DI_AC_slot_$SLOT$_modifier value = scope:modifier }
+    set_variable = { name = DI_AC_slot_$SLOT$_count value = 1 }
+}
+
+DI_AC_toggle_modifier_effect = {
+    if = {
+        limit = { DI_AC_modifier_matches_slot_trigger = { SLOT = 1 } }
+        DI_AC_clear_modifier_slot_effect = { SLOT = 1 }
+    }
+    else_if = {
+        limit = { DI_AC_modifier_matches_slot_trigger = { SLOT = 2 } }
+        DI_AC_clear_modifier_slot_effect = { SLOT = 2 }
+    }
+    else_if = {
+        limit = { DI_AC_modifier_matches_slot_trigger = { SLOT = 3 } }
+        DI_AC_clear_modifier_slot_effect = { SLOT = 3 }
+    }
+    else_if = {
+        limit = { DI_AC_modifier_matches_slot_trigger = { SLOT = 4 } }
+        DI_AC_clear_modifier_slot_effect = { SLOT = 4 }
+    }
+    else_if = {
+        limit = { DI_AC_modifier_matches_slot_trigger = { SLOT = 5 } }
+        DI_AC_clear_modifier_slot_effect = { SLOT = 5 }
+    }
+    else_if = {
+        limit = { DI_AC_modifier_matches_slot_trigger = { SLOT = 6 } }
+        DI_AC_clear_modifier_slot_effect = { SLOT = 6 }
+    }
+    else_if = {
+        limit = { NOT = { has_variable = DI_AC_slot_1_modifier } }
+        DI_AC_set_modifier_slot_effect = { SLOT = 1 }
+    }
+    else_if = {
+        limit = { NOT = { has_variable = DI_AC_slot_2_modifier } }
+        DI_AC_set_modifier_slot_effect = { SLOT = 2 }
+    }
+    else_if = {
+        limit = { NOT = { has_variable = DI_AC_slot_3_modifier } }
+        DI_AC_set_modifier_slot_effect = { SLOT = 3 }
+    }
+    else_if = {
+        limit = { NOT = { has_variable = DI_AC_slot_4_modifier } }
+        DI_AC_set_modifier_slot_effect = { SLOT = 4 }
+    }
+    else_if = {
+        limit = { NOT = { has_variable = DI_AC_slot_5_modifier } }
+        DI_AC_set_modifier_slot_effect = { SLOT = 5 }
+    }
+    else_if = {
+        limit = { NOT = { has_variable = DI_AC_slot_6_modifier } }
+        DI_AC_set_modifier_slot_effect = { SLOT = 6 }
+    }
+}
+
+DI_AC_edit_modifier_slot_effect = {
+    if = {
+        limit = { scope:step = 0 }
+        DI_AC_clear_modifier_slot_effect = { SLOT = $SLOT$ }
+    }
+    else = {
+        set_variable = {
+            name = DI_AC_slot_$SLOT$_count
+            value = {
+                value = var:DI_AC_slot_$SLOT$_count
+                add = scope:step
+                min = 1
+                max = DI_AC_modifier_stack_limit
+            }
+        }
+    }
+}
+
+DI_AC_add_artifact_modifier_stacks_effect = {
+    while = {
+        count = $COUNT$
+        add_artifact_modifier = $MODIFIER$
+    }
+}
+
+DI_AC_apply_artifact_modifier_slot_effect = {
+    if = {
+        limit = {
+            scope:player = {
+                has_variable = DI_AC_slot_$SLOT$_modifier
+                has_variable = DI_AC_slot_$SLOT$_count
+            }
+        }
+        switch = {
+            trigger = scope:player.var:DI_AC_slot_$SLOT$_modifier
+            flag:monthly_income_mult_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = monthly_income_mult_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:diplomacy_per_prestige_level = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = diplomacy_per_prestige_level COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:diplomacy_per_prestige_level_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = diplomacy_per_prestige_level_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:stewardship_per_prestige_level = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = stewardship_per_prestige_level COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:stewardship_per_prestige_level_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = stewardship_per_prestige_level_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:intrigue_per_prestige_level = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = intrigue_per_prestige_level COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:intrigue_per_prestige_level_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = intrigue_per_prestige_level_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:learning_per_prestige_level = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = learning_per_prestige_level COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:learning_per_prestige_level_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = learning_per_prestige_level_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:monthly_prestige_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = monthly_prestige_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:monthly_prestige_gain_mult = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = monthly_prestige_gain_mult COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:monthly_prestige_gain_mult_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = monthly_prestige_gain_mult_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:monthly_prestige_gain_per_happy_powerful_vassal = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = monthly_prestige_gain_per_happy_powerful_vassal COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:monthly_prestige_gain_per_happy_powerful_vassal_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = monthly_prestige_gain_per_happy_powerful_vassal_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:monthly_prestige_gain_per_happy_powerful_vassal_mult = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = monthly_prestige_gain_per_happy_powerful_vassal_mult COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:monthly_prestige_gain_per_happy_powerful_vassal_mult_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = monthly_prestige_gain_per_happy_powerful_vassal_mult_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:monthly_prestige_gain_per_dread = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = monthly_prestige_gain_per_dread COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:monthly_prestige_gain_per_dread_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = monthly_prestige_gain_per_dread_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:monthly_prestige_gain_per_knight = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = monthly_prestige_gain_per_knight COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:monthly_prestige_gain_per_knight_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = monthly_prestige_gain_per_knight_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:monthly_dynasty_prestige_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = monthly_dynasty_prestige_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:monthly_dynasty_prestige_mult = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = monthly_dynasty_prestige_mult COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:monthly_dynasty_prestige_mult_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = monthly_dynasty_prestige_mult_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:martial_per_piety_level = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = martial_per_piety_level COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:martial_per_piety_level_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = martial_per_piety_level_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:diplomacy_per_piety_level = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = diplomacy_per_piety_level COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:diplomacy_per_piety_level_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = diplomacy_per_piety_level_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:learning_per_piety_level = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = learning_per_piety_level COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:learning_per_piety_level_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = learning_per_piety_level_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:monthly_piety_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = monthly_piety_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:monthly_piety_gain_per_happy_powerful_vassal = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = monthly_piety_gain_per_happy_powerful_vassal COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:monthly_piety_gain_per_happy_powerful_vassal_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = monthly_piety_gain_per_happy_powerful_vassal_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:monthly_piety_gain_per_knight = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = monthly_piety_gain_per_knight COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:monthly_piety_gain_per_knight_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = monthly_piety_gain_per_knight_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:monthly_piety_gain_per_knight_mult = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = monthly_piety_gain_per_knight_mult COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:monthly_piety_gain_per_knight_mult_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = monthly_piety_gain_per_knight_mult_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:monthly_piety_from_buildings_mult = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = monthly_piety_from_buildings_mult COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:monthly_piety_from_buildings_mult_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = monthly_piety_from_buildings_mult_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:same_culture_opinion = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = same_culture_opinion COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:same_culture_opinion_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = same_culture_opinion_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:different_culture_opinion = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = different_culture_opinion COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:different_culture_opinion_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = different_culture_opinion_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:same_faith_opinion = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = same_faith_opinion COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:same_faith_opinion_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = same_faith_opinion_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:different_faith_opinion = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = different_faith_opinion COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:different_faith_opinion_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = different_faith_opinion_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:direct_vassal_opinion = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = direct_vassal_opinion COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:direct_vassal_opinion_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = direct_vassal_opinion_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:fellow_vassal_opinion = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = fellow_vassal_opinion COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:fellow_vassal_opinion_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = fellow_vassal_opinion_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:independent_ruler_opinion = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = independent_ruler_opinion COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:independent_ruler_opinion_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = independent_ruler_opinion_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:general_opinion = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = general_opinion COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:general_opinion_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = general_opinion_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:attraction_opinion = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = attraction_opinion COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:attraction_opinion_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = attraction_opinion_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:religious_head_opinion = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = religious_head_opinion COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:religious_head_opinion_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = religious_head_opinion_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:spouse_opinion = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = spouse_opinion COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:spouse_opinion_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = spouse_opinion_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:dynasty_opinion_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = dynasty_opinion_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:vassal_opinion = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = vassal_opinion COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:vassal_opinion_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = vassal_opinion_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:clergy_opinion = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = clergy_opinion COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:clergy_opinion_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = clergy_opinion_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:powerful_vassal_opinion = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = powerful_vassal_opinion COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:powerful_vassal_opinion_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = powerful_vassal_opinion_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:courtier_opinion = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = courtier_opinion COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:courtier_opinion_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = courtier_opinion_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:courtier_and_guest_opinion = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = courtier_and_guest_opinion COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:courtier_and_guest_opinion_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = courtier_and_guest_opinion_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:child_opinion = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = child_opinion COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:child_opinion_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = child_opinion_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:life_expectancy_modifier = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = life_expectancy_modifier COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:life_expectancy_modifier_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = life_expectancy_modifier_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:martial_per_stress_level = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = martial_per_stress_level COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:martial_per_stress_level_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = martial_per_stress_level_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:stewardship_per_stress_level = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = stewardship_per_stress_level COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:stewardship_per_stress_level_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = stewardship_per_stress_level_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:intrigue_per_stress_level = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = intrigue_per_stress_level COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:intrigue_per_stress_level_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = intrigue_per_stress_level_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:learning_per_stress_level = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = learning_per_stress_level COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:learning_per_stress_level_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = learning_per_stress_level_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:fertility_modifier_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = fertility_modifier_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:health_modifier = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = health_modifier COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:health_modifier_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = health_modifier_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:negate_health_penalty = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = negate_health_penalty COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:negate_health_penalty_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = negate_health_penalty_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:stress_gain_mult = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = stress_gain_mult COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:owned_hostile_scheme_success_chance = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = owned_hostile_scheme_success_chance COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:owned_hostile_scheme_success_chance_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = owned_hostile_scheme_success_chance_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:owned_personal_scheme_success_chance = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = owned_personal_scheme_success_chance COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:owned_personal_scheme_success_chance_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = owned_personal_scheme_success_chance_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:enemy_hostile_scheme_success_chance = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = enemy_hostile_scheme_success_chance COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:enemy_hostile_scheme_success_chance_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = enemy_hostile_scheme_success_chance_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:enemy_personal_scheme_success_chance = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = enemy_personal_scheme_success_chance COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:enemy_personal_scheme_success_chance_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = enemy_personal_scheme_success_chance_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:dread_gain_mult = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = dread_gain_mult COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:dread_gain_mult_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = dread_gain_mult_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:tyranny_gain_mult = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = tyranny_gain_mult COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:tyranny_gain_mult_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = tyranny_gain_mult_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:tyranny_loss_mult = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = tyranny_loss_mult COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:tyranny_loss_mult_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = tyranny_loss_mult_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:dread_baseline = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = dread_baseline COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:dread_baseline_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = dread_baseline_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:dread_decay_mult = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = dread_decay_mult COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:dread_decay_mult_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = dread_decay_mult_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:domain_limit = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = domain_limit COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:vassal_limit = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = vassal_limit COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:vassal_limit_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = vassal_limit_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:short_reign_duration_mult = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = short_reign_duration_mult COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:short_reign_duration_mult_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = short_reign_duration_mult_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:vassal_tax_contribution_mult = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = vassal_tax_contribution_mult COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:vassal_tax_contribution_mult_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = vassal_tax_contribution_mult_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:happy_powerful_vassal_tax_contribution_mult = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = happy_powerful_vassal_tax_contribution_mult COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:happy_powerful_vassal_tax_contribution_mult_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = happy_powerful_vassal_tax_contribution_mult_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:happy_powerful_vassal_levy_contribution_mult = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = happy_powerful_vassal_levy_contribution_mult COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:happy_powerful_vassal_levy_contribution_mult_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = happy_powerful_vassal_levy_contribution_mult_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:men_at_arms_maintenance = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = men_at_arms_maintenance COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:men_at_arms_maintenance_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = men_at_arms_maintenance_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:army_maintenance_mult = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = army_maintenance_mult COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:army_maintenance_mult_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = army_maintenance_mult_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:knight_limit_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = knight_limit_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:knight_effectiveness_mult_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = knight_effectiveness_mult_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:mercenary_hire_cost_mult = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = mercenary_hire_cost_mult COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:mercenary_hire_cost_mult_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = mercenary_hire_cost_mult_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:same_culture_mercenary_hire_cost_mult = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = same_culture_mercenary_hire_cost_mult COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:same_culture_mercenary_hire_cost_mult_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = same_culture_mercenary_hire_cost_mult_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:holy_order_hire_cost_mult = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = holy_order_hire_cost_mult COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:holy_order_hire_cost_mult_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = holy_order_hire_cost_mult_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:pursue_efficiency = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = pursue_efficiency COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:pursue_efficiency_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = pursue_efficiency_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:embarkation_cost_mult = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = embarkation_cost_mult COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:embarkation_cost_mult_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = embarkation_cost_mult_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:naval_movement_speed_mult = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = naval_movement_speed_mult COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:naval_movement_speed_mult_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = naval_movement_speed_mult_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:movement_speed = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = movement_speed COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:movement_speed_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = movement_speed_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:retreat_losses = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = retreat_losses COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:retreat_losses_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = retreat_losses_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:hard_casualty_modifier = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = hard_casualty_modifier COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:hard_casualty_modifier_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = hard_casualty_modifier_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:enemy_hard_casualty_modifier = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = enemy_hard_casualty_modifier COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:enemy_hard_casualty_modifier_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = enemy_hard_casualty_modifier_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:defender_advantage = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = defender_advantage COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:defender_advantage_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = defender_advantage_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:tolerance_advantage = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = tolerance_advantage COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:tolerance_advantage_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = tolerance_advantage_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:advantage_against_coreligionists = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = advantage_against_coreligionists COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:advantage_against_coreligionists_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = advantage_against_coreligionists_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:controlled_province_advantage = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = controlled_province_advantage COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:controlled_province_advantage_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = controlled_province_advantage_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:raid_speed = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = raid_speed COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:raid_speed_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = raid_speed_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:levy_size = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = levy_size COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:levy_size_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = levy_size_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:levy_reinforcement_rate = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = levy_reinforcement_rate COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:levy_reinforcement_rate_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = levy_reinforcement_rate_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:levy_reinforcement_rate_same_faith = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = levy_reinforcement_rate_same_faith COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+            flag:levy_reinforcement_rate_same_faith_neg = { DI_AC_add_artifact_modifier_stacks_effect = { MODIFIER = levy_reinforcement_rate_same_faith_neg COUNT = scope:player.var:DI_AC_slot_$SLOT$_count } }
+        }
+    }
+}
+
+DI_AC_apply_artifact_selection_effect = {
+    DI_AC_apply_artifact_modifier_slot_effect = { SLOT = 1 }
+    DI_AC_apply_artifact_modifier_slot_effect = { SLOT = 2 }
+    DI_AC_apply_artifact_modifier_slot_effect = { SLOT = 3 }
+    DI_AC_apply_artifact_modifier_slot_effect = { SLOT = 4 }
+    DI_AC_apply_artifact_modifier_slot_effect = { SLOT = 5 }
+    DI_AC_apply_artifact_modifier_slot_effect = { SLOT = 6 }
+}

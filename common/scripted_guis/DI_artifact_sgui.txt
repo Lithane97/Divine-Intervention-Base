@@ -60,6 +60,24 @@ DI_stop_artifact_decay = {
     }
 }
 
+DI_AC_replace_artifact_modifiers = {
+    scope = character
+    saved_scopes = { selected_artifact }
+
+    is_valid = { DI_AC_can_replace_artifact_modifiers_trigger = yes }
+
+    effect = {
+        if = {
+            limit = { DI_AC_can_replace_artifact_modifiers_trigger = yes }
+            save_scope_as = player
+            scope:selected_artifact = {
+                clear_artifact_modifiers = yes
+                DI_AC_apply_artifact_selection_effect = yes
+            }
+        }
+    }
+}
+
 DI_destroy_artifact = {
     scope = character
 
@@ -77,18 +95,7 @@ DI_get_artifact_list = {
     scope = character
 
     effect = {
-        save_scope_as = target
-
-        every_in_list = {
-            variable = pinned_characters
-            limit = { is_alive = yes }
-
-            every_character_artifact  = {
-                scope:target = {
-                    add_to_variable_list = { name = DI_artifact_list target = prev }
-                }
-            }
-        }
+        DI_rebuild_artifact_list_effect = yes
     }
 }
 
@@ -103,48 +110,32 @@ DI_clear_artifact_list = {
 ### Artifact Creation Scripts ###
 DI_create_artifact = {
     scope = character
+    saved_scopes = { recipient decay_mode }
+    is_valid = { DI_artifact_can_create_trigger = yes }
 
     effect = {
-        save_scope_as = player
-
-        var:DI_artifact_selected_char = {
-            # Set rarity bonus
-            DI_set_rarity_bonus = yes
-
-            # Get artifact parameters based on type
-            DI_get_artifact_params = yes
-
-            # Route to appropriate creation effect based on category
-            if = {
-                limit = { var:artifact_category = flag:weapon }
-                DI_create_weapon_internal = yes
-            }
-            else_if = {
-                limit = { var:artifact_category = flag:armor }
-                DI_create_armor_internal = yes
-            }
-            else_if = {
-                limit = { var:artifact_category = flag:regalia }
-                DI_create_regalia_internal = yes
-            }
-            else_if = {
-                limit = { var:artifact_category = flag:trinket }
-                DI_create_trinket_internal = yes
-            }
-            else_if = {
-                limit = { var:artifact_category = flag:throne }
-                DI_create_throne_internal = yes
-            }
-            else_if = {
-                limit = {
-                    OR = {
-                        var:artifact_category = flag:pedestal
-                        var:artifact_category = flag:furniture
-                        var:artifact_category = flag:ornament
+        if = {
+            limit = { DI_artifact_can_create_trigger = yes }
+            save_scope_as = player
+            switch = {
+                trigger = scope:recipient
+                flag:player = { DI_artifact_create_for_recipient_effect = yes }
+                flag:pinned = {
+                    every_in_list = {
+                        variable = pinned_characters
+                        limit = { is_alive = yes }
+                        DI_artifact_create_for_recipient_effect = yes
                     }
                 }
-                DI_create_court_artifact_internal = yes
+                flag:list = {
+                    every_in_list = {
+                        variable = DI_selected_pinned_characters
+                        limit = { is_alive = yes }
+                        DI_artifact_create_for_recipient_effect = yes
+                    }
+                }
             }
+            DI_rebuild_artifact_list_effect = yes
         }
     }
 }
@@ -459,5 +450,100 @@ DI_test_animal_hide = {
         save_scope_value_as = { name = legendary value = yes }
 
         DI_create_animal_hide_test = { RARITY = illustrious }
+    }
+}
+
+DI_AC_initialize_modifier_catalog = {
+    scope = character
+
+    effect = {
+        if = {
+            limit = {
+                trigger_if = {
+                    limit = { has_global_variable_list = DI_AC_catalog_all }
+                    NOT = { global_variable_list_size = { name = DI_AC_catalog_all value = 160 } }
+                }
+                trigger_else = { always = yes }
+            }
+            DI_AC_load_modifier_catalog_effect = yes
+        }
+        DI_AC_prune_modifier_slot_effect = { SLOT = 1 }
+        DI_AC_prune_modifier_slot_effect = { SLOT = 2 }
+        DI_AC_prune_modifier_slot_effect = { SLOT = 3 }
+        DI_AC_prune_modifier_slot_effect = { SLOT = 4 }
+        DI_AC_prune_modifier_slot_effect = { SLOT = 5 }
+        DI_AC_prune_modifier_slot_effect = { SLOT = 6 }
+    }
+}
+
+DI_AC_modifier_selected = {
+    scope = character
+    saved_scopes = { modifier }
+    is_valid = { DI_AC_modifier_selected_trigger = yes }
+}
+
+DI_AC_toggle_modifier = {
+    scope = character
+    saved_scopes = { modifier }
+
+    is_valid = {
+        OR = {
+            DI_AC_modifier_selected_trigger = yes
+            NOT = { has_variable = DI_AC_slot_1_modifier }
+            NOT = { has_variable = DI_AC_slot_2_modifier }
+            NOT = { has_variable = DI_AC_slot_3_modifier }
+            NOT = { has_variable = DI_AC_slot_4_modifier }
+            NOT = { has_variable = DI_AC_slot_5_modifier }
+            NOT = { has_variable = DI_AC_slot_6_modifier }
+        }
+    }
+
+    effect = { DI_AC_toggle_modifier_effect = yes }
+}
+
+DI_AC_edit_modifier_slot = {
+    scope = character
+    saved_scopes = { slot step }
+
+    effect = {
+        switch = {
+            trigger = scope:slot
+            1 = {
+                if = {
+                    limit = { has_variable = DI_AC_slot_1_count }
+                    DI_AC_edit_modifier_slot_effect = { SLOT = 1 }
+                }
+            }
+            2 = {
+                if = {
+                    limit = { has_variable = DI_AC_slot_2_count }
+                    DI_AC_edit_modifier_slot_effect = { SLOT = 2 }
+                }
+            }
+            3 = {
+                if = {
+                    limit = { has_variable = DI_AC_slot_3_count }
+                    DI_AC_edit_modifier_slot_effect = { SLOT = 3 }
+                }
+            }
+            4 = {
+                if = {
+                    limit = { has_variable = DI_AC_slot_4_count }
+                    DI_AC_edit_modifier_slot_effect = { SLOT = 4 }
+                }
+            }
+            5 = {
+                if = {
+                    limit = { has_variable = DI_AC_slot_5_count }
+                    DI_AC_edit_modifier_slot_effect = { SLOT = 5 }
+                }
+            }
+            6 = {
+                if = {
+                    limit = { has_variable = DI_AC_slot_6_count }
+                    DI_AC_edit_modifier_slot_effect = { SLOT = 6 }
+                }
+            }
+        }
     }
 }

@@ -1,16 +1,8 @@
 window = {
-    name = 	"DI_artifact_window"
-    parentanchor = top|right
-    position = { -20 20 }
-    size = { 200 200 }
-    layer = windows_layer
-    filter_mouse = all
-    allow_outside = yes
+    name = "DI_artifact_window"
+    using = DI_Window_Size_Standard
+    using = DI_Window_Frame
     alwaystransparent = no
-
-    using = Window_Background
-    using = Window_Decoration
-    movable = yes
     visible = "[GetVariableSystem.Exists('DI_artifact_window_visible')]"
 
     datacontext = "[GetPlayer]"
@@ -46,6 +38,7 @@ window = {
         name = _show
         using = Animation_FadeIn_Quick
         on_finish = "[PdxGuiWidget.StackTop]"
+        on_finish = "[GetScriptedGui('DI_AC_initialize_modifier_catalog').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
     }
 
     state = {
@@ -53,394 +46,101 @@ window = {
         using = Animation_FadeOut_Quick
     }
 
-    vbox = {
-        margin_top = 20
-        margin_left = 40
-        margin_right = 40
-        margin_bottom = 20
+    DI_Window_Layout = {
+        parentanchor = top|left
+        widgetanchor = top|left
+        restrictparent_min = no
         ignoreinvisible = yes
-        restrictparent_min = yes
 
-        header_pattern = {
-            layoutpolicy_horizontal = expanding
-
-            blockoverride "header_text"
-            {
-                text = "DI_artifact_creator"
-            }
-
-            blockoverride "button_close"
-            {
-                onclick = "[GetVariableSystem.Toggle('DI_artifact_window_visible')]"
-                onclick = "[GetVariableSystem.Clear('DI_artifact_char_select_list_visible')]"
-                onclick = "[GetVariableSystem.Clear('DI_artifact_list_window_visible')]"
-            }
-        }
-
-        widget = {
-            size = { 400 160 }
-            datacontext = "[GetPlayer.MakeScope.Var('DI_artifact_selected_char').Char]"
-
-            DI_portrait_shoulders = {
-                visible = "[Character.IsValid]"
-                parentanchor = center
-
-                blockoverride "portrait_button_template_onclick"
-                {
-                    onclick = "[GetVariableSystem.Toggle('DI_artifact_char_select_list_visible')]"
-                }
-            }
-
-            DI_portrait_shoulders = {
-                visible = "[Not(Character.IsValid)]"
-                parentanchor = center
-
-                text_label_center = {
-                    parentanchor = hcenter|top
-                    position = { 0 -5 }
-                    text = DI_select_character
-                    default_format = "#low;italic"
-                    max_width = 235
-                }
-
-                blockoverride "onclick"
-                {
-                    onclick = "[GetVariableSystem.Toggle('DI_artifact_char_select_list_visible')]"
+        blockoverride "di_window_header" {
+            DI_Window_Header = {
+                blockoverride "di_header_size" { size = { 600 56 } }
+                blockoverride "di_header_title_width" { maximumsize = { 536 -1 } }
+                blockoverride "di_header_title" { text = DI_artifact_creator }
+                blockoverride "di_header_close" {
+                    onclick = "[GetVariableSystem.Toggle('DI_artifact_window_visible')]"
+                    onclick = "[GetVariableSystem.Clear('DI_artifact_char_select_list_visible')]"
+                    onclick = "[GetVariableSystem.Clear('DI_artifact_list_window_visible')]"
                 }
             }
         }
 
-        widget = {
-            size = { 80% 200 }
-            vbox = {
-                spacing = 5
+        blockoverride "di_window_target" {
+            hbox = {
+                size = { 600 34 }
+                spacing = 6
+                expand = {}
+                text_single = {
+                    size = { 80 34 }
+                    using = DI_UI_Label_Text
+                    text = DI_modifier_target
+                    align = center|vcenter
+                    autoresize = no
+                }
+                DI_UI_Button = {
+                    size = { 112 34 }
+                    text = DI_modifier_target_player
+                    down = "[Not(GetVariableSystem.Exists('DI_artifact_recipient'))]"
+                    onclick = "[GetVariableSystem.Clear('DI_artifact_recipient')]"
+                }
+                DI_UI_Button = {
+                    size = { 112 34 }
+                    text = DI_pinned_char_var
+                    down = "[GetVariableSystem.HasValue('DI_artifact_recipient', 'pinned')]"
+                    onclick = "[GetVariableSystem.Set('DI_artifact_recipient', 'pinned')]"
+                }
+                DI_UI_Button = {
+                    size = { 112 34 }
+                    text = DI_ce_target_list
+                    tooltip = DI_cc_target_list_tt
+                    down = "[GetVariableSystem.HasValue('DI_artifact_recipient', 'list')]"
+                    onclick = "[GetVariableSystem.Set('DI_artifact_recipient', 'list')]"
+                    button_ignore = none
+                    onrightclick = "[GetVariableSystem.Set('DI_artifact_recipient', 'list')]"
+                    onrightclick = "[GetVariableSystem.Set('DI_pinned_characters_window_visible', 'yes')]"
+                }
+                expand = {}
+            }
+        }
 
-                hbox = {
-                    layoutpolicy_horizontal = expanding
+        blockoverride "di_window_content" {
+            widget = {
+                size = { 600 528 }
 
-                    button_standard = {
+                using = DI_Artifact_Modifiers
+                # Keep the dropdown lists above the modifier catalog when open.
+                using = DI_Artifact_Composition
+            }
+        }
+
+        blockoverride "di_window_footer" {
+            DI_Window_Footer = {
+                size = { 600 34 }
+                ignoreinvisible = yes
+
+                blockoverride "di_footer_contents" {
+                    DI_UI_Button = {
                         name = "DI_artifact_list_button"
-                        size = { 150 30 }
+                        size = { 144 34 }
                         text = DI_artifact_list
-
                         onclick = "[GetVariableSystem.Toggle('DI_artifact_list_window_visible')]"
                         onclick = "[GetScriptedGui('DI_get_artifact_list').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
                     }
-                }
-
-                # Category Dropdown
-                hbox = {
-                    layoutpolicy_horizontal = expanding
-                    spacing = 5
-
-                    text_single = {
-                        text = "DI_artifact_category"
-                        align = left
-                        min_width = 80
+                    expand = {}
+                    DI_UI_Button = {
+                        name = "DI_AC_prevent_decay_button"
+                        size = { 178 34 }
+                        text = DI_AC_prevent_decay
+                        tooltip = DI_AC_prevent_decay_tt
+                        down = "[GetVariableSystem.Exists('DI_AC_prevent_decay')]"
+                        onclick = "[GetVariableSystem.Toggle('DI_AC_prevent_decay')]"
                     }
-
-                    dropdown_menu_standard = {
-                        name = "di_artifact_category_dropdown"
-
-                        blockoverride "dropdown_size" { size = { 200 32 } }
-                        blockoverride "dropdown_list_maxsize" { maximumsize = { 240 260 } }
-
-                        blockoverride "dropdown_properties" {
-                            datamodel = "[GetGlobalList('DI_artifact_type_filter_choices')]"
-                            onselectionchanged = "[PdxGuiWidget.FindChild('di_artifact_category_dropdown_active').TriggerAnimation('apply_category_choice')]"
-                        }
-
-                        blockoverride "dropdown_active_item_properties" {
-                            name = "di_artifact_category_dropdown_active"
-                            text = "[Localize(Concatenate(GetPlayer.MakeScope.Var('DI_artifact_category_display').GetFlagName,'_loc'))]"
-
-                            state = {
-                                name = apply_category_choice
-                                on_finish = "[GetScriptedGui('DI_load_artifact_subtype_dropdown').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('category', MakeScopeFlag(Scope.GetFlagName)).End)]"
-                            }
-                        }
-
-                        blockoverride "dropdown_item_properties" {
-                            text = "[Localize(Concatenate(Scope.GetFlagName,'_loc'))]"
-                        }
-                    }
-                }
-
-                # Subtype Dropdown
-                hbox = {
-                    layoutpolicy_horizontal = expanding
-                    spacing = 5
-
-                    text_single = {
-                        text = "DI_artifact_subtype"
-                        align = left
-                        min_width = 80
-                    }
-
-                    dropdown_menu_standard = {
-                        name = "di_artifact_subtype_dropdown"
-
-                        blockoverride "dropdown_size" { size = { 200 32 } }
-                        blockoverride "dropdown_list_maxsize" { maximumsize = { 240 260 } }
-
-                        blockoverride "dropdown_properties" {
-                            datamodel = "[GetGlobalList('DI_artifact_subtype_filter_choices')]"
-                            onselectionchanged = "[PdxGuiWidget.FindChild('di_artifact_subtype_dropdown_active').TriggerAnimation('apply_subtype_choice')]"
-                        }
-
-                        blockoverride "dropdown_active_item_properties" {
-                            name = "di_artifact_subtype_dropdown_active"
-                            text = "[Localize(Concatenate(GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName,'_loc'))]"
-
-                            state = {
-                                name = apply_subtype_choice
-                                on_finish = "[GetScriptedGui('DI_artifact_subtype_select').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('subtype', MakeScopeFlag(Scope.GetFlagName)).End)]"
-                            }
-                        }
-
-                        blockoverride "dropdown_item_properties" {
-                            text = "[Localize(Concatenate(Scope.GetFlagName,'_loc'))]"
-                        }
-                    }
-                }
-
-                # Quality Dropdown
-                hbox = {
-                    layoutpolicy_horizontal = expanding
-                    spacing = 5
-
-                    text_single = {
-                        text = "DI_artifact_quality"
-                        align = left
-                        min_width = 80
-                    }
-
-                    dropdown_menu_standard = {
-                        name = "di_artifact_quality_dropdown"
-
-                        blockoverride "dropdown_size" { size = { 200 32 } }
-                        blockoverride "dropdown_list_maxsize" { maximumsize = { 240 200 } }
-
-                        blockoverride "dropdown_properties" {
-                            datamodel = "[GetGlobalList('DI_artifact_quality_filter_choices')]"
-                            onselectionchanged = "[PdxGuiWidget.FindChild('di_artifact_quality_dropdown_active').TriggerAnimation('apply_quality_choice')]"
-                        }
-
-                        blockoverride "dropdown_active_item_properties" {
-                            name = "di_artifact_quality_dropdown_active"
-                            text = "[Localize(Concatenate(GetPlayer.MakeScope.Var('DI_artifact_quality_display').GetFlagName,'_loc'))]"
-
-                            state = {
-                                name = apply_quality_choice
-                                on_finish = "[GetScriptedGui('DI_artifact_quality_select').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('quality', MakeScopeFlag(Scope.GetFlagName)).End)]"
-                            }
-                        }
-
-                        blockoverride "dropdown_item_properties" {
-                            text = "[Localize(Concatenate(Scope.GetFlagName,'_loc'))]"
-                        }
-                    }
-                }
-            }
-        }
-
-        widget = {
-            size = { 100% 350 }
-
-            widget = {
-                size = { 80% 100% }
-                parentanchor = bottom|hcenter
-                # artifact type vbox
-                vbox = {
-                    # visible = "[GreaterThan_int32(GetDataModelSize(GetGlobalList('DI_artifact_type_filter_choices')), '(int32)0')]"
-
-                    scrollbox = {
-                        name = "artifact_type_scrollbox"
-                        layoutpolicy_vertical = expanding
-                        layoutpolicy_horizontal = expanding
-                        minimumsize = { 200 100% }
-
-                        blockoverride "scrollbox_content" {
-                            button_standard = {
-                                name = "artifact_type_button"
-                                size = { 100% 30 }
-                                raw_text = "Test animal-hide artifact"
-
-                                visible = "[InDebugMode]"
-
-                                onclick = "[GetScriptedGui('DI_test_animal_hide').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        widget = {
-            size = { 80% 100 }
-
-            hbox = {
-                button_standard = {
-                    name = "DI_artifact_create_button"
-                    parentanchor = left
-                    text = DI_artifact_create
-
-                    onclick = "[GetScriptedGui('DI_create_artifact').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                }
-
-                vbox = {
-                    spacing = -85
-
-                    vbox = {
-                        margin_bottom = -5
-                        DI_artifact_background_icon = {
-                            blockoverride "visibility" { visible = "[EqualTo_string('DI_quality_common', GetPlayer.MakeScope.Var('DI_artifact_quality_display').GetFlagName)]" }
-                        }
-
-                        DI_artifact_background_icon = {
-                            blockoverride "visibility" { visible = "[EqualTo_string('DI_quality_masterwork', GetPlayer.MakeScope.Var('DI_artifact_quality_display').GetFlagName)]" }
-                        }
-
-                        # rarity icon famed
-                        DI_artifact_background_icon = {
-                            blockoverride "visibility" { visible = "[EqualTo_string('DI_quality_famed', GetPlayer.MakeScope.Var('DI_artifact_quality_display').GetFlagName)]" }
-                        }
-
-                        # rarity icon illustrious
-                        DI_artifact_background_icon = {
-                            blockoverride "visibility" { visible = "[EqualTo_string('DI_quality_illustrious', GetPlayer.MakeScope.Var('DI_artifact_quality_display').GetFlagName)]" } 
-						}
-                    }
-
-                    vbox = {
-                        icon = {
-                            name = "unique_icon"
-                            size = { 90 90 }
-                            alwaystransparent = yes
-                            texture = "gfx/interface/icons/artifact/artifact_unique.dds"
-                        }
-                    }
-
-                    vbox = {
-                        margin_top = 5
-
-                        # Weapon icons
-                        DI_artifact_item_icon = {
-                            blockoverride "visibility" { visible = "[EqualTo_string('DI_subtype_axe', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)]" }
-                            blockoverride "texture" { texture = "gfx/interface/icons/artifact/artifact_axe.dds" }
-                        }
-
-                        DI_artifact_item_icon = {
-                            blockoverride "visibility" { visible = "[EqualTo_string('DI_subtype_dagger', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)]" }
-                            blockoverride "texture" { texture = "gfx/interface/icons/artifact/artifact_dagger.dds" }
-                        }
-
-                        DI_artifact_item_icon = {
-                            blockoverride "visibility" { visible = "[EqualTo_string('DI_subtype_hammer', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)]" }
-                            blockoverride "texture" { texture = "gfx/interface/icons/artifact/artifact_hammer.dds" }
-                        }
-
-                        DI_artifact_item_icon = {
-                            blockoverride "visibility" { visible = "[EqualTo_string('DI_subtype_mace', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)]" }
-                            blockoverride "texture" { texture = "gfx/interface/icons/artifact/artifact_mace.dds" }
-                        }
-
-                        DI_artifact_item_icon = {
-                            blockoverride "visibility" { visible = "[EqualTo_string('DI_subtype_spear', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)]" }
-                            blockoverride "texture" { texture = "gfx/interface/icons/artifact/artifact_spear.dds" }
-                        }
-
-                        DI_artifact_item_icon = {
-                            blockoverride "visibility" { visible = "[EqualTo_string('DI_subtype_sword', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)]" }
-                            blockoverride "texture" { texture = "gfx/interface/icons/artifact/artifact_sword.dds" }
-                        }
-
-                        # Armor icon - handles all armor subtypes
-                        DI_artifact_item_icon = {
-                            blockoverride "visibility" { visible = "[Or(Or(Or(EqualTo_string('DI_subtype_armor_mail', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName), EqualTo_string('DI_subtype_armor_brigandine', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)), Or(EqualTo_string('DI_subtype_armor_laminar', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName), EqualTo_string('DI_subtype_armor_lamellar', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName))), Or(EqualTo_string('DI_subtype_armor_scale', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName), EqualTo_string('DI_subtype_armor_plate', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)))]" }
-                            blockoverride "texture" { texture = "gfx/interface/icons/artifact/artifact_armor.dds" }
-                        }
-
-                        # Regalia icons
-                        DI_artifact_item_icon = {
-                            blockoverride "visibility" { visible = "[EqualTo_string('DI_subtype_crown', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)]" }
-                            blockoverride "texture" { texture = "gfx/interface/icons/artifact/artifact_crown.dds" }
-                        }
-
-                        DI_artifact_item_icon = {
-                            blockoverride "visibility" { visible = "[EqualTo_string('DI_subtype_regalia', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)]" }
-                            blockoverride "texture" { texture = "gfx/interface/icons/artifact/artifact_regalia.dds" }
-                        }
-
-                        # Trinket icons
-                        DI_artifact_item_icon = {
-                            blockoverride "visibility" { visible = "[EqualTo_string('DI_subtype_necklace', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)]" }
-                            blockoverride "texture" { texture = "gfx/interface/icons/artifact/artifact_necklace.dds" }
-                        }
-
-                        DI_artifact_item_icon = {
-                            blockoverride "visibility" { visible = "[EqualTo_string('DI_subtype_brooch', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)]" }
-                            blockoverride "texture" { texture = "gfx/interface/icons/artifact/artifact_brooch.dds" }
-                        }
-
-                        # Throne icon
-                        DI_artifact_item_icon = {
-                            blockoverride "visibility" { visible = "[EqualTo_string('DI_subtype_throne', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)]" }
-                            blockoverride "texture" { texture = "gfx/interface/icons/artifact/artifact_throneroom.dds" }
-                        }
-
-                        # Pedestal icons
-                        DI_artifact_item_icon = {
-                            blockoverride "visibility" { visible = "[EqualTo_string('DI_subtype_small_box', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)]" }
-                            blockoverride "texture" { texture = "gfx/interface/icons/artifact/artifact_small_box.dds" }
-                        }
-
-                        DI_artifact_item_icon = {
-                            blockoverride "visibility" { visible = "[EqualTo_string('DI_subtype_medium_box', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)]" }
-                            blockoverride "texture" { texture = "gfx/interface/icons/artifact/artifact_medium_box.dds" }
-                        }
-
-                        DI_artifact_item_icon = {
-                            blockoverride "visibility" { visible = "[EqualTo_string('DI_subtype_goblet', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)]" }
-                            blockoverride "texture" { texture = "gfx/interface/icons/artifact/artifact_goblet.dds" }
-                        }
-
-                        # Furniture icons
-                        DI_artifact_item_icon = {
-                            blockoverride "visibility" { visible = "[EqualTo_string('DI_subtype_cabinet', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)]" }
-                            blockoverride "texture" { texture = "gfx/interface/icons/artifact/artifact_cabinet.dds" }
-                        }
-
-                        DI_artifact_item_icon = {
-                            blockoverride "visibility" { visible = "[EqualTo_string('DI_subtype_chest', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)]" }
-                            blockoverride "texture" { texture = "gfx/interface/icons/artifact/artifact_chest.dds" }
-                        }
-
-                        DI_artifact_item_icon = {
-                            blockoverride "visibility" { visible = "[EqualTo_string('DI_subtype_divan', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)]" }
-                            blockoverride "texture" { texture = "gfx/interface/icons/artifact/artifact_indian_divan.dds" }
-                        }
-
-                        DI_artifact_item_icon = {
-                            blockoverride "visibility" { visible = "[EqualTo_string('DI_subtype_table', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)]" }
-                            blockoverride "texture" { texture = "gfx/interface/icons/artifact/artifact_mena_table.dds" }
-                        }
-
-                        # Ornament icons
-                        DI_artifact_item_icon = {
-                            blockoverride "visibility" { visible = "[EqualTo_string('DI_subtype_small_shield', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)]" }
-                            blockoverride "texture" { texture = "gfx/interface/icons/artifact/artifact_wall_shield.dds" }
-                        }
-
-                        DI_artifact_item_icon = {
-                            blockoverride "visibility" { visible = "[EqualTo_string('DI_subtype_large_shield', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)]" }
-                            blockoverride "texture" { texture = "gfx/interface/icons/artifact/artifact_wall_shield.dds" }
-                        }
-
-                        DI_artifact_item_icon = {
-                            blockoverride "visibility" { visible = "[EqualTo_string('DI_subtype_tapestry', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)]" }
-                            blockoverride "texture" { texture = "gfx/interface/icons/artifact/artifact_tapestry.dds" }
-                        }
+                    DI_UI_Button = {
+                        name = "DI_artifact_create_button"
+                        size = { 144 34 }
+                        text = DI_artifact_create
+                        enabled = "[GetScriptedGui('DI_create_artifact').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_artifact_recipient'), GetVariableSystem.Get('DI_artifact_recipient'), 'player'))).AddScope('decay_mode', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_AC_prevent_decay'), 'no_decay', 'default_decay'))).End)]"
+                        onclick = "[GetScriptedGui('DI_create_artifact').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_artifact_recipient'), GetVariableSystem.Get('DI_artifact_recipient'), 'player'))).AddScope('decay_mode', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_AC_prevent_decay'), 'no_decay', 'default_decay'))).End)]"
                     }
                 }
             }
@@ -450,27 +150,17 @@ window = {
 
 window = {
     name = "DI_artifact_list_window"
-    parentanchor = top|right
-    position = { -50 100 }
-    size = { 600 725 }
-    layer = windows_layer
-    filter_mouse = all
-    allow_outside = yes
+    using = DI_Window_Size_Wide
+    using = DI_Window_Frame
     alwaystransparent = no
-
-    using = Window_Background
-    using = Window_Decoration
-    movable = yes
-
     visible = "[GetVariableSystem.Exists('DI_artifact_list_window_visible')]"
-
     datacontext = "[GetVariableSystem]"
     datacontext = "[GetPlayer]"
-
 
     state = {
         name = _show
         using = Animation_FadeIn_Quick
+        on_finish = "[PdxGuiWidget.StackTop]"
     }
 
     state = {
@@ -478,57 +168,55 @@ window = {
         using = Animation_FadeOut_Quick
     }
 
-    vbox = {
-        restrictparent_min = yes
-        using = Window_Margins
+    DI_Window_Layout = {
+        parentanchor = top|left
+        widgetanchor = top|left
+        restrictparent_min = no
         ignoreinvisible = yes
 
-        header_pattern = {
-            layoutpolicy_horizontal = expanding
-
-
-            blockoverride "header_text"
-            {
-                text = DI_artifact_list_title
-            }
-
-            blockoverride "button_close"
-            {
-                onclick = "[GetVariableSystem.Toggle('DI_artifact_list_window_visible')]"
-                onclick = "[GetScriptedGui('DI_clear_artifact_list').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+        blockoverride "di_window_header" {
+            DI_Window_Header = {
+                blockoverride "di_header_size" { size = { 726 56 } }
+                blockoverride "di_header_title_width" { maximumsize = { 662 -1 } }
+                blockoverride "di_header_title" { text = DI_artifact_list_title }
+                blockoverride "di_header_close" {
+                    onclick = "[GetVariableSystem.Toggle('DI_artifact_list_window_visible')]"
+                    onclick = "[GetVariableSystem.Clear('DI_artifact_char_select_list_visible')]"
+                    onclick = "[GetScriptedGui('DI_clear_artifact_list').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                }
             }
         }
 
-        widget = {
-            size = { 600 725 }
+        blockoverride "di_window_target" {
+            DI_Diplomacy_Target_Card = {
+                size = { 726 62 }
+                datacontext = "[GetPlayer.MakeScope.Var('DI_artifact_selected_char').Char]"
+                blockoverride "di_diplomacy_target_label" { text = DI_select_character }
+                blockoverride "di_diplomacy_target_action" {
+                    onclick = "[GetVariableSystem.Toggle('DI_artifact_char_select_list_visible')]"
+                }
+            }
+        }
 
-            scrollbox = { # court artifacts
+        blockoverride "di_window_content" {
+            DI_UI_Scrollbox = {
                 name = "court_artifacts"
-                layoutpolicy_horizontal = expanding
-                layoutpolicy_vertical = expanding
-                minimumsize = { 600 725 }
+                size = { 726 584 }
 
                 blockoverride "scrollbox_content" {
                     vbox = {
                         name = "artifacts_list"
-                        datamodel = "[GetPlayer.MakeScope.GetList('DI_artifact_list')]"
+                        size = { 0 0 }
                         layoutpolicy_horizontal = expanding
+                        margin = { 8 8 }
                         spacing = 6
+                        ignoreinvisible = yes
+                        datamodel = "[GetPlayer.MakeScope.GetList('DI_artifact_list')]"
 
                         item = {
                             DI_artifact_widget = {
                                 datacontext = "[Scope.Artifact]"
                                 datacontext = "[GetPlayer]"
-
-                                blockoverride "background_button_overrides"
-                                {
-                                    alwaystransparent = yes
-                                    enabled = no
-                                }
-
-                                blockoverride "portrait" {
-                                    expand = { minimumsize = { 0 0 } }
-                                }
                             }
                         }
                     }
@@ -538,210 +226,460 @@ window = {
     }
 }
 
-types DI_artifact_creator_types
+template DI_Artifact_Composition
 {
-    type DI_artifact_background_icon = icon
-    {
-        block "visibility"
-        {
-            visible = "[EqualTo_string('DI_quality_common', GetPlayer.MakeScope.Var('DI_artifact_quality_display').GetFlagName)]"
-        }
-        block "size"
-		{
-			size = { 90 90 }
-		}
-        alwaystransparent = yes
+    widget = {
+        parentanchor = top|left
+        widgetanchor = top|left
+        size = { 600 64 }
 
-        block "texture"
-        {
-            texture = "gfx/interface/icons/artifact/artifact_bg.dds"
-        }
-        frame = "[Select_int32(EqualTo_string('DI_quality_illustrious', GetPlayer.MakeScope.Var('DI_artifact_quality_display').GetFlagName), '(int32)4', Select_int32(EqualTo_string('DI_quality_famed', GetPlayer.MakeScope.Var('DI_artifact_quality_display').GetFlagName), '(int32)3', Select_int32(EqualTo_string('DI_quality_masterwork', GetPlayer.MakeScope.Var('DI_artifact_quality_display').GetFlagName), '(int32)2', '(int32)1')))]"
+        widget = {
+            parentanchor = top|left
+            widgetanchor = top|left
+            size = { 64 64 }
+            background = { using = DI_UI_Inset_Surface }
 
-        framesize = { 240 240 }
-    }
+            DI_artifact_background_icon = {
+                blockoverride "visibility" {
+                    visible = "[GetPlayer.MakeScope.Var('DI_artifact_quality_display').IsSet]"
+                }
+            }
 
-    type DI_artifact_item_icon = DI_artifact_background_icon
-    {
-        blockoverride "size" { size = { 70 70 } }
-    }
-
-    type DI_artifact_widget = widget
-    {
-        datacontext = "[GetIllustration( 'artifact_regional_pattern' )]"
-        size = { 560 110 }
-        using = tooltip_above
-
-        visible = "[Artifact.IsValid]"
-
-        button_standard = {
-            size = { 100% 100% }
-
-            framesize = { 249 78 }
-            spriteType = Corneredtiled
-            spriteborder = { 20 20 }
-
-            icon =  {
-                texture = "[Illustration.GetTexture( Artifact.GetCulture )]"
-                spriteType = Corneredtiled
-                size = { 100% 15% }
-                color = "[Artifact.GetRarityColor]"
-                alpha = 0.2
+            icon = {
+                name = "unique_icon"
+                parentanchor = center
+                widgetanchor = center
+                size = { 64 64 }
                 alwaystransparent = yes
+                texture = "gfx/interface/icons/artifact/artifact_unique.dds"
             }
 
-            icon =  {
-                texture = "[Illustration.GetTexture( Artifact.GetCulture )]"
-                spriteType = Corneredtiled
-                size = { 100% 15% }
-                color = "[Artifact.GetRarityColor]"
-                alpha = 0.2
-                alwaystransparent = yes
-                parentanchor = bottom
+            # Weapon icons
+            DI_artifact_item_icon = {
+                blockoverride "visibility" { visible = "[EqualTo_string('DI_subtype_axe', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)]" }
+                blockoverride "texture" { texture = "gfx/interface/icons/artifact/artifact_axe.dds" }
             }
 
-            block "button"
-            {
-                enabled = "[Character.IsLocalPlayer]"
-                clicksound = "event:/DLC/EP1/SFX/UI/inventory_artifact_place"
+            DI_artifact_item_icon = {
+                blockoverride "visibility" { visible = "[EqualTo_string('DI_subtype_dagger', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)]" }
+                blockoverride "texture" { texture = "gfx/interface/icons/artifact/artifact_dagger.dds" }
             }
 
-            block "overlay"
-            {
-                using = default_character_list_overlay
+            DI_artifact_item_icon = {
+                blockoverride "visibility" { visible = "[EqualTo_string('DI_subtype_hammer', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)]" }
+                blockoverride "texture" { texture = "gfx/interface/icons/artifact/artifact_hammer.dds" }
             }
 
-            block "background_button_overrides" {}
-
-            tooltipwidget = {
-                artifact_tooltip = {}
+            DI_artifact_item_icon = {
+                blockoverride "visibility" { visible = "[EqualTo_string('DI_subtype_mace', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)]" }
+                blockoverride "texture" { texture = "gfx/interface/icons/artifact/artifact_mace.dds" }
             }
 
-            using = tooltip_es
-
-        }
-
-        hbox = {
-            layoutpolicy_horizontal = expanding
-
-            vbox = {
-                name = "icon"
-                layoutpolicy_vertical = expanding
-                margin = { 2 2 }
-
-                icon_artifact = {
-                    blockoverride "tooltipwidget" {}
-                }
+            DI_artifact_item_icon = {
+                blockoverride "visibility" { visible = "[EqualTo_string('DI_subtype_spear', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)]" }
+                blockoverride "texture" { texture = "gfx/interface/icons/artifact/artifact_spear.dds" }
             }
 
-            vbox = {
-                name = "text"
-                layoutpolicy_vertical = expanding
-                margin_top = 4
-                margin_bottom = 10
-
-                expand = {}
-
-                text_single = {
-                    layoutpolicy_horizontal = expanding
-                    text = "[Artifact.GetRarityAndSlotType]"
-                    max_width = 300
-                    using = Font_Size_Small
-                }
-
-                text_multi = {
-                    layoutpolicy_horizontal = expanding
-                    text = "[Artifact.GetNameNoTooltip]"
-                    autoresize = yes
-                    max_width = 350
-                    using = Font_Size_Medium
-                    default_format = "#high"
-                    alwaystransparent = yes
-                }
-
-                spacer = {
-                    size = { 0 6 }
-                }
-
-                hbox_artifact_durability = {
-                    layoutpolicy_horizontal = expanding
-                    # simple tooltip override so that the durability tooltip doesnt show up here
-                    tooltip = ""
-                }
-
-                expand = {}
+            DI_artifact_item_icon = {
+                blockoverride "visibility" { visible = "[EqualTo_string('DI_subtype_sword', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)]" }
+                blockoverride "texture" { texture = "gfx/interface/icons/artifact/artifact_sword.dds" }
             }
 
-            expand = {}
+            # Armor icon - handles all armor subtypes
+            DI_artifact_item_icon = {
+                blockoverride "visibility" { visible = "[Or(Or(Or(EqualTo_string('DI_subtype_armor_mail', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName), EqualTo_string('DI_subtype_armor_brigandine', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)), Or(EqualTo_string('DI_subtype_armor_laminar', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName), EqualTo_string('DI_subtype_armor_lamellar', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName))), Or(EqualTo_string('DI_subtype_armor_scale', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName), EqualTo_string('DI_subtype_armor_plate', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)))]" }
+                blockoverride "texture" { texture = "gfx/interface/icons/artifact/artifact_armor.dds" }
+            }
+
+            # Regalia icons
+            DI_artifact_item_icon = {
+                blockoverride "visibility" { visible = "[EqualTo_string('DI_subtype_crown', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)]" }
+                blockoverride "texture" { texture = "gfx/interface/icons/artifact/artifact_crown.dds" }
+            }
+
+            DI_artifact_item_icon = {
+                blockoverride "visibility" { visible = "[EqualTo_string('DI_subtype_regalia', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)]" }
+                blockoverride "texture" { texture = "gfx/interface/icons/artifact/artifact_regalia.dds" }
+            }
+
+            # Trinket icons
+            DI_artifact_item_icon = {
+                blockoverride "visibility" { visible = "[EqualTo_string('DI_subtype_necklace', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)]" }
+                blockoverride "texture" { texture = "gfx/interface/icons/artifact/artifact_necklace.dds" }
+            }
+
+            DI_artifact_item_icon = {
+                blockoverride "visibility" { visible = "[EqualTo_string('DI_subtype_brooch', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)]" }
+                blockoverride "texture" { texture = "gfx/interface/icons/artifact/artifact_brooch.dds" }
+            }
+
+            # Throne icon
+            DI_artifact_item_icon = {
+                blockoverride "visibility" { visible = "[EqualTo_string('DI_subtype_throne', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)]" }
+                blockoverride "texture" { texture = "gfx/interface/icons/artifact/artifact_throneroom.dds" }
+            }
+
+            # Pedestal icons
+            DI_artifact_item_icon = {
+                blockoverride "visibility" { visible = "[EqualTo_string('DI_subtype_small_box', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)]" }
+                blockoverride "texture" { texture = "gfx/interface/icons/artifact/artifact_small_box.dds" }
+            }
+
+            DI_artifact_item_icon = {
+                blockoverride "visibility" { visible = "[EqualTo_string('DI_subtype_medium_box', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)]" }
+                blockoverride "texture" { texture = "gfx/interface/icons/artifact/artifact_medium_box.dds" }
+            }
+
+            DI_artifact_item_icon = {
+                blockoverride "visibility" { visible = "[EqualTo_string('DI_subtype_goblet', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)]" }
+                blockoverride "texture" { texture = "gfx/interface/icons/artifact/artifact_goblet.dds" }
+            }
+
+            # Furniture icons
+            DI_artifact_item_icon = {
+                blockoverride "visibility" { visible = "[EqualTo_string('DI_subtype_cabinet', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)]" }
+                blockoverride "texture" { texture = "gfx/interface/icons/artifact/artifact_cabinet.dds" }
+            }
+
+            DI_artifact_item_icon = {
+                blockoverride "visibility" { visible = "[EqualTo_string('DI_subtype_chest', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)]" }
+                blockoverride "texture" { texture = "gfx/interface/icons/artifact/artifact_chest.dds" }
+            }
+
+            DI_artifact_item_icon = {
+                blockoverride "visibility" { visible = "[EqualTo_string('DI_subtype_divan', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)]" }
+                blockoverride "texture" { texture = "gfx/interface/icons/artifact/artifact_indian_divan.dds" }
+            }
+
+            DI_artifact_item_icon = {
+                blockoverride "visibility" { visible = "[EqualTo_string('DI_subtype_table', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)]" }
+                blockoverride "texture" { texture = "gfx/interface/icons/artifact/artifact_mena_table.dds" }
+            }
+
+            # Ornament icons
+            DI_artifact_item_icon = {
+                blockoverride "visibility" { visible = "[EqualTo_string('DI_subtype_small_shield', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)]" }
+                blockoverride "texture" { texture = "gfx/interface/icons/artifact/artifact_wall_shield.dds" }
+            }
+
+            DI_artifact_item_icon = {
+                blockoverride "visibility" { visible = "[EqualTo_string('DI_subtype_large_shield', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)]" }
+                blockoverride "texture" { texture = "gfx/interface/icons/artifact/artifact_wall_shield.dds" }
+            }
+
+            DI_artifact_item_icon = {
+                blockoverride "visibility" { visible = "[EqualTo_string('DI_subtype_tapestry', GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName)]" }
+                blockoverride "texture" { texture = "gfx/interface/icons/artifact/artifact_tapestry.dds" }
+            }
         }
 
         widget = {
-            parentanchor = center
-            position = { 60 5 }
-            allow_outside = yes
+            parentanchor = top|left
+            widgetanchor = top|left
+            position = { 74 5 }
+            size = { 526 54 }
 
-            hbox = {
-
-                layoutpolicy_horizontal = expanding
-                spacing = 2
-
-                button_round = {
-                    name = "steal"
-                    size = { 50 50 }
-
-                    button_icon_highlight = {
-                        parentanchor = center
-                        size = { 25 25 }
-                        texture = "gfx/interface/icons/flat_icons/scheme.dds"
-                    }
-
-                    onclick = "[GetScriptedGui('DI_take_artifact').Execute(GuiScope.SetRoot(GetPlayer.MakeScope.Var('DI_artifact_selected_char').Char.MakeScope).AddScope('selected_artifact', Artifact.MakeScope).End)]"
-                    tooltip = DI_tt_take_artifact
+            widget = {
+                parentanchor = top|left
+                widgetanchor = top|left
+                position = { 0 0 }
+                size = { 170 54 }
+                text_single = {
+                    parentanchor = top|left
+                    widgetanchor = top|left
+                    using = DI_UI_Secondary_Text
+                    size = { 170 20 }
+                    align = left|vcenter
+                    autoresize = no
+                    elide = right
+                    text = DI_artifact_category
                 }
 
-                button_round = {
-                    name = "destroy_artifact"
-                    size = { 50 50 }
+                DI_UI_Filter_Dropdown = {
+                    parentanchor = top|left
+                    widgetanchor = top|left
+                    position = { 0 22 }
+                    name = "di_artifact_category_dropdown"
 
-                    button_icon_highlight = {
-                        size = { 25 25 }
-                        parentanchor = center
-                        texture = "gfx/interface/icons/flat_icons/cancel.dds"
+                    blockoverride "dropdown_size" { size = { 170 32 } }
+                    blockoverride "dropdown_list_maxsize" { maximumsize = { 170 256 } }
+
+                    blockoverride "dropdown_properties" {
+                        datamodel = "[GetGlobalList('DI_artifact_type_filter_choices')]"
+                        onselectionchanged = "[PdxGuiWidget.FindChild('di_artifact_category_dropdown_active').TriggerAnimation('apply_category_choice')]"
                     }
 
-                    onclick = "[GetScriptedGui('DI_destroy_artifact').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('selected_artifact', Artifact.MakeScope).End)]"
-                    tooltip = DI_destroy_artifact_tt
-                }
+                    blockoverride "dropdown_active_item_properties" {
+                        name = "di_artifact_category_dropdown_active"
+                        text = "[Localize(Concatenate(GetPlayer.MakeScope.Var('DI_artifact_category_display').GetFlagName,'_loc'))]"
 
-                button_round = {
-                    name = "details"
-                    size = { 50 50 }
-
-                    button_icon_highlight = {
-                        parentanchor = center
-                        position = { 0 -6 }
-                        size = { 25 25 }
-                        texture = "gfx/interface/icons/flat_icons/dots.dds"
+                        state = {
+                            name = apply_category_choice
+                            on_finish = "[GetScriptedGui('DI_load_artifact_subtype_dropdown').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('category', MakeScopeFlag(Scope.GetFlagName)).End)]"
+                        }
                     }
 
-                    onclick = "[ToggleGameViewData( 'artifact_details', Artifact.GetID )]"
-                    tooltip = "ARTIFACT_DETAILS"
-                }
-
-                button_round = {
-                    name = "stop_artifact_decay"
-                    size = { 50 50 }
-                    button_icon_highlight = {
-                        parentanchor = center
-                        size = { 25 25 }
-                        texture = "gfx/interface/icons/flat_icons/artifact.dds"
+                    blockoverride "dropdown_item_properties" {
+                        text = "[Localize(Concatenate(Scope.GetFlagName,'_loc'))]"
                     }
-                    enabled = "[GetScriptedGui('DI_stop_artifact_decay').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('selected_artifact', Artifact.MakeScope).End)]"
-                    onclick = "[GetScriptedGui('DI_stop_artifact_decay').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('selected_artifact', Artifact.MakeScope).End)]"
-                    tooltip = "[SelectLocalization(GetScriptedGui('DI_stop_artifact_decay').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('selected_artifact', Artifact.MakeScope).End), 'DI_stop_artifact_decay_tt', 'DI_artifact_decay_stopped_tt')]"
+                }
+            }
+            widget = {
+                parentanchor = top|left
+                widgetanchor = top|left
+                position = { 178 0 }
+                size = { 190 54 }
+                text_single = {
+                    parentanchor = top|left
+                    widgetanchor = top|left
+                    using = DI_UI_Secondary_Text
+                    size = { 190 20 }
+                    align = left|vcenter
+                    autoresize = no
+                    elide = right
+                    text = DI_artifact_subtype
                 }
 
-                expand = {}
+                DI_UI_Filter_Dropdown = {
+                    parentanchor = top|left
+                    widgetanchor = top|left
+                    position = { 0 22 }
+                    name = "di_artifact_subtype_dropdown"
+
+                    blockoverride "dropdown_size" { size = { 190 32 } }
+                    blockoverride "dropdown_list_maxsize" { maximumsize = { 190 256 } }
+
+                    blockoverride "dropdown_properties" {
+                        datamodel = "[GetGlobalList('DI_artifact_subtype_filter_choices')]"
+                        onselectionchanged = "[PdxGuiWidget.FindChild('di_artifact_subtype_dropdown_active').TriggerAnimation('apply_subtype_choice')]"
+                    }
+
+                    blockoverride "dropdown_active_item_properties" {
+                        name = "di_artifact_subtype_dropdown_active"
+                        text = "[Localize(Concatenate(GetPlayer.MakeScope.Var('DI_artifact_subtype_display').GetFlagName,'_loc'))]"
+
+                        state = {
+                            name = apply_subtype_choice
+                            on_finish = "[GetScriptedGui('DI_artifact_subtype_select').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('subtype', MakeScopeFlag(Scope.GetFlagName)).End)]"
+                        }
+                    }
+
+                    blockoverride "dropdown_item_properties" {
+                        text = "[Localize(Concatenate(Scope.GetFlagName,'_loc'))]"
+                    }
+                }
+            }
+            widget = {
+                parentanchor = top|left
+                widgetanchor = top|left
+                position = { 376 0 }
+                size = { 150 54 }
+                text_single = {
+                    parentanchor = top|left
+                    widgetanchor = top|left
+                    using = DI_UI_Secondary_Text
+                    size = { 150 20 }
+                    align = left|vcenter
+                    autoresize = no
+                    elide = right
+                    text = DI_artifact_quality
+                }
+
+                DI_UI_Filter_Dropdown = {
+                    parentanchor = top|left
+                    widgetanchor = top|left
+                    position = { 0 22 }
+                    name = "di_artifact_quality_dropdown"
+
+                    blockoverride "dropdown_size" { size = { 150 32 } }
+                    blockoverride "dropdown_list_maxsize" { maximumsize = { 150 160 } }
+
+                    blockoverride "dropdown_properties" {
+                        datamodel = "[GetGlobalList('DI_artifact_quality_filter_choices')]"
+                        onselectionchanged = "[PdxGuiWidget.FindChild('di_artifact_quality_dropdown_active').TriggerAnimation('apply_quality_choice')]"
+                    }
+
+                    blockoverride "dropdown_active_item_properties" {
+                        name = "di_artifact_quality_dropdown_active"
+                        text = "[Localize(Concatenate(GetPlayer.MakeScope.Var('DI_artifact_quality_display').GetFlagName,'_loc'))]"
+
+                        state = {
+                            name = apply_quality_choice
+                            on_finish = "[GetScriptedGui('DI_artifact_quality_select').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('quality', MakeScopeFlag(Scope.GetFlagName)).End)]"
+                        }
+                    }
+
+                    blockoverride "dropdown_item_properties" {
+                        text = "[Localize(Concatenate(Scope.GetFlagName,'_loc'))]"
+                    }
+                }
+            }
+        }
+    }
+}
+
+types DI_artifact_creator_types
+{
+    type DI_artifact_background_icon = icon {
+        parentanchor = center
+        widgetanchor = center
+        size = { 64 64 }
+        alwaystransparent = yes
+        block "visibility" {}
+        block "texture" { texture = "gfx/interface/icons/artifact/artifact_bg.dds" }
+        framesize = { 240 240 }
+        frame = "[Select_int32(EqualTo_string('DI_quality_illustrious', GetPlayer.MakeScope.Var('DI_artifact_quality_display').GetFlagName), '(int32)4', Select_int32(EqualTo_string('DI_quality_famed', GetPlayer.MakeScope.Var('DI_artifact_quality_display').GetFlagName), '(int32)3', Select_int32(EqualTo_string('DI_quality_masterwork', GetPlayer.MakeScope.Var('DI_artifact_quality_display').GetFlagName), '(int32)2', '(int32)1')))]"
+    }
+
+    type DI_artifact_item_icon = DI_artifact_background_icon {
+        size = { 50 50 }
+    }
+
+    type DI_artifact_widget = widget {
+        size = { 680 94 }
+        visible = "[Artifact.IsValid]"
+
+        icon = {
+            size = { 100% 100% }
+            using = DI_UI_Button_Texture
+            texture = "gfx/interface/di_workspaces/card_states.dds"
+            frame = 1
+            alwaystransparent = yes
+        }
+
+        icon_artifact = {
+            parentanchor = left|vcenter
+            widgetanchor = left|vcenter
+            position = { 8 0 }
+            size = { 72 72 }
+        }
+
+        text_single = {
+            using = DI_UI_Label_Text
+            parentanchor = top|left
+            widgetanchor = top|left
+            position = { 90 10 }
+            size = { 238 24 }
+            align = left|vcenter
+            autoresize = no
+            elide = right
+            text = "[Artifact.GetNameNoTooltip]"
+            tooltipwidget = { artifact_tooltip = {} }
+        }
+        text_single = {
+            using = DI_UI_Secondary_Text
+            parentanchor = top|left
+            widgetanchor = top|left
+            position = { 90 35 }
+            size = { 238 18 }
+            align = left|vcenter
+            autoresize = no
+            elide = right
+            text = "[Artifact.GetRarityAndSlotType]"
+        }
+        widget = {
+            parentanchor = top|left
+            widgetanchor = top|left
+            position = { 90 56 }
+            size = { 238 24 }
+
+            hbox_artifact_durability = {
+                parentanchor = top|left
+                widgetanchor = top|left
+                ignoreinvisible = yes
+            }
+        }
+
+        widget = {
+            parentanchor = right|vcenter
+            widgetanchor = right|vcenter
+            position = { -12 0 }
+            size = { 324 36 }
+
+            DI_UI_Button = {
+                name = "replace_artifact_modifiers"
+                parentanchor = top|left
+                widgetanchor = top|left
+                size = { 164 36 }
+                text = DI_AC_replace_modifiers
+                enabled = "[GetScriptedGui('DI_AC_replace_artifact_modifiers').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('selected_artifact', Artifact.MakeScope).End)]"
+                onclick = "[GetScriptedGui('DI_AC_replace_artifact_modifiers').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('selected_artifact', Artifact.MakeScope).End)]"
+                tooltip = DI_AC_replace_modifiers_tt
+            }
+
+            DI_UI_Button = {
+                name = "steal"
+                parentanchor = top|left
+                widgetanchor = top|left
+                position = { 170 0 }
+                size = { 34 36 }
+
+                icon_flat_standard_gold = {
+                    parentanchor = center
+                    widgetanchor = center
+                    size = { 18 18 }
+                    alwaystransparent = yes
+                    texture = "gfx/interface/icons/flat_icons/scheme.dds"
+                }
+
+                onclick = "[GetScriptedGui('DI_take_artifact').Execute(GuiScope.SetRoot(GetPlayer.MakeScope.Var('DI_artifact_selected_char').Char.MakeScope).AddScope('selected_artifact', Artifact.MakeScope).End)]"
+                tooltip = DI_tt_take_artifact
+            }
+
+            DI_UI_Button = {
+                name = "destroy_artifact"
+                parentanchor = top|left
+                widgetanchor = top|left
+                position = { 290 0 }
+                size = { 34 36 }
+
+                icon_flat_standard_gold = {
+                    size = { 18 18 }
+                    alwaystransparent = yes
+                    parentanchor = center
+                    widgetanchor = center
+                    texture = "gfx/interface/icons/flat_icons/cancel.dds"
+                }
+
+                onclick = "[GetScriptedGui('DI_destroy_artifact').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('selected_artifact', Artifact.MakeScope).End)]"
+                tooltip = DI_destroy_artifact_tt
+            }
+
+            DI_UI_Button = {
+                name = "details"
+                parentanchor = top|left
+                widgetanchor = top|left
+                position = { 210 0 }
+                size = { 34 36 }
+
+                icon_flat_standard_gold = {
+                    parentanchor = center
+                    widgetanchor = center
+                    size = { 18 18 }
+                    alwaystransparent = yes
+                    texture = "gfx/interface/icons/flat_icons/dots.dds"
+                }
+
+                onclick = "[ToggleGameViewData( 'artifact_details', Artifact.GetID )]"
+                tooltip = "ARTIFACT_DETAILS"
+            }
+
+            DI_UI_Button = {
+                name = "stop_artifact_decay"
+                parentanchor = top|left
+                widgetanchor = top|left
+                position = { 250 0 }
+                size = { 34 36 }
+                icon_flat_standard_gold = {
+                    parentanchor = center
+                    widgetanchor = center
+                    size = { 18 18 }
+                    alwaystransparent = yes
+                    texture = "gfx/interface/icons/flat_icons/artifact.dds"
+                }
+                enabled = "[GetScriptedGui('DI_stop_artifact_decay').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('selected_artifact', Artifact.MakeScope).End)]"
+                onclick = "[GetScriptedGui('DI_stop_artifact_decay').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('selected_artifact', Artifact.MakeScope).End)]"
+                tooltip = "[SelectLocalization(GetScriptedGui('DI_stop_artifact_decay').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('selected_artifact', Artifact.MakeScope).End), 'DI_stop_artifact_decay_tt', 'DI_artifact_decay_stopped_tt')]"
             }
         }
     }

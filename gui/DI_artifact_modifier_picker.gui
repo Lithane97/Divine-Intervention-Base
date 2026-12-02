@@ -1,0 +1,280 @@
+﻿types DIArtifactModifierWidgets
+{
+    type DI_AC_modifier_choice = DI_UI_List_Row {
+        raw_text = "[TrimBack(GetModifier(Scope.GetFlagName).GetDescWithEffects)]"
+        tooltip = "[GetModifier(Scope.GetFlagName).GetDescWithEffects]"
+        down = "[GetScriptedGui('DI_AC_modifier_selected').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('modifier', MakeScopeFlag(Scope.GetFlagName)).End)]"
+        enabled = "[GetScriptedGui('DI_AC_toggle_modifier').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('modifier', MakeScopeFlag(Scope.GetFlagName)).End)]"
+        onclick = "[GetScriptedGui('DI_AC_toggle_modifier').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('modifier', MakeScopeFlag(Scope.GetFlagName)).End)]"
+    }
+}
+
+template DI_Artifact_Modifiers
+{
+    widget = {
+        parentanchor = top|left
+        widgetanchor = top|left
+        position = { 0 74 }
+        size = { 600 454 }
+
+        DI_UI_Scrollbox = {
+            parentanchor = top|left
+            widgetanchor = top|left
+            size = { 152 454 }
+            blockoverride "scrollbox_content" {
+                vbox = {
+                    layoutpolicy_horizontal = expanding
+                    margin = { 4 6 }
+                    spacing = 5
+                    DI_UI_Button = {
+                        size = { 128 34 }
+                        text = DI_modifier_maa_all
+                        down = "[Not(GetVariableSystem.Exists('DI_AC_catalog_category'))]"
+                        onclick = "[GetVariableSystem.Clear('DI_AC_catalog_category')]"
+                    }
+                    DI_UI_Button = {
+                        size = { 128 34 }
+                        text = DI_ce_tab_income
+                        down = "[GetVariableSystem.HasValue('DI_AC_catalog_category', 'income')]"
+                        onclick = "[GetVariableSystem.Set('DI_AC_catalog_category', 'income')]"
+                    }
+                    DI_UI_Button = {
+                        size = { 128 34 }
+                        text = DI_ce_tab_prestige
+                        down = "[GetVariableSystem.HasValue('DI_AC_catalog_category', 'prestige')]"
+                        onclick = "[GetVariableSystem.Set('DI_AC_catalog_category', 'prestige')]"
+                    }
+                    DI_UI_Button = {
+                        size = { 128 34 }
+                        text = DI_ce_tab_piety
+                        down = "[GetVariableSystem.HasValue('DI_AC_catalog_category', 'piety')]"
+                        onclick = "[GetVariableSystem.Set('DI_AC_catalog_category', 'piety')]"
+                    }
+                    DI_UI_Button = {
+                        size = { 128 34 }
+                        text = DI_ce_tab_opinion
+                        down = "[GetVariableSystem.HasValue('DI_AC_catalog_category', 'opinion')]"
+                        onclick = "[GetVariableSystem.Set('DI_AC_catalog_category', 'opinion')]"
+                    }
+                    DI_UI_Button = {
+                        size = { 128 34 }
+                        text = DI_ce_tab_health
+                        down = "[GetVariableSystem.HasValue('DI_AC_catalog_category', 'health')]"
+                        onclick = "[GetVariableSystem.Set('DI_AC_catalog_category', 'health')]"
+                    }
+                    DI_UI_Button = {
+                        size = { 128 34 }
+                        text = DI_ce_tab_intrigue
+                        down = "[GetVariableSystem.HasValue('DI_AC_catalog_category', 'intrigue')]"
+                        onclick = "[GetVariableSystem.Set('DI_AC_catalog_category', 'intrigue')]"
+                    }
+                    DI_UI_Button = {
+                        size = { 128 34 }
+                        text = DI_ce_tab_authority
+                        down = "[GetVariableSystem.HasValue('DI_AC_catalog_category', 'authority')]"
+                        onclick = "[GetVariableSystem.Set('DI_AC_catalog_category', 'authority')]"
+                    }
+                    DI_UI_Button = {
+                        size = { 128 34 }
+                        text = DI_ce_tab_governing
+                        down = "[GetVariableSystem.HasValue('DI_AC_catalog_category', 'governing')]"
+                        onclick = "[GetVariableSystem.Set('DI_AC_catalog_category', 'governing')]"
+                    }
+                    DI_UI_Button = {
+                        size = { 128 34 }
+                        text = DI_ce_tab_military
+                        down = "[GetVariableSystem.HasValue('DI_AC_catalog_category', 'military')]"
+                        onclick = "[GetVariableSystem.Set('DI_AC_catalog_category', 'military')]"
+                    }
+                }
+            }
+        }
+
+        DI_UI_Scrollbox = {
+            parentanchor = top|left
+            widgetanchor = top|left
+            position = { 164 0 }
+            size = { 436 148 }
+            blockoverride "scrollbox_content" {
+                vbox = {
+                    layoutpolicy_horizontal = expanding
+                    margin = { 8 6 }
+
+                    fixedgridbox = {
+                        layoutpolicy_horizontal = expanding
+                        minimumsize = { 400 42 }
+                        maxhorizontalslots = 1
+                        addcolumn = 400
+                        addrow = 42
+                        datamodel_reuse_widgets = yes
+                        datamodel = "[GetGlobalList(Concatenate('DI_AC_catalog_', Select_CString(GetVariableSystem.Exists('DI_AC_catalog_category'), GetVariableSystem.Get('DI_AC_catalog_category'), 'all')))]"
+                        item = {
+                            widget = {
+                                size = { 400 38 }
+                                DI_AC_modifier_choice = { size = { 100% 100% } }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        text_single = {
+            parentanchor = top|left
+            widgetanchor = top|left
+            position = { 164 154 }
+            size = { 436 28 }
+            using = DI_UI_Label_Text
+            text = DI_AC_selected_modifiers
+            align = left|vcenter
+            autoresize = no
+        }
+
+        DI_UI_Scrollbox = {
+            parentanchor = top|left
+            widgetanchor = top|left
+            position = { 164 188 }
+            size = { 436 266 }
+            blockoverride "scrollbox_content" {
+                vbox = {
+                    layoutpolicy_horizontal = expanding
+                    margin = { 8 6 }
+                    spacing = 4
+                    ignoreinvisible = yes
+                    DI_AS_Composition_Row = {
+                        visible = "[GetPlayer.MakeScope.Var('DI_AC_slot_1_modifier').IsSet]"
+                        blockoverride "composition_unit_name" {
+                            raw_text = "[TrimBack(GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_1_modifier').GetFlagName).GetDescWithEffects)]"
+                            tooltip = "[Concatenate('×1 · ', GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_1_modifier').GetFlagName).GetDescWithEffects)]"
+                        }
+                        blockoverride "composition_decrease" {
+                            tooltip = DI_AC_modifier_scale_step_tt
+                            enabled = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.Var('DI_AC_slot_1_count').GetValueWithDefault('(CFixedPoint)1'), '(CFixedPoint)1')]"
+                            onclick = "[GetScriptedGui('DI_AC_edit_modifier_slot').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('slot', MakeScopeValue('(CFixedPoint)1')).AddScope('step', MakeScopeValue(Select_CFixedPoint(And(IsCtrlDown, IsShiftDown), '(CFixedPoint)-100', Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)-10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)-5', '(CFixedPoint)-1'))))).End)]"
+                        }
+                        blockoverride "composition_amount" {
+                            raw_text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.Var('DI_AC_slot_1_count').GetValueWithDefault('(CFixedPoint)1'))))]"
+                            tooltip = DI_modifier_scale_clear_tt
+                            onrightclick = "[GetScriptedGui('DI_AC_edit_modifier_slot').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('slot', MakeScopeValue('(CFixedPoint)1')).AddScope('step', MakeScopeValue('(CFixedPoint)0')).End)]"
+                        }
+                        blockoverride "composition_increase" {
+                            tooltip = DI_AC_modifier_scale_step_tt
+                            enabled = "[LessThan_CFixedPoint(GetPlayer.MakeScope.Var('DI_AC_slot_1_count').GetValueWithDefault('(CFixedPoint)1'), GetPlayer.MakeScope.ScriptValue('DI_AC_modifier_stack_limit'))]"
+                            onclick = "[GetScriptedGui('DI_AC_edit_modifier_slot').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('slot', MakeScopeValue('(CFixedPoint)1')).AddScope('step', MakeScopeValue(Select_CFixedPoint(And(IsCtrlDown, IsShiftDown), '(CFixedPoint)100', Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1'))))).End)]"
+                        }
+                    }
+                    DI_AS_Composition_Row = {
+                        visible = "[GetPlayer.MakeScope.Var('DI_AC_slot_2_modifier').IsSet]"
+                        blockoverride "composition_unit_name" {
+                            raw_text = "[TrimBack(GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_2_modifier').GetFlagName).GetDescWithEffects)]"
+                            tooltip = "[Concatenate('×1 · ', GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_2_modifier').GetFlagName).GetDescWithEffects)]"
+                        }
+                        blockoverride "composition_decrease" {
+                            tooltip = DI_AC_modifier_scale_step_tt
+                            enabled = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.Var('DI_AC_slot_2_count').GetValueWithDefault('(CFixedPoint)1'), '(CFixedPoint)1')]"
+                            onclick = "[GetScriptedGui('DI_AC_edit_modifier_slot').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('slot', MakeScopeValue('(CFixedPoint)2')).AddScope('step', MakeScopeValue(Select_CFixedPoint(And(IsCtrlDown, IsShiftDown), '(CFixedPoint)-100', Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)-10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)-5', '(CFixedPoint)-1'))))).End)]"
+                        }
+                        blockoverride "composition_amount" {
+                            raw_text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.Var('DI_AC_slot_2_count').GetValueWithDefault('(CFixedPoint)1'))))]"
+                            tooltip = DI_modifier_scale_clear_tt
+                            onrightclick = "[GetScriptedGui('DI_AC_edit_modifier_slot').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('slot', MakeScopeValue('(CFixedPoint)2')).AddScope('step', MakeScopeValue('(CFixedPoint)0')).End)]"
+                        }
+                        blockoverride "composition_increase" {
+                            tooltip = DI_AC_modifier_scale_step_tt
+                            enabled = "[LessThan_CFixedPoint(GetPlayer.MakeScope.Var('DI_AC_slot_2_count').GetValueWithDefault('(CFixedPoint)1'), GetPlayer.MakeScope.ScriptValue('DI_AC_modifier_stack_limit'))]"
+                            onclick = "[GetScriptedGui('DI_AC_edit_modifier_slot').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('slot', MakeScopeValue('(CFixedPoint)2')).AddScope('step', MakeScopeValue(Select_CFixedPoint(And(IsCtrlDown, IsShiftDown), '(CFixedPoint)100', Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1'))))).End)]"
+                        }
+                    }
+                    DI_AS_Composition_Row = {
+                        visible = "[GetPlayer.MakeScope.Var('DI_AC_slot_3_modifier').IsSet]"
+                        blockoverride "composition_unit_name" {
+                            raw_text = "[TrimBack(GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_3_modifier').GetFlagName).GetDescWithEffects)]"
+                            tooltip = "[Concatenate('×1 · ', GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_3_modifier').GetFlagName).GetDescWithEffects)]"
+                        }
+                        blockoverride "composition_decrease" {
+                            tooltip = DI_AC_modifier_scale_step_tt
+                            enabled = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.Var('DI_AC_slot_3_count').GetValueWithDefault('(CFixedPoint)1'), '(CFixedPoint)1')]"
+                            onclick = "[GetScriptedGui('DI_AC_edit_modifier_slot').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('slot', MakeScopeValue('(CFixedPoint)3')).AddScope('step', MakeScopeValue(Select_CFixedPoint(And(IsCtrlDown, IsShiftDown), '(CFixedPoint)-100', Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)-10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)-5', '(CFixedPoint)-1'))))).End)]"
+                        }
+                        blockoverride "composition_amount" {
+                            raw_text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.Var('DI_AC_slot_3_count').GetValueWithDefault('(CFixedPoint)1'))))]"
+                            tooltip = DI_modifier_scale_clear_tt
+                            onrightclick = "[GetScriptedGui('DI_AC_edit_modifier_slot').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('slot', MakeScopeValue('(CFixedPoint)3')).AddScope('step', MakeScopeValue('(CFixedPoint)0')).End)]"
+                        }
+                        blockoverride "composition_increase" {
+                            tooltip = DI_AC_modifier_scale_step_tt
+                            enabled = "[LessThan_CFixedPoint(GetPlayer.MakeScope.Var('DI_AC_slot_3_count').GetValueWithDefault('(CFixedPoint)1'), GetPlayer.MakeScope.ScriptValue('DI_AC_modifier_stack_limit'))]"
+                            onclick = "[GetScriptedGui('DI_AC_edit_modifier_slot').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('slot', MakeScopeValue('(CFixedPoint)3')).AddScope('step', MakeScopeValue(Select_CFixedPoint(And(IsCtrlDown, IsShiftDown), '(CFixedPoint)100', Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1'))))).End)]"
+                        }
+                    }
+                    DI_AS_Composition_Row = {
+                        visible = "[GetPlayer.MakeScope.Var('DI_AC_slot_4_modifier').IsSet]"
+                        blockoverride "composition_unit_name" {
+                            raw_text = "[TrimBack(GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_4_modifier').GetFlagName).GetDescWithEffects)]"
+                            tooltip = "[Concatenate('×1 · ', GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_4_modifier').GetFlagName).GetDescWithEffects)]"
+                        }
+                        blockoverride "composition_decrease" {
+                            tooltip = DI_AC_modifier_scale_step_tt
+                            enabled = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.Var('DI_AC_slot_4_count').GetValueWithDefault('(CFixedPoint)1'), '(CFixedPoint)1')]"
+                            onclick = "[GetScriptedGui('DI_AC_edit_modifier_slot').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('slot', MakeScopeValue('(CFixedPoint)4')).AddScope('step', MakeScopeValue(Select_CFixedPoint(And(IsCtrlDown, IsShiftDown), '(CFixedPoint)-100', Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)-10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)-5', '(CFixedPoint)-1'))))).End)]"
+                        }
+                        blockoverride "composition_amount" {
+                            raw_text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.Var('DI_AC_slot_4_count').GetValueWithDefault('(CFixedPoint)1'))))]"
+                            tooltip = DI_modifier_scale_clear_tt
+                            onrightclick = "[GetScriptedGui('DI_AC_edit_modifier_slot').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('slot', MakeScopeValue('(CFixedPoint)4')).AddScope('step', MakeScopeValue('(CFixedPoint)0')).End)]"
+                        }
+                        blockoverride "composition_increase" {
+                            tooltip = DI_AC_modifier_scale_step_tt
+                            enabled = "[LessThan_CFixedPoint(GetPlayer.MakeScope.Var('DI_AC_slot_4_count').GetValueWithDefault('(CFixedPoint)1'), GetPlayer.MakeScope.ScriptValue('DI_AC_modifier_stack_limit'))]"
+                            onclick = "[GetScriptedGui('DI_AC_edit_modifier_slot').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('slot', MakeScopeValue('(CFixedPoint)4')).AddScope('step', MakeScopeValue(Select_CFixedPoint(And(IsCtrlDown, IsShiftDown), '(CFixedPoint)100', Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1'))))).End)]"
+                        }
+                    }
+                    DI_AS_Composition_Row = {
+                        visible = "[GetPlayer.MakeScope.Var('DI_AC_slot_5_modifier').IsSet]"
+                        blockoverride "composition_unit_name" {
+                            raw_text = "[TrimBack(GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_5_modifier').GetFlagName).GetDescWithEffects)]"
+                            tooltip = "[Concatenate('×1 · ', GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_5_modifier').GetFlagName).GetDescWithEffects)]"
+                        }
+                        blockoverride "composition_decrease" {
+                            tooltip = DI_AC_modifier_scale_step_tt
+                            enabled = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.Var('DI_AC_slot_5_count').GetValueWithDefault('(CFixedPoint)1'), '(CFixedPoint)1')]"
+                            onclick = "[GetScriptedGui('DI_AC_edit_modifier_slot').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('slot', MakeScopeValue('(CFixedPoint)5')).AddScope('step', MakeScopeValue(Select_CFixedPoint(And(IsCtrlDown, IsShiftDown), '(CFixedPoint)-100', Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)-10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)-5', '(CFixedPoint)-1'))))).End)]"
+                        }
+                        blockoverride "composition_amount" {
+                            raw_text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.Var('DI_AC_slot_5_count').GetValueWithDefault('(CFixedPoint)1'))))]"
+                            tooltip = DI_modifier_scale_clear_tt
+                            onrightclick = "[GetScriptedGui('DI_AC_edit_modifier_slot').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('slot', MakeScopeValue('(CFixedPoint)5')).AddScope('step', MakeScopeValue('(CFixedPoint)0')).End)]"
+                        }
+                        blockoverride "composition_increase" {
+                            tooltip = DI_AC_modifier_scale_step_tt
+                            enabled = "[LessThan_CFixedPoint(GetPlayer.MakeScope.Var('DI_AC_slot_5_count').GetValueWithDefault('(CFixedPoint)1'), GetPlayer.MakeScope.ScriptValue('DI_AC_modifier_stack_limit'))]"
+                            onclick = "[GetScriptedGui('DI_AC_edit_modifier_slot').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('slot', MakeScopeValue('(CFixedPoint)5')).AddScope('step', MakeScopeValue(Select_CFixedPoint(And(IsCtrlDown, IsShiftDown), '(CFixedPoint)100', Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1'))))).End)]"
+                        }
+                    }
+                    DI_AS_Composition_Row = {
+                        visible = "[GetPlayer.MakeScope.Var('DI_AC_slot_6_modifier').IsSet]"
+                        blockoverride "composition_unit_name" {
+                            raw_text = "[TrimBack(GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_6_modifier').GetFlagName).GetDescWithEffects)]"
+                            tooltip = "[Concatenate('×1 · ', GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_6_modifier').GetFlagName).GetDescWithEffects)]"
+                        }
+                        blockoverride "composition_decrease" {
+                            tooltip = DI_AC_modifier_scale_step_tt
+                            enabled = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.Var('DI_AC_slot_6_count').GetValueWithDefault('(CFixedPoint)1'), '(CFixedPoint)1')]"
+                            onclick = "[GetScriptedGui('DI_AC_edit_modifier_slot').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('slot', MakeScopeValue('(CFixedPoint)6')).AddScope('step', MakeScopeValue(Select_CFixedPoint(And(IsCtrlDown, IsShiftDown), '(CFixedPoint)-100', Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)-10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)-5', '(CFixedPoint)-1'))))).End)]"
+                        }
+                        blockoverride "composition_amount" {
+                            raw_text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.Var('DI_AC_slot_6_count').GetValueWithDefault('(CFixedPoint)1'))))]"
+                            tooltip = DI_modifier_scale_clear_tt
+                            onrightclick = "[GetScriptedGui('DI_AC_edit_modifier_slot').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('slot', MakeScopeValue('(CFixedPoint)6')).AddScope('step', MakeScopeValue('(CFixedPoint)0')).End)]"
+                        }
+                        blockoverride "composition_increase" {
+                            tooltip = DI_AC_modifier_scale_step_tt
+                            enabled = "[LessThan_CFixedPoint(GetPlayer.MakeScope.Var('DI_AC_slot_6_count').GetValueWithDefault('(CFixedPoint)1'), GetPlayer.MakeScope.ScriptValue('DI_AC_modifier_stack_limit'))]"
+                            onclick = "[GetScriptedGui('DI_AC_edit_modifier_slot').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('slot', MakeScopeValue('(CFixedPoint)6')).AddScope('step', MakeScopeValue(Select_CFixedPoint(And(IsCtrlDown, IsShiftDown), '(CFixedPoint)100', Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1'))))).End)]"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
