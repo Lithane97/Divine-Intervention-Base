@@ -1,0 +1,49 @@
+﻿# Checks for the Diplomacy Manager's Declare War (DI_dip_war).
+# The attacker is var:DI_primary_character and the defender var:DI_secondary_character, both on the player.
+
+# Title scope: a created title held by $DEFENDER$ or by someone in $DEFENDER$'s realm.
+DI_dip_war_target_title_trigger = {
+    is_title_created = yes
+    exists = holder
+    holder = {
+        OR = {
+            this = $DEFENDER$
+            target_is_liege_or_above = $DEFENDER$
+        }
+    }
+}
+
+# Player scope: every check Declare War needs, each with its own reason for the tooltip.
+DI_dip_war_can_declare_trigger = {
+    custom_tooltip = {
+        text = DI_dip_war_needs_characters
+        exists = var:DI_primary_character
+        exists = var:DI_secondary_character
+    }
+    trigger_if = {
+        limit = {
+            exists = var:DI_primary_character
+            exists = var:DI_secondary_character
+        }
+        custom_tooltip = {
+            text = DI_dip_war_needs_different_characters
+            NOT = { var:DI_primary_character = var:DI_secondary_character }
+        }
+        custom_tooltip = {
+            text = DI_dip_war_needs_living_rulers
+            var:DI_primary_character = { is_alive = yes is_ruler = yes }
+            var:DI_secondary_character = { is_alive = yes is_ruler = yes }
+        }
+        custom_tooltip = {
+            text = DI_dip_war_needs_no_war
+            NOT = { var:DI_primary_character = { is_at_war_with = root.var:DI_secondary_character } }
+        }
+        custom_tooltip = {
+            text = DI_dip_war_needs_titles
+            any_in_list = {
+                variable = DI_selected_titles
+                DI_dip_war_target_title_trigger = { DEFENDER = root.var:DI_secondary_character }
+            }
+        }
+    }
+}

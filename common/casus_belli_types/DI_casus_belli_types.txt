@@ -1,0 +1,79 @@
+﻿# Started by the Diplomacy Manager's Declare War (DI_dip_war) on the titles selected in the Title Manager.
+# Needs no claim or de jure right. Victory hands every target title, with its vassals, to the attacker.
+DI_dip_conquest_cb = {
+    group = DI_script_only
+    icon = county_conquest_cb
+
+    combine_into_one = yes
+    mutually_exclusive_titles = { always = yes }
+
+    allowed_for_character = { always = yes }
+    allowed_against_character = { always = yes }
+    target_titles = all
+    target_title_tier = all
+
+    should_invalidate = {
+        war_should_invalidate_defender_lost_target_titles_trigger = yes
+    }
+
+    on_declaration = {
+        on_declared_war = yes
+    }
+
+    on_victory_desc = {
+        desc = DI_dip_conquest_cb_victory_desc
+    }
+
+    on_victory = {
+        on_victory_aggressive_war_effect = yes
+
+        create_title_and_vassal_change = {
+            type = conquest
+            save_scope_as = change
+            add_claim_on_loss = yes
+        }
+        every_in_list = {
+            list = target_titles
+            change_title_holder_include_vassals = {
+                holder = scope:attacker
+                change = scope:change
+            }
+        }
+        resolve_title_and_vassal_change = scope:change
+    }
+
+    on_white_peace_desc = {
+        desc = DI_dip_conquest_cb_white_peace_desc
+    }
+
+    on_white_peace = {
+        on_white_peace_effect = yes
+    }
+
+    on_defeat_desc = {
+        desc = DI_dip_conquest_cb_defeat_desc
+    }
+
+    on_defeat = {
+        on_defeat_aggressive_war_effect = yes
+    }
+
+    on_invalidated_desc = {
+        desc = DI_dip_conquest_cb_invalidated_desc
+    }
+
+    on_invalidated = {}
+
+    on_primary_attacker_death = inherit
+    on_primary_defender_death = inherit
+    transfer_behavior = transfer
+    attacker_allies_inherit = yes
+    defender_allies_inherit = yes
+
+    war_name = "CONQUEST_WAR_NAME"
+    war_name_base = "CONQUEST_WAR_NAME_BASE"
+    cb_name = "DI_dip_conquest_cb"
+    cb_name_no_target = "DI_dip_conquest_cb"
+
+    interface_priority = 0
+}

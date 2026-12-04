@@ -484,9 +484,9 @@ Controls diplomatic bindings:
 
 Controls war actions:
 
-- Select a casus belli.
-- Declare war between primary and secondary characters.
-- Use selected pinned titles as war targets where the casus belli supports title targets.
+- Declare war: the primary character attacks the secondary character with DI's **Conquest** war type, which needs no claim. Victory hands the target titles, with their vassals, to the attacker.
+- Check titles in the Title Manager (**Select Titles**) to make them targets. Only titles in the defender's realm count, up to 20; a status line shows how many of the checked titles qualify.
+- **Declare War** is disabled until both characters are living rulers, different, not already at war with each other, and at least one checked title qualifies; its tooltip lists what is missing.
 - Use the dynamically named Show Character's Wars button at the top of the scrollbox to open a popup listing every current war of the primary character; no secondary selection is required.
 - End one listed war in white peace, victory for the primary character's side, or defeat for that side.
 - Win all, white-peace all, or lose all wars of the primary character, using quick actions in the Wars scrollbox or the popup.
