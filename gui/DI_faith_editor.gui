@@ -9,6 +9,23 @@ window = {
     datacontext = "[Character.GetFaith]"
     datacontext = "[GetPlayer.MakeScope.Var('DI_fe_rite').Rite]"
 
+    # The main menu's Faith Conversion shortcut requests the Conversion tab. Switch after _show has reset the tab.
+    widget = {
+        name = "di_fe_conversion_request_controller"
+        size = { 1 1 }
+        alwaystransparent = yes
+        state = {
+            name = request
+            trigger_when = "[And(GetVariableSystem.Exists('DI_faith_editor_window_visible'), GetVariableSystem.Exists('DI_fe_conversion_requested'))]"
+            duration = 0.05
+            on_finish = "[GetVariableSystem.Clear('DI_fe_conversion_requested')]"
+            on_finish = "[GetScriptedGui('DI_fe_cancel_tenet_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+            on_finish = "[GetScriptedGui('DI_religion_list_load').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+            on_finish = "[GetScriptedGui('DI_fe_conversion_init_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+            on_finish = "[GetVariableSystem.Set('DI_fe_tab', 'conversion')]"
+        }
+    }
+
     DI_Window_Layout = {
         parentanchor = top|left
         widgetanchor = top|left
