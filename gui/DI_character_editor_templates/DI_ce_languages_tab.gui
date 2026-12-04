@@ -1,0 +1,109 @@
+﻿# Languages tab of the Character Editor: learn or forget any language.
+# The list is the Cultural Editor's language pillar catalogue (DI_cd_pillars_language), filled when the tab opens.
+# Left-click learns, right-click forgets, for your character or the pinned edit targets.
+template DI_CE_Languages_Tab
+{
+    vbox = {
+        name = "languages_tab"
+        visible = "[GetVariableSystem.HasValue('char_editor_tab', 'languages')]"
+        layoutpolicy_horizontal = expanding
+        using = Animation_Tab_Switch
+
+        DI_CE_Wide_Scrollbox = {
+            name = "languages_scrollbox"
+            layoutpolicy_horizontal = expanding
+            blockoverride "scrollbox_content"
+            {
+                vbox = {
+                    layoutpolicy_horizontal = expanding
+                    margin_right = 16
+
+                    fixedgridbox = {
+                        name = "languages_grid"
+                        datamodel = "[GetGlobalList('DI_cd_pillars_language')]"
+                        flipdirection = yes
+                        addcolumn = 280
+                        addrow = 50
+                        datamodel_wrap = 2
+
+                        item = {
+                            DI_cd_pillar_button = {
+                                size = { 272 44 }
+                                datacontext = "[Scope.CulturePillar]"
+                                text = "[CulturePillar.GetNameNoTooltip]"
+                                down = "[GetScriptedGui('DI_ce_language_known_by_all').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('language', CulturePillar.MakeScope).End)]"
+                                tooltip = "DI_ce_language_row_tt"
+                                using = tooltip_ne
+                                button_ignore = none
+                                onclick = "[GetScriptedGui('DI_ce_language_learn_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('language', CulturePillar.MakeScope).End)]"
+                                onrightclick = "[GetScriptedGui('DI_ce_language_unlearn_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('language', CulturePillar.MakeScope).End)]"
+                                blockoverride "DI_cd_selected_check" {
+                                    visible = "[GetScriptedGui('DI_ce_language_known_by_all').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('language', CulturePillar.MakeScope).End)]"
+                                }
+
+                                # Some pinned edit targets know it, but not all.
+                                icon = {
+                                    parentanchor = right|vcenter
+                                    widgetanchor = right|vcenter
+                                    position = { -8 0 }
+                                    size = { 24 24 }
+                                    texture = "gfx/interface/icons/symbols/icon_check.dds"
+                                    alpha = 0.35
+                                    alwaystransparent = yes
+                                    visible = "[GetScriptedGui('DI_ce_language_known_by_some').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('language', CulturePillar.MakeScope).End)]"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+template DI_CE_Languages_Help
+{
+    text_multi = {
+        using = DI_UI_Secondary_Text
+        parentanchor = top|left
+        widgetanchor = top|left
+        position = { 6 80 }
+        size = { 588 34 }
+        autoresize = no
+        multiline = yes
+        align = left|vcenter
+        visible = "[GetVariableSystem.HasValue('char_editor_tab', 'languages')]"
+        text = "DI_ce_languages_help"
+    }
+}
+
+template DI_CE_Languages_Footer
+{
+    DI_CE_Footer = {
+        visible = "[GetVariableSystem.HasValue('char_editor_tab', 'languages')]"
+        blockoverride "di_ce_footer" {
+            expand = {}
+            DI_UI_Button = {
+                size = { 180 35 }
+                text = DI_ce_languages_teach_mine
+                tooltip = DI_ce_languages_teach_mine_tt
+                enabled = "[GetScriptedGui('DI_ce_languages_teach_mine_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                onclick = "[GetScriptedGui('DI_ce_languages_teach_mine_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+            }
+
+            DI_UI_Button = {
+                size = { 180 35 }
+                text = DI_ce_languages_learn_all
+                tooltip = DI_ce_languages_learn_all_tt
+                onclick = "[GetScriptedGui('DI_ce_languages_learn_all_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+            }
+
+            DI_UI_Button = {
+                size = { 180 35 }
+                text = DI_ce_languages_unlearn_all
+                tooltip = DI_ce_languages_unlearn_all_tt
+                onclick = "[GetScriptedGui('DI_ce_languages_unlearn_all_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+            }
+        }
+    }
+}

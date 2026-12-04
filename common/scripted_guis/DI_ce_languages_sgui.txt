@@ -1,0 +1,90 @@
+﻿# Languages tab of the Character Editor.
+# Uses the shared Character Editor target mode: your character, or the pinned edit targets.
+# scope:language is the row's language pillar; the generated switches in
+# DI_generated_language_effects.txt and DI_generated_language_triggers.txt map it to its language.
+
+DI_ce_language_learn_sgui = {
+    scope = character
+    saved_scopes = { language }
+    effect = {
+        DI_ce_apply_to_edit_targets_effect = { TARGET_EFFECT = DI_ce_learn_language_effect }
+    }
+}
+
+DI_ce_language_unlearn_sgui = {
+    scope = character
+    saved_scopes = { language }
+    effect = {
+        DI_ce_apply_to_edit_targets_effect = { TARGET_EFFECT = DI_ce_unlearn_language_effect }
+    }
+}
+
+# Every edit target knows the language.
+DI_ce_language_known_by_all = {
+    scope = character
+    saved_scopes = { language }
+    is_shown = {
+        trigger_if = {
+            limit = { DI_ce_targets_pinned_trigger = yes }
+            any_in_list = {
+                variable = pinned_characters
+                DI_ce_pinned_edit_target_trigger = yes
+            }
+            NOT = {
+                any_in_list = {
+                    variable = pinned_characters
+                    DI_ce_pinned_edit_target_trigger = yes
+                    NOT = { DI_ce_knows_language_trigger = yes }
+                }
+            }
+        }
+        trigger_else = {
+            DI_ce_knows_language_trigger = yes
+        }
+    }
+}
+
+# Some pinned edit targets know the language, but not all.
+DI_ce_language_known_by_some = {
+    scope = character
+    saved_scopes = { language }
+    is_shown = {
+        DI_ce_targets_pinned_trigger = yes
+        any_in_list = {
+            variable = pinned_characters
+            DI_ce_pinned_edit_target_trigger = yes
+            DI_ce_knows_language_trigger = yes
+        }
+        any_in_list = {
+            variable = pinned_characters
+            DI_ce_pinned_edit_target_trigger = yes
+            NOT = { DI_ce_knows_language_trigger = yes }
+        }
+    }
+}
+
+DI_ce_languages_learn_all_sgui = {
+    scope = character
+    effect = {
+        DI_ce_apply_to_edit_targets_effect = { TARGET_EFFECT = DI_ce_learn_all_languages_effect }
+    }
+}
+
+DI_ce_languages_unlearn_all_sgui = {
+    scope = character
+    effect = {
+        DI_ce_apply_to_edit_targets_effect = { TARGET_EFFECT = DI_ce_unlearn_all_languages_effect }
+    }
+}
+
+# Teach your character's languages to the pinned edit targets.
+DI_ce_languages_teach_mine_sgui = {
+    scope = character
+    is_valid = {
+        DI_ce_targets_pinned_trigger = yes
+    }
+    effect = {
+        save_scope_as = source
+        DI_ce_apply_to_edit_targets_effect = { TARGET_EFFECT = DI_ce_copy_languages_effect }
+    }
+}

@@ -14,7 +14,7 @@ The button is hidden while the pause menu, observer mode, right-side windows, th
 
 The main menu is a movable workspace launcher with Overview, Characters, Realm, Dynasty, Culture & Faith, Creation, and Calamities in the sidebar. Dynasty holds Dynasty Legacies, and Calamities holds the Death Manager. Overview offers direct shortcuts to Modifiers, Title Explorer, and Character Spawner. Pinned Characters and Utilities are available in the footer. The launcher remembers its last workspace when reopened.
 
-- **Character Editor**: Opens presents, skills, perk points, modifiers, traits, sexuality, culture, religion, and stats tools. Target the player, all pinned characters, or the checked characters in Pinned Characters.
+- **Character Editor**: Opens presents, skills, perk points, modifiers, traits, sexuality, culture, religion, languages, and stats tools. Target the player, all pinned characters, or the checked characters in Pinned Characters.
 - **Pinned Characters**: Manage the roster, filter and select characters, adjust currencies in bulk, and open the Character Editor for the current selection.
 - **Dynasty Legacies**: Unlocks or removes legacy perks for the selected character's dynasty, with trait choices where a perk offers them and Renown restored after unlocking. The DI Updater Tool generates the tracks from the game's legacies, or a compatch target's, and sorts them into collapsible categories such as Standard, Expansions and Regional, or a mod's own families like Vampire Clans, Fae and Garou. Tracks it cannot place join a category named after their shared trait, or Other. **Matches target** shows only the legacies the game itself would offer that dynasty.
 - **Death Manager**: Kills the Diplomacy Manager's Primary or the checked pinned characters by a method chosen from eight categories. The DI Updater Tool generates the methods from the game's death reasons, or a compatch target's: a curated set plus every other reason with its own wording, leaving out duplicates, broken text and text written for one event. The killer can be nobody, you, the Secondary, a chosen pinned character, or a random independent ruler. Hidden methods can leave the killer a murder secret. Killing needs a second click to confirm, and you are only included when **Include me** is ticked.
@@ -162,7 +162,7 @@ After it is enabled, **(DI) Interactions Off** becomes available and hides the e
 
 Open the skull button menu, then select **Character Editor**.
 
-The Character Editor defaults to the player. The **Player** and **Pinned** buttons select the target for bulk-capable edits. The **Personal** tab contains Skills, Perk Points, and Sexuality. **Identity** contains Culture and Religion. Presents and Traits use left-side category lists, with Clear All Traits in the footer.
+The Character Editor defaults to the player. The **Player** and **Pinned** buttons select the target for bulk-capable edits. The **Personal** tab contains Skills, Perk Points, and Sexuality. **Identity** contains Culture, Religion, and Languages. Presents and Traits use left-side category lists, with Clear All Traits in the footer.
 
 ### Presents Tab
 
@@ -281,6 +281,10 @@ Converts edited characters to another culture. It includes quick actions to chan
 ### Religion Tab
 
 Converts edited characters to another faith. It includes quick actions to change pinned characters to the player's faith and to convert pinned characters' counties to the player's faith.
+
+### Languages Tab
+
+Lists every language, including those added by the target mod. Left-click a language to learn it and right-click to forget it. A check marks a language every edit target knows; a faded check marks one only some of them know. Characters never forget the language of their own culture. The footer has **Teach My Languages** (pinned targets learn every language the player knows), **Learn All**, and **Forget All**. The main menu's Characters section has a **Languages** card that opens the editor on this tab.
 
 ## 4. GUI: Pinned Characters
 
