@@ -315,15 +315,18 @@ window = {
                             using = DI_UI_Secondary_Text
                         }
                         blockoverride "scrollbox_content" {
-                            vbox = {
-                                datamodel = "[GetPlayer.MakeScope.GetList('pinned_characters')]"
-                                layoutpolicy_horizontal = expanding
-                                ignoreinvisible = yes
-                                spacing = 4
+                            # Reused rows keep thousands of pins cheap; the list is empty while the picker is closed.
+                            fixedgridbox = {
+                                parentanchor = top|left
+                                widgetanchor = top|left
+                                maxhorizontalslots = 1
+                                addcolumn = 710
+                                addrow = 40
+                                datamodel = "[GetPlayer.MakeScope.GetList(Select_CString(GetVariableSystem.Exists('DI_death_killer_picker'), 'pinned_characters', 'DI_pin_empty_roster'))]"
+                                datamodel_reuse_widgets = yes
                                 item = {
                                     DI_UI_Button = {
-                                        size = { 0 36 }
-                                        layoutpolicy_horizontal = expanding
+                                        size = { 706 36 }
                                         datacontext = "[Scope.GetCharacter]"
                                         text = "[Character.GetUINameNotMeNoTooltip]"
                                         enabled = "[Character.IsAlive]"
@@ -358,22 +361,34 @@ window = {
                         visible = "[Not(GetVariableSystem.Exists('DI_death_confirm'))]"
                         text = DI_death_kill
                         tooltip = DI_death_kill_tt
-                        enabled = "[And(Not(GetVariableSystem.Exists('DI_death_killer_picker')), GetScriptedGui('DI_death_kill_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('victims', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_victims'), GetVariableSystem.Get('DI_death_victims'), 'primary'))).AddScope('killer', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_killer'), GetVariableSystem.Get('DI_death_killer'), 'none'))).AddScope('method', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_method'), GetVariableSystem.Get('DI_death_method'), 'none'))).AddScope('secret', MakeScopeBool(Select_CString(GetVariableSystem.Exists('DI_death_secret'), '(bool)yes', '(bool)no'))).AddScope('include_me', MakeScopeBool(Select_CString(GetVariableSystem.Exists('DI_death_include_me'), '(bool)yes', '(bool)no'))).End))]"
+                        enabled = "[And(Not(GetVariableSystem.Exists('DI_death_killer_picker')), GetScriptedGui('DI_death_kill_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('victims', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_victims'), GetVariableSystem.Get('DI_death_victims'), 'primary'))).AddScope('killer', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_killer'), GetVariableSystem.Get('DI_death_killer'), 'none'))).AddScope('method', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_method'), GetVariableSystem.Get('DI_death_method'), 'none'))).AddScope('secret', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_secret'), 'yes', 'no'))).AddScope('include_me', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_include_me'), 'yes', 'no'))).End))]"
                         onclick = "[GetVariableSystem.Set('DI_death_confirm', 'yes')]"
                     }
-                    DI_UI_Button = {
-                        size = { 136 34 }
-                        visible = "[GetVariableSystem.Exists('DI_death_confirm')]"
-                        text = DI_death_cancel
-                        onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                    # The victim count for a List kill, shown while confirming.
+                    text_single = {
+                        using = DI_UI_Label_Text
+                        visible = "[And(GetVariableSystem.Exists('DI_death_confirm'), And(GetVariableSystem.HasValue('DI_death_victims', 'list'), Not(GetVariableSystem.Exists('DI_death_include_me'))))]"
+                        text = DI_death_confirm_count
                     }
+                    text_single = {
+                        using = DI_UI_Label_Text
+                        visible = "[And(GetVariableSystem.Exists('DI_death_confirm'), And(GetVariableSystem.HasValue('DI_death_victims', 'list'), GetVariableSystem.Exists('DI_death_include_me')))]"
+                        text = DI_death_confirm_count_with_me
+                    }
+                    # Confirm sits left of Cancel, so a double-click on Kill lands on Cancel.
                     DI_UI_Button = {
                         size = { 136 34 }
                         visible = "[GetVariableSystem.Exists('DI_death_confirm')]"
                         text = DI_death_confirm
                         tooltip = DI_death_confirm_tt
-                        enabled = "[GetScriptedGui('DI_death_kill_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('victims', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_victims'), GetVariableSystem.Get('DI_death_victims'), 'primary'))).AddScope('killer', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_killer'), GetVariableSystem.Get('DI_death_killer'), 'none'))).AddScope('method', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_method'), GetVariableSystem.Get('DI_death_method'), 'none'))).AddScope('secret', MakeScopeBool(Select_CString(GetVariableSystem.Exists('DI_death_secret'), '(bool)yes', '(bool)no'))).AddScope('include_me', MakeScopeBool(Select_CString(GetVariableSystem.Exists('DI_death_include_me'), '(bool)yes', '(bool)no'))).End)]"
-                        onclick = "[GetScriptedGui('DI_death_kill_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('victims', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_victims'), GetVariableSystem.Get('DI_death_victims'), 'primary'))).AddScope('killer', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_killer'), GetVariableSystem.Get('DI_death_killer'), 'none'))).AddScope('method', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_method'), GetVariableSystem.Get('DI_death_method'), 'none'))).AddScope('secret', MakeScopeBool(Select_CString(GetVariableSystem.Exists('DI_death_secret'), '(bool)yes', '(bool)no'))).AddScope('include_me', MakeScopeBool(Select_CString(GetVariableSystem.Exists('DI_death_include_me'), '(bool)yes', '(bool)no'))).End)]"
+                        enabled = "[GetScriptedGui('DI_death_kill_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('victims', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_victims'), GetVariableSystem.Get('DI_death_victims'), 'primary'))).AddScope('killer', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_killer'), GetVariableSystem.Get('DI_death_killer'), 'none'))).AddScope('method', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_method'), GetVariableSystem.Get('DI_death_method'), 'none'))).AddScope('secret', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_secret'), 'yes', 'no'))).AddScope('include_me', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_include_me'), 'yes', 'no'))).End)]"
+                        onclick = "[GetScriptedGui('DI_death_kill_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('victims', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_victims'), GetVariableSystem.Get('DI_death_victims'), 'primary'))).AddScope('killer', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_killer'), GetVariableSystem.Get('DI_death_killer'), 'none'))).AddScope('method', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_method'), GetVariableSystem.Get('DI_death_method'), 'none'))).AddScope('secret', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_secret'), 'yes', 'no'))).AddScope('include_me', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_include_me'), 'yes', 'no'))).End)]"
+                        onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                    }
+                    DI_UI_Button = {
+                        size = { 136 34 }
+                        visible = "[GetVariableSystem.Exists('DI_death_confirm')]"
+                        text = DI_death_cancel
                         onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
                     }
                 }
