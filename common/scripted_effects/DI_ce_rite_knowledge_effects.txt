@@ -1,0 +1,38 @@
+﻿# Rite knowledge for the Character Editor's Learn Rites sub-category.
+# add_known_rite teaches a rite's tenets and doctrines; only playable characters keep knowledge of other rites.
+# Run in the edited character's scope.
+
+# scope:rite is the rite to learn.
+DI_ce_learn_rite_effect = {
+    if = {
+        limit = { is_playable_character = yes }
+        add_known_rite = scope:rite
+    }
+}
+
+# scope:faith is the faith whose rites are learned.
+DI_ce_learn_faith_rites_effect = {
+    if = {
+        limit = { is_playable_character = yes }
+        save_temporary_scope_as = DI_rite_learner
+        scope:faith = {
+            every_faith_rite = {
+                scope:DI_rite_learner = { add_known_rite = prev }
+            }
+        }
+    }
+}
+
+DI_ce_learn_every_rite_effect = {
+    if = {
+        limit = { is_playable_character = yes }
+        save_temporary_scope_as = DI_rite_learner
+        every_religion_global = {
+            every_faith = {
+                every_faith_rite = {
+                    scope:DI_rite_learner = { add_known_rite = prev }
+                }
+            }
+        }
+    }
+}

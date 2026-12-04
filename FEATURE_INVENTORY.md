@@ -280,7 +280,10 @@ Converts edited characters to another culture. It includes quick actions to chan
 
 ### Religion Tab
 
-Converts edited characters to another faith. It includes quick actions to change pinned characters to the player's faith and to convert pinned characters' counties to the player's faith.
+The tab has two sub-categories on the left.
+
+- **Convert**: converts edited characters to another faith. It includes quick actions to change pinned characters to the player's faith and to convert pinned characters' counties to the player's faith.
+- **Learn Rites**: teaches a rite's tenets and doctrines without converting. Click a rite to learn it, or right-click a faith to learn all its rites. Each rite shows how much of it your character knows, rounded down to 10%; a check marks a rite every target knows completely, a faded check one that is partly known. The footer has **Teach My Rite** (pinned targets learn the player's rite) and **Learn Every Rite**. The game has no way to forget rite knowledge, and only playable characters can learn other rites.
 
 ### Languages Tab
 

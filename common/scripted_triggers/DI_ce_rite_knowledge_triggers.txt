@@ -1,0 +1,37 @@
+﻿# Rite knowledge checks for the Character Editor's Learn Rites sub-category.
+# Run in the player's scope; they follow the shared Character Editor target mode.
+# knows_rite_level is a share of the rite's tenets and doctrines, where 1 means all of them.
+
+# At least one edit target is playable, so it can learn other rites.
+DI_ce_rite_has_learner_trigger = {
+    trigger_if = {
+        limit = { DI_ce_targets_pinned_trigger = yes }
+        any_in_list = {
+            variable = pinned_characters
+            DI_ce_pinned_edit_target_trigger = yes
+            is_playable_character = yes
+        }
+    }
+    trigger_else = {
+        is_playable_character = yes
+    }
+}
+
+# Every playable edit target knows all of scope:rite.
+DI_ce_rite_known_by_all_trigger = {
+    trigger_if = {
+        limit = { DI_ce_targets_pinned_trigger = yes }
+        DI_ce_rite_has_learner_trigger = yes
+        NOT = {
+            any_in_list = {
+                variable = pinned_characters
+                DI_ce_pinned_edit_target_trigger = yes
+                is_playable_character = yes
+                NOT = { knows_rite_level = { target = scope:rite value >= 1 } }
+            }
+        }
+    }
+    trigger_else = {
+        knows_rite_level = { target = scope:rite value >= 1 }
+    }
+}

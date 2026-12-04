@@ -1,17 +1,40 @@
-﻿# Share the faith editor picker, with immediate character conversion on click.
+﻿# Religion tab of the Character Editor, in two sub-categories that share the faith editor's rite picker.
+# Convert (default): click a rite to convert the edit targets.
+# Learn Rites: click a rite to teach its tenets and doctrines; right-click a faith to teach all its rites.
+template DI_CE_Religion_Categories
+{
+    vbox = {
+        parentanchor = top|left
+        widgetanchor = top|left
+        size = { 144 404 }
+        spacing = 3
+        DI_CE_Category_Button = {
+            text = DI_ce_religion_convert
+            down = "[Not(GetVariableSystem.HasValue('ce_religion_tab', 'rites'))]"
+            onclick = "[GetVariableSystem.Set('ce_religion_tab', 'convert')]"
+        }
+        DI_CE_Category_Button = {
+            text = DI_ce_religion_rites
+            down = "[GetVariableSystem.HasValue('ce_religion_tab', 'rites')]"
+            onclick = "[GetVariableSystem.Set('ce_religion_tab', 'rites')]"
+        }
+        expand = {}
+    }
+}
+
 template DI_CE_Religion_Tab {
     vbox = {
         name = "religion_tab"
-        visible = "[GetVariableSystem.HasValue('char_editor_tab', 'religion')]"
+        visible = "[And(GetVariableSystem.HasValue('char_editor_tab', 'religion'), Not(GetVariableSystem.HasValue('ce_religion_tab', 'rites')))]"
         layoutpolicy_horizontal = expanding
         spacing = 6
         using = Animation_Tab_Switch
         widget = {
-            size = { 588 404 }
+            size = { 436 404 }
             DI_fe_rite_picker = {
                 size = { 100% 100% }
                 blockoverride "DI_rite_picker_model" {
-                    datamodel = "[DataModelFirst(GetGlobalList('DI_religion_list'), Select_int32(GetVariableSystem.HasValue('char_editor_tab', 'religion'), GetDataModelSize(GetGlobalList('DI_religion_list')), '(int32)0'))]"
+                    datamodel = "[DataModelFirst(GetGlobalList('DI_religion_list'), Select_int32(And(GetVariableSystem.HasValue('char_editor_tab', 'religion'), Not(GetVariableSystem.HasValue('ce_religion_tab', 'rites'))), GetDataModelSize(GetGlobalList('DI_religion_list')), '(int32)0'))]"
                 }
                 blockoverride "DI_rite_picker_religion_selection" {
                     down = "[And(Not(GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_ce_targets_pins').IsSet), ObjectsEqual(Religion.Self, GetPlayer.GetRite.GetFaith.GetReligion))]"
@@ -25,6 +48,60 @@ template DI_CE_Religion_Tab {
                     tooltip = "DI_ce_rite_picker_tt"
                     using = tooltip_ne
                     onclick = "[GetScriptedGui('DI_ce_convert_to_rite_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('selected_rite', Rite.MakeScope).End)]"
+                }
+            }
+        }
+    }
+
+    vbox = {
+        name = "rite_knowledge_tab"
+        visible = "[And(GetVariableSystem.HasValue('char_editor_tab', 'religion'), GetVariableSystem.HasValue('ce_religion_tab', 'rites'))]"
+        layoutpolicy_horizontal = expanding
+        spacing = 6
+        using = Animation_Tab_Switch
+        widget = {
+            size = { 436 404 }
+            DI_fe_rite_picker = {
+                size = { 100% 100% }
+                blockoverride "DI_rite_picker_model" {
+                    datamodel = "[DataModelFirst(GetGlobalList('DI_religion_list'), Select_int32(And(GetVariableSystem.HasValue('char_editor_tab', 'religion'), GetVariableSystem.HasValue('ce_religion_tab', 'rites')), GetDataModelSize(GetGlobalList('DI_religion_list')), '(int32)0'))]"
+                }
+                blockoverride "DI_rite_picker_religion_selection" {
+                    down = no
+                }
+                blockoverride "DI_rite_picker_faith_selection" {
+                    down = no
+                    button_ignore = none
+                    onrightclick = "[GetScriptedGui('DI_ce_rite_learn_faith_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('faith', Faith.MakeScope).End)]"
+                }
+                blockoverride "DI_rite_picker_action" {
+                    enabled = "[GetScriptedGui('DI_ce_rite_learn_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('rite', Rite.MakeScope).End)]"
+                    tooltip = "DI_ce_rite_learn_tt"
+                    using = tooltip_ne
+                    onclick = "[GetScriptedGui('DI_ce_rite_learn_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('rite', Rite.MakeScope).End)]"
+                }
+                blockoverride "DI_rite_picker_row_extra" {
+                    # Your character's knowledge, rounded down to 10%.
+                    text_single = {
+                        using = DI_UI_Secondary_Text
+                        visible = "[Not(GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_ce_targets_pins').IsSet)]"
+                        raw_text = "[Rite.MakeScope.ScriptValue('DI_ce_rite_known_percent_value')|0]%"
+                    }
+                    widget = {
+                        size = { 24 24 }
+                        alwaystransparent = yes
+                        icon = {
+                            size = { 24 24 }
+                            texture = "gfx/interface/icons/symbols/icon_check.dds"
+                            visible = "[GetScriptedGui('DI_ce_rite_known_by_all').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('rite', Rite.MakeScope).End)]"
+                        }
+                        icon = {
+                            size = { 24 24 }
+                            texture = "gfx/interface/icons/symbols/icon_check.dds"
+                            alpha = 0.35
+                            visible = "[GetScriptedGui('DI_ce_rite_known_by_some').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('rite', Rite.MakeScope).End)]"
+                        }
+                    }
                 }
             }
         }
@@ -43,14 +120,14 @@ template DI_CE_Religion_Help
         multiline = yes
         align = left|vcenter
         visible = "[GetVariableSystem.HasValue('char_editor_tab', 'religion')]"
-        text = "DI_ce_rite_picker_help"
+        text = "[SelectLocalization(GetVariableSystem.HasValue('ce_religion_tab', 'rites'), 'DI_ce_rite_learn_help', 'DI_ce_rite_picker_help')]"
     }
 }
 
 template DI_CE_Religion_Footer
 {
     DI_CE_Footer = {
-        visible = "[GetVariableSystem.HasValue('char_editor_tab', 'religion')]"
+        visible = "[And(GetVariableSystem.HasValue('char_editor_tab', 'religion'), Not(GetVariableSystem.HasValue('ce_religion_tab', 'rites')))]"
         blockoverride "di_ce_footer" {
             expand = {}
             DI_UI_Button = {
@@ -65,6 +142,28 @@ template DI_CE_Religion_Footer
                 text = DI_change_counties_to_my_religion
                 tooltip = DI_change_counties_to_my_religion_tt
                 onclick = "[GetScriptedGui('DI_change_myreligion_county').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+            }
+        }
+    }
+
+    DI_CE_Footer = {
+        visible = "[And(GetVariableSystem.HasValue('char_editor_tab', 'religion'), GetVariableSystem.HasValue('ce_religion_tab', 'rites'))]"
+        blockoverride "di_ce_footer" {
+            expand = {}
+            DI_UI_Button = {
+                size = { 200 35 }
+                text = DI_ce_rite_teach_mine
+                tooltip = DI_ce_rite_teach_mine_tt
+                enabled = "[GetScriptedGui('DI_ce_rite_teach_mine_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                onclick = "[GetScriptedGui('DI_ce_rite_teach_mine_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+            }
+
+            DI_UI_Button = {
+                size = { 200 35 }
+                text = DI_ce_rite_learn_every
+                tooltip = DI_ce_rite_learn_every_tt
+                enabled = "[GetScriptedGui('DI_ce_rite_learn_every_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                onclick = "[GetScriptedGui('DI_ce_rite_learn_every_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
             }
         }
     }
