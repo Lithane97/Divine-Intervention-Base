@@ -1,0 +1,978 @@
+﻿# Death Manager: kill the Primary or the checked pinned characters by a chosen method and killer.
+window = {
+    name = "DI_death_manager_window"
+    using = DI_Window_Size_Wide
+    using = DI_Window_Frame
+    alwaystransparent = no
+    visible = "[GetVariableSystem.Exists('DI_death_window_visible')]"
+    state = { name = _show using = Animation_FadeIn_Quick on_finish = "[PdxGuiWidget.StackTop]" }
+    state = { name = _hide using = Animation_FadeOut_Quick }
+
+    DI_Window_Layout = {
+        parentanchor = top|left
+        widgetanchor = top|left
+        restrictparent_min = no
+        ignoreinvisible = yes
+
+        blockoverride "di_window_header" {
+            DI_Window_Header = {
+                blockoverride "di_header_size" { size = { 726 56 } }
+                blockoverride "di_header_title_width" { maximumsize = { 661 -1 } }
+                blockoverride "di_header_title" { text = DI_death_title }
+                blockoverride "di_header_close" {
+                    onclick = "[GetVariableSystem.Clear('DI_death_window_visible')]"
+                    onclick = "[GetVariableSystem.Clear('DI_death_killer_picker')]"
+                    onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                }
+            }
+        }
+
+        blockoverride "di_window_target" {
+            vbox = {
+                size = { 726 112 }
+                spacing = 6
+                hbox = {
+                    size = { 726 34 }
+                    spacing = 6
+                    text_single = {
+                        using = DI_UI_Heading_Text
+                        size = { 90 34 }
+                        align = left|vcenter
+                        text = DI_death_victims
+                    }
+                    DI_UI_Button = {
+                        size = { 150 34 }
+                        using = tooltip_below
+                        text = DI_death_victim_primary
+                        tooltip = DI_death_victim_primary_tt
+                        down = "[Not(GetVariableSystem.HasValue('DI_death_victims', 'list'))]"
+                        onclick = "[GetVariableSystem.Clear('DI_death_victims')]"
+                        onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                    }
+                    DI_UI_Button = {
+                        size = { 150 34 }
+                        using = tooltip_below
+                        button_ignore = none
+                        text = DI_ce_target_list
+                        tooltip = DI_death_victim_list_tt
+                        down = "[GetVariableSystem.HasValue('DI_death_victims', 'list')]"
+                        onclick = "[GetVariableSystem.Set('DI_death_victims', 'list')]"
+                        onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                        onrightclick = "[GetVariableSystem.Set('DI_death_victims', 'list')]"
+                        onrightclick = "[GetScriptedGui('DI_pins_refresh_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                        onrightclick = "[GetVariableSystem.Set('DI_pinned_characters_window_visible', 'yes')]"
+                    }
+                    DI_UI_Checkbox = {
+                        tooltip = DI_death_include_me_tt
+                        onclick = "[GetVariableSystem.Toggle('DI_death_include_me')]"
+                        onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                        blockoverride "checkbox" { checked = "[GetVariableSystem.Exists('DI_death_include_me')]" }
+                        blockoverride "text" { text = DI_death_include_me }
+                    }
+                    expand = {}
+                }
+                hbox = {
+                    size = { 726 34 }
+                    spacing = 6
+                    text_single = {
+                        using = DI_UI_Heading_Text
+                        size = { 90 34 }
+                        align = left|vcenter
+                        text = DI_death_killer
+                    }
+                    DI_UI_Button = {
+                        size = { 120 34 }
+                        using = tooltip_below
+                        text = DI_death_killer_none
+                        tooltip = DI_death_killer_none_tt
+                        down = "[Not(GetVariableSystem.Exists('DI_death_killer'))]"
+                        onclick = "[GetVariableSystem.Clear('DI_death_killer')]"
+                        onclick = "[GetVariableSystem.Clear('DI_death_killer_picker')]"
+                        onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                    }
+                    DI_UI_Button = {
+                        size = { 120 34 }
+                        using = tooltip_below
+                        text = DI_death_killer_me
+                        tooltip = DI_death_killer_me_tt
+                        down = "[GetVariableSystem.HasValue('DI_death_killer', 'me')]"
+                        onclick = "[GetVariableSystem.Set('DI_death_killer', 'me')]"
+                        onclick = "[GetVariableSystem.Clear('DI_death_killer_picker')]"
+                        onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                    }
+                    DI_UI_Button = {
+                        size = { 120 34 }
+                        using = tooltip_below
+                        text = DI_death_killer_secondary
+                        tooltip = DI_death_killer_secondary_tt
+                        down = "[GetVariableSystem.HasValue('DI_death_killer', 'secondary')]"
+                        onclick = "[GetVariableSystem.Set('DI_death_killer', 'secondary')]"
+                        onclick = "[GetVariableSystem.Clear('DI_death_killer_picker')]"
+                        onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                    }
+                    DI_UI_Button = {
+                        size = { 120 34 }
+                        using = tooltip_below
+                        text = DI_death_killer_pinned
+                        tooltip = DI_death_killer_pinned_tt
+                        down = "[GetVariableSystem.HasValue('DI_death_killer', 'pinned')]"
+                        onclick = "[GetVariableSystem.Set('DI_death_killer', 'pinned')]"
+                        onclick = "[GetScriptedGui('DI_pins_refresh_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                        onclick = "[GetVariableSystem.Toggle('DI_death_killer_picker')]"
+                        onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                    }
+                    DI_UI_Button = {
+                        size = { 120 34 }
+                        using = tooltip_below
+                        text = DI_death_killer_random
+                        tooltip = DI_death_killer_random_tt
+                        down = "[GetVariableSystem.HasValue('DI_death_killer', 'random')]"
+                        onclick = "[GetVariableSystem.Set('DI_death_killer', 'random')]"
+                        onclick = "[GetVariableSystem.Clear('DI_death_killer_picker')]"
+                        onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                    }
+                    expand = {}
+                }
+                hbox = {
+                    size = { 726 32 }
+                    spacing = 20
+                    ignoreinvisible = yes
+                    background = { using = DI_UI_Inset_Surface }
+                    margin_left = 12
+                    margin_right = 12
+                    text_single = {
+                        using = DI_UI_Label_Text
+                        maximumsize = { 340 -1 }
+                        elide = right
+                        visible = "[And(Not(GetVariableSystem.HasValue('DI_death_victims', 'list')), GetScriptedGui('DI_death_has_primary_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
+                        datacontext = "[GetPlayer.MakeScope.Var('DI_primary_character').Char]"
+                        text = DI_death_preview_victim
+                    }
+                    text_single = {
+                        using = DI_UI_Label_Text
+                        maximumsize = { 340 -1 }
+                        elide = right
+                        visible = "[Nor(GetVariableSystem.HasValue('DI_death_victims', 'list'), GetScriptedGui('DI_death_has_primary_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
+                        text = DI_death_preview_no_primary
+                    }
+                    text_single = {
+                        using = DI_UI_Label_Text
+                        maximumsize = { 340 -1 }
+                        elide = right
+                        visible = "[GetVariableSystem.HasValue('DI_death_victims', 'list')]"
+                        text = DI_death_preview_list
+                    }
+                    text_single = {
+                        using = DI_UI_Label_Text
+                        maximumsize = { 340 -1 }
+                        elide = right
+                        visible = "[Not(GetVariableSystem.Exists('DI_death_killer'))]"
+                        text = DI_death_preview_killer_none
+                    }
+                    text_single = {
+                        using = DI_UI_Label_Text
+                        maximumsize = { 340 -1 }
+                        elide = right
+                        visible = "[GetVariableSystem.HasValue('DI_death_killer', 'me')]"
+                        text = DI_death_preview_killer_me
+                    }
+                    text_single = {
+                        using = DI_UI_Label_Text
+                        maximumsize = { 340 -1 }
+                        elide = right
+                        visible = "[And(GetVariableSystem.HasValue('DI_death_killer', 'secondary'), GetScriptedGui('DI_death_has_secondary_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
+                        datacontext = "[GetPlayer.MakeScope.Var('DI_secondary_character').Char]"
+                        text = DI_death_preview_killer
+                    }
+                    text_single = {
+                        using = DI_UI_Label_Text
+                        maximumsize = { 340 -1 }
+                        elide = right
+                        visible = "[And(GetVariableSystem.HasValue('DI_death_killer', 'pinned'), GetScriptedGui('DI_death_has_pinned_killer_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
+                        datacontext = "[GetPlayer.MakeScope.Var('DI_death_killer_char').Char]"
+                        text = DI_death_preview_killer
+                    }
+                    text_single = {
+                        using = DI_UI_Label_Text
+                        maximumsize = { 340 -1 }
+                        elide = right
+                        visible = "[Or(And(GetVariableSystem.HasValue('DI_death_killer', 'secondary'), Not(GetScriptedGui('DI_death_has_secondary_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End))), And(GetVariableSystem.HasValue('DI_death_killer', 'pinned'), Not(GetScriptedGui('DI_death_has_pinned_killer_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End))))]"
+                        text = DI_death_preview_killer_missing
+                    }
+                    text_single = {
+                        using = DI_UI_Label_Text
+                        maximumsize = { 340 -1 }
+                        elide = right
+                        visible = "[GetVariableSystem.HasValue('DI_death_killer', 'random')]"
+                        text = DI_death_preview_killer_random
+                    }
+                    expand = {}
+                }
+            }
+        }
+
+        blockoverride "di_window_content" {
+            widget = {
+                size = { 726 474 }
+                scissor = yes
+                DI_Window_Split = {
+                    size = { 726 474 }
+                    visible = "[Not(GetVariableSystem.Exists('DI_death_killer_picker'))]"
+                    blockoverride "di_split_navigation" {
+                        DI_Window_Category_Column = {
+                            blockoverride "di_category_size" { size = { 158 474 } }
+                            blockoverride "di_category_buttons" {
+                                DI_UI_Category_Button = {
+                                    size = { 148 38 }
+                                    down = "[GetVariableSystem.HasValue('DI_death_category', 'natural')]"
+                                    onclick = "[GetVariableSystem.Set('DI_death_category', 'natural')]"
+                                    blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_natural.dds" }
+                                    blockoverride "di_label" { text = DI_death_cat_natural }
+                                }
+                                DI_UI_Category_Button = {
+                                    size = { 148 38 }
+                                    down = "[GetVariableSystem.HasValue('DI_death_category', 'disease')]"
+                                    onclick = "[GetVariableSystem.Set('DI_death_category', 'disease')]"
+                                    blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_disease.dds" }
+                                    blockoverride "di_label" { text = DI_death_cat_disease }
+                                }
+                                DI_UI_Category_Button = {
+                                    size = { 148 38 }
+                                    down = "[Or(GetVariableSystem.HasValue('DI_death_category', 'murder'), Not(GetVariableSystem.Exists('DI_death_category')))]"
+                                    onclick = "[GetVariableSystem.Set('DI_death_category', 'murder')]"
+                                    blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_murder.dds" }
+                                    blockoverride "di_label" { text = DI_death_cat_murder }
+                                }
+                                DI_UI_Category_Button = {
+                                    size = { 148 38 }
+                                    down = "[GetVariableSystem.HasValue('DI_death_category', 'execution')]"
+                                    onclick = "[GetVariableSystem.Set('DI_death_category', 'execution')]"
+                                    blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_murder.dds" }
+                                    blockoverride "di_label" { text = DI_death_cat_execution }
+                                }
+                                DI_UI_Category_Button = {
+                                    size = { 148 38 }
+                                    down = "[GetVariableSystem.HasValue('DI_death_category', 'combat')]"
+                                    onclick = "[GetVariableSystem.Set('DI_death_category', 'combat')]"
+                                    blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_murder.dds" }
+                                    blockoverride "di_label" { text = DI_death_cat_combat }
+                                }
+                                DI_UI_Category_Button = {
+                                    size = { 148 38 }
+                                    down = "[GetVariableSystem.HasValue('DI_death_category', 'accident')]"
+                                    onclick = "[GetVariableSystem.Set('DI_death_category', 'accident')]"
+                                    blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_natural.dds" }
+                                    blockoverride "di_label" { text = DI_death_cat_accident }
+                                }
+                                DI_UI_Category_Button = {
+                                    size = { 148 38 }
+                                    down = "[GetVariableSystem.HasValue('DI_death_category', 'animal')]"
+                                    onclick = "[GetVariableSystem.Set('DI_death_category', 'animal')]"
+                                    blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_natural.dds" }
+                                    blockoverride "di_label" { text = DI_death_cat_animal }
+                                }
+                                DI_UI_Category_Button = {
+                                    size = { 148 38 }
+                                    down = "[GetVariableSystem.HasValue('DI_death_category', 'strange')]"
+                                    onclick = "[GetVariableSystem.Set('DI_death_category', 'strange')]"
+                                    blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_unknown.dds" }
+                                    blockoverride "di_label" { text = DI_death_cat_strange }
+                                }
+                            }
+                        }
+                    }
+                    blockoverride "di_split_content" {
+                        DI_UI_Scrollbox = {
+                            size = { 556 474 }
+                            blockoverride "scrollbox_margins" {
+                                margin_top = 8
+                                margin_bottom = 8
+                                margin_left = 4
+                                margin_right = 4
+                            }
+                            blockoverride "scrollbox_content" {
+                                vbox = {
+                                    layoutpolicy_horizontal = expanding
+                                    ignoreinvisible = yes
+                                    vbox = {
+                                        visible = "[GetVariableSystem.HasValue('DI_death_category', 'natural')]"
+                                        layoutpolicy_horizontal = expanding
+                                        spacing = 6
+                                        hbox = {
+                                            spacing = 8
+                                            DI_UI_Icon_Button = {
+                                                size = { 266 38 }
+                                                using = tooltip_below
+                                                tooltip = DI_death_method_natural_tt
+                                                down = "[GetVariableSystem.HasValue('DI_death_method', 'natural')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method', 'natural')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_method_hidden')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                                                blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_natural.dds" }
+                                                blockoverride "di_label" { text = DI_death_m_natural }
+                                            }
+                                            DI_UI_Icon_Button = {
+                                                size = { 266 38 }
+                                                using = tooltip_below
+                                                tooltip = DI_death_method_hidden_tt
+                                                down = "[GetVariableSystem.HasValue('DI_death_method', 'death_old_age')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method', 'death_old_age')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method_hidden', 'yes')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                                                blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_natural.dds" }
+                                                blockoverride "di_label" { text = DI_death_m_death_old_age }
+                                            }
+                                        }
+                                        hbox = {
+                                            spacing = 8
+                                            DI_UI_Icon_Button = {
+                                                size = { 266 38 }
+                                                using = tooltip_below
+                                                tooltip = DI_death_method_hidden_tt
+                                                down = "[GetVariableSystem.HasValue('DI_death_method', 'death_heart_attack')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method', 'death_heart_attack')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method_hidden', 'yes')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                                                blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_natural.dds" }
+                                                blockoverride "di_label" { text = DI_death_m_death_heart_attack }
+                                            }
+                                            DI_UI_Icon_Button = {
+                                                size = { 266 38 }
+                                                using = tooltip_below
+                                                tooltip = DI_death_method_hidden_tt
+                                                down = "[GetVariableSystem.HasValue('DI_death_method', 'death_apoplexy')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method', 'death_apoplexy')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method_hidden', 'yes')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                                                blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_disease.dds" }
+                                                blockoverride "di_label" { text = DI_death_m_death_apoplexy }
+                                            }
+                                        }
+                                    }
+                                    vbox = {
+                                        visible = "[GetVariableSystem.HasValue('DI_death_category', 'disease')]"
+                                        layoutpolicy_horizontal = expanding
+                                        spacing = 6
+                                        hbox = {
+                                            spacing = 8
+                                            DI_UI_Icon_Button = {
+                                                size = { 266 38 }
+                                                using = tooltip_below
+                                                tooltip = DI_death_method_hidden_tt
+                                                down = "[GetVariableSystem.HasValue('DI_death_method', 'death_bubonic_plague')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method', 'death_bubonic_plague')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method_hidden', 'yes')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                                                blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_disease.dds" }
+                                                blockoverride "di_label" { text = DI_death_m_death_bubonic_plague }
+                                            }
+                                            DI_UI_Icon_Button = {
+                                                size = { 266 38 }
+                                                using = tooltip_below
+                                                tooltip = DI_death_method_hidden_tt
+                                                down = "[GetVariableSystem.HasValue('DI_death_method', 'death_smallpox')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method', 'death_smallpox')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method_hidden', 'yes')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                                                blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_disease.dds" }
+                                                blockoverride "di_label" { text = DI_death_m_death_smallpox }
+                                            }
+                                        }
+                                        hbox = {
+                                            spacing = 8
+                                            DI_UI_Icon_Button = {
+                                                size = { 266 38 }
+                                                using = tooltip_below
+                                                tooltip = DI_death_method_hidden_tt
+                                                down = "[GetVariableSystem.HasValue('DI_death_method', 'death_consumption')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method', 'death_consumption')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method_hidden', 'yes')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                                                blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_disease.dds" }
+                                                blockoverride "di_label" { text = DI_death_m_death_consumption }
+                                            }
+                                            DI_UI_Icon_Button = {
+                                                size = { 266 38 }
+                                                using = tooltip_below
+                                                tooltip = DI_death_method_hidden_tt
+                                                down = "[GetVariableSystem.HasValue('DI_death_method', 'death_pneumonic')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method', 'death_pneumonic')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method_hidden', 'yes')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                                                blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_disease.dds" }
+                                                blockoverride "di_label" { text = DI_death_m_death_pneumonic }
+                                            }
+                                        }
+                                        hbox = {
+                                            spacing = 8
+                                            DI_UI_Icon_Button = {
+                                                size = { 266 38 }
+                                                using = tooltip_below
+                                                tooltip = DI_death_method_hidden_tt
+                                                down = "[GetVariableSystem.HasValue('DI_death_method', 'death_dysentery')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method', 'death_dysentery')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method_hidden', 'yes')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                                                blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_disease.dds" }
+                                                blockoverride "di_label" { text = DI_death_m_death_dysentery }
+                                            }
+                                            DI_UI_Icon_Button = {
+                                                size = { 266 38 }
+                                                using = tooltip_below
+                                                tooltip = DI_death_method_hidden_tt
+                                                down = "[GetVariableSystem.HasValue('DI_death_method', 'death_cancer')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method', 'death_cancer')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method_hidden', 'yes')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                                                blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_disease.dds" }
+                                                blockoverride "di_label" { text = DI_death_m_death_cancer }
+                                            }
+                                        }
+                                    }
+                                    vbox = {
+                                        visible = "[Or(GetVariableSystem.HasValue('DI_death_category', 'murder'), Not(GetVariableSystem.Exists('DI_death_category')))]"
+                                        layoutpolicy_horizontal = expanding
+                                        spacing = 6
+                                        hbox = {
+                                            spacing = 8
+                                            DI_UI_Icon_Button = {
+                                                size = { 266 38 }
+                                                using = tooltip_below
+                                                tooltip = DI_death_method_hidden_tt
+                                                down = "[GetVariableSystem.HasValue('DI_death_method', 'death_poison')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method', 'death_poison')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method_hidden', 'yes')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                                                blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_murder.dds" }
+                                                blockoverride "di_label" { text = DI_death_m_death_poison }
+                                            }
+                                            DI_UI_Icon_Button = {
+                                                size = { 266 38 }
+                                                using = tooltip_below
+                                                tooltip = DI_death_method_public_tt
+                                                down = "[GetVariableSystem.HasValue('DI_death_method', 'death_assassination')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method', 'death_assassination')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_method_hidden')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                                                blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_murder.dds" }
+                                                blockoverride "di_label" { text = DI_death_m_death_assassination }
+                                            }
+                                        }
+                                        hbox = {
+                                            spacing = 8
+                                            DI_UI_Icon_Button = {
+                                                size = { 266 38 }
+                                                using = tooltip_below
+                                                tooltip = DI_death_method_public_tt
+                                                down = "[GetVariableSystem.HasValue('DI_death_method', 'death_smothered_by_downy_robe')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method', 'death_smothered_by_downy_robe')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_method_hidden')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                                                blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_murder.dds" }
+                                                blockoverride "di_label" { text = DI_death_m_death_smothered_by_downy_robe }
+                                            }
+                                            DI_UI_Icon_Button = {
+                                                size = { 266 38 }
+                                                using = tooltip_below
+                                                tooltip = DI_death_method_public_tt
+                                                down = "[GetVariableSystem.HasValue('DI_death_method', 'death_defenestration')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method', 'death_defenestration')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_method_hidden')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                                                blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_murder.dds" }
+                                                blockoverride "di_label" { text = DI_death_m_death_defenestration }
+                                            }
+                                        }
+                                        hbox = {
+                                            spacing = 8
+                                            DI_UI_Icon_Button = {
+                                                size = { 266 38 }
+                                                using = tooltip_below
+                                                tooltip = DI_death_method_hidden_tt
+                                                down = "[GetVariableSystem.HasValue('DI_death_method', 'death_murder_feast')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method', 'death_murder_feast')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method_hidden', 'yes')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                                                blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_murder.dds" }
+                                                blockoverride "di_label" { text = DI_death_m_death_murder_feast }
+                                            }
+                                            DI_UI_Icon_Button = {
+                                                size = { 266 38 }
+                                                using = tooltip_below
+                                                tooltip = DI_death_method_hidden_tt
+                                                down = "[GetVariableSystem.HasValue('DI_death_method', 'death_mysterious')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method', 'death_mysterious')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method_hidden', 'yes')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                                                blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_unknown.dds" }
+                                                blockoverride "di_label" { text = DI_death_m_death_mysterious }
+                                            }
+                                        }
+                                    }
+                                    vbox = {
+                                        visible = "[GetVariableSystem.HasValue('DI_death_category', 'execution')]"
+                                        layoutpolicy_horizontal = expanding
+                                        spacing = 6
+                                        hbox = {
+                                            spacing = 8
+                                            DI_UI_Icon_Button = {
+                                                size = { 266 38 }
+                                                using = tooltip_below
+                                                tooltip = DI_death_method_public_tt
+                                                down = "[GetVariableSystem.HasValue('DI_death_method', 'death_execution')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method', 'death_execution')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_method_hidden')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                                                blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_murder.dds" }
+                                                blockoverride "di_label" { text = DI_death_m_death_execution }
+                                            }
+                                            DI_UI_Icon_Button = {
+                                                size = { 266 38 }
+                                                using = tooltip_below
+                                                tooltip = DI_death_method_public_tt
+                                                down = "[GetVariableSystem.HasValue('DI_death_method', 'death_decapitated')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method', 'death_decapitated')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_method_hidden')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                                                blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_murder.dds" }
+                                                blockoverride "di_label" { text = DI_death_m_death_decapitated }
+                                            }
+                                        }
+                                        hbox = {
+                                            spacing = 8
+                                            DI_UI_Icon_Button = {
+                                                size = { 266 38 }
+                                                using = tooltip_below
+                                                tooltip = DI_death_method_public_tt
+                                                down = "[GetVariableSystem.HasValue('DI_death_method', 'death_hanged')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method', 'death_hanged')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_method_hidden')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                                                blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_murder.dds" }
+                                                blockoverride "di_label" { text = DI_death_m_death_hanged }
+                                            }
+                                            DI_UI_Icon_Button = {
+                                                size = { 266 38 }
+                                                using = tooltip_below
+                                                tooltip = DI_death_method_public_tt
+                                                down = "[GetVariableSystem.HasValue('DI_death_method', 'death_burned')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method', 'death_burned')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_method_hidden')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                                                blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_murder.dds" }
+                                                blockoverride "di_label" { text = DI_death_m_death_burned }
+                                            }
+                                        }
+                                        hbox = {
+                                            spacing = 8
+                                            DI_UI_Icon_Button = {
+                                                size = { 266 38 }
+                                                using = tooltip_below
+                                                tooltip = DI_death_method_public_tt
+                                                down = "[GetVariableSystem.HasValue('DI_death_method', 'death_execution_blood_eagle')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method', 'death_execution_blood_eagle')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_method_hidden')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                                                blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_murder.dds" }
+                                                blockoverride "di_label" { text = DI_death_m_death_execution_blood_eagle }
+                                            }
+                                            DI_UI_Icon_Button = {
+                                                size = { 266 38 }
+                                                using = tooltip_below
+                                                tooltip = DI_death_method_public_tt
+                                                down = "[GetVariableSystem.HasValue('DI_death_method', 'death_sacrificed_to_gods')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method', 'death_sacrificed_to_gods')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_method_hidden')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                                                blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_murder.dds" }
+                                                blockoverride "di_label" { text = DI_death_m_death_sacrificed_to_gods }
+                                            }
+                                        }
+                                        hbox = {
+                                            spacing = 8
+                                            DI_UI_Icon_Button = {
+                                                size = { 266 38 }
+                                                using = tooltip_below
+                                                tooltip = DI_death_method_public_tt
+                                                down = "[GetVariableSystem.HasValue('DI_death_method', 'death_crucified')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method', 'death_crucified')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_method_hidden')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                                                blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_murder.dds" }
+                                                blockoverride "di_label" { text = DI_death_m_death_crucified }
+                                            }
+                                        }
+                                    }
+                                    vbox = {
+                                        visible = "[GetVariableSystem.HasValue('DI_death_category', 'combat')]"
+                                        layoutpolicy_horizontal = expanding
+                                        spacing = 6
+                                        hbox = {
+                                            spacing = 8
+                                            DI_UI_Icon_Button = {
+                                                size = { 266 38 }
+                                                using = tooltip_below
+                                                tooltip = DI_death_method_public_tt
+                                                down = "[GetVariableSystem.HasValue('DI_death_method', 'death_duel')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method', 'death_duel')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_method_hidden')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                                                blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_murder.dds" }
+                                                blockoverride "di_label" { text = DI_death_m_death_duel }
+                                            }
+                                            DI_UI_Icon_Button = {
+                                                size = { 266 38 }
+                                                using = tooltip_below
+                                                tooltip = DI_death_method_public_tt
+                                                down = "[GetVariableSystem.HasValue('DI_death_method', 'death_battle')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method', 'death_battle')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_method_hidden')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                                                blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_murder.dds" }
+                                                blockoverride "di_label" { text = DI_death_m_death_battle }
+                                            }
+                                        }
+                                        hbox = {
+                                            spacing = 8
+                                            DI_UI_Icon_Button = {
+                                                size = { 266 38 }
+                                                using = tooltip_below
+                                                tooltip = DI_death_method_hidden_tt
+                                                down = "[GetVariableSystem.HasValue('DI_death_method', 'death_wounds')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method', 'death_wounds')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method_hidden', 'yes')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                                                blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_disease.dds" }
+                                                blockoverride "di_label" { text = DI_death_m_death_wounds }
+                                            }
+                                            DI_UI_Icon_Button = {
+                                                size = { 266 38 }
+                                                using = tooltip_below
+                                                tooltip = DI_death_method_public_tt
+                                                down = "[GetVariableSystem.HasValue('DI_death_method', 'death_cut_down_by_many_swords')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method', 'death_cut_down_by_many_swords')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_method_hidden')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                                                blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_murder.dds" }
+                                                blockoverride "di_label" { text = DI_death_m_death_cut_down_by_many_swords }
+                                            }
+                                        }
+                                    }
+                                    vbox = {
+                                        visible = "[GetVariableSystem.HasValue('DI_death_category', 'accident')]"
+                                        layoutpolicy_horizontal = expanding
+                                        spacing = 6
+                                        hbox = {
+                                            spacing = 8
+                                            DI_UI_Icon_Button = {
+                                                size = { 266 38 }
+                                                using = tooltip_below
+                                                tooltip = DI_death_method_hidden_tt
+                                                down = "[GetVariableSystem.HasValue('DI_death_method', 'death_horse_riding_accident')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method', 'death_horse_riding_accident')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method_hidden', 'yes')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                                                blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_natural.dds" }
+                                                blockoverride "di_label" { text = DI_death_m_death_horse_riding_accident }
+                                            }
+                                            DI_UI_Icon_Button = {
+                                                size = { 266 38 }
+                                                using = tooltip_below
+                                                tooltip = DI_death_method_hidden_tt
+                                                down = "[GetVariableSystem.HasValue('DI_death_method', 'death_hunting_accident')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method', 'death_hunting_accident')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method_hidden', 'yes')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                                                blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_unknown.dds" }
+                                                blockoverride "di_label" { text = DI_death_m_death_hunting_accident }
+                                            }
+                                        }
+                                        hbox = {
+                                            spacing = 8
+                                            DI_UI_Icon_Button = {
+                                                size = { 266 38 }
+                                                using = tooltip_below
+                                                tooltip = DI_death_method_public_tt
+                                                down = "[GetVariableSystem.HasValue('DI_death_method', 'death_fall')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method', 'death_fall')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_method_hidden')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                                                blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_natural.dds" }
+                                                blockoverride "di_label" { text = DI_death_m_death_fall }
+                                            }
+                                            DI_UI_Icon_Button = {
+                                                size = { 266 38 }
+                                                using = tooltip_below
+                                                tooltip = DI_death_method_public_tt
+                                                down = "[GetVariableSystem.HasValue('DI_death_method', 'death_drowned')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method', 'death_drowned')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_method_hidden')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                                                blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_natural.dds" }
+                                                blockoverride "di_label" { text = DI_death_m_death_drowned }
+                                            }
+                                        }
+                                        hbox = {
+                                            spacing = 8
+                                            DI_UI_Icon_Button = {
+                                                size = { 266 38 }
+                                                using = tooltip_below
+                                                tooltip = DI_death_method_public_tt
+                                                down = "[GetVariableSystem.HasValue('DI_death_method', 'death_trampled')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method', 'death_trampled')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_method_hidden')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                                                blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_murder.dds" }
+                                                blockoverride "di_label" { text = DI_death_m_death_trampled }
+                                            }
+                                            DI_UI_Icon_Button = {
+                                                size = { 266 38 }
+                                                using = tooltip_below
+                                                tooltip = DI_death_method_public_tt
+                                                down = "[GetVariableSystem.HasValue('DI_death_method', 'death_choked')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method', 'death_choked')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_method_hidden')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                                                blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_natural.dds" }
+                                                blockoverride "di_label" { text = DI_death_m_death_choked }
+                                            }
+                                        }
+                                    }
+                                    vbox = {
+                                        visible = "[GetVariableSystem.HasValue('DI_death_category', 'animal')]"
+                                        layoutpolicy_horizontal = expanding
+                                        spacing = 6
+                                        hbox = {
+                                            spacing = 8
+                                            DI_UI_Icon_Button = {
+                                                size = { 266 38 }
+                                                using = tooltip_below
+                                                tooltip = DI_death_method_public_tt
+                                                down = "[GetVariableSystem.HasValue('DI_death_method', 'death_bear')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method', 'death_bear')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_method_hidden')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                                                blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_natural.dds" }
+                                                blockoverride "di_label" { text = DI_death_m_death_bear }
+                                            }
+                                            DI_UI_Icon_Button = {
+                                                size = { 266 38 }
+                                                using = tooltip_below
+                                                tooltip = DI_death_method_public_tt
+                                                down = "[GetVariableSystem.HasValue('DI_death_method', 'death_wolves')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method', 'death_wolves')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_method_hidden')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                                                blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_natural.dds" }
+                                                blockoverride "di_label" { text = DI_death_m_death_wolves }
+                                            }
+                                        }
+                                        hbox = {
+                                            spacing = 8
+                                            DI_UI_Icon_Button = {
+                                                size = { 266 38 }
+                                                using = tooltip_below
+                                                tooltip = DI_death_method_public_tt
+                                                down = "[GetVariableSystem.HasValue('DI_death_method', 'death_boar')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method', 'death_boar')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_method_hidden')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                                                blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_murder.dds" }
+                                                blockoverride "di_label" { text = DI_death_m_death_boar }
+                                            }
+                                            DI_UI_Icon_Button = {
+                                                size = { 266 38 }
+                                                using = tooltip_below
+                                                tooltip = DI_death_method_public_tt
+                                                down = "[GetVariableSystem.HasValue('DI_death_method', 'death_lion')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method', 'death_lion')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_method_hidden')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                                                blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_murder.dds" }
+                                                blockoverride "di_label" { text = DI_death_m_death_lion }
+                                            }
+                                        }
+                                        hbox = {
+                                            spacing = 8
+                                            DI_UI_Icon_Button = {
+                                                size = { 266 38 }
+                                                using = tooltip_below
+                                                tooltip = DI_death_method_public_tt
+                                                down = "[GetVariableSystem.HasValue('DI_death_method', 'death_tiger')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method', 'death_tiger')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_method_hidden')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                                                blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_murder.dds" }
+                                                blockoverride "di_label" { text = DI_death_m_death_tiger }
+                                            }
+                                            DI_UI_Icon_Button = {
+                                                size = { 266 38 }
+                                                using = tooltip_below
+                                                tooltip = DI_death_method_hidden_tt
+                                                down = "[GetVariableSystem.HasValue('DI_death_method', 'death_snake')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method', 'death_snake')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method_hidden', 'yes')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                                                blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_murder.dds" }
+                                                blockoverride "di_label" { text = DI_death_m_death_snake }
+                                            }
+                                        }
+                                    }
+                                    vbox = {
+                                        visible = "[GetVariableSystem.HasValue('DI_death_category', 'strange')]"
+                                        layoutpolicy_horizontal = expanding
+                                        spacing = 6
+                                        hbox = {
+                                            spacing = 8
+                                            DI_UI_Icon_Button = {
+                                                size = { 266 38 }
+                                                using = tooltip_below
+                                                tooltip = DI_death_method_public_tt
+                                                down = "[GetVariableSystem.HasValue('DI_death_method', 'death_laughter')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method', 'death_laughter')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_method_hidden')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                                                blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_natural.dds" }
+                                                blockoverride "di_label" { text = DI_death_m_death_laughter }
+                                            }
+                                            DI_UI_Icon_Button = {
+                                                size = { 266 38 }
+                                                using = tooltip_below
+                                                tooltip = DI_death_method_public_tt
+                                                down = "[GetVariableSystem.HasValue('DI_death_method', 'death_by_exploding_whale')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method', 'death_by_exploding_whale')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_method_hidden')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                                                blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_natural.dds" }
+                                                blockoverride "di_label" { text = DI_death_m_death_by_exploding_whale }
+                                            }
+                                        }
+                                        hbox = {
+                                            spacing = 8
+                                            DI_UI_Icon_Button = {
+                                                size = { 266 38 }
+                                                using = tooltip_below
+                                                tooltip = DI_death_method_public_tt
+                                                down = "[GetVariableSystem.HasValue('DI_death_method', 'death_struck_by_lightning')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method', 'death_struck_by_lightning')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_method_hidden')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                                                blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_natural.dds" }
+                                                blockoverride "di_label" { text = DI_death_m_death_struck_by_lightning }
+                                            }
+                                            DI_UI_Icon_Button = {
+                                                size = { 266 38 }
+                                                using = tooltip_below
+                                                tooltip = DI_death_method_hidden_tt
+                                                down = "[GetVariableSystem.HasValue('DI_death_method', 'death_vanished')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method', 'death_vanished')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method_hidden', 'yes')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                                                blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_unknown.dds" }
+                                                blockoverride "di_label" { text = DI_death_m_death_vanished }
+                                            }
+                                        }
+                                        hbox = {
+                                            spacing = 8
+                                            DI_UI_Icon_Button = {
+                                                size = { 266 38 }
+                                                using = tooltip_below
+                                                tooltip = DI_death_method_public_tt
+                                                down = "[GetVariableSystem.HasValue('DI_death_method', 'death_launched_out_of_catapult')]"
+                                                onclick = "[GetVariableSystem.Set('DI_death_method', 'death_launched_out_of_catapult')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_method_hidden')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                                                blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_murder.dds" }
+                                                blockoverride "di_label" { text = DI_death_m_death_launched_out_of_catapult }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                vbox = {
+                    size = { 726 474 }
+                    visible = "[GetVariableSystem.Exists('DI_death_killer_picker')]"
+                    spacing = 8
+                    text_single = {
+                        using = DI_UI_Heading_Text
+                        size = { 726 28 }
+                        align = left|vcenter
+                        text = DI_death_choose_killer
+                    }
+                    DI_UI_Scrollbox = {
+                        size = { 726 438 }
+                        blockoverride "scrollbox_empty" {
+                            visible = "[IsDataModelEmpty(GetPlayer.MakeScope.GetList('pinned_characters'))]"
+                            text = DI_pins_empty
+                            using = DI_UI_Secondary_Text
+                        }
+                        blockoverride "scrollbox_content" {
+                            vbox = {
+                                datamodel = "[GetPlayer.MakeScope.GetList('pinned_characters')]"
+                                layoutpolicy_horizontal = expanding
+                                ignoreinvisible = yes
+                                spacing = 4
+                                item = {
+                                    DI_UI_Button = {
+                                        size = { 0 36 }
+                                        layoutpolicy_horizontal = expanding
+                                        datacontext = "[Scope.GetCharacter]"
+                                        text = "[Character.GetUINameNotMeNoTooltip]"
+                                        enabled = "[Character.IsAlive]"
+                                        down = "[ObjectsEqual(Character.Self, GetPlayer.MakeScope.Var('DI_death_killer_char').Char)]"
+                                        onclick = "[GetScriptedGui('DI_death_select_killer_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target', Character.MakeScope).End)]"
+                                        onclick = "[GetVariableSystem.Set('DI_death_killer', 'pinned')]"
+                                        onclick = "[GetVariableSystem.Clear('DI_death_killer_picker')]"
+                                        onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        blockoverride "di_window_footer" {
+            DI_Window_Footer = {
+                size = { 726 34 }
+                blockoverride "di_footer_contents" {
+                    DI_UI_Checkbox = {
+                        visible = "[And(GetVariableSystem.Exists('DI_death_method_hidden'), GetVariableSystem.Exists('DI_death_killer'))]"
+                        tooltip = DI_death_secret_tt
+                        onclick = "[GetVariableSystem.Toggle('DI_death_secret')]"
+                        blockoverride "checkbox" { checked = "[GetVariableSystem.Exists('DI_death_secret')]" }
+                        blockoverride "text" { text = DI_death_secret }
+                    }
+                    expand = {}
+                    DI_UI_Button = {
+                        size = { 136 34 }
+                        visible = "[Not(GetVariableSystem.Exists('DI_death_confirm'))]"
+                        text = DI_death_kill
+                        tooltip = DI_death_kill_tt
+                        enabled = "[And(Not(GetVariableSystem.Exists('DI_death_killer_picker')), GetScriptedGui('DI_death_kill_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('victims', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_victims'), GetVariableSystem.Get('DI_death_victims'), 'primary'))).AddScope('killer', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_killer'), GetVariableSystem.Get('DI_death_killer'), 'none'))).AddScope('method', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_method'), GetVariableSystem.Get('DI_death_method'), 'none'))).AddScope('secret', MakeScopeBool(Select_CString(GetVariableSystem.Exists('DI_death_secret'), '(bool)yes', '(bool)no'))).AddScope('include_me', MakeScopeBool(Select_CString(GetVariableSystem.Exists('DI_death_include_me'), '(bool)yes', '(bool)no'))).End))]"
+                        onclick = "[GetVariableSystem.Set('DI_death_confirm', 'yes')]"
+                    }
+                    DI_UI_Button = {
+                        size = { 136 34 }
+                        visible = "[GetVariableSystem.Exists('DI_death_confirm')]"
+                        text = DI_death_cancel
+                        onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                    }
+                    DI_UI_Button = {
+                        size = { 136 34 }
+                        visible = "[GetVariableSystem.Exists('DI_death_confirm')]"
+                        text = DI_death_confirm
+                        tooltip = DI_death_confirm_tt
+                        enabled = "[GetScriptedGui('DI_death_kill_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('victims', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_victims'), GetVariableSystem.Get('DI_death_victims'), 'primary'))).AddScope('killer', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_killer'), GetVariableSystem.Get('DI_death_killer'), 'none'))).AddScope('method', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_method'), GetVariableSystem.Get('DI_death_method'), 'none'))).AddScope('secret', MakeScopeBool(Select_CString(GetVariableSystem.Exists('DI_death_secret'), '(bool)yes', '(bool)no'))).AddScope('include_me', MakeScopeBool(Select_CString(GetVariableSystem.Exists('DI_death_include_me'), '(bool)yes', '(bool)no'))).End)]"
+                        onclick = "[GetScriptedGui('DI_death_kill_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('victims', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_victims'), GetVariableSystem.Get('DI_death_victims'), 'primary'))).AddScope('killer', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_killer'), GetVariableSystem.Get('DI_death_killer'), 'none'))).AddScope('method', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_method'), GetVariableSystem.Get('DI_death_method'), 'none'))).AddScope('secret', MakeScopeBool(Select_CString(GetVariableSystem.Exists('DI_death_secret'), '(bool)yes', '(bool)no'))).AddScope('include_me', MakeScopeBool(Select_CString(GetVariableSystem.Exists('DI_death_include_me'), '(bool)yes', '(bool)no'))).End)]"
+                        onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                    }
+                }
+            }
+        }
+    }
+}

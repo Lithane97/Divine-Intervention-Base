@@ -1,0 +1,80 @@
+﻿# Death Manager: kill the Primary or the checked pinned characters by a chosen method.
+# The window passes its choices as flags; DI_death_kill_victim_effect does the killing.
+
+DI_death_select_killer_sgui = {
+    scope = character
+    saved_scopes = { target }
+    effect = {
+        if = {
+            limit = { exists = scope:target }
+            set_variable = { name = DI_death_killer_char value = scope:target }
+        }
+    }
+}
+
+# Valid while the chosen killer is alive; used for the killer preview.
+DI_death_has_pinned_killer_sgui = {
+    scope = character
+    is_valid = {
+        exists = var:DI_death_killer_char
+        var:DI_death_killer_char = { is_alive = yes }
+    }
+}
+
+DI_death_has_secondary_sgui = {
+    scope = character
+    is_valid = {
+        exists = var:DI_secondary_character
+        var:DI_secondary_character = { is_alive = yes }
+    }
+}
+
+DI_death_has_primary_sgui = {
+    scope = character
+    is_valid = {
+        exists = var:DI_primary_character
+        var:DI_primary_character = { is_alive = yes }
+    }
+}
+
+DI_death_kill_sgui = {
+    scope = character
+    saved_scopes = { victims killer method secret include_me }
+    is_valid = {
+        NOT = { scope:method = flag:none }
+        trigger_if = {
+            limit = { scope:killer = flag:secondary }
+            exists = var:DI_secondary_character
+            var:DI_secondary_character = { is_alive = yes }
+        }
+        trigger_else_if = {
+            limit = { scope:killer = flag:pinned }
+            exists = var:DI_death_killer_char
+            var:DI_death_killer_char = { is_alive = yes }
+        }
+        trigger_if = {
+            limit = { scope:victims = flag:list }
+            any_in_list = {
+                variable = DI_selected_pinned_characters
+                is_alive = yes
+                trigger_if = {
+                    limit = { this = root }
+                    scope:include_me = yes
+                }
+            }
+        }
+        trigger_else = {
+            exists = var:DI_primary_character
+            var:DI_primary_character = {
+                is_alive = yes
+                trigger_if = {
+                    limit = { this = root }
+                    scope:include_me = yes
+                }
+            }
+        }
+    }
+    effect = {
+        DI_death_kill_effect = yes
+    }
+}

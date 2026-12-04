@@ -1,0 +1,260 @@
+﻿# Death Manager effects. Saved scopes come from DI_death_kill_sgui.
+# Hidden reasons (public_knowledge = no) can leave the killer a murder secret.
+
+DI_death_kill_effect = {
+    # The fixed killer, resolved once; Random Ruler picks a new one per victim.
+    if = {
+        limit = { scope:killer = flag:me }
+        root = { save_scope_as = DI_death_killer }
+    }
+    else_if = {
+        limit = { scope:killer = flag:secondary }
+        var:DI_secondary_character ?= { save_scope_as = DI_death_killer }
+    }
+    else_if = {
+        limit = { scope:killer = flag:pinned }
+        var:DI_death_killer_char ?= { save_scope_as = DI_death_killer }
+    }
+
+    if = {
+        limit = { scope:victims = flag:list }
+        every_in_list = {
+            variable = DI_selected_pinned_characters
+            limit = {
+                is_alive = yes
+                NOT = { this = root }
+            }
+            DI_death_kill_victim_effect = yes
+        }
+        # You die last, so every other death still has you as the actor.
+        if = {
+            limit = {
+                scope:include_me = yes
+                is_alive = yes
+                is_target_in_variable_list = { name = DI_selected_pinned_characters target = root }
+            }
+            DI_death_kill_victim_effect = yes
+        }
+    }
+    else = {
+        var:DI_primary_character ?= {
+            if = {
+                limit = {
+                    is_alive = yes
+                    OR = {
+                        NOT = { this = root }
+                        scope:include_me = yes
+                    }
+                }
+                DI_death_kill_victim_effect = yes
+            }
+        }
+    }
+}
+
+# Scope: the victim.
+DI_death_kill_victim_effect = {
+    save_scope_as = DI_death_victim
+    clear_saved_scope = DI_death_this_killer
+    if = {
+        limit = { scope:killer = flag:random }
+        random_independent_ruler = {
+            limit = {
+                is_alive = yes
+                NOT = { this = scope:DI_death_victim }
+            }
+            save_scope_as = DI_death_this_killer
+        }
+    }
+    else_if = {
+        limit = {
+            exists = scope:DI_death_killer
+            NOT = { scope:DI_death_killer = scope:DI_death_victim }
+            scope:DI_death_killer = { is_alive = yes }
+        }
+        scope:DI_death_killer = { save_scope_as = DI_death_this_killer }
+    }
+
+    switch = {
+        trigger = scope:method
+        flag:natural = {
+            death = natural
+        }
+        flag:death_old_age = {
+            DI_death_by_reason_effect = { REASON = death_old_age }
+            DI_death_add_secret_effect = yes
+        }
+        flag:death_heart_attack = {
+            DI_death_by_reason_effect = { REASON = death_heart_attack }
+            DI_death_add_secret_effect = yes
+        }
+        flag:death_apoplexy = {
+            DI_death_by_reason_effect = { REASON = death_apoplexy }
+            DI_death_add_secret_effect = yes
+        }
+        flag:death_bubonic_plague = {
+            DI_death_by_reason_effect = { REASON = death_bubonic_plague }
+            DI_death_add_secret_effect = yes
+        }
+        flag:death_smallpox = {
+            DI_death_by_reason_effect = { REASON = death_smallpox }
+            DI_death_add_secret_effect = yes
+        }
+        flag:death_consumption = {
+            DI_death_by_reason_effect = { REASON = death_consumption }
+            DI_death_add_secret_effect = yes
+        }
+        flag:death_pneumonic = {
+            DI_death_by_reason_effect = { REASON = death_pneumonic }
+            DI_death_add_secret_effect = yes
+        }
+        flag:death_dysentery = {
+            DI_death_by_reason_effect = { REASON = death_dysentery }
+            DI_death_add_secret_effect = yes
+        }
+        flag:death_cancer = {
+            DI_death_by_reason_effect = { REASON = death_cancer }
+            DI_death_add_secret_effect = yes
+        }
+        flag:death_poison = {
+            DI_death_by_reason_effect = { REASON = death_poison }
+            DI_death_add_secret_effect = yes
+        }
+        flag:death_assassination = {
+            DI_death_by_reason_effect = { REASON = death_assassination }
+        }
+        flag:death_smothered_by_downy_robe = {
+            DI_death_by_reason_effect = { REASON = death_smothered_by_downy_robe }
+        }
+        flag:death_defenestration = {
+            DI_death_by_reason_effect = { REASON = death_defenestration }
+        }
+        flag:death_murder_feast = {
+            DI_death_by_reason_effect = { REASON = death_murder_feast }
+            DI_death_add_secret_effect = yes
+        }
+        flag:death_mysterious = {
+            DI_death_by_reason_effect = { REASON = death_mysterious }
+            DI_death_add_secret_effect = yes
+        }
+        flag:death_execution = {
+            DI_death_by_reason_effect = { REASON = death_execution }
+        }
+        flag:death_decapitated = {
+            DI_death_by_reason_effect = { REASON = death_decapitated }
+        }
+        flag:death_hanged = {
+            DI_death_by_reason_effect = { REASON = death_hanged }
+        }
+        flag:death_burned = {
+            DI_death_by_reason_effect = { REASON = death_burned }
+        }
+        flag:death_execution_blood_eagle = {
+            DI_death_by_reason_effect = { REASON = death_execution_blood_eagle }
+        }
+        flag:death_sacrificed_to_gods = {
+            DI_death_by_reason_effect = { REASON = death_sacrificed_to_gods }
+        }
+        flag:death_crucified = {
+            DI_death_by_reason_effect = { REASON = death_crucified }
+        }
+        flag:death_duel = {
+            DI_death_by_reason_effect = { REASON = death_duel }
+        }
+        flag:death_battle = {
+            DI_death_by_reason_effect = { REASON = death_battle }
+        }
+        flag:death_wounds = {
+            DI_death_by_reason_effect = { REASON = death_wounds }
+            DI_death_add_secret_effect = yes
+        }
+        flag:death_cut_down_by_many_swords = {
+            DI_death_by_reason_effect = { REASON = death_cut_down_by_many_swords }
+        }
+        flag:death_horse_riding_accident = {
+            DI_death_by_reason_effect = { REASON = death_horse_riding_accident }
+            DI_death_add_secret_effect = yes
+        }
+        flag:death_hunting_accident = {
+            DI_death_by_reason_effect = { REASON = death_hunting_accident }
+            DI_death_add_secret_effect = yes
+        }
+        flag:death_fall = {
+            DI_death_by_reason_effect = { REASON = death_fall }
+        }
+        flag:death_drowned = {
+            DI_death_by_reason_effect = { REASON = death_drowned }
+        }
+        flag:death_trampled = {
+            DI_death_by_reason_effect = { REASON = death_trampled }
+        }
+        flag:death_choked = {
+            DI_death_by_reason_effect = { REASON = death_choked }
+        }
+        flag:death_bear = {
+            DI_death_by_reason_effect = { REASON = death_bear }
+        }
+        flag:death_wolves = {
+            DI_death_by_reason_effect = { REASON = death_wolves }
+        }
+        flag:death_boar = {
+            DI_death_by_reason_effect = { REASON = death_boar }
+        }
+        flag:death_lion = {
+            DI_death_by_reason_effect = { REASON = death_lion }
+        }
+        flag:death_tiger = {
+            DI_death_by_reason_effect = { REASON = death_tiger }
+        }
+        flag:death_snake = {
+            DI_death_by_reason_effect = { REASON = death_snake }
+            DI_death_add_secret_effect = yes
+        }
+        flag:death_laughter = {
+            DI_death_by_reason_effect = { REASON = death_laughter }
+        }
+        flag:death_by_exploding_whale = {
+            DI_death_by_reason_effect = { REASON = death_by_exploding_whale }
+        }
+        flag:death_struck_by_lightning = {
+            DI_death_by_reason_effect = { REASON = death_struck_by_lightning }
+        }
+        flag:death_vanished = {
+            DI_death_by_reason_effect = { REASON = death_vanished }
+            DI_death_add_secret_effect = yes
+        }
+        flag:death_launched_out_of_catapult = {
+            DI_death_by_reason_effect = { REASON = death_launched_out_of_catapult }
+        }
+    }
+}
+
+# Scope: the victim.
+DI_death_by_reason_effect = {
+    if = {
+        limit = { exists = scope:DI_death_this_killer }
+        death = {
+            death_reason = $REASON$
+            killer = scope:DI_death_this_killer
+        }
+    }
+    else = {
+        death = { death_reason = $REASON$ }
+    }
+}
+
+# Scope: the victim, after death. Matches the order of vanilla murders.
+DI_death_add_secret_effect = {
+    if = {
+        limit = {
+            scope:secret = yes
+            exists = scope:DI_death_this_killer
+        }
+        scope:DI_death_this_killer = {
+            add_secret = {
+                type = secret_murder
+                target = scope:DI_death_victim
+            }
+        }
+    }
+}
