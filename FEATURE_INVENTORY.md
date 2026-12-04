@@ -283,11 +283,11 @@ Converts edited characters to another culture. It includes quick actions to chan
 The tab has two sub-categories on the left.
 
 - **Convert**: converts edited characters to another faith. It includes quick actions to change pinned characters to the player's faith and to convert pinned characters' counties to the player's faith.
-- **Learn Rites**: teaches a rite's tenets and doctrines without converting. Click a rite to learn it, or right-click a faith to learn all its rites. Each rite shows how much of it your character knows, rounded down to 10%; a check marks a rite every target knows completely, a faded check one that is partly known. The footer has **Teach My Rite** (pinned targets learn the player's rite) and **Learn Every Rite**. The game has no way to forget rite knowledge, and only playable characters can learn other rites.
+- **Learn Rites**: teaches a rite's tenets and doctrines without converting. Click a rite to learn it, or right-click a faith to learn all its rites. Each rite shows how much of it your character knows, rounded down to 10%; a check marks a rite every target knows completely, a faded check one that is partly known. The footer has **Teach My Rite** (pinned targets learn the player's rite) and **Learn Every Rite**. The game has no way to forget rite knowledge, and only playable characters can learn other rites. The main menu's Characters section opens it from its **Quick Access** ribbon (**Rite Knowledge**).
 
 ### Languages Tab
 
-Lists every language, including those added by the target mod. Left-click a language to learn it and right-click to forget it. A check marks a language every edit target knows; a faded check marks one only some of them know. Characters never forget the language of their own culture. The footer has **Teach My Languages** (pinned targets learn every language the player knows), **Learn All**, and **Forget All**. The main menu's Characters section has a **Languages** card that opens the editor on this tab.
+Lists every language, including those added by the target mod. Left-click a language to learn it and right-click to forget it. A check marks a language every edit target knows; a faded check marks one only some of them know. Characters never forget the language of their own culture. The footer has **Teach My Languages** (pinned targets learn every language the player knows), **Learn All**, and **Forget All**. The main menu's Characters section opens this tab from its **Quick Access** ribbon.
 
 ## 4. GUI: Pinned Characters
 

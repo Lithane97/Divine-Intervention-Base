@@ -198,6 +198,46 @@
                             visible = "[GetVariableSystem.HasValue('DI_main_workspace', 'characters')]"
                             blockoverride "di_section_heading" { text = DI_workspace_characters }
                             blockoverride "di_section_content" {
+                                # Quick access: shortcuts into the Character Editor's tabs, styled like the Overview's.
+                                widget = {
+                                    size = { 522 82 }
+                                    background = {
+                                        using = DI_UI_Gradient
+                                        texture = "gfx/interface/di_workspaces/quick_access_gradient.dds"
+                                    }
+                                    text_single = {
+                                        using = DI_UI_Heading_Text
+                                        parentanchor = top|left
+                                        widgetanchor = top|left
+                                        position = { 8 8 }
+                                        size = { 506 24 }
+                                        autoresize = no
+                                        align = left|vcenter
+                                        text = DI_workspace_quick_access_char_editor
+                                    }
+                                    DI_UI_Icon_Button = {
+                                        parentanchor = top|left
+                                        widgetanchor = top|left
+                                        position = { 9 39 }
+                                        size = { 164 35 }
+                                        tooltip = DI_workspace_quick_languages_tt
+                                        blockoverride "di_icon_size" { size = { 24 24 } }
+                                        blockoverride "di_icon" { texture = "gfx/interface/icons/flat_icons/map_modes/court_languages.dds" }
+                                        blockoverride "di_label" { text = DI_tab_languages }
+                                        using = DI_Workspace_Open_Languages
+                                    }
+                                    DI_UI_Icon_Button = {
+                                        parentanchor = top|left
+                                        widgetanchor = top|left
+                                        position = { 179 39 }
+                                        size = { 164 35 }
+                                        tooltip = DI_workspace_quick_rite_knowledge_tt
+                                        blockoverride "di_icon_size" { size = { 24 24 } }
+                                        blockoverride "di_icon" { texture = "gfx/interface/icons/flat_icons/known_faiths.dds" }
+                                        blockoverride "di_label" { text = DI_workspace_rite_knowledge }
+                                        using = DI_Workspace_Open_Rite_Knowledge
+                                    }
+                                }
                                 hbox = {
                                     spacing = 6
                                     DI_UI_Tool_Card = {
@@ -215,17 +255,6 @@
                                         blockoverride "di_summary" { text = DI_workspace_summary_pinned }
                                         blockoverride "di_action" {
                                             using = DI_Workspace_Open_Pinned
-                                        }
-                                    }
-                                }
-                                hbox = {
-                                    spacing = 6
-                                    DI_UI_Tool_Card = {
-                                        blockoverride "di_icon" { texture = "gfx/interface/icons/flat_icons/map_modes/court_languages.dds" }
-                                        blockoverride "di_label" { text = DI_tab_languages }
-                                        blockoverride "di_summary" { text = DI_workspace_summary_languages }
-                                        blockoverride "di_action" {
-                                            using = DI_Workspace_Open_Languages
                                         }
                                     }
                                 }
@@ -462,6 +491,14 @@ template DI_Workspace_Open_Languages
     onclick = "[GetScriptedGui('DI_pins_refresh_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
     onclick = "[GetVariableSystem.Set('char_editor_tab', 'languages')]"
     onclick = "[GetScriptedGui('DI_cd_pillar_catalogue_init_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+    onclick = "[GetVariableSystem.Set('DI_char_editor_window_visible', 'yes')]"
+}
+
+template DI_Workspace_Open_Rite_Knowledge
+{
+    onclick = "[GetScriptedGui('DI_pins_refresh_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+    onclick = "[GetVariableSystem.Set('char_editor_tab', 'religion')]"
+    onclick = "[GetVariableSystem.Set('ce_religion_tab', 'rites')]"
     onclick = "[GetVariableSystem.Set('DI_char_editor_window_visible', 'yes')]"
 }
 
