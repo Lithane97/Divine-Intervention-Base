@@ -12,7 +12,7 @@ The button is hidden while the pause menu, observer mode, right-side windows, th
 
 ### Main Cheat Menu
 
-The main menu is a movable workspace launcher with Overview, Characters, Realm, Culture & Faith, and Creation in the sidebar. Overview offers direct shortcuts to Modifiers, Title Explorer, and Character Spawner. Pinned Characters and Utilities are available in the footer. The launcher remembers its last workspace when reopened.
+The main menu is a movable workspace launcher with Overview, Characters, Realm, Dynasty, Culture & Faith, Creation, and Calamities in the sidebar. Dynasty holds Dynasty Legacies, and Calamities holds the Death Manager. Overview offers direct shortcuts to Modifiers, Title Explorer, and Character Spawner. Pinned Characters and Utilities are available in the footer. The launcher remembers its last workspace when reopened.
 
 - **Character Editor**: Opens presents, skills, perk points, modifiers, traits, sexuality, culture, religion, and stats tools. Target the player, all pinned characters, or the checked characters in Pinned Characters.
 - **Pinned Characters**: Manage the roster, filter and select characters, adjust currencies in bulk, and open the Character Editor for the current selection.
