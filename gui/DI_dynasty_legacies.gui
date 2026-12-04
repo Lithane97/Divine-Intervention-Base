@@ -200,6 +200,12 @@ window = {
                         onclick = "[GetScriptedGui('DI_dl_remove_all').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
                     }
                     expand = {}
+                    DI_UI_Checkbox = {
+                        tooltip = DI_dl_match_target_tt
+                        onclick = "[GetVariableSystem.Toggle('DI_dl_match_target')]"
+                        blockoverride "checkbox" { checked = "[GetVariableSystem.Exists('DI_dl_match_target')]" }
+                        blockoverride "text" { text = DI_dl_match_target }
+                    }
                 }
             }
         }
@@ -207,6 +213,51 @@ window = {
 }
 
 types DI_Dynasty_Legacies_Types {
+    # A collapsible category heading. The generated rows fill its blocks and click.
+    type DI_DL_Category_Header = DI_UI_Button {
+        size = { 684 36 }
+        using = tooltip_ne
+        tooltip = "[SelectLocalization(GetVariableSystem.Exists('DI_dl_match_target'), 'DI_dl_category_count_match_tt', 'DI_dl_category_count_tt')]"
+        hbox = {
+            size = { 100% 100% }
+            margin = { 10 0 }
+            spacing = 8
+            alwaystransparent = yes
+            button_list_expand = {
+                alwaystransparent = yes
+                block "di_dl_category_open" {}
+            }
+            text_single = {
+                using = DI_UI_Heading_Text
+                layoutpolicy_horizontal = expanding
+                align = left|nobaseline
+                block "di_dl_category_label" {}
+            }
+            # Total tracks; with Matches target on, matches for the target / total.
+            hbox = {
+                spacing = 4
+                ignoreinvisible = yes
+                text_single = {
+                    using = DI_UI_Label_Text
+                    align = right|nobaseline
+                    visible = "[GetVariableSystem.Exists('DI_dl_match_target')]"
+                    block "di_dl_category_matches" {}
+                }
+                text_single = {
+                    using = DI_UI_Secondary_Text
+                    align = center|nobaseline
+                    visible = "[GetVariableSystem.Exists('DI_dl_match_target')]"
+                    raw_text = "/"
+                }
+                text_single = {
+                    using = DI_UI_Secondary_Text
+                    align = left|nobaseline
+                    block "di_dl_category_count" {}
+                }
+            }
+        }
+    }
+
     type DI_DL_Trait_Option = DI_UI_Button {
         size = { 462 42 }
         text = "[Trait.GetNameNoTooltip(GetPlayer)]"
