@@ -2,12 +2,14 @@
 
 A CK3 mod published on the Steam Workshop (`descriptor.mod` has the version, supported game version and Workshop ID). `FEATURE_INVENTORY.md` describes every feature as a player reaches it in game. `README.md` is out of date: trust `descriptor.mod` over it.
 
-- Game files (read-only reference): `D:\SteamLibrary\steamapps\common\Crusader Kings III\game`
-- DI Updater Tool (Python app that generates much of this mod from the game files): `C:\Users\litha\OneDrive\Desktop\Shortcuts\Modding\CK3\Scripts Py\DI Updater Tool`. It has its own `AGENTS.md`.
+Paths below are relative to this mod folder.
+
+- Game files (read-only reference): the `game` folder of the Crusader Kings III install in the Steam library.
+- DI Updater Tool (Python app that generates much of this mod from the game files): `../../../../../Desktop/Shortcuts/Modding/CK3/Scripts Py/DI Updater Tool`. It has its own `AGENTS.md`.
 
 ## Repository
 
-- `.git` here is a pointer file. The repository lives at `C:\Users\litha\OneDrive\Desktop\Shortcuts\Modding\CK3\Git\DivineInterventionBase.git`, outside the mod folder, so Workshop uploads carry no git data. Never move it back, run `git init` here, or create any other git data inside the mod folder.
+- `.git` here is a pointer file. The repository lives at `../../../../../Desktop/Shortcuts/Modding/CK3/Git/DivineInterventionBase.git`, outside the mod folder, so Workshop uploads carry no git data. Never move it back, run `git init` here, or create any other git data inside the mod folder.
 - Everything in this folder ships to the Workshop. Keep scratch files, test output and caches out of it (use the scratchpad or the updater's `tmp/`).
 - `master` is the working branch. `pull.rebase` is `false`, so pulls merge.
 - Commit messages: a short imperative subject ("Redesign the Faith Editor workspace"), a blank line, then one or two plain sentences on what changed. Split unrelated work into separate commits.
@@ -38,4 +40,4 @@ Many files under `common/`, `events/`, `gui/` and `localization/` are written by
 
 ## Testing
 
-Nothing here runs outside the game. Say plainly what was checked statically and what still needs testing in game: load the game with the mod, open the changed window, and read `error.log` in `Documents\Paradox Interactive\Crusader Kings III\logs`.
+Nothing here runs outside the game. Say plainly what was checked statically and what still needs testing in game: load the game with the mod, open the changed window, and read `error.log` in `../../logs`.
