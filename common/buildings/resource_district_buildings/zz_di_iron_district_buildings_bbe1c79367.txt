@@ -505,7 +505,7 @@ wind_furnace_1 = {
 
 	construction_time = construction_time_6_months
 	district_level_requirement = {
-        value = 2
+        value = 3
         if = { limit = { has_variable = DI_tm_building_edit_active } value = 0 }
     }
 	can_construct_potential = {
@@ -883,7 +883,7 @@ tool_smith_1 = {
 		base = 10
 		directive_to_build_economy_modifier = yes
 		ai_resource_building_consumer_need_category_modifier = { CATEGORY = trade_category_base_metals }
-		ai_income_building_modifier = yes
+		ai_income_production_building_modifier = yes
 		ai_resource_new_building_modifier = yes
 	}
 
@@ -971,7 +971,7 @@ tool_smith_2 = {
 		base = 10
 		directive_to_build_economy_modifier = yes
 		ai_resource_building_consumer_need_category_modifier = { CATEGORY = trade_category_base_metals }
-		ai_income_building_modifier = yes
+		ai_income_production_building_modifier = yes
 		ai_resource_building_upgrade_modifier = { LEVEL = 2 }
 	}
 
@@ -1059,7 +1059,7 @@ tool_smith_3 = {
 		base = 10
 		directive_to_build_economy_modifier = yes
 		ai_resource_building_consumer_need_category_modifier = { CATEGORY = trade_category_base_metals }
-		ai_income_building_modifier = yes
+		ai_income_production_building_modifier = yes
 		ai_resource_building_upgrade_modifier = { LEVEL = 3 }
 	}
 
@@ -1147,7 +1147,7 @@ tool_smith_4 = {
 		base = 10
 		directive_to_build_economy_modifier = yes
 		ai_resource_building_consumer_need_category_modifier = { CATEGORY = trade_category_base_metals }
-		ai_income_building_modifier = yes
+		ai_income_production_building_modifier = yes
 		ai_resource_building_upgrade_modifier = { LEVEL = 4 }
 	}
 
@@ -1234,7 +1234,7 @@ tool_smith_5 = {
 		base = 10
 		directive_to_build_economy_modifier = yes
 		ai_resource_building_consumer_need_category_modifier = { CATEGORY = trade_category_base_metals }
-		ai_income_building_modifier = yes
+		ai_income_production_building_modifier = yes
 		ai_resource_building_upgrade_modifier = { LEVEL = 5 }
 	}
 
@@ -1311,7 +1311,7 @@ weapon_armor_smith_1 = {
 		base = 10
 		ai_resource_building_consumer_modifier = { GOOD = trade_good_iron }
 		directive_to_build_economy_modifier = yes
-		ai_income_building_modifier = yes
+		ai_income_production_building_modifier = yes
 		ai_resource_new_building_modifier = yes
 	}
 
@@ -1392,7 +1392,7 @@ weapon_armor_smith_2 = {
 		base = 10
 		ai_resource_building_consumer_modifier = { GOOD = trade_good_iron }
 		directive_to_build_economy_modifier = yes
-		ai_income_building_modifier = yes
+		ai_income_production_building_modifier = yes
 		ai_resource_building_upgrade_modifier = { LEVEL = 2 }
 	}
 
@@ -1473,7 +1473,7 @@ weapon_armor_smith_3 = {
 		base = 10
 		ai_resource_building_consumer_modifier = { GOOD = trade_good_iron }
 		directive_to_build_economy_modifier = yes
-		ai_income_building_modifier = yes
+		ai_income_production_building_modifier = yes
 		ai_resource_building_upgrade_modifier = { LEVEL = 3 }
 	}
 
@@ -1554,7 +1554,7 @@ weapon_armor_smith_4 = {
 		base = 10
 		ai_resource_building_consumer_modifier = { GOOD = trade_good_iron }
 		directive_to_build_economy_modifier = yes
-		ai_income_building_modifier = yes
+		ai_income_production_building_modifier = yes
 		ai_resource_building_upgrade_modifier = { LEVEL = 4 }
 	}
 
@@ -1633,6 +1633,380 @@ weapon_armor_smith_5 = {
 	ai_value = {
 		base = 10
 		ai_resource_building_consumer_modifier = { GOOD = trade_good_iron }
+		directive_to_build_economy_modifier = yes
+		ai_income_production_building_modifier = yes
+		ai_resource_building_upgrade_modifier = { LEVEL = 5 }
+	}
+
+}
+
+harness_forge_1 = {
+
+	construction_time = construction_time_6_months
+	district_level_requirement = {
+        value = 3
+        if = { limit = { has_variable = DI_tm_building_edit_active } value = 0 }
+    }
+	can_construct_potential = {
+        trigger_if = {
+            limit = { NOT = { has_variable = DI_tm_building_edit_active } }
+            AND = {
+		OR = {
+			production_of_trade_good_type = {
+				target = trade_good_type:trade_good_iron
+				value > 0
+			}
+			production_of_trade_good_type = {
+				target = trade_good_type:trade_good_copper
+				value > 0
+			}
+		}
+	
+            }
+        }
+    }
+	can_construct_showing_failures_only = {
+        trigger_if = {
+            limit = { NOT = { has_variable = DI_tm_building_edit_active } }
+            AND = {
+	
+            }
+        }
+    }
+	show_disabled = yes
+	can_construct = {
+        trigger_if = {
+            limit = { NOT = { has_variable = DI_tm_building_edit_active } }
+            AND = {
+	
+            }
+        }
+    }
+	cost_gold = resource_district_normal_tier_1_cost
+	province_government_modifier = {
+		not_parameter = government_is_tribal
+		monthly_mining_tax = harness_forge_income_tier_1
+	}
+	province_government_modifier = {
+		parameter = government_is_tribal
+		monthly_mining_tax = harness_forge_income_tier_1_tribal
+	}
+	trade_good_need = {
+		trade_good_category = trade_category_base_metals
+		amount = metal_resource_need
+		modifiers = {
+			province_modifier = {
+				stationed_heavy_infantry_damage_mult = low_maa_damage_tier_1
+				stationed_heavy_infantry_toughness_mult = low_maa_toughness_tier_1
+			}
+		}
+	}
+	on_complete = {
+	}
+	next_building = harness_forge_2
+	type_icon = "duchy_buildings/royal_armory.dds"
+	ai_value = {
+		base = 10
+		ai_resource_building_consumer_need_category_modifier = { CATEGORY = trade_category_base_metals }
+		directive_to_build_economy_modifier = yes
+		ai_income_building_modifier = yes
+		ai_resource_new_building_modifier = yes
+	}
+
+}
+
+harness_forge_2 = {
+
+	construction_time = construction_time_9_months
+	district_level_requirement = {
+        value = 3
+        if = { limit = { has_variable = DI_tm_building_edit_active } value = 0 }
+    }
+	can_construct_potential = {
+        trigger_if = {
+            limit = { NOT = { has_variable = DI_tm_building_edit_active } }
+            AND = {
+		OR = {
+			production_of_trade_good_type = {
+				target = trade_good_type:trade_good_iron
+				value > 0
+			}
+			production_of_trade_good_type = {
+				target = trade_good_type:trade_good_copper
+				value > 0
+			}
+		}
+	
+            }
+        }
+    }
+	can_construct_showing_failures_only = {
+        trigger_if = {
+            limit = { NOT = { has_variable = DI_tm_building_edit_active } }
+            AND = {
+	
+            }
+        }
+    }
+	show_disabled = yes
+	can_construct = {
+        trigger_if = {
+            limit = { NOT = { has_variable = DI_tm_building_edit_active } }
+            AND = {
+	
+            }
+        }
+    }
+	cost_gold = resource_district_normal_tier_2_cost
+	province_government_modifier = {
+		not_parameter = government_is_tribal
+		monthly_mining_tax = harness_forge_income_tier_2
+	}
+	province_government_modifier = {
+		parameter = government_is_tribal
+		monthly_mining_tax = harness_forge_income_tier_2_tribal
+	}
+	trade_good_need = {
+		trade_good_category = trade_category_base_metals
+		amount = metal_resource_need
+		can_be_filled_multiple_times = 2
+		modifiers = {
+			province_modifier = {
+				stationed_heavy_infantry_damage_mult = low_maa_damage_tier_1
+				stationed_heavy_infantry_toughness_mult = low_maa_toughness_tier_1
+			}
+		}
+	}
+	on_complete = {
+	}
+	next_building = harness_forge_3
+	ai_value = {
+		base = 10
+		ai_resource_building_consumer_need_category_modifier = { CATEGORY = trade_category_base_metals }
+		directive_to_build_economy_modifier = yes
+		ai_income_building_modifier = yes
+		ai_resource_building_upgrade_modifier = { LEVEL = 2 }
+	}
+
+}
+
+harness_forge_3 = {
+
+	construction_time = construction_time_1_year
+	district_level_requirement = {
+        value = 5
+        if = { limit = { has_variable = DI_tm_building_edit_active } value = 0 }
+    }
+	can_construct_potential = {
+        trigger_if = {
+            limit = { NOT = { has_variable = DI_tm_building_edit_active } }
+            AND = {
+		OR = {
+			production_of_trade_good_type = {
+				target = trade_good_type:trade_good_iron
+				value > 0
+			}
+			production_of_trade_good_type = {
+				target = trade_good_type:trade_good_copper
+				value > 0
+			}
+		}
+	
+            }
+        }
+    }
+	can_construct_showing_failures_only = {
+        trigger_if = {
+            limit = { NOT = { has_variable = DI_tm_building_edit_active } }
+            AND = {
+	
+            }
+        }
+    }
+	show_disabled = yes
+	can_construct = {
+        trigger_if = {
+            limit = { NOT = { has_variable = DI_tm_building_edit_active } }
+            AND = {
+	
+            }
+        }
+    }
+	cost_gold = resource_district_normal_tier_3_cost
+	province_government_modifier = {
+		not_parameter = government_is_tribal
+		monthly_mining_tax = harness_forge_income_tier_3
+	}
+	province_government_modifier = {
+		parameter = government_is_tribal
+		monthly_mining_tax = harness_forge_income_tier_3_tribal
+	}
+	trade_good_need = {
+		trade_good_category = trade_category_base_metals
+		amount = metal_resource_need
+		can_be_filled_multiple_times = 3
+		modifiers = {
+			province_modifier = {
+				stationed_heavy_infantry_damage_mult = low_maa_damage_tier_1
+				stationed_heavy_infantry_toughness_mult = low_maa_toughness_tier_1
+			}
+		}
+	}
+	on_complete = {
+	}
+	next_building = harness_forge_4
+	ai_value = {
+		base = 10
+		ai_resource_building_consumer_need_category_modifier = { CATEGORY = trade_category_base_metals }
+		directive_to_build_economy_modifier = yes
+		ai_income_building_modifier = yes
+		ai_resource_building_upgrade_modifier = { LEVEL = 3 }
+	}
+
+}
+
+harness_forge_4 = {
+
+	construction_time = construction_time_2_years
+	district_level_requirement = {
+        value = 5
+        if = { limit = { has_variable = DI_tm_building_edit_active } value = 0 }
+    }
+	can_construct_potential = {
+        trigger_if = {
+            limit = { NOT = { has_variable = DI_tm_building_edit_active } }
+            AND = {
+		OR = {
+			production_of_trade_good_type = {
+				target = trade_good_type:trade_good_iron
+				value > 0
+			}
+			production_of_trade_good_type = {
+				target = trade_good_type:trade_good_copper
+				value > 0
+			}
+		}
+	
+            }
+        }
+    }
+	can_construct_showing_failures_only = {
+        trigger_if = {
+            limit = { NOT = { has_variable = DI_tm_building_edit_active } }
+            AND = {
+	
+            }
+        }
+    }
+	show_disabled = yes
+	can_construct = {
+        trigger_if = {
+            limit = { NOT = { has_variable = DI_tm_building_edit_active } }
+            AND = {
+	
+            }
+        }
+    }
+	cost_gold = resource_district_normal_tier_4_cost
+	province_government_modifier = {
+		not_parameter = government_is_tribal
+		monthly_mining_tax = harness_forge_income_tier_4
+	}
+	province_government_modifier = {
+		parameter = government_is_tribal
+		monthly_mining_tax = harness_forge_income_tier_4_tribal
+	}
+	trade_good_need = {
+		trade_good_category = trade_category_base_metals
+		amount = metal_resource_need
+		can_be_filled_multiple_times = 4
+		modifiers = {
+			province_modifier = {
+				stationed_heavy_infantry_damage_mult = low_maa_damage_tier_1
+				stationed_heavy_infantry_toughness_mult = low_maa_toughness_tier_1
+			}
+		}
+	}
+	on_complete = {
+	}
+	next_building = harness_forge_5
+	ai_value = {
+		base = 10
+		ai_resource_building_consumer_need_category_modifier = { CATEGORY = trade_category_base_metals }
+		directive_to_build_economy_modifier = yes
+		ai_income_building_modifier = yes
+		ai_resource_building_upgrade_modifier = { LEVEL = 4 }
+	}
+
+}
+
+harness_forge_5 = {
+
+	construction_time = construction_time_3_years
+	district_level_requirement = {
+        value = 9
+        if = { limit = { has_variable = DI_tm_building_edit_active } value = 0 }
+    }
+	can_construct_potential = {
+        trigger_if = {
+            limit = { NOT = { has_variable = DI_tm_building_edit_active } }
+            AND = {
+		OR = {
+			production_of_trade_good_type = {
+				target = trade_good_type:trade_good_iron
+				value > 0
+			}
+			production_of_trade_good_type = {
+				target = trade_good_type:trade_good_copper
+				value > 0
+			}
+		}
+	
+            }
+        }
+    }
+	can_construct_showing_failures_only = {
+        trigger_if = {
+            limit = { NOT = { has_variable = DI_tm_building_edit_active } }
+            AND = {
+	
+            }
+        }
+    }
+	show_disabled = yes
+	can_construct = {
+        trigger_if = {
+            limit = { NOT = { has_variable = DI_tm_building_edit_active } }
+            AND = {
+	
+            }
+        }
+    }
+	cost_gold = resource_district_normal_tier_5_cost
+	province_government_modifier = {
+		not_parameter = government_is_tribal
+		monthly_mining_tax = harness_forge_income_tier_5
+	}
+	province_government_modifier = {
+		parameter = government_is_tribal
+		monthly_mining_tax = harness_forge_income_tier_5_tribal
+	}
+	trade_good_need = {
+		trade_good_category = trade_category_base_metals
+		amount = metal_resource_need
+		can_be_filled_multiple_times = 5
+		modifiers = {
+			province_modifier = {
+				stationed_heavy_infantry_damage_mult = low_maa_damage_tier_1
+				stationed_heavy_infantry_toughness_mult = low_maa_toughness_tier_1
+			}
+		}
+	}
+	on_complete = {
+	}
+	ai_value = {
+		base = 10
+		ai_resource_building_consumer_need_category_modifier = { CATEGORY = trade_category_base_metals }
 		directive_to_build_economy_modifier = yes
 		ai_income_building_modifier = yes
 		ai_resource_building_upgrade_modifier = { LEVEL = 5 }
