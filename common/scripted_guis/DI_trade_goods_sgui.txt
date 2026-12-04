@@ -1,0 +1,45 @@
+﻿# Trade Goods window. Both act on the provinces checked in Province Management.
+DI_tm_tg_step_sgui = {
+    scope = character
+    saved_scopes = { good step mode }
+    is_valid = {
+        any_in_list = { variable = DI_action_provinces has_holding = yes }
+    }
+    effect = { DI_tm_tg_step_effect = yes }
+}
+
+DI_tm_tg_zero_all_sgui = {
+    scope = character
+    effect = { DI_tm_tg_zero_all_effect = yes }
+}
+
+# Step the Copy Scale. Shift and Ctrl pass larger steps.
+DI_tm_tg_copy_scale_subtract = {
+    scope = character
+    saved_scopes = { step }
+    is_valid = { DI_tm_tg_copy_scale_value > 1 }
+    effect = {
+        set_variable = {
+            name = DI_tm_tg_copy_scale
+            value = {
+                value = DI_tm_tg_copy_scale_value
+                subtract = DI_modifier_copy_scale_step_value
+                min = 1
+            }
+        }
+    }
+}
+
+DI_tm_tg_copy_scale_add = {
+    scope = character
+    saved_scopes = { step }
+    effect = {
+        set_variable = {
+            name = DI_tm_tg_copy_scale
+            value = {
+                value = DI_tm_tg_copy_scale_value
+                add = DI_modifier_copy_scale_step_value
+            }
+        }
+    }
+}

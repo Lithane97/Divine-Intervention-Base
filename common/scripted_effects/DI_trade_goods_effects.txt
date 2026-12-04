@@ -1,0 +1,38 @@
+﻿# Set the player's scale for one trade good and give every checked province exactly
+# that scale. scope:mode is flag:step (add scope:step to the current scale),
+# flag:copy (take the Copy Scale) or flag:clear (set it to 0).
+# DI_tm_tg_step_effect (generated) maps scope:good to GOOD.
+DI_tm_tg_step_good_effect = {
+    if = {
+        limit = { scope:mode = flag:clear }
+        set_variable = { name = DI_tm_tg_scale_$GOOD$ value = 0 }
+    }
+    else_if = {
+        limit = { scope:mode = flag:copy }
+        set_variable = { name = DI_tm_tg_scale_$GOOD$ value = DI_tm_tg_copy_scale_value }
+    }
+    else = {
+        set_variable = {
+            name = DI_tm_tg_scale_$GOOD$
+            value = {
+                value = DI_tm_tg_scale_current_$GOOD$
+                add = scope:step
+                min = 0
+            }
+        }
+    }
+    save_scope_value_as = { name = DI_tm_tg_target_scale value = var:DI_tm_tg_scale_$GOOD$ }
+    every_in_list = {
+        variable = DI_action_provinces
+        limit = { has_holding = yes }
+        remove_all_province_modifier_instances = DI_tm_tg_$GOOD$
+        if = {
+            limit = { scope:DI_tm_tg_target_scale > 0 }
+            add_province_modifier = DI_tm_tg_$GOOD$
+        }
+    }
+    if = {
+        limit = { var:DI_tm_tg_scale_$GOOD$ <= 0 }
+        remove_variable = DI_tm_tg_scale_$GOOD$
+    }
+}

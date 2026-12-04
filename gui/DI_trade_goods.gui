@@ -1,0 +1,143 @@
+﻿# Trade Goods: scaled production modifiers for the provinces checked in Province Management.
+# The rows come from DI_TM_Generated_Trade_Goods in gui/DI_generated_trade_goods.gui.
+window = {
+    name = "DI_trade_goods_window"
+    using = DI_Window_Size_Standard
+    using = DI_Window_Frame
+    alwaystransparent = no
+    visible = "[GetVariableSystem.Exists('DI_trade_goods_window_visible')]"
+    state = { name = _show using = Animation_FadeIn_Quick on_finish = "[PdxGuiWidget.StackTop]" }
+    state = { name = _hide using = Animation_FadeOut_Quick }
+
+    DI_Window_Layout = {
+        parentanchor = top|left
+        widgetanchor = top|left
+        restrictparent_min = no
+
+        blockoverride "di_window_header" {
+            DI_Window_Header = {
+                blockoverride "di_header_size" { size = { 600 56 } }
+                blockoverride "di_header_title_width" { maximumsize = { 536 -1 } }
+                blockoverride "di_header_title" { text = DI_tm_tg_title }
+                blockoverride "di_header_close" {
+                    onclick = "[GetVariableSystem.Clear('DI_trade_goods_window_visible')]"
+                }
+            }
+        }
+
+        blockoverride "di_window_content" {
+            vbox = {
+                using = DI_Standard_Picker_Bounds
+                spacing = 6
+
+                hbox = {
+                    size = { 600 34 }
+                    spacing = 8
+                    text_single = {
+                        using = DI_UI_Label_Text
+                        align = left|vcenter
+                        text = DI_tm_tg_selected
+                    }
+                    text_single = {
+                        using = DI_UI_Label_Text
+                        align = left|vcenter
+                        text = "[GetDataModelSize(GetPlayer.MakeScope.GetList('DI_action_provinces'))]"
+                    }
+                    expand = {}
+                    DI_UI_Button = {
+                        size = { 160 34 }
+                        using = tooltip_below
+                        text = DI_tm_tg_zero_all
+                        tooltip = DI_tm_tg_zero_all_tt
+                        onclick = "[GetScriptedGui('DI_tm_tg_zero_all_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                    }
+                }
+
+                hbox = {
+                    size = { 600 30 }
+                    spacing = 4
+                    # Copy Scale: left-clicking a row's scale sets that good to this value.
+                    text_single = {
+                        using = DI_UI_Label_Text
+                        align = left|vcenter
+                        text = DI_modifier_copy_scale
+                        tooltip = DI_tm_tg_copy_scale_tt
+                    }
+                    expand = {}
+                    DI_UI_Step_Button = {
+                        text = DI_modifier_step_remove
+                        tooltip = DI_modifier_copy_scale_subtract_tt
+                        enabled = "[GetScriptedGui('DI_tm_tg_copy_scale_subtract').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
+                        onclick = "[GetScriptedGui('DI_tm_tg_copy_scale_subtract').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
+                    }
+                    text_single = {
+                        using = DI_UI_Label_Text
+                        size = { 58 30 }
+                        autoresize = no
+                        align = center|nobaseline
+                        text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_tm_tg_copy_scale_value'))))]"
+                        tooltip = DI_tm_tg_copy_scale_tt
+                    }
+                    DI_UI_Step_Button = {
+                        text = DI_modifier_step_add
+                        tooltip = DI_modifier_copy_scale_add_tt
+                        onclick = "[GetScriptedGui('DI_tm_tg_copy_scale_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
+                    }
+                }
+
+                DI_UI_Scrollbox = {
+                    size = { 600 540 }
+                    blockoverride "scrollbox_content" {
+                        DI_TM_Generated_Trade_Goods = {}
+                    }
+                }
+            }
+        }
+    }
+}
+
+types DI_Trade_Goods {
+    # One trade good: its icon and name, then - scale + like the character modifier rows.
+    type DI_TM_Trade_Good_Row = hbox {
+        layoutpolicy_horizontal = expanding
+        spacing = 4
+        using = tooltip_ne
+
+        hbox = {
+            layoutpolicy_horizontal = expanding
+            size = { 0 34 }
+            margin = { 6 0 }
+            spacing = 8
+
+            icon = {
+                size = { 30 30 }
+                alwaystransparent = yes
+                block "di_tg_icon" {}
+            }
+            text_single = {
+                using = DI_UI_Label_Text
+                layoutpolicy_horizontal = expanding
+                align = left|nobaseline
+                alwaystransparent = yes
+                block "di_tg_label" {}
+            }
+        }
+
+        DI_UI_Step_Button = {
+            text = DI_modifier_step_remove
+            tooltip = DI_modifier_scale_step_tt
+            block "di_tg_subtract" {}
+        }
+        DI_UI_Button = {
+            size = { 58 30 }
+            button_ignore = none
+            tooltip = DI_tm_tg_scale_tt
+            block "di_tg_value" {}
+        }
+        DI_UI_Step_Button = {
+            text = DI_modifier_step_add
+            tooltip = DI_modifier_scale_step_tt
+            block "di_tg_add" {}
+        }
+    }
+}

@@ -367,6 +367,7 @@ Works on provinces/holdings belonging to selected titles:
 - Max all building upgrades.
 - Let AI generate/upgrade buildings.
 - Construct a specific building chain.
+- Add trade goods production from the **Trade Goods** window. Each trade good has its own scaled province modifier adding 10 production per step, and **All Trade Goods** adds 100 of every good per step. Each row keeps one scale and gives every checked province with a holding exactly that scale, so the selection stays even. Left-clicking a row's scale sets that good to the window's **Copy Scale**, removing its old modifiers from the checked provinces first; right-clicking sets it to 0. **Zero All** removes every trade good modifier from the checked provinces and resets every scale to 0. The DI Updater Tool generates the rows and modifiers from the game's trade goods, or a compatch target's.
 
 Building construction uses a level selector and supports left-click build, right-click destroy behavior. Building categories are based on the building files within the game/mod files. 
 
