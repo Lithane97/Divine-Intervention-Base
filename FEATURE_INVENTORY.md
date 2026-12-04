@@ -182,7 +182,8 @@ Allows direct editing of the six character skills:
 - Learning
 - Prowess
 
-Each skill can be increased or decreased by the current increment value.
+Clicking a skill sets its base value to that skill's target. Each skill has its own target with - and + buttons (Shift: 5, Ctrl: 10). Each skill's target starts at the shared target at the top; changing the shared target afterwards doesn't move them.
+Left-click a skill's target number to copy the shared target to it. Right-click the number to make it the shared target. **Set All** copies the shared target to every skill.
 
 ### Stats Tab
 
