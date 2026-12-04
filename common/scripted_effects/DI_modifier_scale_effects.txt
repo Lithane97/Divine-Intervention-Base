@@ -1,34 +1,18 @@
-﻿DI_edit_modifier_scale_effect = {
+﻿# Runs in the player's scope. DI_modifier_scale_match = yes is a left-click on the row's
+# scale, which sets every edit target to the player's Copy Scale.
+DI_edit_modifier_scale_effect = {
+    DI_ce_apply_to_edit_targets_effect = {
+        TARGET_EFFECT = DI_migrate_all_modifier_scales_effect
+    }
+    save_scope_value_as = {
+        name = DI_modifier_copy_scale
+        value = DI_modifier_copy_scale_value
+    }
     if = {
-        limit = {
-            OR = {
-                scope:DI_modifier_scale_match = no
-                DI_modifier_targets_pinned_trigger = yes
-            }
-        }
-        DI_ce_apply_to_edit_targets_effect = {
-            TARGET_EFFECT = DI_migrate_all_modifier_scales_effect
-        }
-        if = {
-            limit = { scope:DI_modifier_scale_match = yes }
-            save_scope_value_as = {
-                name = DI_modifier_target_scale
-                value = DI_scale_display_$MODIFIER$
-            }
-        }
-        if = {
-            limit = { DI_modifier_targets_pinned_trigger = yes }
-            every_in_list = {
-                variable = pinned_characters
-                limit = { DI_ce_pinned_edit_target_trigger = yes }
-                DI_apply_modifier_scale_edit_effect = {
-                    MODIFIER = $MODIFIER$
-                    BINARY = $BINARY$
-                    SET_EFFECT = $SET_EFFECT$
-                }
-            }
-        }
-        else = {
+        limit = { DI_modifier_targets_pinned_trigger = yes }
+        every_in_list = {
+            variable = pinned_characters
+            limit = { DI_ce_pinned_edit_target_trigger = yes }
             DI_apply_modifier_scale_edit_effect = {
                 MODIFIER = $MODIFIER$
                 BINARY = $BINARY$
@@ -36,26 +20,34 @@
             }
         }
     }
+    else = {
+        DI_apply_modifier_scale_edit_effect = {
+            MODIFIER = $MODIFIER$
+            BINARY = $BINARY$
+            SET_EFFECT = $SET_EFFECT$
+        }
+    }
 }
 
 DI_apply_modifier_scale_edit_effect = {
-    if = {
-        limit = { scope:DI_modifier_scale_match = no }
-        save_scope_value_as = {
-            name = DI_modifier_target_scale
-            value = {
-                value = 0
-                # A nonzero step adjusts this character's scale; zero clears it.
-                if = {
-                    limit = { scope:DI_modifier_scale_step != 0 }
-                    value = DI_scale_current_$MODIFIER$
-                    add = scope:DI_modifier_scale_step
-                }
-                min = 0
-                if = {
-                    limit = { always = $BINARY$ }
-                    max = 1
-                }
+    save_scope_value_as = {
+        name = DI_modifier_target_scale
+        value = {
+            value = 0
+            if = {
+                limit = { scope:DI_modifier_scale_match = yes }
+                value = scope:DI_modifier_copy_scale
+            }
+            # A nonzero step adjusts this character's scale; zero clears it.
+            else_if = {
+                limit = { scope:DI_modifier_scale_step != 0 }
+                value = DI_scale_current_$MODIFIER$
+                add = scope:DI_modifier_scale_step
+            }
+            min = 0
+            if = {
+                limit = { always = $BINARY$ }
+                max = 1
             }
         }
     }

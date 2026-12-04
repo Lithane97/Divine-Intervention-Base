@@ -221,7 +221,7 @@ It also supports finishing or clearing individual lifestyle trees, and finishing
 The Modifiers tab targets the player or pinned characters. Only the modifier list scrolls, so the target, category buttons, and clear action remain available.
 
 - **Presets** groups fixed-strength modifiers into Trade, Military, Economy & Realm, Character, Politics & Faith, Travel, and Dynasty. Each row shows `0` when inactive, `1` when active, or **Mixed** when pinned targets differ. Use **+** to apply or **−** to remove a preset.
-- **Stat Modifiers** and **Men-at-Arms** use **+** and **−** to adjust each modifier's scale by 1, by 5 with Shift, or by 10 with Ctrl. In Pinned mode the scale button shows the highest scale and left-click applies it to all pinned targets. Right-click clears that modifier. Both modes keep their Negative and Multiplier controls. Men-at-Arms opens to **All** for shared modifiers and lists unit-specific modifiers under each unit type. **One Building Slot** is in the positive, additive Governing list.
+- **Stat Modifiers** and **Men-at-Arms** use **+** and **−** to adjust each modifier's scale by 1, by 5 with Shift, or by 10 with Ctrl. The **Copy Scale** beside the Negative and Multiplier checkboxes has its own **−** and **+** (Shift: 5, Ctrl: 10). Left-click a modifier's scale to set it to the Copy Scale for every target; on/off modifiers stay at 1. In Pinned mode the scale button shows the highest scale. Right-click clears that modifier. Both modes keep their Negative and Multiplier controls. Men-at-Arms opens to **All** for shared modifiers and lists unit-specific modifiers under each unit type. **One Building Slot** is in the positive, additive Governing list.
 
 Modifier categories include:
 

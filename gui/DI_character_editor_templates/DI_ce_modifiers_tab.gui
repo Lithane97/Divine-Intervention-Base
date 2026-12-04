@@ -47,6 +47,34 @@
                 spacing = 14
 
                 blockoverride "di_filter_controls" {
+                    # Copy Scale: left-clicking a row's scale sets it to this value.
+                    text_single = {
+                        using = DI_UI_Label_Text
+                        text = DI_modifier_copy_scale
+                        tooltip = DI_modifier_copy_scale_tt
+                    }
+                    hbox = {
+                        spacing = 4
+                        DI_UI_Step_Button = {
+                            text = DI_modifier_step_remove
+                            tooltip = DI_modifier_copy_scale_subtract_tt
+                            enabled = "[GetScriptedGui('DI_modifier_copy_scale_subtract').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
+                            onclick = "[GetScriptedGui('DI_modifier_copy_scale_subtract').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
+                        }
+                        text_single = {
+                            using = DI_UI_Label_Text
+                            size = { 58 30 }
+                            autoresize = no
+                            align = center|nobaseline
+                            text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_modifier_copy_scale_value'))))]"
+                            tooltip = DI_modifier_copy_scale_tt
+                        }
+                        DI_UI_Step_Button = {
+                            text = DI_modifier_step_add
+                            tooltip = DI_modifier_copy_scale_add_tt
+                            onclick = "[GetScriptedGui('DI_modifier_copy_scale_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
+                        }
+                    }
                     expand = {}
                     DI_UI_Checkbox = {
                         onclick = "[GetVariableSystem.Toggle('DI_modifier_neg')]"
