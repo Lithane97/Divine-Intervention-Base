@@ -289,10 +289,18 @@ Major features:
 - A pinned character must match at least one selected option in every active dropdown. Empty dropdowns impose no restriction. Filters keep existing checks, including checked characters hidden by a filter.
 - Check individual characters, use **Select Visible** to add matches, or use **Select Only Matches** to replace the selection. The action panel shows matching and selected counts.
 - Rows show a head portrait, full name, age, and available title, house, or court details, plus culture and rite. Click the portrait or name to open the character sheet.
-- Unpin individuals, clear the roster, import the base game's pins, or pin all living characters.
+- Unpin individuals, clear the roster, import the base game's pins, or pin all living characters. **Pin Player** pins your current character and checks them.
 - Adjust gold, prestige, piety, renown, influence, provisions, herd, barter goods, treasury, and merit rank for eligible checked characters. Renown applies once per dynasty and merit rank changes one level at a time.
-- Check one character to access age, stress, legitimacy, titles, house arrest, imprisonment, and execution in the **Character** panel.
-- Use **Edit Selection** to open the Character Editor in **List** mode for the checked characters. Right-click **List** in the editor to change the selection.
+- Check one character to use the **Quick Actions** panel:
+  - Change their age.
+  - House arrest, imprison, or release them. Right-click **Execute** to kill them.
+  - **Play As** switches you to that character. Your pinned list stays with your current character.
+  - **Make House Head** makes them the head of their house. **Make My Heir** designates one of your own children as your heir. **Rename** opens the naming event.
+  - **Set as Primary** or **Set as Secondary** opens the Diplomacy Manager with that character selected. Setting a primary also makes their spouse the tertiary character.
+  - **Edit Selection** opens the Character Editor in **List** mode with that character.
+- Stress and legitimacy are in the Character Editor's **Stats** tab, and titles are in the Title Manager.
+- On the **Currencies** tab, use **Edit Selection** to open the Character Editor in **List** mode for the checked characters. Right-click **List** in the editor to change the selection.
+- Both **Edit Selection** buttons open the editor on the tab you last used, or on **Presents** the first time.
 
 ## 5. GUI: Title Manager
 

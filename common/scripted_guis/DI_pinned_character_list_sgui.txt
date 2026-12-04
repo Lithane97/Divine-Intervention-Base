@@ -29,7 +29,17 @@ DI_pin_player_sgui = {
         is_alive = yes
         NOT = { DI_pins_contains_character_trigger = { CHARACTER = this } }
     }
-    effect = { DI_pins_add_effect = { OWNER = root } }
+    effect = {
+        DI_pins_add_effect = { OWNER = root }
+        # Check the player at once so the Quick Actions tab can use them.
+        if = {
+            limit = {
+                is_alive = yes
+                NOT = { DI_pins_character_selected_trigger = { CHARACTER = root } }
+            }
+            add_to_variable_list = { name = DI_selected_pinned_characters target = root }
+        }
+    }
 }
 
 DI_pins_row_selected_sgui = {

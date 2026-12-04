@@ -545,9 +545,10 @@ template DI_Pins_Actions
             position = { 10 566 }
             size = { 266 32 }
             text = DI_pins_edit_selection
+            tooltip = DI_pins_edit_selection_tt
+            visible = "[Not(GetVariableSystem.HasValue('DI_pins_action_tab', 'character'))]"
             enabled = "[Not(IsDataModelEmpty(GetPlayer.MakeScope.GetList('DI_selected_pinned_characters')))]"
             onclick = "[GetScriptedGui('DI_ce_set_target_mode_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('mode', MakeScopeFlag('list')).End)]"
-            onclick = "[GetVariableSystem.Set('char_editor_tab', 'modifiers')]"
             onclick = "[GetScriptedGui('DI_migrate_modifier_scales').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
             onclick = "[GetVariableSystem.Clear('DI_modifier_clear_pending')]"
             onclick = "[GetVariableSystem.Set('DI_char_editor_window_visible', 'yes')]"
@@ -778,25 +779,12 @@ template DI_Pins_Character_Actions
                             onclick = "[GetScriptedGui('DI_age_add').Execute(GuiScope.SetRoot(Character.MakeScope).AddScope('age_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
                         }
                     }
-                    hbox = {
-                        size = { 266 34 }
-                        spacing = 6
-                        text_single = {
-                            using = DI_UI_Label_Text
-                            size = { 174 34 }
-                            autoresize = no
-                            align = left|vcenter
-                            text = DI_pins_character_stress
-                            tooltip = DI_STRESS_TOOLTIP
-                        }
-                        DI_UI_Step_Button = {
-                            raw_text = "-"
-                            onclick = "[GetScriptedGui('DI_remove_stress_effect').Execute(GuiScope.SetRoot(Character.MakeScope).End)]"
-                        }
-                        DI_UI_Step_Button = {
-                            raw_text = "+"
-                            onclick = "[GetScriptedGui('DI_add_stress_effect').Execute(GuiScope.SetRoot(Character.MakeScope).End)]"
-                        }
+                    text_single = {
+                        using = DI_UI_Label_Text
+                        size = { 266 20 }
+                        autoresize = no
+                        align = left|vcenter
+                        text = DI_pins_section_prison
                     }
                     hbox = {
                         size = { 266 32 }
@@ -804,91 +792,120 @@ template DI_Pins_Character_Actions
                         DI_UI_Button = {
                             size = { 130 32 }
                             text = DI_pins_house_arrest
+                            tooltip = DI_pins_house_arrest_tt
                             enabled = "[GetScriptedGui('DI_house_arrest_character').IsValid(GuiScope.SetRoot(Character.MakeScope).AddScope('target', GetPlayer.MakeScope).End)]"
                             onclick = "[GetScriptedGui('DI_house_arrest_character').Execute(GuiScope.SetRoot(Character.MakeScope).AddScope('target', GetPlayer.MakeScope).End)]"
                         }
                         DI_UI_Button = {
                             size = { 130 32 }
                             text = DI_pins_imprison
+                            tooltip = DI_pins_imprison_tt
                             enabled = "[GetScriptedGui('DI_imprison_character').IsValid(GuiScope.SetRoot(Character.MakeScope).AddScope('target', GetPlayer.MakeScope).End)]"
                             onclick = "[GetScriptedGui('DI_imprison_character').Execute(GuiScope.SetRoot(Character.MakeScope).AddScope('target', GetPlayer.MakeScope).End)]"
                         }
                     }
-
-                    DI_UI_Button = {
+                    hbox = {
                         size = { 266 32 }
-                        text = DI_pins_execute
-                        tooltip = DI_pins_execute_tt
-                        button_ignore = none
-                        onrightclick = "[GetScriptedGui('DI_execute_character').Execute(GuiScope.SetRoot(Character.MakeScope).End)]"
-                        onrightclick = "[GetScriptedGui('DI_pins_open_roster_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                        spacing = 6
+                        DI_UI_Button = {
+                            size = { 130 32 }
+                            text = DI_pins_release
+                            tooltip = DI_pins_release_tt
+                            enabled = "[GetScriptedGui('DI_pins_release_sgui').IsValid(GuiScope.SetRoot(Character.MakeScope).End)]"
+                            onclick = "[GetScriptedGui('DI_pins_release_sgui').Execute(GuiScope.SetRoot(Character.MakeScope).End)]"
+                        }
+                        DI_UI_Button = {
+                            size = { 130 32 }
+                            text = DI_pins_execute
+                            tooltip = DI_pins_execute_tt
+                            button_ignore = none
+                            onrightclick = "[GetScriptedGui('DI_execute_character').Execute(GuiScope.SetRoot(Character.MakeScope).End)]"
+                            onrightclick = "[GetScriptedGui('DI_pins_open_roster_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                        }
                     }
-
                     text_single = {
                         using = DI_UI_Label_Text
-                        size = { 266 26 }
+                        size = { 266 20 }
                         autoresize = no
                         align = left|vcenter
-                        text = DI_pins_character_titles
-                        tooltip = DI_PC_title_tt
+                        text = DI_pins_section_character
                     }
-                    DI_UI_Scrollbox = {
-                        size = { 266 146 }
-                        blockoverride "scrollbox_content" {
-                            dynamicgridbox = {
-                                datamodel = "[Character.GetTitles]"
-                                datamodel_wrap = 5
-                                flipdirection = yes
-                                item = {
-                                    coa_title_tiny = {
-                                        blockoverride "coa_tooltip" {
-                                            tooltipwidget = { using = DILandedTitleTooltip }
-                                        }
-                                        blockoverride "coa_onclick" {
-                                            button_ignore = none
-                                            onclick = "[GetScriptedGui('DI_PC_title_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('title', Title.MakeScope).End)]"
-                                            onrightclick = "[GetVariableSystem.Toggle('DI_title_window_options_visible')]"
-                                        }
-                                    }
-                                }
-                            }
+                    hbox = {
+                        size = { 266 32 }
+                        spacing = 6
+                        DI_UI_Button = {
+                            size = { 130 32 }
+                            text = DI_pins_play_as
+                            tooltip = DI_pins_play_as_tt
+                            enabled = "[GetScriptedGui('DI_pins_play_as_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target', Character.MakeScope).End)]"
+                            onclick = "[GetScriptedGui('DI_pins_play_as_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target', Character.MakeScope).End)]"
+                        }
+                        DI_UI_Button = {
+                            size = { 130 32 }
+                            text = DI_pins_make_house_head
+                            tooltip = DI_pins_make_house_head_tt
+                            enabled = "[GetScriptedGui('DI_pins_make_house_head_sgui').IsValid(GuiScope.SetRoot(Character.MakeScope).End)]"
+                            onclick = "[GetScriptedGui('DI_pins_make_house_head_sgui').Execute(GuiScope.SetRoot(Character.MakeScope).End)]"
                         }
                     }
-
-                    vbox = {
-                        size = { 266 64 }
-                        spacing = 4
-                        datacontext = "[Character.GetLegitimacyType]"
-                        visible = "[LegitimacyType.IsValid]"
-                        text_single = {
-                            using = DI_UI_Label_Text
-                            size = { 266 18 }
-                            autoresize = no
-                            align = left|vcenter
-                            text = game_concept_legitimacy
+                    hbox = {
+                        size = { 266 32 }
+                        spacing = 6
+                        DI_UI_Button = {
+                            size = { 130 32 }
+                            text = DI_pins_make_heir
+                            tooltip = DI_pins_make_heir_tt
+                            enabled = "[GetScriptedGui('DI_pins_make_heir_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target', Character.MakeScope).End)]"
+                            onclick = "[GetScriptedGui('DI_pins_make_heir_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target', Character.MakeScope).End)]"
                         }
-                        hbox = {
-                            size = { 266 34 }
-                            spacing = 4
-                            datamodel = "[LegitimacyType.GetLevels]"
-                            item = {
-                                DI_UI_Button = {
-                                    size = { 37 34 }
-                                    down = "[EqualTo_int32(Character.GetLegitimacyLevel.GetIndex, LegitimacyLevel.GetIndex)]"
-                                    tooltip = "[LegitimacyLevel.GetThreshold(Character.Self)|0]"
-                                    onclick = "[GetScriptedGui('DI_set_legitimacy').Execute(GuiScope.SetRoot(Character.MakeScope).AddScope('threshold', MakeScopeValue(LegitimacyLevel.GetThreshold(Character.Self))).AddScope('legitimacy', MakeScopeValue(Character.GetLegitimacy)).End)]"
-                                    icon = {
-                                        size = { 28 28 }
-                                        parentanchor = center
-                                        widgetanchor = center
-                                        alwaystransparent = yes
-                                        texture = "gfx/interface/icons/legitimacy_level_icon.dds"
-                                        framesize = { 70 70 }
-                                        frame = "[IntToFrameIndex(LegitimacyLevel.GetIndex)]"
-                                    }
-                                }
-                            }
+                        DI_UI_Button = {
+                            size = { 130 32 }
+                            text = DI_pins_rename
+                            tooltip = DI_pins_rename_tt
+                            enabled = "[GetScriptedGui('DI_pins_rename_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target', Character.MakeScope).End)]"
+                            onclick = "[GetScriptedGui('DI_pins_rename_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target', Character.MakeScope).End)]"
                         }
+                    }
+                    text_single = {
+                        using = DI_UI_Label_Text
+                        size = { 266 20 }
+                        autoresize = no
+                        align = left|vcenter
+                        text = DI_pins_section_diplomacy
+                    }
+                    hbox = {
+                        size = { 266 32 }
+                        spacing = 6
+                        DI_UI_Button = {
+                            size = { 130 32 }
+                            text = DI_pins_dip_primary
+                            tooltip = DI_pins_dip_primary_tt
+                            onclick = "[GetScriptedGui('DI_select_primary_character').Execute(GuiScope.SetRoot(Character.MakeScope).AddScope('target', GetPlayer.MakeScope).End)]"
+                            onclick = "[GetVariableSystem.Set('DI_diplomacy_window_visible', 'yes')]"
+                        }
+                        DI_UI_Button = {
+                            size = { 130 32 }
+                            text = DI_pins_dip_secondary
+                            tooltip = DI_pins_dip_secondary_tt
+                            onclick = "[GetScriptedGui('DI_select_secondary_character').Execute(GuiScope.SetRoot(Character.MakeScope).AddScope('target', GetPlayer.MakeScope).End)]"
+                            onclick = "[GetVariableSystem.Set('DI_diplomacy_window_visible', 'yes')]"
+                        }
+                    }
+                    text_single = {
+                        using = DI_UI_Label_Text
+                        size = { 266 20 }
+                        autoresize = no
+                        align = left|vcenter
+                        text = DI_pins_section_char_editor
+                    }
+                    DI_UI_Button = {
+                        size = { 266 32 }
+                        text = DI_pins_edit_selection
+                        tooltip = DI_pins_edit_selection_tt
+                        onclick = "[GetScriptedGui('DI_ce_set_target_mode_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('mode', MakeScopeFlag('list')).End)]"
+                        onclick = "[GetScriptedGui('DI_migrate_modifier_scales').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                        onclick = "[GetVariableSystem.Clear('DI_modifier_clear_pending')]"
+                        onclick = "[GetVariableSystem.Set('DI_char_editor_window_visible', 'yes')]"
                     }
                     expand = {}
                 }

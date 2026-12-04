@@ -517,6 +517,92 @@ DI_imprison_character = {
     }
 }
 
+### Quick Actions tab ###
+# Root is the checked pinned character unless a comment says otherwise.
+DI_pins_release_sgui = {
+    scope = character
+
+    is_valid = {
+        is_imprisoned = yes
+    }
+
+    effect = {
+        release_from_prison = yes
+    }
+}
+
+DI_pins_make_house_head_sgui = {
+    scope = character
+
+    is_valid = {
+        exists = house
+        NOT = { house.house_head = this }
+    }
+
+    effect = {
+        save_scope_as = DI_pins_new_house_head
+        house = {
+            set_house_head = scope:DI_pins_new_house_head
+        }
+    }
+}
+
+# Root is the player; target is the checked pinned character.
+DI_pins_play_as_sgui = {
+    scope = character
+
+    saved_scopes = {
+        target
+    }
+
+    is_valid = {
+        scope:target = {
+            is_alive = yes
+            is_ai = yes
+        }
+    }
+
+    effect = {
+        DI_switch_player_character_effect = { TARGET = scope:target }
+    }
+}
+
+# Root is the player; target is the checked pinned character.
+# set_designated_heir only accepts a direct child.
+DI_pins_make_heir_sgui = {
+    scope = character
+
+    saved_scopes = {
+        target
+    }
+
+    is_valid = {
+        any_child = { this = scope:target }
+        trigger_if = {
+            limit = { exists = designated_heir }
+            NOT = { designated_heir = scope:target }
+        }
+    }
+
+    effect = {
+        set_designated_heir = scope:target
+    }
+}
+
+# Root is the player; target is the checked pinned character.
+DI_pins_rename_sgui = {
+    scope = character
+
+    saved_scopes = {
+        target
+    }
+
+    effect = {
+        scope:target = { save_scope_as = change_name }
+        trigger_event = DI_char_editor.1
+    }
+}
+
 # Catch all sgui for title manipulation #
 DI_PC_title_sgui = {
     scope = character

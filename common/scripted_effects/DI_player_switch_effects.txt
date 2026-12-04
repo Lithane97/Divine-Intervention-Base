@@ -1,0 +1,44 @@
+﻿# Switch the player to $TARGET$. Current scope is the player character.
+# The DI menu stories and their variable move to the new character. Pinned
+# characters stay with each character (see DI_pins_player_changed_effect).
+DI_switch_player_character_effect = {
+    $TARGET$ = {
+        save_scope_as = DI_switch_new_player
+        every_owned_story = {
+            limit = { story_type = DI_misc_variables_story }
+            end_story = yes
+        }
+        remove_variable ?= DI_misc_variables_story
+    }
+
+    every_owned_story = {
+        limit = {
+            OR = {
+                story_type = DI_traits_story
+                story_type = DI_misc_variables_story
+            }
+        }
+        make_story_owner = scope:DI_switch_new_player
+
+        if = {
+            limit = { story_type = DI_misc_variables_story }
+            save_scope_as = DI_story
+        }
+    }
+
+    scope:DI_switch_new_player = {
+        DI_random_traits_effect = yes
+
+        if = {
+            limit = { exists = scope:DI_story }
+            set_variable = {
+                name = DI_misc_variables_story
+                value = scope:DI_story
+            }
+        }
+    }
+    remove_variable ?= DI_misc_variables_story
+    clear_variable_list = DI_pinned_traits
+
+    set_player_character = scope:DI_switch_new_player
+}

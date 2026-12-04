@@ -405,58 +405,8 @@ DI_change_character_interaction = {
     }
 
     on_accept = {
-        scope:recipient = {
-            if = {
-                limit = {
-                    any_owned_story = {
-                        story_type = DI_misc_variables_story
-                    }
-                }
-                every_owned_story = {
-                    limit = {
-                        story_type = DI_misc_variables_story
-                    }
-                    end_story = yes
-                }
-            }
-            if = {
-                limit = {
-                    has_variable = DI_misc_variables_story
-                }
-                remove_variable = DI_misc_variables_story
-            }
-        }
-
         scope:actor = {
-            every_owned_story = {
-                limit = {
-                    OR = {
-                        story_type = DI_traits_story
-                        story_type = DI_misc_variables_story
-                    }
-                }
-                make_story_owner = scope:recipient
-
-                if = {
-                    limit = {
-                        story_type = DI_misc_variables_story
-                    }
-                    save_scope_as = DI_story
-                }
-            }
-
-            scope:recipient = {
-                DI_random_traits_effect = yes
-
-                set_variable = {
-                    name = DI_misc_variables_story
-                    value = scope:DI_story
-                }
-            }
-            remove_variable = DI_misc_variables_story
-            clear_variable_list = DI_pinned_traits
-
-            set_player_character = scope:recipient
+            DI_switch_player_character_effect = { TARGET = scope:recipient }
         }
     }
 
