@@ -8,6 +8,18 @@
         visible = "[GetVariableSystem.HasValue('char_editor_tab', 'stats')]"
         using = Animation_Tab_Switch
 
+        text_multi = {
+            using = DI_UI_Secondary_Text
+            parentanchor = top|left
+            widgetanchor = top|left
+            position = { 12 37 }
+            size = { 576 72 }
+            autoresize = no
+            multiline = yes
+            align = left|vcenter
+            text = DI_ce_stats_lock_description
+        }
+
         DI_CE_Wide_List = {
             blockoverride "di_ce_list" {
                 DI_CE_Wide_Scrollbox = {
@@ -83,6 +95,11 @@
                                             onclick = "[GetScriptedGui('DI_ce_editor_visual_age_max').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
                                             tooltip = DI_ce_visual_age_max_tt
                                         }
+                                    }
+                                    text_single = {
+                                        using = DI_UI_Secondary_Text
+                                        visible = "[And(Not(GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_ce_targets_pins').IsSet), Not(GetScriptedGui('DI_ce_stats_is_immortal').IsValid(GuiScope.SetRoot(Character.MakeScope).End)))]"
+                                        text = DI_ce_stats_immortal_only
                                     }
                                 }
 
@@ -247,6 +264,13 @@
                                         icon = { size = { 28 28 } texture = "gfx/interface/icons/message_feed/legitimacy.dds" }
                                         text_single = { using = DI_UI_Label_Text text = DI_ce_stats_legitimacy }
                                         expand = {}
+                                        DI_UI_Button = {
+                                            raw_text = "«"
+                                            size = { 28 28 }
+                                            enabled = "[GetScriptedGui('DI_ce_editor_legitimacy_level_down').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            onclick = "[GetScriptedGui('DI_ce_editor_legitimacy_level_down').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            tooltip = DI_ce_legitimacy_level_down_tt
+                                        }
                                         text_single = {
                                             using = Font_Type_Standard
                                             size = { 150 36 }
@@ -261,6 +285,13 @@
                                             visible = "[GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_ce_targets_pins').IsSet]"
                                             text = DI_ce_stats_na
                                             using = Font_Size_Big
+                                        }
+                                        DI_UI_Button = {
+                                            raw_text = "»"
+                                            size = { 28 28 }
+                                            enabled = "[GetScriptedGui('DI_ce_editor_legitimacy_level_up').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            onclick = "[GetScriptedGui('DI_ce_editor_legitimacy_level_up').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            tooltip = DI_ce_legitimacy_level_up_tt
                                         }
                                     }
                                     hbox = {
@@ -472,12 +503,6 @@
                                     }
                                 }
 
-
-                                text_single = {
-                                    using = DI_UI_Secondary_Text
-                                    visible = "[And(Not(GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_ce_targets_pins').IsSet), Not(GetScriptedGui('DI_ce_stats_is_immortal').IsValid(GuiScope.SetRoot(Character.MakeScope).End)))]"
-                                    text = DI_ce_stats_immortal_only
-                                }
                             }
                             expand = {}
                         }

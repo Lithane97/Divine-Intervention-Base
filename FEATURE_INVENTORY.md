@@ -188,9 +188,11 @@ Each skill can be increased or decreased by the current increment value.
 
 Uses the shared **Player**, **Pinned**, and **List** target row. Player shows the player's current values. Pinned applies actions to all living pins, and List applies actions to checked living pins. Group values display as a dash. Right-click **List** to choose the checked targets in Pinned Characters.
 
+The stress, dread, tyranny and legitimacy buttons apply exact amounts. They measure how much the character's gain and loss modifiers scale each change and correct for it, so presets land on their value and steps move by the stated amount. A note under the target row explains the locks: a lock is a modifier that blocks all gains and losses, it takes effect after the game runs for one tick, and a locked stat cannot be changed with these buttons either.
+
 Stress uses 0 / 200 / 300 presets, 1-point steps (Shift: 10, Control: 50), and its existing stress-lock modifier.
 
-Legitimacy uses 0 / 600 / 1,500 presets, 1-point steps (Shift: 10, Control: 100), and a 10,000 editor ceiling for increases. Its lock button applies or removes the existing legitimacy lock modifier. Stat adjustments require a character who uses legitimacy.
+Legitimacy uses 0 / 600 / 1,500 presets, 1-point steps (Shift: 10, Control: 100), and a 10,000 editor ceiling for increases. The **«** and **»** buttons on either side of its value move each target down or up one whole legitimacy level, using that character's own thresholds. They ignore gain and loss modifiers, so they also work while legitimacy is locked. Its lock button applies or removes the existing legitimacy lock modifier. Stat adjustments require a character who uses legitimacy.
 
 Each stat has an icon, name, live gold-colored value, and minimum / decrease / midpoint / increase / preset controls:
 

@@ -1,0 +1,126 @@
+﻿# Exact Stats tab changes for stress, dread, tyranny and legitimacy.
+# add_stress, add_dread, add_tyranny and add_legitimacy are multiplied by the character's gain/loss
+# modifiers, which script cannot read. This follows DI_bga_set_fulfillment_effect: the first step in
+# each direction requests at most 1 point to measure that direction's multiplier, and later steps divide
+# the remaining difference by it. Stops within 0.01 of $TARGET$, after two steps in a row without
+# progress, when a step does not move the value at all (for example a DI stat lock), or after 8 steps.
+# $STAT$ is stress, dread, tyranny or legitimacy. $TARGET$ is a number or a script value.
+DI_ce_set_stat_effect = {
+    set_variable = { name = DI_ce_stat_target value = $TARGET$ }
+    set_variable = { name = DI_ce_stat_steps value = 0 }
+    set_variable = { name = DI_ce_stat_no_progress value = 0 }
+    DI_ce_stat_measure_effect = { STAT = $STAT$ }
+    while = {
+        limit = {
+            var:DI_ce_stat_steps < 8
+            var:DI_ce_stat_absdiff >= 0.01
+            NOT = { has_variable = DI_ce_stat_stop }
+        }
+        change_variable = { name = DI_ce_stat_steps add = 1 }
+        set_variable = { name = DI_ce_stat_before value = $STAT$ }
+        set_variable = { name = DI_ce_stat_last_absdiff value = var:DI_ce_stat_absdiff }
+        if = {
+            limit = { var:DI_ce_stat_diff > 0 }
+            if = {
+                limit = { has_variable = DI_ce_stat_gain_ratio }
+                set_variable = {
+                    name = DI_ce_stat_request
+                    value = { value = var:DI_ce_stat_diff divide = var:DI_ce_stat_gain_ratio }
+                }
+            }
+            else = {
+                set_variable = {
+                    name = DI_ce_stat_request
+                    value = { value = var:DI_ce_stat_diff max = 1 }
+                }
+            }
+            add_$STAT$ = var:DI_ce_stat_request
+            set_variable = {
+                name = DI_ce_stat_measured
+                value = { value = $STAT$ subtract = var:DI_ce_stat_before }
+            }
+            if = {
+                limit = { var:DI_ce_stat_measured > 0 }
+                set_variable = {
+                    name = DI_ce_stat_gain_ratio
+                    value = { value = var:DI_ce_stat_measured divide = var:DI_ce_stat_request }
+                }
+            }
+            else = {
+                set_variable = DI_ce_stat_stop
+            }
+        }
+        else = {
+            if = {
+                limit = { has_variable = DI_ce_stat_loss_ratio }
+                set_variable = {
+                    name = DI_ce_stat_request
+                    value = { value = var:DI_ce_stat_diff divide = var:DI_ce_stat_loss_ratio }
+                }
+            }
+            else = {
+                set_variable = {
+                    name = DI_ce_stat_request
+                    value = { value = var:DI_ce_stat_diff min = -1 }
+                }
+            }
+            add_$STAT$ = var:DI_ce_stat_request
+            set_variable = {
+                name = DI_ce_stat_measured
+                value = { value = $STAT$ subtract = var:DI_ce_stat_before }
+            }
+            if = {
+                limit = { var:DI_ce_stat_measured < 0 }
+                set_variable = {
+                    name = DI_ce_stat_loss_ratio
+                    value = { value = var:DI_ce_stat_measured divide = var:DI_ce_stat_request }
+                }
+            }
+            else = {
+                set_variable = DI_ce_stat_stop
+            }
+        }
+        DI_ce_stat_measure_effect = { STAT = $STAT$ }
+        # An overshoot is recoverable once the other direction is measured, so only stop
+        # after two consecutive steps that do not get closer to the target.
+        if = {
+            limit = { var:DI_ce_stat_absdiff >= var:DI_ce_stat_last_absdiff }
+            change_variable = { name = DI_ce_stat_no_progress add = 1 }
+            if = {
+                limit = { var:DI_ce_stat_no_progress >= 2 }
+                set_variable = DI_ce_stat_stop
+            }
+        }
+        else = {
+            set_variable = { name = DI_ce_stat_no_progress value = 0 }
+        }
+    }
+    remove_variable = DI_ce_stat_target
+    remove_variable = DI_ce_stat_steps
+    remove_variable = DI_ce_stat_no_progress
+    remove_variable = DI_ce_stat_diff
+    remove_variable = DI_ce_stat_absdiff
+    remove_variable ?= DI_ce_stat_before
+    remove_variable ?= DI_ce_stat_last_absdiff
+    remove_variable ?= DI_ce_stat_request
+    remove_variable ?= DI_ce_stat_measured
+    remove_variable ?= DI_ce_stat_gain_ratio
+    remove_variable ?= DI_ce_stat_loss_ratio
+    remove_variable ?= DI_ce_stat_stop
+}
+
+# Stores the signed and absolute distance from the current value to DI_ce_stat_target.
+DI_ce_stat_measure_effect = {
+    set_variable = {
+        name = DI_ce_stat_diff
+        value = { value = var:DI_ce_stat_target subtract = $STAT$ }
+    }
+    set_variable = { name = DI_ce_stat_absdiff value = var:DI_ce_stat_diff }
+    if = {
+        limit = { var:DI_ce_stat_diff < 0 }
+        set_variable = {
+            name = DI_ce_stat_absdiff
+            value = { value = var:DI_ce_stat_diff multiply = -1 }
+        }
+    }
+}
