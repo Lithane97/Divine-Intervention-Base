@@ -609,6 +609,14 @@
                         tooltip = DI_pinned_characters_tt
                         using = DI_Workspace_Open_Pinned
                     }
+                    # Quick clear, the same action as Clear All Pins in Utilities.
+                    DI_UI_Button = {
+                        size = { 34 34 }
+                        raw_text = "×"
+                        tooltip = DI_clear_pins_tt
+                        enabled = "[Not(IsDataModelEmpty(GetPlayer.MakeScope.GetList('pinned_characters')))]"
+                        onclick = "[GetScriptedGui('DI_clear_all_pins').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                    }
                     expand = {}
                     text_single = { using = DI_UI_Secondary_Text visible = "[InDebugMode]" text = "[GetPlayer.GetHumanName]" }
                     DI_UI_Icon_Button = {
@@ -770,7 +778,26 @@ template DI_Main_Utilities_Tools
             onclick = "[GetVariableSystem.Set('DI_event_manager_window_visible', 'yes')]"
         }
     }
-
+    # Pressed while the classic option is in use; a click saves the other one for this player.
+    hbox = {
+        spacing = 6
+        DI_UI_Icon_Button = {
+            size = { 170 35 }
+            blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/utilities.dds" }
+            blockoverride "di_label" { text = DI_toggle_classic_menu_style }
+            tooltip = DI_toggle_classic_menu_style_tt
+            down = "[GetScriptedGui('DI_classic_menu_style_check').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+            onclick = "[GetScriptedGui('DI_toggle_classic_menu_style').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+        }
+        DI_UI_Icon_Button = {
+            size = { 170 35 }
+            blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/overview.dds" }
+            blockoverride "di_label" { text = DI_toggle_classic_main_menu }
+            tooltip = DI_toggle_classic_main_menu_tt
+            down = "[GetScriptedGui('DI_classic_main_menu_check').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+            onclick = "[GetScriptedGui('DI_toggle_classic_main_menu').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+        }
+    }
 }
 
 template DI_Workspace_Open_Character_Spawner

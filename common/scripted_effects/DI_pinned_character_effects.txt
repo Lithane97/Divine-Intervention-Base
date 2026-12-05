@@ -19,6 +19,26 @@ DI_pins_add_effect = {
     }
 }
 
+# For new pins from the player: a character pinned for the first time is also
+# selected. Characters already pinned keep their current selection. Rebuilds
+# such as normalize and succession use DI_pins_add_effect, which never selects.
+DI_pins_add_and_select_effect = {
+    if = {
+        limit = { is_alive = yes }
+        save_scope_as = DI_pins_new_pin
+        $OWNER$ = {
+            if = {
+                limit = {
+                    NOT = { DI_pins_contains_character_trigger = { CHARACTER = scope:DI_pins_new_pin } }
+                    NOT = { DI_pins_character_selected_trigger = { CHARACTER = scope:DI_pins_new_pin } }
+                }
+                add_to_variable_list = { name = DI_selected_pinned_characters target = scope:DI_pins_new_pin }
+            }
+        }
+        DI_pins_add_effect = { OWNER = $OWNER$ }
+    }
+}
+
 # Remove and clear: current scope is the list owner.
 DI_pins_remove_effect = {
     remove_list_variable = { name = pinned_characters target = $CHARACTER$ }

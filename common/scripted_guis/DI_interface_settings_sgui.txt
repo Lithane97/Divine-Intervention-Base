@@ -37,10 +37,116 @@ DI_shortcut_sync_spacer_count = {
 # Read by the theme templates in gui/DI_window_templates/DI_gui_standard.gui.
 DI_classic_menu_style_check = {
     scope = character
-    is_valid = { has_game_rule = DI_menu_style_classic }
+    is_valid = {
+        OR = {
+            any_owned_story = {
+                story_type = DI_misc_variables_story
+                has_variable = DI_menu_style_override
+                var:DI_menu_style_override = flag:classic
+            }
+            AND = {
+                NOT = {
+                    any_owned_story = {
+                        story_type = DI_misc_variables_story
+                        has_variable = DI_menu_style_override
+                    }
+                }
+                has_game_rule = DI_menu_style_classic
+            }
+        }
+    }
+}
+# Utilities toggle: saves the opposite of what is shown, overriding the game rule for this player.
+DI_toggle_classic_menu_style = {
+    scope = character
+    effect = {
+        if = {
+            limit = {
+                OR = {
+                    any_owned_story = {
+                        story_type = DI_misc_variables_story
+                        has_variable = DI_menu_style_override
+                        var:DI_menu_style_override = flag:classic
+                    }
+                    AND = {
+                        NOT = {
+                            any_owned_story = {
+                                story_type = DI_misc_variables_story
+                                has_variable = DI_menu_style_override
+                            }
+                        }
+                        has_game_rule = DI_menu_style_classic
+                    }
+                }
+            }
+            random_owned_story = {
+                limit = { story_type = DI_misc_variables_story }
+                set_variable = { name = DI_menu_style_override value = flag:current }
+            }
+        }
+        else = {
+            random_owned_story = {
+                limit = { story_type = DI_misc_variables_story }
+                set_variable = { name = DI_menu_style_override value = flag:classic }
+            }
+        }
+    }
 }
 # Read by gui/DI_main.gui to pick the category or the grid layout.
 DI_classic_main_menu_check = {
     scope = character
-    is_valid = { has_game_rule = DI_menu_layout_classic }
+    is_valid = {
+        OR = {
+            any_owned_story = {
+                story_type = DI_misc_variables_story
+                has_variable = DI_menu_layout_override
+                var:DI_menu_layout_override = flag:classic
+            }
+            AND = {
+                NOT = {
+                    any_owned_story = {
+                        story_type = DI_misc_variables_story
+                        has_variable = DI_menu_layout_override
+                    }
+                }
+                has_game_rule = DI_menu_layout_classic
+            }
+        }
+    }
+}
+# Utilities toggle: saves the opposite of what is shown, overriding the game rule for this player.
+DI_toggle_classic_main_menu = {
+    scope = character
+    effect = {
+        if = {
+            limit = {
+                OR = {
+                    any_owned_story = {
+                        story_type = DI_misc_variables_story
+                        has_variable = DI_menu_layout_override
+                        var:DI_menu_layout_override = flag:classic
+                    }
+                    AND = {
+                        NOT = {
+                            any_owned_story = {
+                                story_type = DI_misc_variables_story
+                                has_variable = DI_menu_layout_override
+                            }
+                        }
+                        has_game_rule = DI_menu_layout_classic
+                    }
+                }
+            }
+            random_owned_story = {
+                limit = { story_type = DI_misc_variables_story }
+                set_variable = { name = DI_menu_layout_override value = flag:current }
+            }
+        }
+        else = {
+            random_owned_story = {
+                limit = { story_type = DI_misc_variables_story }
+                set_variable = { name = DI_menu_layout_override value = flag:classic }
+            }
+        }
+    }
 }
