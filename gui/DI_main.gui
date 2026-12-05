@@ -19,580 +19,572 @@
             }
         }
         blockoverride "di_window_content" {
-            DI_Window_Split = {
-                blockoverride "di_split_navigation" {
-                    DI_Window_Category_Column = {
-                        blockoverride "di_category_size" { size = { 158 364 } }
-                        blockoverride "di_category_buttons" {
-                            DI_UI_Category_Button = {
-                                size = { 148 35 }
-                                blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/overview.dds" }
-                                blockoverride "di_label" { text = DI_workspace_overview }
-                                down = "[Not(GetVariableSystem.Exists('DI_main_workspace'))]"
-                                onclick = "[GetVariableSystem.Clear('DI_main_workspace')]"
+            # Both layouts share one fixed area; DI_menu_layout picks which is shown.
+            widget = {
+                size = { 726 364 }
+                DI_Window_Split = {
+                    visible = "[Not(GetScriptedGui('DI_classic_main_menu_check').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
+                    blockoverride "di_split_navigation" {
+                        DI_Window_Category_Column = {
+                            blockoverride "di_category_size" { size = { 158 364 } }
+                            blockoverride "di_category_buttons" {
+                                DI_UI_Category_Button = {
+                                    size = { 148 35 }
+                                    blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/overview.dds" }
+                                    blockoverride "di_label" { text = DI_workspace_overview }
+                                    down = "[Not(GetVariableSystem.Exists('DI_main_workspace'))]"
+                                    onclick = "[GetVariableSystem.Clear('DI_main_workspace')]"
+                                }
+                                DI_UI_Category_Button = {
+                                    size = { 148 35 }
+                                    blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/characters.dds" }
+                                    blockoverride "di_label" { text = DI_workspace_characters }
+                                    down = "[GetVariableSystem.HasValue('DI_main_workspace', 'characters')]"
+                                    onclick = "[GetVariableSystem.Set('DI_main_workspace', 'characters')]"
+                                }
+                                DI_UI_Category_Button = {
+                                    size = { 148 35 }
+                                    blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/realm.dds" }
+                                    blockoverride "di_label" { text = DI_workspace_realm }
+                                    down = "[GetVariableSystem.HasValue('DI_main_workspace', 'realm')]"
+                                    onclick = "[GetVariableSystem.Set('DI_main_workspace', 'realm')]"
+                                }
+                                DI_UI_Category_Button = {
+                                    size = { 148 35 }
+                                    blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/dynasty.dds" }
+                                    blockoverride "di_label" { text = DI_workspace_dynasty }
+                                    down = "[GetVariableSystem.HasValue('DI_main_workspace', 'dynasty')]"
+                                    onclick = "[GetVariableSystem.Set('DI_main_workspace', 'dynasty')]"
+                                }
+                                DI_UI_Category_Button = {
+                                    size = { 148 35 }
+                                    blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/culture_faith.dds" }
+                                    blockoverride "di_label" { text = DI_workspace_culture_faith }
+                                    down = "[GetVariableSystem.HasValue('DI_main_workspace', 'culture_faith')]"
+                                    onclick = "[GetVariableSystem.Set('DI_main_workspace', 'culture_faith')]"
+                                }
+                                DI_UI_Category_Button = {
+                                    size = { 148 35 }
+                                    blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/creation.dds" }
+                                    blockoverride "di_label" { text = DI_workspace_creation }
+                                    down = "[GetVariableSystem.HasValue('DI_main_workspace', 'creation')]"
+                                    onclick = "[GetVariableSystem.Set('DI_main_workspace', 'creation')]"
+                                }
+                                DI_UI_Category_Button = {
+                                    size = { 148 35 }
+                                    blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/calamities.dds" }
+                                    blockoverride "di_label" { text = DI_workspace_calamities }
+                                    down = "[GetVariableSystem.HasValue('DI_main_workspace', 'calamities')]"
+                                    onclick = "[GetVariableSystem.Set('DI_main_workspace', 'calamities')]"
+                                }
                             }
-                            DI_UI_Category_Button = {
-                                size = { 148 35 }
-                                blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/characters.dds" }
-                                blockoverride "di_label" { text = DI_workspace_characters }
-                                down = "[GetVariableSystem.HasValue('DI_main_workspace', 'characters')]"
-                                onclick = "[GetVariableSystem.Set('DI_main_workspace', 'characters')]"
+                        }
+                    }
+                    blockoverride "di_split_content" {
+                        widget = {
+                            size = { 556 364 }
+                            background = { using = DI_UI_Panel_Surface }
+                            DI_Window_Section = {
+                                visible = "[Not(GetVariableSystem.Exists('DI_main_workspace'))]"
+                                blockoverride "di_section_bounds" {
+                                    position = { 14 12 }
+                                    size = { 528 340 }
+                                }
+                                blockoverride "di_section_heading" { text = DI_workspace_overview }
+                                blockoverride "di_section_content" {
+                                    widget = {
+                                        size = { 522 82 }
+                                        background = {
+                                            using = DI_UI_Gradient
+                                            using = DI_UI_Quick_Access_Gradient_Texture
+                                        }
+                                        text_single = {
+                                            using = DI_UI_Heading_Text
+                                            parentanchor = top|left
+                                            widgetanchor = top|left
+                                            position = { 8 8 }
+                                            size = { 506 24 }
+                                            autoresize = no
+                                            align = left|vcenter
+                                            text = DI_workspace_quick_access
+                                        }
+                                        DI_UI_Icon_Button = {
+                                            parentanchor = top|left
+                                            widgetanchor = top|left
+                                            position = { 9 39 }
+                                            size = { 164 35 }
+                                            tooltip = DI_workspace_quick_modifiers_tt
+                                            blockoverride "di_icon_size" { size = { 24 24 } }
+                                            blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/modifiers.dds" }
+                                            blockoverride "di_label" { text = DI_tab_modifiers }
+                                            using = DI_Workspace_Open_Modifiers
+                                        }
+                                        DI_UI_Icon_Button = {
+                                            parentanchor = top|left
+                                            widgetanchor = top|left
+                                            position = { 179 39 }
+                                            size = { 164 35 }
+                                            tooltip = DI_workspace_quick_title_explorer_tt
+                                            blockoverride "di_icon_size" { size = { 24 24 } }
+                                            blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/title_explorer.dds" }
+                                            blockoverride "di_label" { text = DI_tm_browser_header }
+                                            using = DI_Workspace_Open_Title_Explorer
+                                        }
+                                        DI_UI_Icon_Button = {
+                                            parentanchor = top|left
+                                            widgetanchor = top|left
+                                            position = { 349 39 }
+                                            size = { 164 35 }
+                                            blockoverride "di_icon_size" { size = { 24 24 } }
+                                            blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/character_spawner.dds" }
+                                            blockoverride "di_label" { text = DI_char_spawner }
+                                            using = DI_Workspace_Open_Character_Spawner
+                                        }
+                                    }
+                                    hbox = {
+                                        spacing = 6
+                                        DI_UI_Tool_Card = {
+                                            blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/characters.dds" }
+                                            blockoverride "di_label" { text = DI_workspace_characters }
+                                            blockoverride "di_summary" { text = DI_workspace_summary_characters }
+                                            blockoverride "di_action" {
+                                                onclick = "[GetVariableSystem.Set('DI_main_workspace', 'characters')]"
+                                            }
+                                        }
+                                        DI_UI_Tool_Card = {
+                                            blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/realm.dds" }
+                                            blockoverride "di_label" { text = DI_workspace_realm }
+                                            blockoverride "di_summary" { text = DI_workspace_summary_realm }
+                                            blockoverride "di_action" {
+                                                onclick = "[GetVariableSystem.Set('DI_main_workspace', 'realm')]"
+                                            }
+                                        }
+                                    }
+                                    hbox = {
+                                        spacing = 6
+                                        DI_UI_Tool_Card = {
+                                            blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/dynasty.dds" }
+                                            blockoverride "di_label" { text = DI_workspace_dynasty }
+                                            blockoverride "di_summary" { text = DI_workspace_summary_dynasty }
+                                            blockoverride "di_action" {
+                                                onclick = "[GetVariableSystem.Set('DI_main_workspace', 'dynasty')]"
+                                            }
+                                        }
+                                        DI_UI_Tool_Card = {
+                                            blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/culture_faith.dds" }
+                                            blockoverride "di_label" { text = DI_workspace_culture_faith }
+                                            blockoverride "di_summary" { text = DI_workspace_summary_culture_faith }
+                                            blockoverride "di_action" {
+                                                onclick = "[GetVariableSystem.Set('DI_main_workspace', 'culture_faith')]"
+                                            }
+                                        }
+                                    }
+                                    hbox = {
+                                        spacing = 6
+                                        DI_UI_Tool_Card = {
+                                            blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/creation.dds" }
+                                            blockoverride "di_label" { text = DI_workspace_creation }
+                                            blockoverride "di_summary" { text = DI_workspace_summary_creation }
+                                            blockoverride "di_action" {
+                                                onclick = "[GetVariableSystem.Set('DI_main_workspace', 'creation')]"
+                                            }
+                                        }
+                                        DI_UI_Tool_Card = {
+                                            blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/calamities.dds" }
+                                            blockoverride "di_label" { text = DI_workspace_calamities }
+                                            blockoverride "di_summary" { text = DI_workspace_summary_calamities }
+                                            blockoverride "di_action" {
+                                                onclick = "[GetVariableSystem.Set('DI_main_workspace', 'calamities')]"
+                                            }
+                                        }
+                                    }
+                                }
                             }
-                            DI_UI_Category_Button = {
-                                size = { 148 35 }
-                                blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/realm.dds" }
-                                blockoverride "di_label" { text = DI_workspace_realm }
-                                down = "[GetVariableSystem.HasValue('DI_main_workspace', 'realm')]"
-                                onclick = "[GetVariableSystem.Set('DI_main_workspace', 'realm')]"
+                            DI_Window_Section = {
+                                visible = "[GetVariableSystem.HasValue('DI_main_workspace', 'characters')]"
+                                blockoverride "di_section_heading" { text = DI_workspace_characters }
+                                blockoverride "di_section_content" {
+                                    # Quick access: shortcuts into the Character Editor's tabs, styled like the Overview's.
+                                    widget = {
+                                        size = { 522 82 }
+                                        background = {
+                                            using = DI_UI_Gradient
+                                            using = DI_UI_Quick_Access_Gradient_Texture
+                                        }
+                                        text_single = {
+                                            using = DI_UI_Heading_Text
+                                            parentanchor = top|left
+                                            widgetanchor = top|left
+                                            position = { 8 8 }
+                                            size = { 506 24 }
+                                            autoresize = no
+                                            align = left|vcenter
+                                            text = DI_workspace_quick_access
+                                        }
+                                        DI_UI_Icon_Button = {
+                                            parentanchor = top|left
+                                            widgetanchor = top|left
+                                            position = { 9 39 }
+                                            size = { 164 35 }
+                                            tooltip = DI_workspace_quick_languages_tt
+                                            blockoverride "di_icon_size" { size = { 24 24 } }
+                                            blockoverride "di_icon" { texture = "gfx/interface/icons/flat_icons/map_modes/court_languages.dds" }
+                                            blockoverride "di_label" { text = DI_tab_languages }
+                                            using = DI_Workspace_Open_Languages
+                                        }
+                                        DI_UI_Icon_Button = {
+                                            parentanchor = top|left
+                                            widgetanchor = top|left
+                                            position = { 179 39 }
+                                            size = { 164 35 }
+                                            tooltip = DI_workspace_quick_rite_knowledge_tt
+                                            blockoverride "di_icon_size" { size = { 24 24 } }
+                                            blockoverride "di_icon" { texture = "gfx/interface/icons/flat_icons/known_faiths.dds" }
+                                            blockoverride "di_label" { text = DI_workspace_rite_knowledge }
+                                            using = DI_Workspace_Open_Rite_Knowledge
+                                        }
+                                        DI_UI_Icon_Button = {
+                                            parentanchor = top|left
+                                            widgetanchor = top|left
+                                            position = { 349 39 }
+                                            size = { 164 35 }
+                                            tooltip = DI_workspace_quick_traits_tt
+                                            blockoverride "di_icon_size" { size = { 24 24 } }
+                                            blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/traits.dds" }
+                                            blockoverride "di_label" { text = DI_tab_traits }
+                                            using = DI_Workspace_Open_Traits
+                                        }
+                                    }
+                                    hbox = {
+                                        spacing = 6
+                                        DI_Main_Card_Character_Editor = {}
+                                        DI_Main_Card_Pinned_Characters = {}
+                                    }
+                                }
                             }
-                            DI_UI_Category_Button = {
-                                size = { 148 35 }
-                                blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/dynasty.dds" }
-                                blockoverride "di_label" { text = DI_workspace_dynasty }
-                                down = "[GetVariableSystem.HasValue('DI_main_workspace', 'dynasty')]"
-                                onclick = "[GetVariableSystem.Set('DI_main_workspace', 'dynasty')]"
+                            DI_Window_Section = {
+                                visible = "[GetVariableSystem.HasValue('DI_main_workspace', 'realm')]"
+                                blockoverride "di_section_heading" { text = DI_workspace_realm }
+                                blockoverride "di_section_content" {
+                                    # Quick access: shortcuts into the Diplomacy Manager's and Title Manager's tabs.
+                                    widget = {
+                                        size = { 522 82 }
+                                        background = {
+                                            using = DI_UI_Gradient
+                                            using = DI_UI_Quick_Access_Gradient_Texture
+                                        }
+                                        text_single = {
+                                            using = DI_UI_Heading_Text
+                                            parentanchor = top|left
+                                            widgetanchor = top|left
+                                            position = { 8 8 }
+                                            size = { 506 24 }
+                                            autoresize = no
+                                            align = left|vcenter
+                                            text = DI_workspace_quick_access
+                                        }
+                                        DI_UI_Icon_Button = {
+                                            parentanchor = top|left
+                                            widgetanchor = top|left
+                                            position = { 9 39 }
+                                            size = { 164 35 }
+                                            tooltip = DI_workspace_quick_wars_tt
+                                            blockoverride "di_icon_size" { size = { 24 24 } }
+                                            blockoverride "di_icon" { texture = "gfx/interface/icons/flat_icons/declare_war.dds" }
+                                            blockoverride "di_label" { text = DI_tab_wars }
+                                            using = DI_Workspace_Open_Wars
+                                        }
+                                        DI_UI_Icon_Button = {
+                                            parentanchor = top|left
+                                            widgetanchor = top|left
+                                            position = { 179 39 }
+                                            size = { 164 35 }
+                                            tooltip = DI_workspace_quick_family_tt
+                                            blockoverride "di_icon_size" { size = { 24 24 } }
+                                            blockoverride "di_icon" { texture = "gfx/interface/icons/flat_icons/relationship.dds" }
+                                            blockoverride "di_label" { text = DI_tab_family }
+                                            using = DI_Workspace_Open_Family
+                                        }
+                                        DI_UI_Icon_Button = {
+                                            parentanchor = top|left
+                                            widgetanchor = top|left
+                                            position = { 349 39 }
+                                            size = { 164 35 }
+                                            tooltip = DI_workspace_quick_provinces_tt
+                                            blockoverride "di_icon_size" { size = { 24 24 } }
+                                            blockoverride "di_icon" { texture = "gfx/interface/icons/flat_icons/county_control.dds" }
+                                            blockoverride "di_label" { text = DI_tab_province_management }
+                                            using = DI_Workspace_Open_Province_Management
+                                        }
+                                    }
+                                    hbox = {
+                                        spacing = 6
+                                        DI_Main_Card_Title_Manager = {}
+                                        DI_Main_Card_Diplomacy = {}
+                                    }
+                                }
                             }
-                            DI_UI_Category_Button = {
-                                size = { 148 35 }
-                                blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/culture_faith.dds" }
-                                blockoverride "di_label" { text = DI_workspace_culture_faith }
-                                down = "[GetVariableSystem.HasValue('DI_main_workspace', 'culture_faith')]"
-                                onclick = "[GetVariableSystem.Set('DI_main_workspace', 'culture_faith')]"
+                            DI_Window_Section = {
+                                visible = "[GetVariableSystem.HasValue('DI_main_workspace', 'dynasty')]"
+                                blockoverride "di_section_heading" { text = DI_workspace_dynasty }
+                                blockoverride "di_section_content" {
+                                    hbox = {
+                                        spacing = 6
+                                        DI_Main_Card_Dynasty_Legacies = {}
+                                    }
+                                }
                             }
-                            DI_UI_Category_Button = {
-                                size = { 148 35 }
-                                blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/creation.dds" }
-                                blockoverride "di_label" { text = DI_workspace_creation }
-                                down = "[GetVariableSystem.HasValue('DI_main_workspace', 'creation')]"
-                                onclick = "[GetVariableSystem.Set('DI_main_workspace', 'creation')]"
+                            DI_Window_Section = {
+                                visible = "[GetVariableSystem.HasValue('DI_main_workspace', 'culture_faith')]"
+                                blockoverride "di_section_heading" { text = DI_workspace_culture_faith }
+                                blockoverride "di_section_content" {
+                                    # Quick access: shortcuts into the Cultural Editor's and Faith Editor's tabs.
+                                    widget = {
+                                        size = { 522 82 }
+                                        background = {
+                                            using = DI_UI_Gradient
+                                            using = DI_UI_Quick_Access_Gradient_Texture
+                                        }
+                                        text_single = {
+                                            using = DI_UI_Heading_Text
+                                            parentanchor = top|left
+                                            widgetanchor = top|left
+                                            position = { 8 8 }
+                                            size = { 506 24 }
+                                            autoresize = no
+                                            align = left|vcenter
+                                            text = DI_workspace_quick_access
+                                        }
+                                        DI_UI_Icon_Button = {
+                                            parentanchor = top|left
+                                            widgetanchor = top|left
+                                            position = { 9 39 }
+                                            size = { 164 35 }
+                                            tooltip = DI_workspace_quick_innovations_tt
+                                            blockoverride "di_icon_size" { size = { 24 24 } }
+                                            blockoverride "di_icon" { texture = "gfx/interface/icons/flat_icons/innovations.dds" }
+                                            blockoverride "di_label" { text = DI_innovation_selection_tab }
+                                            using = DI_Workspace_Open_Innovations
+                                        }
+                                        DI_UI_Icon_Button = {
+                                            parentanchor = top|left
+                                            widgetanchor = top|left
+                                            position = { 179 39 }
+                                            size = { 164 35 }
+                                            tooltip = DI_workspace_quick_acceptance_tt
+                                            blockoverride "di_icon_size" { size = { 24 24 } }
+                                            blockoverride "di_icon" { texture = "gfx/interface/icons/flat_icons/cultural_acceptance.dds" }
+                                            blockoverride "di_label" { text = DI_ca_tab }
+                                            using = DI_Workspace_Open_Acceptance
+                                        }
+                                        DI_UI_Icon_Button = {
+                                            parentanchor = top|left
+                                            widgetanchor = top|left
+                                            position = { 349 39 }
+                                            size = { 164 35 }
+                                            tooltip = DI_workspace_quick_conversion_tt
+                                            blockoverride "di_icon_size" { size = { 24 24 } }
+                                            blockoverride "di_icon" { texture = "gfx/interface/icons/flat_icons/personal_faith.dds" }
+                                            blockoverride "di_label" { text = DI_fe_conversion_tab }
+                                            using = DI_Workspace_Open_Faith_Conversion
+                                        }
+                                    }
+                                    hbox = {
+                                        spacing = 6
+                                        DI_Main_Card_Cultural_Editor = {}
+                                        DI_Main_Card_Faith_Editor = {}
+                                    }
+                                }
                             }
-                            DI_UI_Category_Button = {
-                                size = { 148 35 }
-                                blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/calamities.dds" }
-                                blockoverride "di_label" { text = DI_workspace_calamities }
-                                down = "[GetVariableSystem.HasValue('DI_main_workspace', 'calamities')]"
-                                onclick = "[GetVariableSystem.Set('DI_main_workspace', 'calamities')]"
+                            DI_Window_Section = {
+                                visible = "[GetVariableSystem.HasValue('DI_main_workspace', 'creation')]"
+                                blockoverride "di_section_heading" { text = DI_workspace_creation }
+                                blockoverride "di_section_content" {
+                                    # Quick access: shortcuts into the Character Spawner's and Army Spawner's tabs.
+                                    widget = {
+                                        size = { 522 82 }
+                                        background = {
+                                            using = DI_UI_Gradient
+                                            using = DI_UI_Quick_Access_Gradient_Texture
+                                        }
+                                        text_single = {
+                                            using = DI_UI_Heading_Text
+                                            parentanchor = top|left
+                                            widgetanchor = top|left
+                                            position = { 8 8 }
+                                            size = { 506 24 }
+                                            autoresize = no
+                                            align = left|vcenter
+                                            text = DI_workspace_quick_access
+                                        }
+                                        DI_UI_Icon_Button = {
+                                            parentanchor = top|left
+                                            widgetanchor = top|left
+                                            position = { 9 39 }
+                                            size = { 164 35 }
+                                            tooltip = DI_workspace_quick_spawn_court_tt
+                                            blockoverride "di_icon_size" { size = { 24 24 } }
+                                            blockoverride "di_icon" { texture = "gfx/interface/icons/flat_icons/court_position.dds" }
+                                            blockoverride "di_label" { text = DI_court_char_spawner }
+                                            using = DI_Workspace_Open_Spawn_Court
+                                        }
+                                        DI_UI_Icon_Button = {
+                                            parentanchor = top|left
+                                            widgetanchor = top|left
+                                            position = { 179 39 }
+                                            size = { 164 35 }
+                                            tooltip = DI_workspace_quick_spawn_councillors_tt
+                                            blockoverride "di_icon_size" { size = { 24 24 } }
+                                            blockoverride "di_icon" { texture = "gfx/interface/icons/flat_icons/council.dds" }
+                                            blockoverride "di_label" { text = DI_councillors_char_spawner }
+                                            using = DI_Workspace_Open_Spawn_Councillors
+                                        }
+                                        DI_UI_Icon_Button = {
+                                            parentanchor = top|left
+                                            widgetanchor = top|left
+                                            position = { 349 39 }
+                                            size = { 164 35 }
+                                            tooltip = DI_workspace_quick_tracked_armies_tt
+                                            blockoverride "di_icon_size" { size = { 24 24 } }
+                                            blockoverride "di_icon" { texture = "gfx/interface/icons/flat_icons/army_details.dds" }
+                                            blockoverride "di_label" { text = DI_AS_tracked }
+                                            using = DI_Workspace_Open_Tracked_Armies
+                                        }
+                                    }
+                                    hbox = {
+                                        spacing = 6
+                                        DI_Main_Card_Character_Spawner = {}
+                                        DI_Main_Card_Army_Spawner = {}
+                                    }
+                                    hbox = {
+                                        spacing = 6
+                                        DI_Main_Card_Artifact_Creator = {}
+                                    }
+                                }
+                            }
+                            DI_Window_Section = {
+                                visible = "[GetVariableSystem.HasValue('DI_main_workspace', 'calamities')]"
+                                blockoverride "di_section_heading" { text = DI_workspace_calamities }
+                                blockoverride "di_section_content" {
+                                    hbox = {
+                                        spacing = 6
+                                        DI_Main_Card_Death_Manager = {}
+                                    }
+                                }
+                            }
+                            DI_Window_Section = {
+                                visible = "[GetVariableSystem.HasValue('DI_main_workspace', 'utilities')]"
+                                blockoverride "di_section_heading" { text = DI_workspace_utilities }
+                                blockoverride "di_section_content" { using = DI_Main_Utilities_Tools }
                             }
                         }
                     }
                 }
-                blockoverride "di_split_content" {
-                    widget = {
-                        size = { 556 364 }
-                        background = { using = DI_UI_Surface }
-                        DI_Window_Section = {
-                            visible = "[Not(GetVariableSystem.Exists('DI_main_workspace'))]"
-                            blockoverride "di_section_bounds" {
-                                position = { 14 12 }
-                                size = { 528 340 }
+                # Classic layout: every tool on one screen. Utilities opens from the footer.
+                widget = {
+                    size = { 726 364 }
+                    visible = "[GetScriptedGui('DI_classic_main_menu_check').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                    background = { using = DI_UI_Panel_Surface }
+                    vbox = {
+                        parentanchor = top|hcenter
+                        widgetanchor = top|hcenter
+                        position = { 0 4 }
+                        visible = "[Not(GetVariableSystem.HasValue('DI_main_workspace', 'utilities'))]"
+                        spacing = 5
+                        hbox = {
+                            spacing = 8
+                            DI_Main_Card_Character_Editor = {
+                                blockoverride "di_card_size" { size = { 228 58 } }
+                                blockoverride "di_card_content_size" { size = { 212 48 } }
+                                blockoverride "di_card_text_size" { size = { 175 48 } }
+                                blockoverride "di_card_label_size" { size = { 175 18 } }
+                                blockoverride "di_card_summary_size" { size = { 175 28 } }
                             }
-                            blockoverride "di_section_heading" { text = DI_workspace_overview }
-                            blockoverride "di_section_content" {
-                                widget = {
-                                    size = { 522 82 }
-                                    background = {
-                                        using = DI_UI_Gradient
-                                        texture = "gfx/interface/di_workspaces/quick_access_gradient.dds"
-                                    }
-                                    text_single = {
-                                        using = DI_UI_Heading_Text
-                                        parentanchor = top|left
-                                        widgetanchor = top|left
-                                        position = { 8 8 }
-                                        size = { 506 24 }
-                                        autoresize = no
-                                        align = left|vcenter
-                                        text = DI_workspace_quick_access
-                                    }
-                                    DI_UI_Icon_Button = {
-                                        parentanchor = top|left
-                                        widgetanchor = top|left
-                                        position = { 9 39 }
-                                        size = { 164 35 }
-                                        tooltip = DI_workspace_quick_modifiers_tt
-                                        blockoverride "di_icon_size" { size = { 24 24 } }
-                                        blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/modifiers.dds" }
-                                        blockoverride "di_label" { text = DI_tab_modifiers }
-                                        using = DI_Workspace_Open_Modifiers
-                                    }
-                                    DI_UI_Icon_Button = {
-                                        parentanchor = top|left
-                                        widgetanchor = top|left
-                                        position = { 179 39 }
-                                        size = { 164 35 }
-                                        tooltip = DI_workspace_quick_title_explorer_tt
-                                        blockoverride "di_icon_size" { size = { 24 24 } }
-                                        blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/title_explorer.dds" }
-                                        blockoverride "di_label" { text = DI_tm_browser_header }
-                                        using = DI_Workspace_Open_Title_Explorer
-                                    }
-                                    DI_UI_Icon_Button = {
-                                        parentanchor = top|left
-                                        widgetanchor = top|left
-                                        position = { 349 39 }
-                                        size = { 164 35 }
-                                        blockoverride "di_icon_size" { size = { 24 24 } }
-                                        blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/character_spawner.dds" }
-                                        blockoverride "di_label" { text = DI_char_spawner }
-                                        using = DI_Workspace_Open_Character_Spawner
-                                    }
-                                }
-                                hbox = {
-                                    spacing = 6
-                                    DI_UI_Tool_Card = {
-                                        blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/characters.dds" }
-                                        blockoverride "di_label" { text = DI_workspace_characters }
-                                        blockoverride "di_summary" { text = DI_workspace_summary_characters }
-                                        blockoverride "di_action" {
-                                            onclick = "[GetVariableSystem.Set('DI_main_workspace', 'characters')]"
-                                        }
-                                    }
-                                    DI_UI_Tool_Card = {
-                                        blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/realm.dds" }
-                                        blockoverride "di_label" { text = DI_workspace_realm }
-                                        blockoverride "di_summary" { text = DI_workspace_summary_realm }
-                                        blockoverride "di_action" {
-                                            onclick = "[GetVariableSystem.Set('DI_main_workspace', 'realm')]"
-                                        }
-                                    }
-                                }
-                                hbox = {
-                                    spacing = 6
-                                    DI_UI_Tool_Card = {
-                                        blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/dynasty.dds" }
-                                        blockoverride "di_label" { text = DI_workspace_dynasty }
-                                        blockoverride "di_summary" { text = DI_workspace_summary_dynasty }
-                                        blockoverride "di_action" {
-                                            onclick = "[GetVariableSystem.Set('DI_main_workspace', 'dynasty')]"
-                                        }
-                                    }
-                                    DI_UI_Tool_Card = {
-                                        blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/culture_faith.dds" }
-                                        blockoverride "di_label" { text = DI_workspace_culture_faith }
-                                        blockoverride "di_summary" { text = DI_workspace_summary_culture_faith }
-                                        blockoverride "di_action" {
-                                            onclick = "[GetVariableSystem.Set('DI_main_workspace', 'culture_faith')]"
-                                        }
-                                    }
-                                }
-                                hbox = {
-                                    spacing = 6
-                                    DI_UI_Tool_Card = {
-                                        blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/creation.dds" }
-                                        blockoverride "di_label" { text = DI_workspace_creation }
-                                        blockoverride "di_summary" { text = DI_workspace_summary_creation }
-                                        blockoverride "di_action" {
-                                            onclick = "[GetVariableSystem.Set('DI_main_workspace', 'creation')]"
-                                        }
-                                    }
-                                    DI_UI_Tool_Card = {
-                                        blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/calamities.dds" }
-                                        blockoverride "di_label" { text = DI_workspace_calamities }
-                                        blockoverride "di_summary" { text = DI_workspace_summary_calamities }
-                                        blockoverride "di_action" {
-                                            onclick = "[GetVariableSystem.Set('DI_main_workspace', 'calamities')]"
-                                        }
-                                    }
-                                }
+                            DI_Main_Card_Title_Manager = {
+                                blockoverride "di_card_size" { size = { 228 58 } }
+                                blockoverride "di_card_content_size" { size = { 212 48 } }
+                                blockoverride "di_card_text_size" { size = { 175 48 } }
+                                blockoverride "di_card_label_size" { size = { 175 18 } }
+                                blockoverride "di_card_summary_size" { size = { 175 28 } }
+                            }
+                            DI_Main_Card_Diplomacy = {
+                                blockoverride "di_card_size" { size = { 228 58 } }
+                                blockoverride "di_card_content_size" { size = { 212 48 } }
+                                blockoverride "di_card_text_size" { size = { 175 48 } }
+                                blockoverride "di_card_label_size" { size = { 175 18 } }
+                                blockoverride "di_card_summary_size" { size = { 175 28 } }
                             }
                         }
-                        DI_Window_Section = {
-                            visible = "[GetVariableSystem.HasValue('DI_main_workspace', 'characters')]"
-                            blockoverride "di_section_heading" { text = DI_workspace_characters }
-                            blockoverride "di_section_content" {
-                                # Quick access: shortcuts into the Character Editor's tabs, styled like the Overview's.
-                                widget = {
-                                    size = { 522 82 }
-                                    background = {
-                                        using = DI_UI_Gradient
-                                        texture = "gfx/interface/di_workspaces/quick_access_gradient.dds"
-                                    }
-                                    text_single = {
-                                        using = DI_UI_Heading_Text
-                                        parentanchor = top|left
-                                        widgetanchor = top|left
-                                        position = { 8 8 }
-                                        size = { 506 24 }
-                                        autoresize = no
-                                        align = left|vcenter
-                                        text = DI_workspace_quick_access
-                                    }
-                                    DI_UI_Icon_Button = {
-                                        parentanchor = top|left
-                                        widgetanchor = top|left
-                                        position = { 9 39 }
-                                        size = { 164 35 }
-                                        tooltip = DI_workspace_quick_languages_tt
-                                        blockoverride "di_icon_size" { size = { 24 24 } }
-                                        blockoverride "di_icon" { texture = "gfx/interface/icons/flat_icons/map_modes/court_languages.dds" }
-                                        blockoverride "di_label" { text = DI_tab_languages }
-                                        using = DI_Workspace_Open_Languages
-                                    }
-                                    DI_UI_Icon_Button = {
-                                        parentanchor = top|left
-                                        widgetanchor = top|left
-                                        position = { 179 39 }
-                                        size = { 164 35 }
-                                        tooltip = DI_workspace_quick_rite_knowledge_tt
-                                        blockoverride "di_icon_size" { size = { 24 24 } }
-                                        blockoverride "di_icon" { texture = "gfx/interface/icons/flat_icons/known_faiths.dds" }
-                                        blockoverride "di_label" { text = DI_workspace_rite_knowledge }
-                                        using = DI_Workspace_Open_Rite_Knowledge
-                                    }
-                                    DI_UI_Icon_Button = {
-                                        parentanchor = top|left
-                                        widgetanchor = top|left
-                                        position = { 349 39 }
-                                        size = { 164 35 }
-                                        tooltip = DI_workspace_quick_traits_tt
-                                        blockoverride "di_icon_size" { size = { 24 24 } }
-                                        blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/traits.dds" }
-                                        blockoverride "di_label" { text = DI_tab_traits }
-                                        using = DI_Workspace_Open_Traits
-                                    }
-                                }
-                                hbox = {
-                                    spacing = 6
-                                    DI_UI_Tool_Card = {
-                                        blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/character_editor.dds" }
-                                        blockoverride "di_label" { text = DI_char_editor }
-                                        blockoverride "di_summary" { text = DI_workspace_summary_character }
-                                        blockoverride "di_action" {
-                                            onclick = "[GetScriptedGui('DI_pins_refresh_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                            onclick = "[GetVariableSystem.Set('DI_char_editor_window_visible', 'yes')]"
-                                        }
-                                    }
-                                    DI_UI_Tool_Card = {
-                                        blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/pinned.dds" }
-                                        blockoverride "di_label" { text = DI_pinned_characters }
-                                        blockoverride "di_summary" { text = DI_workspace_summary_pinned }
-                                        blockoverride "di_action" {
-                                            using = DI_Workspace_Open_Pinned
-                                        }
-                                    }
-                                }
+                        hbox = {
+                            spacing = 8
+                            DI_Main_Card_Dynasty_Legacies = {
+                                blockoverride "di_card_size" { size = { 228 58 } }
+                                blockoverride "di_card_content_size" { size = { 212 48 } }
+                                blockoverride "di_card_text_size" { size = { 175 48 } }
+                                blockoverride "di_card_label_size" { size = { 175 18 } }
+                                blockoverride "di_card_summary_size" { size = { 175 28 } }
+                            }
+                            DI_Main_Card_Cultural_Editor = {
+                                blockoverride "di_card_size" { size = { 228 58 } }
+                                blockoverride "di_card_content_size" { size = { 212 48 } }
+                                blockoverride "di_card_text_size" { size = { 175 48 } }
+                                blockoverride "di_card_label_size" { size = { 175 18 } }
+                                blockoverride "di_card_summary_size" { size = { 175 28 } }
+                            }
+                            DI_Main_Card_Faith_Editor = {
+                                blockoverride "di_card_size" { size = { 228 58 } }
+                                blockoverride "di_card_content_size" { size = { 212 48 } }
+                                blockoverride "di_card_text_size" { size = { 175 48 } }
+                                blockoverride "di_card_label_size" { size = { 175 18 } }
+                                blockoverride "di_card_summary_size" { size = { 175 28 } }
                             }
                         }
-                        DI_Window_Section = {
-                            visible = "[GetVariableSystem.HasValue('DI_main_workspace', 'realm')]"
-                            blockoverride "di_section_heading" { text = DI_workspace_realm }
-                            blockoverride "di_section_content" {
-                                # Quick access: shortcuts into the Diplomacy Manager's and Title Manager's tabs.
-                                widget = {
-                                    size = { 522 82 }
-                                    background = {
-                                        using = DI_UI_Gradient
-                                        texture = "gfx/interface/di_workspaces/quick_access_gradient.dds"
-                                    }
-                                    text_single = {
-                                        using = DI_UI_Heading_Text
-                                        parentanchor = top|left
-                                        widgetanchor = top|left
-                                        position = { 8 8 }
-                                        size = { 506 24 }
-                                        autoresize = no
-                                        align = left|vcenter
-                                        text = DI_workspace_quick_access
-                                    }
-                                    DI_UI_Icon_Button = {
-                                        parentanchor = top|left
-                                        widgetanchor = top|left
-                                        position = { 9 39 }
-                                        size = { 164 35 }
-                                        tooltip = DI_workspace_quick_wars_tt
-                                        blockoverride "di_icon_size" { size = { 24 24 } }
-                                        blockoverride "di_icon" { texture = "gfx/interface/icons/flat_icons/declare_war.dds" }
-                                        blockoverride "di_label" { text = DI_tab_wars }
-                                        using = DI_Workspace_Open_Wars
-                                    }
-                                    DI_UI_Icon_Button = {
-                                        parentanchor = top|left
-                                        widgetanchor = top|left
-                                        position = { 179 39 }
-                                        size = { 164 35 }
-                                        tooltip = DI_workspace_quick_family_tt
-                                        blockoverride "di_icon_size" { size = { 24 24 } }
-                                        blockoverride "di_icon" { texture = "gfx/interface/icons/flat_icons/relationship.dds" }
-                                        blockoverride "di_label" { text = DI_tab_family }
-                                        using = DI_Workspace_Open_Family
-                                    }
-                                    DI_UI_Icon_Button = {
-                                        parentanchor = top|left
-                                        widgetanchor = top|left
-                                        position = { 349 39 }
-                                        size = { 164 35 }
-                                        tooltip = DI_workspace_quick_provinces_tt
-                                        blockoverride "di_icon_size" { size = { 24 24 } }
-                                        blockoverride "di_icon" { texture = "gfx/interface/icons/flat_icons/county_control.dds" }
-                                        blockoverride "di_label" { text = DI_tab_province_management }
-                                        using = DI_Workspace_Open_Province_Management
-                                    }
-                                }
-                                hbox = {
-                                    spacing = 6
-                                    DI_UI_Tool_Card = {
-                                        blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/title_manager.dds" }
-                                        blockoverride "di_label" { text = DI_title_manager }
-                                        blockoverride "di_summary" { text = DI_workspace_summary_titles }
-                                        blockoverride "di_action" {
-                                            onclick = "[GetVariableSystem.Set('DI_title_manager_window_visible', 'yes')]"
-                                        }
-                                    }
-                                    DI_UI_Tool_Card = {
-                                        blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/diplomacy.dds" }
-                                        blockoverride "di_label" { text = DI_diplomacy }
-                                        blockoverride "di_summary" { text = DI_workspace_summary_diplomacy }
-                                        blockoverride "di_action" {
-                                            onclick = "[GetVariableSystem.Set('DI_diplomacy_window_visible', 'yes')]"
-                                        }
-                                    }
-                                }
+                        hbox = {
+                            spacing = 8
+                            DI_Main_Card_Character_Spawner = {
+                                blockoverride "di_card_size" { size = { 228 58 } }
+                                blockoverride "di_card_content_size" { size = { 212 48 } }
+                                blockoverride "di_card_text_size" { size = { 175 48 } }
+                                blockoverride "di_card_label_size" { size = { 175 18 } }
+                                blockoverride "di_card_summary_size" { size = { 175 28 } }
+                            }
+                            DI_Main_Card_Army_Spawner = {
+                                blockoverride "di_card_size" { size = { 228 58 } }
+                                blockoverride "di_card_content_size" { size = { 212 48 } }
+                                blockoverride "di_card_text_size" { size = { 175 48 } }
+                                blockoverride "di_card_label_size" { size = { 175 18 } }
+                                blockoverride "di_card_summary_size" { size = { 175 28 } }
+                            }
+                            DI_Main_Card_Artifact_Creator = {
+                                blockoverride "di_card_size" { size = { 228 58 } }
+                                blockoverride "di_card_content_size" { size = { 212 48 } }
+                                blockoverride "di_card_text_size" { size = { 175 48 } }
+                                blockoverride "di_card_label_size" { size = { 175 18 } }
+                                blockoverride "di_card_summary_size" { size = { 175 28 } }
                             }
                         }
-                        DI_Window_Section = {
-                            visible = "[GetVariableSystem.HasValue('DI_main_workspace', 'dynasty')]"
-                            blockoverride "di_section_heading" { text = DI_workspace_dynasty }
-                            blockoverride "di_section_content" {
-                                hbox = {
-                                    spacing = 6
-                                    DI_UI_Tool_Card = {
-                                        blockoverride "di_icon" { texture = "gfx/interface/icons/dynasty/blood_legacy_track.dds" }
-                                        blockoverride "di_label" { text = DI_dl_title }
-                                        blockoverride "di_summary" { text = DI_dl_summary }
-                                        blockoverride "di_action" {
-                                            onclick = "[GetScriptedGui('DI_dl_select_target').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target', GetPlayer.MakeScope).End)]"
-                                            onclick = "[GetVariableSystem.Clear('DI_dl_target_picker')]"
-                                            onclick = "[GetVariableSystem.Set('DI_dynasty_legacies_visible', 'yes')]"
-                                        }
-                                    }
-                                }
+                        hbox = {
+                            spacing = 8
+                            DI_Main_Card_Death_Manager = {
+                                blockoverride "di_card_size" { size = { 228 58 } }
+                                blockoverride "di_card_content_size" { size = { 212 48 } }
+                                blockoverride "di_card_text_size" { size = { 175 48 } }
+                                blockoverride "di_card_label_size" { size = { 175 18 } }
+                                blockoverride "di_card_summary_size" { size = { 175 28 } }
                             }
                         }
-                        DI_Window_Section = {
-                            visible = "[GetVariableSystem.HasValue('DI_main_workspace', 'culture_faith')]"
-                            blockoverride "di_section_heading" { text = DI_workspace_culture_faith }
-                            blockoverride "di_section_content" {
-                                # Quick access: shortcuts into the Cultural Editor's and Faith Editor's tabs.
-                                widget = {
-                                    size = { 522 82 }
-                                    background = {
-                                        using = DI_UI_Gradient
-                                        texture = "gfx/interface/di_workspaces/quick_access_gradient.dds"
-                                    }
-                                    text_single = {
-                                        using = DI_UI_Heading_Text
-                                        parentanchor = top|left
-                                        widgetanchor = top|left
-                                        position = { 8 8 }
-                                        size = { 506 24 }
-                                        autoresize = no
-                                        align = left|vcenter
-                                        text = DI_workspace_quick_access
-                                    }
-                                    DI_UI_Icon_Button = {
-                                        parentanchor = top|left
-                                        widgetanchor = top|left
-                                        position = { 9 39 }
-                                        size = { 164 35 }
-                                        tooltip = DI_workspace_quick_innovations_tt
-                                        blockoverride "di_icon_size" { size = { 24 24 } }
-                                        blockoverride "di_icon" { texture = "gfx/interface/icons/flat_icons/innovations.dds" }
-                                        blockoverride "di_label" { text = DI_innovation_selection_tab }
-                                        using = DI_Workspace_Open_Innovations
-                                    }
-                                    DI_UI_Icon_Button = {
-                                        parentanchor = top|left
-                                        widgetanchor = top|left
-                                        position = { 179 39 }
-                                        size = { 164 35 }
-                                        tooltip = DI_workspace_quick_acceptance_tt
-                                        blockoverride "di_icon_size" { size = { 24 24 } }
-                                        blockoverride "di_icon" { texture = "gfx/interface/icons/flat_icons/cultural_acceptance.dds" }
-                                        blockoverride "di_label" { text = DI_ca_tab }
-                                        using = DI_Workspace_Open_Acceptance
-                                    }
-                                    DI_UI_Icon_Button = {
-                                        parentanchor = top|left
-                                        widgetanchor = top|left
-                                        position = { 349 39 }
-                                        size = { 164 35 }
-                                        tooltip = DI_workspace_quick_conversion_tt
-                                        blockoverride "di_icon_size" { size = { 24 24 } }
-                                        blockoverride "di_icon" { texture = "gfx/interface/icons/flat_icons/personal_faith.dds" }
-                                        blockoverride "di_label" { text = DI_fe_conversion_tab }
-                                        using = DI_Workspace_Open_Faith_Conversion
-                                    }
-                                }
-                                hbox = {
-                                    spacing = 6
-                                    DI_UI_Tool_Card = {
-                                        blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/culture.dds" }
-                                        blockoverride "di_label" { text = DI_cultural_editor_window }
-                                        blockoverride "di_summary" { text = DI_workspace_summary_culture }
-                                        blockoverride "di_action" {
-                                            onclick = "[GetScriptedGui('DI_innovation_select_char_init').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                            onclick = "[GetVariableSystem.Set('DI_cultural_editor_window_visible', 'yes')]"
-                                        }
-                                    }
-                                    DI_UI_Tool_Card = {
-                                        blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/faith.dds" }
-                                        blockoverride "di_label" { text = DI_faith_editor_window }
-                                        blockoverride "di_summary" { text = DI_workspace_summary_faith }
-                                        blockoverride "di_action" {
-                                            onclick = "[GetVariableSystem.Set('DI_faith_editor_window_visible', 'yes')]"
-                                        }
-                                    }
-                                }
-                            }
+                        # Keeps the rows together at the top instead of spread over the area.
+                        expand = {}
+                    }
+                    DI_Window_Section = {
+                        visible = "[GetVariableSystem.HasValue('DI_main_workspace', 'utilities')]"
+                        blockoverride "di_section_bounds" {
+                            position = { 14 12 }
+                            size = { 698 340 }
                         }
-                        DI_Window_Section = {
-                            visible = "[GetVariableSystem.HasValue('DI_main_workspace', 'creation')]"
-                            blockoverride "di_section_heading" { text = DI_workspace_creation }
-                            blockoverride "di_section_content" {
-                                # Quick access: shortcuts into the Character Spawner's and Army Spawner's tabs.
-                                widget = {
-                                    size = { 522 82 }
-                                    background = {
-                                        using = DI_UI_Gradient
-                                        texture = "gfx/interface/di_workspaces/quick_access_gradient.dds"
-                                    }
-                                    text_single = {
-                                        using = DI_UI_Heading_Text
-                                        parentanchor = top|left
-                                        widgetanchor = top|left
-                                        position = { 8 8 }
-                                        size = { 506 24 }
-                                        autoresize = no
-                                        align = left|vcenter
-                                        text = DI_workspace_quick_access
-                                    }
-                                    DI_UI_Icon_Button = {
-                                        parentanchor = top|left
-                                        widgetanchor = top|left
-                                        position = { 9 39 }
-                                        size = { 164 35 }
-                                        tooltip = DI_workspace_quick_spawn_court_tt
-                                        blockoverride "di_icon_size" { size = { 24 24 } }
-                                        blockoverride "di_icon" { texture = "gfx/interface/icons/flat_icons/court_position.dds" }
-                                        blockoverride "di_label" { text = DI_court_char_spawner }
-                                        using = DI_Workspace_Open_Spawn_Court
-                                    }
-                                    DI_UI_Icon_Button = {
-                                        parentanchor = top|left
-                                        widgetanchor = top|left
-                                        position = { 179 39 }
-                                        size = { 164 35 }
-                                        tooltip = DI_workspace_quick_spawn_councillors_tt
-                                        blockoverride "di_icon_size" { size = { 24 24 } }
-                                        blockoverride "di_icon" { texture = "gfx/interface/icons/flat_icons/council.dds" }
-                                        blockoverride "di_label" { text = DI_councillors_char_spawner }
-                                        using = DI_Workspace_Open_Spawn_Councillors
-                                    }
-                                    DI_UI_Icon_Button = {
-                                        parentanchor = top|left
-                                        widgetanchor = top|left
-                                        position = { 349 39 }
-                                        size = { 164 35 }
-                                        tooltip = DI_workspace_quick_tracked_armies_tt
-                                        blockoverride "di_icon_size" { size = { 24 24 } }
-                                        blockoverride "di_icon" { texture = "gfx/interface/icons/flat_icons/army_details.dds" }
-                                        blockoverride "di_label" { text = DI_AS_tracked }
-                                        using = DI_Workspace_Open_Tracked_Armies
-                                    }
-                                }
-                                hbox = {
-                                    spacing = 6
-                                    DI_UI_Tool_Card = {
-                                        blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/character_spawner.dds" }
-                                        blockoverride "di_label" { text = DI_char_spawner }
-                                        blockoverride "di_summary" { text = DI_workspace_summary_spawner }
-                                        blockoverride "di_action" {
-                                            using = DI_Workspace_Open_Character_Spawner
-                                        }
-                                    }
-                                    DI_UI_Tool_Card = {
-                                        blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/army.dds" }
-                                        blockoverride "di_label" { text = DI_army_spawner }
-                                        blockoverride "di_summary" { text = DI_workspace_summary_army }
-                                        blockoverride "di_action" {
-                                            onclick = "[GetVariableSystem.Set('DI_army_spawner_window_visible', 'yes')]"
-                                        }
-                                    }
-                                }
-                                hbox = {
-                                    spacing = 6
-                                    DI_UI_Tool_Card = {
-                                        blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/artifacts.dds" }
-                                        blockoverride "di_label" { text = DI_artifact_creator }
-                                        blockoverride "di_summary" { text = DI_workspace_summary_artifacts }
-                                        blockoverride "di_action" {
-                                            onclick = "[GetScriptedGui('DI_artifact_select_char_init').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                            onclick = "[GetVariableSystem.Set('DI_artifact_window_visible', 'yes')]"
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        DI_Window_Section = {
-                            visible = "[GetVariableSystem.HasValue('DI_main_workspace', 'calamities')]"
-                            blockoverride "di_section_heading" { text = DI_workspace_calamities }
-                            blockoverride "di_section_content" {
-                                hbox = {
-                                    spacing = 6
-                                    DI_UI_Tool_Card = {
-                                        blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_murder.dds" }
-                                        blockoverride "di_label" { text = DI_death_title }
-                                        blockoverride "di_summary" { text = DI_death_summary }
-                                        blockoverride "di_action" {
-                                            onclick = "[GetVariableSystem.Clear('DI_death_killer_picker')]"
-                                            onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
-                                            onclick = "[GetVariableSystem.Set('DI_death_window_visible', 'yes')]"
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        DI_Window_Section = {
-                            visible = "[GetVariableSystem.HasValue('DI_main_workspace', 'utilities')]"
-                            blockoverride "di_section_heading" { text = DI_workspace_utilities }
-                            blockoverride "di_section_content" {
-                                hbox = {
-                                    spacing = 6
-                                    DI_UI_Icon_Button = {
-                                        size = { 170 35 }
-                                        blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/clear_pins.dds" }
-                                        blockoverride "di_label" { text = DI_clear_pins }
-                                        tooltip = DI_clear_pins_tt
-                                        onclick = "[GetScriptedGui('DI_clear_all_pins').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    }
-                                    DI_UI_Icon_Button = {
-                                        size = { 170 35 }
-                                        blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/debug.dds" }
-                                        blockoverride "di_label" { text = DI_debug_mode }
-                                        tooltip = DI_debug_mode_tt
-                                        onclick = "[ExecuteConsoleCommand('debug_mode')]"
-                                    }
-                                }
-                                hbox = {
-                                    spacing = 6
-                                    DI_UI_Icon_Button = {
-                                        size = { 170 35 }
-                                        blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/test.dds" }
-                                        blockoverride "di_label" { text = DI_test_button }
-                                        tooltip = DI_test_button_tt
-                                        onclick = "[GetScriptedGui('DI_create_pinned_trait_list').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    }
-                                    DI_UI_Icon_Button = {
-                                        size = { 170 35 }
-                                        blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/events.dds" }
-                                        blockoverride "di_label" { text = DI_event_manager_title }
-                                        tooltip = DI_event_manager_tt
-                                        visible = "[And(InDebugMode, Not(InReleaseMode))]"
-                                        onclick = "[GetVariableSystem.Set('DI_event_manager_window_visible', 'yes')]"
-                                    }
-                                }
-                            }
-                        }
+                        blockoverride "di_section_heading_size" { size = { 692 32 } }
+                        blockoverride "di_section_heading" { text = DI_workspace_utilities }
+                        blockoverride "di_section_content" { using = DI_Main_Utilities_Tools }
                     }
                 }
             }
@@ -621,15 +613,164 @@
                     text_single = { using = DI_UI_Secondary_Text visible = "[InDebugMode]" text = "[GetPlayer.GetHumanName]" }
                     DI_UI_Icon_Button = {
                         size = { 154 34 }
+                        visible = "[Not(And(GetScriptedGui('DI_classic_main_menu_check').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetVariableSystem.HasValue('DI_main_workspace', 'utilities')))]"
                         blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/utilities.dds" }
                         blockoverride "di_label" { text = DI_workspace_utilities }
                         down = "[GetVariableSystem.HasValue('DI_main_workspace', 'utilities')]"
                         onclick = "[GetVariableSystem.Set('DI_main_workspace', 'utilities')]"
                     }
+                    DI_UI_Icon_Button = {
+                        size = { 154 34 }
+                        visible = "[And(GetScriptedGui('DI_classic_main_menu_check').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetVariableSystem.HasValue('DI_main_workspace', 'utilities'))]"
+                        blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/utilities.dds" }
+                        blockoverride "di_label" { text = DI_workspace_utilities }
+                        down = yes
+                        onclick = "[GetVariableSystem.Clear('DI_main_workspace')]"
+                    }
                 }
             }
         }
     }
+}
+
+# Each tool card is defined once and placed by both main menu layouts.
+types DIMainMenuCards
+{
+    type DI_Main_Card_Character_Editor = DI_UI_Tool_Card {
+        blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/character_editor.dds" }
+        blockoverride "di_label" { text = DI_char_editor }
+        blockoverride "di_summary" { text = DI_workspace_summary_character }
+        blockoverride "di_action" {
+            onclick = "[GetScriptedGui('DI_pins_refresh_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+            onclick = "[GetVariableSystem.Set('DI_char_editor_window_visible', 'yes')]"
+        }
+    }
+    type DI_Main_Card_Pinned_Characters = DI_UI_Tool_Card {
+        blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/pinned.dds" }
+        blockoverride "di_label" { text = DI_pinned_characters }
+        blockoverride "di_summary" { text = DI_workspace_summary_pinned }
+        blockoverride "di_action" {
+            using = DI_Workspace_Open_Pinned
+        }
+    }
+    type DI_Main_Card_Title_Manager = DI_UI_Tool_Card {
+        blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/title_manager.dds" }
+        blockoverride "di_label" { text = DI_title_manager }
+        blockoverride "di_summary" { text = DI_workspace_summary_titles }
+        blockoverride "di_action" {
+            onclick = "[GetVariableSystem.Set('DI_title_manager_window_visible', 'yes')]"
+        }
+    }
+    type DI_Main_Card_Diplomacy = DI_UI_Tool_Card {
+        blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/diplomacy.dds" }
+        blockoverride "di_label" { text = DI_diplomacy }
+        blockoverride "di_summary" { text = DI_workspace_summary_diplomacy }
+        blockoverride "di_action" {
+            onclick = "[GetVariableSystem.Set('DI_diplomacy_window_visible', 'yes')]"
+        }
+    }
+    type DI_Main_Card_Dynasty_Legacies = DI_UI_Tool_Card {
+        blockoverride "di_icon" { texture = "gfx/interface/icons/dynasty/blood_legacy_track.dds" }
+        blockoverride "di_label" { text = DI_dl_title }
+        blockoverride "di_summary" { text = DI_dl_summary }
+        blockoverride "di_action" {
+            onclick = "[GetScriptedGui('DI_dl_select_target').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target', GetPlayer.MakeScope).End)]"
+            onclick = "[GetVariableSystem.Clear('DI_dl_target_picker')]"
+            onclick = "[GetVariableSystem.Set('DI_dynasty_legacies_visible', 'yes')]"
+        }
+    }
+    type DI_Main_Card_Cultural_Editor = DI_UI_Tool_Card {
+        blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/culture.dds" }
+        blockoverride "di_label" { text = DI_cultural_editor_window }
+        blockoverride "di_summary" { text = DI_workspace_summary_culture }
+        blockoverride "di_action" {
+            onclick = "[GetScriptedGui('DI_innovation_select_char_init').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+            onclick = "[GetVariableSystem.Set('DI_cultural_editor_window_visible', 'yes')]"
+        }
+    }
+    type DI_Main_Card_Faith_Editor = DI_UI_Tool_Card {
+        blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/faith.dds" }
+        blockoverride "di_label" { text = DI_faith_editor_window }
+        blockoverride "di_summary" { text = DI_workspace_summary_faith }
+        blockoverride "di_action" {
+            onclick = "[GetVariableSystem.Set('DI_faith_editor_window_visible', 'yes')]"
+        }
+    }
+    type DI_Main_Card_Character_Spawner = DI_UI_Tool_Card {
+        blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/character_spawner.dds" }
+        blockoverride "di_label" { text = DI_char_spawner }
+        blockoverride "di_summary" { text = DI_workspace_summary_spawner }
+        blockoverride "di_action" {
+            using = DI_Workspace_Open_Character_Spawner
+        }
+    }
+    type DI_Main_Card_Army_Spawner = DI_UI_Tool_Card {
+        blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/army.dds" }
+        blockoverride "di_label" { text = DI_army_spawner }
+        blockoverride "di_summary" { text = DI_workspace_summary_army }
+        blockoverride "di_action" {
+            onclick = "[GetVariableSystem.Set('DI_army_spawner_window_visible', 'yes')]"
+        }
+    }
+    type DI_Main_Card_Artifact_Creator = DI_UI_Tool_Card {
+        blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/artifacts.dds" }
+        blockoverride "di_label" { text = DI_artifact_creator }
+        blockoverride "di_summary" { text = DI_workspace_summary_artifacts }
+        blockoverride "di_action" {
+            onclick = "[GetScriptedGui('DI_artifact_select_char_init').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+            onclick = "[GetVariableSystem.Set('DI_artifact_window_visible', 'yes')]"
+        }
+    }
+    type DI_Main_Card_Death_Manager = DI_UI_Tool_Card {
+        blockoverride "di_icon" { texture = "gfx/interface/icons/death_reason/death_murder.dds" }
+        blockoverride "di_label" { text = DI_death_title }
+        blockoverride "di_summary" { text = DI_death_summary }
+        blockoverride "di_action" {
+            onclick = "[GetVariableSystem.Clear('DI_death_killer_picker')]"
+            onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+            onclick = "[GetVariableSystem.Set('DI_death_window_visible', 'yes')]"
+        }
+    }
+}
+
+template DI_Main_Utilities_Tools
+{
+    hbox = {
+        spacing = 6
+        DI_UI_Icon_Button = {
+            size = { 170 35 }
+            blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/clear_pins.dds" }
+            blockoverride "di_label" { text = DI_clear_pins }
+            tooltip = DI_clear_pins_tt
+            onclick = "[GetScriptedGui('DI_clear_all_pins').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+        }
+        DI_UI_Icon_Button = {
+            size = { 170 35 }
+            blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/debug.dds" }
+            blockoverride "di_label" { text = DI_debug_mode }
+            tooltip = DI_debug_mode_tt
+            onclick = "[ExecuteConsoleCommand('debug_mode')]"
+        }
+    }
+    hbox = {
+        spacing = 6
+        DI_UI_Icon_Button = {
+            size = { 170 35 }
+            blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/test.dds" }
+            blockoverride "di_label" { text = DI_test_button }
+            tooltip = DI_test_button_tt
+            onclick = "[GetScriptedGui('DI_create_pinned_trait_list').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+        }
+        DI_UI_Icon_Button = {
+            size = { 170 35 }
+            blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/events.dds" }
+            blockoverride "di_label" { text = DI_event_manager_title }
+            tooltip = DI_event_manager_tt
+            visible = "[And(InDebugMode, Not(InReleaseMode))]"
+            onclick = "[GetVariableSystem.Set('DI_event_manager_window_visible', 'yes')]"
+        }
+    }
+
 }
 
 template DI_Workspace_Open_Character_Spawner

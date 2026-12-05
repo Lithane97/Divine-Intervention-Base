@@ -15,8 +15,9 @@
 
 types DIArmySpawnerWidgets
 {
+    # Fills the shared filter menu's 286px content width.
     type DI_AS_Filter_Option = DI_UI_Button {
-        size = { 276 32 }
+        size = { 286 32 }
         onclick = "[GetVariableSystem.Clear('DI_AS_category_menu')]"
     }
 
@@ -259,21 +260,15 @@ template DI_AS_Composer
             }
         }
 
-        # Render the filter panel after its scrollbox so choices overlay the roster.
-        widget = {
-            size = { 296 328 }
-            parentanchor = top|left
-            widgetanchor = top|left
+        # Opens over the roster; the shared overlay keeps it on top while shown.
+        DI_UI_Filter_Menu = {
+            using = DI_TM_Filter_Overlay
             position = { 0 76 }
+            # Ten 32px options with the menu's 3px spacing and 5px margins.
+            size = { 296 360 }
             visible = "[GetVariableSystem.Exists('DI_AS_category_menu')]"
-            background = { using = DI_UI_Inset_Surface }
-
-            vbox = {
-                size = { 276 322 }
-                parentanchor = top|hcenter
-                widgetanchor = top|hcenter
-                position = { 0 3 }
-
+            blockoverride "di_filter_menu_panel_size" { size = { 296 360 } }
+            blockoverride "di_filter_menu_options" {
                 DI_AS_Filter_Option = {
                     text = DI_AS_all_units
                     down = "[Not(GetVariableSystem.Exists('DI_AS_category'))]"

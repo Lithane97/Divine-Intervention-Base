@@ -29,9 +29,20 @@ types DIStandardWidgets
 
     type DI_Window_Header = widget {
         block "di_header_size" { size = { 100% 56 } }
-        background = {
-            using = DI_UI_Gradient
-            texture = "gfx/interface/di_workspaces/header_gradient.dds"
+        background = { using = DI_Window_Header_Background }
+        # Classic: vanilla's window title band, drawn under the title and close button.
+        widget = {
+            size = { 100% 100% }
+            alwaystransparent = yes
+            visible = "[GetScriptedGui('DI_classic_menu_style_check').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+            background = {
+                using = Background_Header
+                margin = { 2 0 }
+            }
+            background = {
+                using = Background_Header_Pattern
+                margin = { 2 0 }
+            }
         }
         header_text = {
             using = DI_UI_Heading_Text
@@ -90,8 +101,6 @@ types DIStandardWidgets
 
     type DI_UI_Button = button_standard {
         using = DI_UI_Button_Texture
-        downhoverframe = 5
-        downpressedframe = 6
         buttonText = {
             text_single = {
                 using = DI_UI_Label_Text
@@ -157,17 +166,18 @@ types DIStandardWidgets
     }
 
     type DI_UI_Category_Button = DI_UI_Icon_Button {
-        texture = "gfx/interface/di_workspaces/nav_states.dds"
+        using = DI_UI_Nav_Texture
     }
 
+    # Card sizes come from blocks; the classic main menu overrides them on each card.
     type DI_UI_Tool_Card = DI_UI_Button {
-        texture = "gfx/interface/di_workspaces/card_states.dds"
-        size = { 258 61 }
+        using = DI_UI_Card_Texture
+        block "di_card_size" { size = { 258 61 } }
         block "di_action" {}
         hbox = {
             parentanchor = center
             widgetanchor = center
-            size = { 238 48 }
+            block "di_card_content_size" { size = { 238 48 } }
             alwaystransparent = yes
             spacing = 9
             icon_flat_standard_gold = {
@@ -176,12 +186,12 @@ types DIStandardWidgets
                 block "di_icon" {}
             }
             vbox = {
-                size = { 201 48 }
+                block "di_card_text_size" { size = { 201 48 } }
                 spacing = 2
                 alwaystransparent = yes
                 text_single = {
                     using = DI_UI_Label_Text
-                    size = { 201 18 }
+                    block "di_card_label_size" { size = { 201 18 } }
                     autoresize = no
                     align = left|vcenter
                     alwaystransparent = yes
@@ -189,7 +199,7 @@ types DIStandardWidgets
                 }
                 text_multi = {
                     using = DI_UI_Secondary_Text
-                    size = { 201 28 }
+                    block "di_card_summary_size" { size = { 201 28 } }
                     autoresize = no
                     multiline = yes
                     align = left|vcenter
@@ -233,7 +243,7 @@ types DIStandardWidgets
     type DI_UI_List_Row = DI_UI_Button {
         size = { 0 34 }
         layoutpolicy_horizontal = expanding
-        texture = "gfx/interface/di_workspaces/card_states.dds"
+        using = DI_UI_Card_Texture
     }
 
     type DI_UI_Section_Divider = icon {
@@ -272,7 +282,7 @@ types DIStandardWidgets
     type DI_UI_Accordion_Row = DI_UI_Button {
         size = { 0 36 }
         layoutpolicy_horizontal = expanding
-        texture = "gfx/interface/di_workspaces/accordion_states.dds"
+        using = DI_UI_Accordion_Texture
         buttonText = {
             text_single = {
                 using = DI_UI_Label_Text
@@ -349,6 +359,10 @@ types DIStandardWidgets
             widgetanchor = top|left
             filter_mouse = all
             block "di_filter_menu_panel_size" { size = { 230 100% } }
+            # The panel opens over the results, so it must stay opaque. The
+            # scrollbox type's own background override wins over one set here,
+            # so draw a solid layer above it instead.
+            background = { using = DI_UI_Popup_Surface }
             blockoverride "scrollbox_margins" {
                 layoutpolicy_horizontal = expanding
                 margin = { 5 5 }
@@ -371,7 +385,6 @@ types DIStandardWidgets
                 button_drop = {
                     using = DI_UI_Button_Texture
                     using = DI_UI_Dropdown_Text
-                    disableframe = 7
                     block "dropdown_size" { size = { 200 32 } }
                     button_trigger = none
                     block "dropdown_active_item_properties" {}
@@ -393,7 +406,6 @@ types DIStandardWidgets
                 button_dropdown = {
                     using = DI_UI_Button_Texture
                     using = DI_UI_Dropdown_Text
-                    disableframe = 7
                     block "dropdown_size" { size = { 200 32 } }
                     button_trigger = none
                     block "dropdown_item_properties" {}
@@ -408,7 +420,7 @@ types DIStandardWidgets
                 block "dropdown_list_properties" {}
                 autoresizescrollarea = yes
                 scrollbarpolicy_horizontal = always_off
-                background = { using = DI_UI_Inset_Surface }
+                background = { using = DI_UI_Popup_Surface }
                 scrollwidget = {
                     dynamicgridbox = { alwaystransparent = no }
                 }
@@ -526,7 +538,31 @@ template DI_Window_Frame
     movable = yes
     background = { using = DI_UI_Surface }
     background = { using = Background_Frame_Gold }
+    # Classic: vanilla's cloudy window texture, drawn under the window's content.
+    widget = {
+        size = { 100% 100% }
+        alwaystransparent = yes
+        visible = "[GetScriptedGui('DI_classic_menu_style_check').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+        background = {
+            texture = "gfx/interface/skinned/tile_window_background_no_edge.dds"
+            spriteType = Corneredtiled
+            texture_density = 2
+            modify_texture = {
+                texture = "gfx/interface/component_overlay/overlay_effect.dds"
+                blend_mode = overlay
+            }
+        }
+        background = { using = Background_Frame_Gold }
+    }
 }
+
+# Theme: the DI_menu_style game rule picks the current or the classic look.
+# The engine does not accept a computed texture path, so each template keeps
+# its texture and switches frames, tint or visibility instead. Each state
+# texture holds the current frames 1-9 and, below them, classic frames 10-18
+# cut from vanilla's button art; their clear middle shows the vanilla button
+# fill underneath. Set state frames only through DI_UI_Button_Texture.
+# Keep the check identical everywhere.
 
 template DI_UI_Button_Texture
 {
@@ -535,22 +571,88 @@ template DI_UI_Button_Texture
     spriteType = Corneredstretched
     spriteborder = { 2 2 }
     texture_density = 1
+    upframe = "[Select_int32(GetScriptedGui('DI_classic_menu_style_check').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), '(int32)10', '(int32)1')]"
+    uphoverframe = "[Select_int32(GetScriptedGui('DI_classic_menu_style_check').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), '(int32)11', '(int32)2')]"
+    uppressedframe = "[Select_int32(GetScriptedGui('DI_classic_menu_style_check').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), '(int32)12', '(int32)3')]"
+    downframe = "[Select_int32(GetScriptedGui('DI_classic_menu_style_check').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), '(int32)13', '(int32)4')]"
+    downhoverframe = "[Select_int32(GetScriptedGui('DI_classic_menu_style_check').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), '(int32)14', '(int32)5')]"
+    downpressedframe = "[Select_int32(GetScriptedGui('DI_classic_menu_style_check').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), '(int32)15', '(int32)6')]"
+    disableframe = "[Select_int32(GetScriptedGui('DI_classic_menu_style_check').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), '(int32)16', '(int32)7')]"
 }
 
+# For icons that show a state texture's resting frame.
+template DI_UI_State_Frame
+{
+    frame = "[Select_int32(GetScriptedGui('DI_classic_menu_style_check').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), '(int32)10', '(int32)1')]"
+}
+
+template DI_UI_Card_Texture
+{
+    texture = "gfx/interface/di_workspaces/card_states.dds"
+}
+
+template DI_UI_Nav_Texture
+{
+    texture = "gfx/interface/di_workspaces/nav_states.dds"
+}
+
+template DI_UI_Accordion_Texture
+{
+    texture = "gfx/interface/di_workspaces/accordion_states.dds"
+}
+
+# Window header band. Inherits the shared gradient, so it is hidden in classic
+# unless a header-specific setting is added here.
+template DI_Window_Header_Background
+{
+    using = DI_UI_Gradient
+    texture = "gfx/interface/di_workspaces/header_gradient.dds"
+}
+
+template DI_UI_Quick_Access_Gradient_Texture
+{
+    texture = "gfx/interface/di_workspaces/quick_access_gradient.dds"
+}
+
+# Classic surfaces use vanilla's grey-blue; dark areas let the window show through.
 template DI_UI_Surface
 {
     texture = "gfx/interface/colors/white.dds"
-    color = { 0.082 0.106 0.137 1 }
+    color = "[Select_CVector4f(GetScriptedGui('DI_classic_menu_style_check').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), FloatToCVector4f('(float)0.135', '(float)0.142', '(float)0.152', '(float)1'), FloatToCVector4f('(float)0.082', '(float)0.106', '(float)0.137', '(float)1'))]"
+}
+
+# For areas that sit directly on the window. Classic leaves them clear so the
+# window texture shows; list rows and overlays keep DI_UI_Surface.
+template DI_UI_Panel_Surface
+{
+    texture = "gfx/interface/colors/white.dds"
+    color = "[Select_CVector4f(GetScriptedGui('DI_classic_menu_style_check').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), FloatToCVector4f('(float)0', '(float)0', '(float)0', '(float)0'), FloatToCVector4f('(float)0.082', '(float)0.106', '(float)0.137', '(float)1'))]"
 }
 
 template DI_UI_Inset_Surface
 {
     texture = "gfx/interface/colors/white.dds"
-    color = { 0.063 0.086 0.11 1 }
+    color = "[Select_CVector4f(GetScriptedGui('DI_classic_menu_style_check').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), FloatToCVector4f('(float)0', '(float)0', '(float)0', '(float)0.45'), FloatToCVector4f('(float)0.063', '(float)0.086', '(float)0.11', '(float)1'))]"
 }
 
+# A band for header rows that sit on a surface: lighter now, darker in classic.
+template DI_UI_Raised_Surface
+{
+    texture = "gfx/interface/colors/white.dds"
+    color = "[Select_CVector4f(GetScriptedGui('DI_classic_menu_style_check').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), FloatToCVector4f('(float)0', '(float)0', '(float)0', '(float)0.3'), FloatToCVector4f('(float)0.135', '(float)0.166', '(float)0.205', '(float)1'))]"
+}
+
+# Lists that open over other content, so they stay opaque in classic.
+template DI_UI_Popup_Surface
+{
+    texture = "gfx/interface/colors/white.dds"
+    color = "[Select_CVector4f(GetScriptedGui('DI_classic_menu_style_check').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), FloatToCVector4f('(float)0.135', '(float)0.142', '(float)0.152', '(float)1'), FloatToCVector4f('(float)0.063', '(float)0.086', '(float)0.11', '(float)1'))]"
+}
+
+# Shared by every gradient band. Vanilla has no such bands, so classic hides them.
 template DI_UI_Gradient
 {
     spriteType = Corneredstretched
     spriteborder = { 2 2 }
+    color = "[Select_CVector4f(GetScriptedGui('DI_classic_menu_style_check').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), FloatToCVector4f('(float)0', '(float)0', '(float)0', '(float)0'), FloatToCVector4f('(float)1', '(float)1', '(float)1', '(float)1'))]"
 }
