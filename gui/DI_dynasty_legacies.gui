@@ -97,15 +97,18 @@ window = {
                         using = DI_UI_Secondary_Text
                     }
                     blockoverride "scrollbox_content" {
-                        vbox = {
-                            datamodel = "[GetPlayer.MakeScope.GetList('pinned_characters')]"
-                            layoutpolicy_horizontal = expanding
-                            ignoreinvisible = yes
-                            spacing = 4
+                        # Reused rows keep thousands of pins cheap; the list is empty while the picker is closed.
+                        fixedgridbox = {
+                            parentanchor = top|left
+                            widgetanchor = top|left
+                            maxhorizontalslots = 1
+                            addcolumn = 710
+                            addrow = 40
+                            datamodel = "[GetPlayer.MakeScope.GetList(Select_CString(GetVariableSystem.Exists('DI_dl_target_picker'), 'pinned_characters', 'DI_pin_empty_roster'))]"
+                            datamodel_reuse_widgets = yes
                             item = {
                                 DI_UI_Button = {
-                                    size = { 0 36 }
-                                    layoutpolicy_horizontal = expanding
+                                    size = { 706 36 }
                                     datacontext = "[Scope.GetCharacter]"
                                     text = "[Character.GetUINameNotMeNoTooltip]"
                                     enabled = "[Character.IsAlive]"
