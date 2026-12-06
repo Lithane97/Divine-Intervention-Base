@@ -4,7 +4,13 @@
     using = DI_Window_Frame
 
     visible = "[GetVariableSystem.Exists('DI_main_visible')]"
-    state = { name = _show using = Animation_FadeIn_Quick on_finish = "[PdxGuiWidget.StackTop]" }
+    state = {
+        name = _show
+        using = Animation_FadeIn_Quick
+        on_finish = "[PdxGuiWidget.StackTop]"
+        # A fresh back history each time the menu opens.
+        using = DI_Main_Back_Reset
+    }
     state = { name = _hide using = Animation_FadeOut_Quick }
 
     DI_Window_Layout = {
@@ -15,6 +21,18 @@
                 blockoverride "di_header_title" { text = DI_VIEW_TITLE }
                 blockoverride "di_header_close" {
                     onclick = "[GetVariableSystem.Clear('DI_main_visible')]"
+                }
+                blockoverride "di_header_extra" {
+                    # Current layout only: back to the previous tab, like vanilla's back button.
+                    button_back = {
+                        parentanchor = right|vcenter
+                        widgetanchor = right|vcenter
+                        position = { -46 0 }
+                        visible = "[Not(GetScriptedGui('DI_classic_main_menu_check').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
+                        tooltip = DI_main_back_tt
+                        shortcut = go_back
+                        using = DI_Main_Back
+                    }
                 }
             }
         }
@@ -32,50 +50,50 @@
                                     size = { 148 35 }
                                     blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/overview.dds" }
                                     blockoverride "di_label" { text = DI_workspace_overview }
-                                    down = "[Not(GetVariableSystem.Exists('DI_main_workspace'))]"
-                                    onclick = "[GetVariableSystem.Clear('DI_main_workspace')]"
+                                    down = "[Or(Not(GetVariableSystem.Exists('DI_main_workspace')), Or(GetVariableSystem.HasValue('DI_main_workspace', 'overview'), StringIsEmpty(GetVariableSystem.Get('DI_main_workspace'))))]"
+                                    using = DI_Main_Navigate_overview
                                 }
                                 DI_UI_Category_Button = {
                                     size = { 148 35 }
                                     blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/characters.dds" }
                                     blockoverride "di_label" { text = DI_workspace_characters }
                                     down = "[GetVariableSystem.HasValue('DI_main_workspace', 'characters')]"
-                                    onclick = "[GetVariableSystem.Set('DI_main_workspace', 'characters')]"
+                                    using = DI_Main_Navigate_characters
                                 }
                                 DI_UI_Category_Button = {
                                     size = { 148 35 }
                                     blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/realm.dds" }
                                     blockoverride "di_label" { text = DI_workspace_realm }
                                     down = "[GetVariableSystem.HasValue('DI_main_workspace', 'realm')]"
-                                    onclick = "[GetVariableSystem.Set('DI_main_workspace', 'realm')]"
+                                    using = DI_Main_Navigate_realm
                                 }
                                 DI_UI_Category_Button = {
                                     size = { 148 35 }
                                     blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/dynasty.dds" }
                                     blockoverride "di_label" { text = DI_workspace_dynasty }
                                     down = "[GetVariableSystem.HasValue('DI_main_workspace', 'dynasty')]"
-                                    onclick = "[GetVariableSystem.Set('DI_main_workspace', 'dynasty')]"
+                                    using = DI_Main_Navigate_dynasty
                                 }
                                 DI_UI_Category_Button = {
                                     size = { 148 35 }
                                     blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/culture_faith.dds" }
                                     blockoverride "di_label" { text = DI_workspace_culture_faith }
                                     down = "[GetVariableSystem.HasValue('DI_main_workspace', 'culture_faith')]"
-                                    onclick = "[GetVariableSystem.Set('DI_main_workspace', 'culture_faith')]"
+                                    using = DI_Main_Navigate_culture_faith
                                 }
                                 DI_UI_Category_Button = {
                                     size = { 148 35 }
                                     blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/creation.dds" }
                                     blockoverride "di_label" { text = DI_workspace_creation }
                                     down = "[GetVariableSystem.HasValue('DI_main_workspace', 'creation')]"
-                                    onclick = "[GetVariableSystem.Set('DI_main_workspace', 'creation')]"
+                                    using = DI_Main_Navigate_creation
                                 }
                                 DI_UI_Category_Button = {
                                     size = { 148 35 }
                                     blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/calamities.dds" }
                                     blockoverride "di_label" { text = DI_workspace_calamities }
                                     down = "[GetVariableSystem.HasValue('DI_main_workspace', 'calamities')]"
-                                    onclick = "[GetVariableSystem.Set('DI_main_workspace', 'calamities')]"
+                                    using = DI_Main_Navigate_calamities
                                 }
                             }
                         }
@@ -85,7 +103,7 @@
                             size = { 556 364 }
                             background = { using = DI_UI_Panel_Surface }
                             DI_Window_Section = {
-                                visible = "[Not(GetVariableSystem.Exists('DI_main_workspace'))]"
+                                visible = "[Or(Not(GetVariableSystem.Exists('DI_main_workspace')), Or(GetVariableSystem.HasValue('DI_main_workspace', 'overview'), StringIsEmpty(GetVariableSystem.Get('DI_main_workspace'))))]"
                                 blockoverride "di_section_bounds" {
                                     position = { 14 12 }
                                     size = { 528 340 }
@@ -148,7 +166,7 @@
                                             blockoverride "di_label" { text = DI_workspace_characters }
                                             blockoverride "di_summary" { text = DI_workspace_summary_characters }
                                             blockoverride "di_action" {
-                                                onclick = "[GetVariableSystem.Set('DI_main_workspace', 'characters')]"
+                                                using = DI_Main_Navigate_characters
                                             }
                                         }
                                         DI_UI_Tool_Card = {
@@ -156,7 +174,7 @@
                                             blockoverride "di_label" { text = DI_workspace_realm }
                                             blockoverride "di_summary" { text = DI_workspace_summary_realm }
                                             blockoverride "di_action" {
-                                                onclick = "[GetVariableSystem.Set('DI_main_workspace', 'realm')]"
+                                                using = DI_Main_Navigate_realm
                                             }
                                         }
                                     }
@@ -167,7 +185,7 @@
                                             blockoverride "di_label" { text = DI_workspace_dynasty }
                                             blockoverride "di_summary" { text = DI_workspace_summary_dynasty }
                                             blockoverride "di_action" {
-                                                onclick = "[GetVariableSystem.Set('DI_main_workspace', 'dynasty')]"
+                                                using = DI_Main_Navigate_dynasty
                                             }
                                         }
                                         DI_UI_Tool_Card = {
@@ -175,7 +193,7 @@
                                             blockoverride "di_label" { text = DI_workspace_culture_faith }
                                             blockoverride "di_summary" { text = DI_workspace_summary_culture_faith }
                                             blockoverride "di_action" {
-                                                onclick = "[GetVariableSystem.Set('DI_main_workspace', 'culture_faith')]"
+                                                using = DI_Main_Navigate_culture_faith
                                             }
                                         }
                                     }
@@ -186,7 +204,7 @@
                                             blockoverride "di_label" { text = DI_workspace_creation }
                                             blockoverride "di_summary" { text = DI_workspace_summary_creation }
                                             blockoverride "di_action" {
-                                                onclick = "[GetVariableSystem.Set('DI_main_workspace', 'creation')]"
+                                                using = DI_Main_Navigate_creation
                                             }
                                         }
                                         DI_UI_Tool_Card = {
@@ -194,7 +212,7 @@
                                             blockoverride "di_label" { text = DI_workspace_calamities }
                                             blockoverride "di_summary" { text = DI_workspace_summary_calamities }
                                             blockoverride "di_action" {
-                                                onclick = "[GetVariableSystem.Set('DI_main_workspace', 'calamities')]"
+                                                using = DI_Main_Navigate_calamities
                                             }
                                         }
                                     }
@@ -625,7 +643,7 @@
                         blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/utilities.dds" }
                         blockoverride "di_label" { text = DI_workspace_utilities }
                         down = "[GetVariableSystem.HasValue('DI_main_workspace', 'utilities')]"
-                        onclick = "[GetVariableSystem.Set('DI_main_workspace', 'utilities')]"
+                        using = DI_Main_Navigate_utilities
                     }
                     DI_UI_Icon_Button = {
                         size = { 154 34 }
@@ -633,7 +651,7 @@
                         blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/utilities.dds" }
                         blockoverride "di_label" { text = DI_workspace_utilities }
                         down = yes
-                        onclick = "[GetVariableSystem.Clear('DI_main_workspace')]"
+                        using = DI_Main_Navigate_overview
                     }
                 }
             }
