@@ -211,9 +211,32 @@ types DIStandardWidgets
         }
     }
 
+    # Button roles. Each role keeps one look in both menu color schemes:
+    # - Category: tabs and category columns that switch the view.
+    #   Near-black with a gold selected state (nav_states.dds).
+    # - Target: who an editor acts on, such as Player, Pinned and List.
+    #   Teal (target_states.dds); in classic vanilla's gold corner frame.
+    # - Action: rows and buttons inside scrollboxes and footers that do something.
+    #   Dark blue in current and black in classic, with vanilla's button layers
+    #   removed so nothing else changes their fill.
     type DI_UI_Tab = DI_UI_Button {
         size = { 0 34 }
         layoutpolicy_horizontal = expanding
+        using = DI_UI_Nav_Texture
+    }
+
+    type DI_UI_Target_Button = DI_UI_Button {
+        using = DI_UI_Target_Texture
+        # Classic only: vanilla's gold corner frame.
+        icon = {
+            size = { 100% 100% }
+            alwaystransparent = yes
+            using = DI_UI_Target_Classic_Corners
+        }
+    }
+
+    type DI_UI_Action_Button = DI_UI_Clean_Button {
+        using = DI_UI_Action_Fill
     }
 
     type DI_UI_Checkbox = button_group {
@@ -594,6 +617,38 @@ template DI_UI_Card_Texture
 template DI_UI_Nav_Texture
 {
     texture = "gfx/interface/di_workspaces/nav_states.dds"
+}
+
+template DI_UI_Target_Texture
+{
+    texture = "gfx/interface/di_workspaces/target_states.dds"
+}
+
+# Classic only: the gold corner frame vanilla draws around the current option,
+# such as an enacted law, set up the way vanilla's button_standard sets it up.
+template DI_UI_Target_Classic_Corners
+{
+    texture = "gfx/interface/buttons/button_standard_current.dds"
+    spriteType = Corneredtiled
+    spriteborder = { 32 18 }
+    texture_density = 2
+    visible = "[GetScriptedGui('DI_classic_menu_style_check').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+}
+
+# The action fill first used by the trait rows: vanilla's dark area, faded at one side.
+# Current frames cover it; classic frames have a clear middle, so it shows as black.
+template DI_UI_Action_Fill
+{
+    background = {
+        using = Background_Area_Dark
+        modify_texture = {
+            texture = "gfx/interface/component_masks/mask_fade_vertical.dds"
+            blend_mode = alphamultiply
+            alpha = 0.3
+            rotate_uv = 90
+            mirror = vertical
+        }
+    }
 }
 
 template DI_UI_Accordion_Texture
