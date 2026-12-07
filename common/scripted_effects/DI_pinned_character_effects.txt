@@ -33,6 +33,7 @@ DI_pins_add_and_select_effect = {
                     NOT = { DI_pins_character_selected_trigger = { CHARACTER = scope:DI_pins_new_pin } }
                 }
                 add_to_variable_list = { name = DI_selected_pinned_characters target = scope:DI_pins_new_pin }
+                remove_variable ?= DI_pins_summary_ready
             }
         }
         DI_pins_add_effect = { OWNER = $OWNER$ }
@@ -44,12 +45,14 @@ DI_pins_remove_effect = {
     remove_list_variable = { name = pinned_characters target = $CHARACTER$ }
     remove_list_variable = { name = DI_selected_pinned_characters target = $CHARACTER$ }
     remove_list_variable = { name = DI_pin_filtered_roster target = $CHARACTER$ }
+    remove_variable ?= DI_pins_summary_ready
 }
 
 DI_pins_clear_effect = {
     clear_variable_list = pinned_characters
     clear_variable_list = DI_selected_pinned_characters
     clear_variable_list = DI_pin_filtered_roster
+    remove_variable ?= DI_pins_summary_ready
 }
 
 DI_pins_toggle_filter_option_effect = {
@@ -105,6 +108,7 @@ DI_pins_select_matching_effect = {
             add_to_variable_list = { name = DI_selected_pinned_characters target = scope:DI_pin_candidate }
         }
     }
+    remove_variable ?= DI_pins_summary_ready
 }
 
 # Display-only cache for the active Culture and Rite filters.
@@ -196,6 +200,7 @@ DI_pins_normalize_effect = {
         }
     }
     clear_local_variable_list = DI_pins_selected_snapshot
+    remove_variable ?= DI_pins_summary_ready
 }
 
 # Called only from on_player_character_change: root/current scope is the actual
@@ -236,8 +241,20 @@ DI_pins_adjust_currency_effect = {
             }
             else = { remove_short_term_gold = scope:DI_pin_currency_amount }
         }
-        flag:prestige = { add_prestige = scope:DI_pin_currency_delta }
-        flag:piety = { add_piety = scope:DI_pin_currency_delta }
+        flag:prestige = {
+            DI_pins_adjust_scaled_currency_effect = {
+                CURRENCY = prestige
+                ADJUST_EFFECT = add_prestige
+                CORRECT_EFFECT = add_prestige_no_experience
+            }
+        }
+        flag:piety = {
+            DI_pins_adjust_scaled_currency_effect = {
+                CURRENCY = piety
+                ADJUST_EFFECT = add_piety
+                CORRECT_EFFECT = add_piety_no_experience
+            }
+        }
         flag:renown = {
             dynasty = {
                 if = {
@@ -247,7 +264,13 @@ DI_pins_adjust_currency_effect = {
                 }
             }
         }
-        flag:influence = { change_influence = scope:DI_pin_currency_delta }
+        flag:influence = {
+            DI_pins_adjust_scaled_currency_effect = {
+                CURRENCY = influence
+                ADJUST_EFFECT = change_influence
+                CORRECT_EFFECT = change_influence_no_experience
+            }
+        }
         flag:provisions = {
             domicile = {
                 if = {
@@ -281,5 +304,24 @@ DI_pins_adjust_currency_effect = {
             else = { remove_treasury = scope:DI_pin_currency_amount }
         }
         flag:merit = { change_merit_level = scope:direction }
+    }
+}
+
+# Run the normal adjustment once. Probe the balance-only effect if a modifier changes the result.
+DI_pins_adjust_scaled_currency_effect = {
+    set_local_variable = {
+        name = DI_pins_expected_currency_balance
+        value = { value = $CURRENCY$ add = scope:DI_pin_currency_delta }
+    }
+    $ADJUST_EFFECT$ = scope:DI_pin_currency_delta
+    if = {
+        limit = { NOT = { $CURRENCY$ = local_var:DI_pins_expected_currency_balance } }
+        DI_ce_set_stat_with_effect = {
+            STAT = $CURRENCY$
+            TARGET = local_var:DI_pins_expected_currency_balance
+            CHANGE_EFFECT = $CORRECT_EFFECT$
+            TOLERANCE = 0
+            COMPENSATE_ROUNDING = yes
+        }
     }
 }

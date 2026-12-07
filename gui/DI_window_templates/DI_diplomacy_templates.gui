@@ -30,16 +30,21 @@ template DI_Diplomacy_Header
         blockoverride "di_header_size" { size = { 600 56 } }
         blockoverride "di_header_title_width" { maximumsize = { 536 -1 } }
         blockoverride "di_header_title" { text = DI_diplomacy }
-        blockoverride "di_header_close" {
-            onclick = "[GetVariableSystem.Toggle('DI_diplomacy_window_visible')]"
-            onclick = "[GetVariableSystem.Clear('DI_dip_peace_visible')]"
+        blockoverride "di_header_close" { using = DI_Close_Diplomacy }
+        blockoverride "di_header_extra" {
+            DI_Pins_Editor_Back_Button = {
+                name = "DI_pins_back_from_diplomacy"
+                blockoverride "di_pins_back_close" { using = DI_Close_Diplomacy }
+            }
         }
     }
 }
 
 types DIDiplomacyTargetWidgets
 {
-    type DI_Diplomacy_Target_Card = DI_UI_List_Row {
+    type DI_Diplomacy_Target_Card = DI_UI_Target_Button {
+        size = { 0 34 }
+        layoutpolicy_horizontal = expanding
         parentanchor = top|left
         widgetanchor = top|left
         block "di_diplomacy_target_action" {}
@@ -119,7 +124,7 @@ types DIDiplomacyTargetWidgets
             block "batch_role" {}
         }
 
-        DI_UI_Button = {
+        DI_UI_Target_Button = {
             size = { 198 24 }
             parentanchor = top|right
             widgetanchor = top|right
@@ -149,7 +154,7 @@ types DIDiplomacyTargetWidgets
             block "batch_edit_list" {}
         }
 
-        DI_UI_Button = {
+        DI_UI_Target_Button = {
             size = { 104 26 }
             parentanchor = top|left
             widgetanchor = top|left
@@ -157,7 +162,7 @@ types DIDiplomacyTargetWidgets
             text = DI_diplomacy_batch_character
             block "batch_character" {}
         }
-        DI_UI_Button = {
+        DI_UI_Target_Button = {
             size = { 84 26 }
             parentanchor = top|left
             widgetanchor = top|left
@@ -165,7 +170,7 @@ types DIDiplomacyTargetWidgets
             text = DI_pinned_char_var
             block "batch_pinned" {}
         }
-        DI_UI_Button = {
+        DI_UI_Target_Button = {
             size = { 92 26 }
             parentanchor = top|left
             widgetanchor = top|left
@@ -417,4 +422,11 @@ template DI_Diplomacy_Target_Row
             }
         }
     }
+}
+
+template DI_Close_Diplomacy
+{
+    onclick = "[GetVariableSystem.Clear('DI_pins_back_from_diplomacy')]"
+    onclick = "[GetVariableSystem.Clear('DI_diplomacy_window_visible')]"
+    onclick = "[GetVariableSystem.Clear('DI_dip_peace_visible')]"
 }

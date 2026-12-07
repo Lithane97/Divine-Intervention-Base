@@ -1,11 +1,29 @@
-﻿# Keys are static modifier IDs. The same entries populate All and their individual categories.
+﻿# Keep a complete list for validating slots and signed lists for browsing.
 DI_AC_register_catalog_modifier_effect = {
     add_to_global_variable_list = { name = DI_AC_catalog_all target = flag:$KEY$ }
-    add_to_global_variable_list = { name = DI_AC_catalog_$CATEGORY$ target = flag:$KEY$ }
+    add_to_global_variable_list = { name = DI_AC_catalog_$SIGN$_all target = flag:$KEY$ }
+    add_to_global_variable_list = { name = DI_AC_catalog_$SIGN$_$CATEGORY$ target = flag:$KEY$ }
+}
+
+DI_AC_clear_modifier_catalog_category_effect = {
+    clear_global_variable_list = DI_AC_catalog_positive_$CATEGORY$
+    clear_global_variable_list = DI_AC_catalog_negative_$CATEGORY$
 }
 
 DI_AC_load_modifier_catalog_effect = {
     clear_global_variable_list = DI_AC_catalog_all
+    DI_AC_clear_modifier_catalog_category_effect = { CATEGORY = all }
+    DI_AC_clear_modifier_catalog_category_effect = { CATEGORY = income }
+    DI_AC_clear_modifier_catalog_category_effect = { CATEGORY = prestige }
+    DI_AC_clear_modifier_catalog_category_effect = { CATEGORY = piety }
+    DI_AC_clear_modifier_catalog_category_effect = { CATEGORY = opinion }
+    DI_AC_clear_modifier_catalog_category_effect = { CATEGORY = health }
+    DI_AC_clear_modifier_catalog_category_effect = { CATEGORY = intrigue }
+    DI_AC_clear_modifier_catalog_category_effect = { CATEGORY = authority }
+    DI_AC_clear_modifier_catalog_category_effect = { CATEGORY = governing }
+    DI_AC_clear_modifier_catalog_category_effect = { CATEGORY = military }
+    DI_AC_clear_modifier_catalog_category_effect = { CATEGORY = travel }
+    # Clear lists left in saves by the previous catalogs.
     clear_global_variable_list = DI_AC_catalog_income
     clear_global_variable_list = DI_AC_catalog_prestige
     clear_global_variable_list = DI_AC_catalog_piety
@@ -15,7 +33,6 @@ DI_AC_load_modifier_catalog_effect = {
     clear_global_variable_list = DI_AC_catalog_authority
     clear_global_variable_list = DI_AC_catalog_governing
     clear_global_variable_list = DI_AC_catalog_military
-    # Clear retired categories saved by earlier versions.
     clear_global_variable_list = DI_AC_catalog_learning
     clear_global_variable_list = DI_AC_catalog_maa
     clear_global_variable_list = DI_AC_catalog_provincial
@@ -23,182 +40,211 @@ DI_AC_load_modifier_catalog_effect = {
     clear_global_variable_list = DI_AC_catalog_presets
 
     # Income
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = income KEY = monthly_income_mult_neg }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = income KEY = DI_AC_MOD_MONTHLY_INCOME_MULT_1 SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = income KEY = monthly_income_mult_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = income KEY = monthly_income SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = income KEY = monthly_income_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = income KEY = monthly_war_income SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = income KEY = monthly_war_income_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = income KEY = monthly_war_income_mult SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = income KEY = monthly_war_income_mult_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = income KEY = domain_tax_mult SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = income KEY = domain_tax_mult_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = income KEY = vassal_tax_mult SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = income KEY = vassal_tax_mult_neg SIGN = negative }
 
     # Prestige
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = diplomacy_per_prestige_level }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = diplomacy_per_prestige_level_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = stewardship_per_prestige_level }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = stewardship_per_prestige_level_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = intrigue_per_prestige_level }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = intrigue_per_prestige_level_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = learning_per_prestige_level }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = learning_per_prestige_level_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = monthly_prestige_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = monthly_prestige_gain_mult }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = monthly_prestige_gain_mult_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = monthly_prestige_gain_per_happy_powerful_vassal }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = monthly_prestige_gain_per_happy_powerful_vassal_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = monthly_prestige_gain_per_happy_powerful_vassal_mult }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = monthly_prestige_gain_per_happy_powerful_vassal_mult_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = monthly_prestige_gain_per_dread }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = monthly_prestige_gain_per_dread_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = monthly_prestige_gain_per_knight }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = monthly_prestige_gain_per_knight_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = monthly_dynasty_prestige_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = monthly_dynasty_prestige_mult }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = monthly_dynasty_prestige_mult_neg }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = DI_AC_MOD_MONTHLY_PRESTIGE_1 SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = DI_AC_MOD_MONTHLY_DYNASTY_PRESTIGE_1 SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = diplomacy_per_prestige_level SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = diplomacy_per_prestige_level_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = stewardship_per_prestige_level SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = stewardship_per_prestige_level_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = intrigue_per_prestige_level SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = intrigue_per_prestige_level_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = learning_per_prestige_level SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = learning_per_prestige_level_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = monthly_prestige_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = monthly_prestige_gain_mult SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = monthly_prestige_gain_mult_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = monthly_prestige_gain_per_happy_powerful_vassal SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = monthly_prestige_gain_per_happy_powerful_vassal_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = monthly_prestige_gain_per_happy_powerful_vassal_mult SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = monthly_prestige_gain_per_happy_powerful_vassal_mult_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = monthly_prestige_gain_per_dread SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = monthly_prestige_gain_per_dread_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = monthly_prestige_gain_per_knight SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = monthly_prestige_gain_per_knight_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = monthly_dynasty_prestige_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = monthly_dynasty_prestige_mult SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = prestige KEY = monthly_dynasty_prestige_mult_neg SIGN = negative }
 
     # Piety
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = piety KEY = martial_per_piety_level }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = piety KEY = martial_per_piety_level_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = piety KEY = diplomacy_per_piety_level }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = piety KEY = diplomacy_per_piety_level_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = piety KEY = learning_per_piety_level }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = piety KEY = learning_per_piety_level_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = piety KEY = monthly_piety_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = piety KEY = monthly_piety_gain_per_happy_powerful_vassal }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = piety KEY = monthly_piety_gain_per_happy_powerful_vassal_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = piety KEY = monthly_piety_gain_per_knight }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = piety KEY = monthly_piety_gain_per_knight_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = piety KEY = monthly_piety_gain_per_knight_mult }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = piety KEY = monthly_piety_gain_per_knight_mult_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = piety KEY = monthly_piety_from_buildings_mult }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = piety KEY = monthly_piety_from_buildings_mult_neg }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = piety KEY = DI_AC_MOD_MONTHLY_PIETY_1 SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = piety KEY = martial_per_piety_level SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = piety KEY = martial_per_piety_level_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = piety KEY = diplomacy_per_piety_level SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = piety KEY = diplomacy_per_piety_level_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = piety KEY = learning_per_piety_level SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = piety KEY = learning_per_piety_level_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = piety KEY = monthly_piety_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = piety KEY = monthly_piety_gain_per_happy_powerful_vassal SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = piety KEY = monthly_piety_gain_per_happy_powerful_vassal_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = piety KEY = monthly_piety_gain_per_knight SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = piety KEY = monthly_piety_gain_per_knight_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = piety KEY = monthly_piety_gain_per_knight_mult SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = piety KEY = monthly_piety_gain_per_knight_mult_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = piety KEY = monthly_piety_from_buildings_mult SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = piety KEY = monthly_piety_from_buildings_mult_neg SIGN = negative }
 
     # Opinion
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = same_culture_opinion }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = same_culture_opinion_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = different_culture_opinion }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = different_culture_opinion_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = same_faith_opinion }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = same_faith_opinion_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = different_faith_opinion }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = different_faith_opinion_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = direct_vassal_opinion }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = direct_vassal_opinion_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = fellow_vassal_opinion }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = fellow_vassal_opinion_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = independent_ruler_opinion }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = independent_ruler_opinion_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = general_opinion }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = general_opinion_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = attraction_opinion }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = attraction_opinion_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = religious_head_opinion }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = religious_head_opinion_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = spouse_opinion }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = spouse_opinion_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = dynasty_opinion_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = vassal_opinion }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = vassal_opinion_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = clergy_opinion }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = clergy_opinion_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = powerful_vassal_opinion }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = powerful_vassal_opinion_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = courtier_opinion }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = courtier_opinion_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = courtier_and_guest_opinion }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = courtier_and_guest_opinion_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = child_opinion }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = child_opinion_neg }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = DI_AC_MOD_DYNASTY_OPINION_1 SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = same_culture_opinion SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = same_culture_opinion_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = different_culture_opinion SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = different_culture_opinion_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = same_faith_opinion SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = same_faith_opinion_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = different_faith_opinion SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = different_faith_opinion_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = direct_vassal_opinion SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = direct_vassal_opinion_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = fellow_vassal_opinion SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = fellow_vassal_opinion_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = independent_ruler_opinion SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = independent_ruler_opinion_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = general_opinion SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = general_opinion_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = attraction_opinion SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = attraction_opinion_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = religious_head_opinion SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = religious_head_opinion_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = spouse_opinion SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = spouse_opinion_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = dynasty_opinion_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = vassal_opinion SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = vassal_opinion_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = clergy_opinion SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = clergy_opinion_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = powerful_vassal_opinion SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = powerful_vassal_opinion_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = courtier_opinion SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = courtier_opinion_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = courtier_and_guest_opinion SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = courtier_and_guest_opinion_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = child_opinion SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = opinion KEY = child_opinion_neg SIGN = negative }
 
     # Health
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = health KEY = life_expectancy_modifier }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = health KEY = life_expectancy_modifier_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = health KEY = martial_per_stress_level }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = health KEY = martial_per_stress_level_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = health KEY = stewardship_per_stress_level }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = health KEY = stewardship_per_stress_level_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = health KEY = intrigue_per_stress_level }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = health KEY = intrigue_per_stress_level_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = health KEY = learning_per_stress_level }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = health KEY = learning_per_stress_level_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = health KEY = fertility_modifier_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = health KEY = health_modifier }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = health KEY = health_modifier_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = health KEY = negate_health_penalty }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = health KEY = negate_health_penalty_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = health KEY = stress_gain_mult }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = health KEY = DI_AC_MOD_FERTILITY_1 SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = health KEY = DI_AC_MOD_STRESS_GAIN_MULT_1 SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = health KEY = life_expectancy_modifier SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = health KEY = life_expectancy_modifier_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = health KEY = martial_per_stress_level SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = health KEY = martial_per_stress_level_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = health KEY = stewardship_per_stress_level SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = health KEY = stewardship_per_stress_level_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = health KEY = intrigue_per_stress_level SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = health KEY = intrigue_per_stress_level_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = health KEY = learning_per_stress_level SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = health KEY = learning_per_stress_level_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = health KEY = fertility_modifier_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = health KEY = health_modifier SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = health KEY = health_modifier_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = health KEY = negate_health_penalty SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = health KEY = negate_health_penalty_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = health KEY = stress_gain_mult SIGN = positive }
 
     # Intrigue
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = intrigue KEY = owned_hostile_scheme_success_chance }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = intrigue KEY = owned_hostile_scheme_success_chance_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = intrigue KEY = owned_personal_scheme_success_chance }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = intrigue KEY = owned_personal_scheme_success_chance_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = intrigue KEY = enemy_hostile_scheme_success_chance }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = intrigue KEY = enemy_hostile_scheme_success_chance_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = intrigue KEY = enemy_personal_scheme_success_chance }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = intrigue KEY = enemy_personal_scheme_success_chance_neg }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = intrigue KEY = owned_hostile_scheme_success_chance SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = intrigue KEY = owned_hostile_scheme_success_chance_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = intrigue KEY = owned_personal_scheme_success_chance SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = intrigue KEY = owned_personal_scheme_success_chance_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = intrigue KEY = enemy_hostile_scheme_success_chance SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = intrigue KEY = enemy_hostile_scheme_success_chance_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = intrigue KEY = enemy_personal_scheme_success_chance SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = intrigue KEY = enemy_personal_scheme_success_chance_neg SIGN = negative }
 
     # Authority
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = authority KEY = dread_gain_mult }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = authority KEY = dread_gain_mult_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = authority KEY = tyranny_gain_mult }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = authority KEY = tyranny_gain_mult_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = authority KEY = tyranny_loss_mult }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = authority KEY = tyranny_loss_mult_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = authority KEY = dread_baseline }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = authority KEY = dread_baseline_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = authority KEY = dread_decay_mult }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = authority KEY = dread_decay_mult_neg }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = authority KEY = dread_gain_mult SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = authority KEY = dread_gain_mult_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = authority KEY = tyranny_gain_mult SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = authority KEY = tyranny_gain_mult_neg SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = authority KEY = tyranny_loss_mult SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = authority KEY = tyranny_loss_mult_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = authority KEY = dread_baseline SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = authority KEY = dread_baseline_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = authority KEY = dread_decay_mult SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = authority KEY = dread_decay_mult_neg SIGN = positive }
 
     # Governing
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = governing KEY = domain_limit }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = governing KEY = vassal_limit }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = governing KEY = vassal_limit_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = governing KEY = short_reign_duration_mult }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = governing KEY = short_reign_duration_mult_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = governing KEY = vassal_tax_contribution_mult }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = governing KEY = vassal_tax_contribution_mult_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = governing KEY = happy_powerful_vassal_tax_contribution_mult }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = governing KEY = happy_powerful_vassal_tax_contribution_mult_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = governing KEY = happy_powerful_vassal_levy_contribution_mult }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = governing KEY = happy_powerful_vassal_levy_contribution_mult_neg }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = governing KEY = domain_limit SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = governing KEY = vassal_limit SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = governing KEY = vassal_limit_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = governing KEY = short_reign_duration_mult SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = governing KEY = short_reign_duration_mult_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = governing KEY = vassal_tax_contribution_mult SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = governing KEY = vassal_tax_contribution_mult_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = governing KEY = happy_powerful_vassal_tax_contribution_mult SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = governing KEY = happy_powerful_vassal_tax_contribution_mult_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = governing KEY = happy_powerful_vassal_levy_contribution_mult SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = governing KEY = happy_powerful_vassal_levy_contribution_mult_neg SIGN = negative }
 
     # Military
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = men_at_arms_maintenance }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = men_at_arms_maintenance_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = army_maintenance_mult }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = army_maintenance_mult_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = knight_limit_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = knight_effectiveness_mult_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = mercenary_hire_cost_mult }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = mercenary_hire_cost_mult_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = same_culture_mercenary_hire_cost_mult }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = same_culture_mercenary_hire_cost_mult_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = holy_order_hire_cost_mult }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = holy_order_hire_cost_mult_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = pursue_efficiency }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = pursue_efficiency_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = embarkation_cost_mult }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = embarkation_cost_mult_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = naval_movement_speed_mult }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = naval_movement_speed_mult_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = movement_speed }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = movement_speed_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = retreat_losses }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = retreat_losses_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = hard_casualty_modifier }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = hard_casualty_modifier_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = enemy_hard_casualty_modifier }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = enemy_hard_casualty_modifier_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = defender_advantage }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = defender_advantage_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = tolerance_advantage }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = tolerance_advantage_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = advantage_against_coreligionists }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = advantage_against_coreligionists_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = controlled_province_advantage }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = controlled_province_advantage_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = raid_speed }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = raid_speed_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = levy_size }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = levy_size_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = levy_reinforcement_rate }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = levy_reinforcement_rate_neg }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = levy_reinforcement_rate_same_faith }
-    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = levy_reinforcement_rate_same_faith_neg }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = DI_AC_MOD_PROWESS_NO_PORTRAIT_1 SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = DI_AC_MOD_PROWESS_NO_PORTRAIT_NEG_1 SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = DI_AC_MOD_KNIGHT_LIMIT_1 SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = DI_AC_MOD_KNIGHT_EFFECTIVENESS_MULT_1 SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = men_at_arms_maintenance SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = men_at_arms_maintenance_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = army_maintenance_mult SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = army_maintenance_mult_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = knight_limit_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = knight_effectiveness_mult_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = mercenary_hire_cost_mult SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = mercenary_hire_cost_mult_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = same_culture_mercenary_hire_cost_mult SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = same_culture_mercenary_hire_cost_mult_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = holy_order_hire_cost_mult SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = holy_order_hire_cost_mult_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = pursue_efficiency SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = pursue_efficiency_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = embarkation_cost_mult SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = embarkation_cost_mult_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = naval_movement_speed_mult SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = naval_movement_speed_mult_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = movement_speed SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = movement_speed_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = retreat_losses SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = retreat_losses_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = hard_casualty_modifier SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = hard_casualty_modifier_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = enemy_hard_casualty_modifier SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = enemy_hard_casualty_modifier_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = defender_advantage SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = defender_advantage_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = tolerance_advantage SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = tolerance_advantage_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = advantage_against_coreligionists SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = advantage_against_coreligionists_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = controlled_province_advantage SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = controlled_province_advantage_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = raid_speed SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = raid_speed_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = levy_size SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = levy_size_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = levy_reinforcement_rate SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = levy_reinforcement_rate_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = levy_reinforcement_rate_same_faith SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = military KEY = levy_reinforcement_rate_same_faith_neg SIGN = negative }
+
+    # Travel
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = travel KEY = DI_AC_MOD_CHARACTER_TRAVEL_SPEED_MULT_1 SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = travel KEY = DI_AC_MOD_CHARACTER_TRAVEL_SAFETY_MULT_1 SIGN = positive }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = travel KEY = DI_stat_travel_speed_mult_neg SIGN = negative }
+    DI_AC_register_catalog_modifier_effect = { CATEGORY = travel KEY = DI_stat_travel_safety_mult_neg SIGN = negative }
+
+    set_global_variable = { name = DI_AC_modifier_catalog_version value = flag:DI_AC_catalog_signed_v2 }
 }
 
 # Free slots that refer to choices removed from the catalog.

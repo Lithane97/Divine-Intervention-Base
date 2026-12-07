@@ -1,0 +1,36 @@
+﻿# Format the magnitude in groups of three. Keep the last group numeric so
+# balance labels can apply CK3's existing decimal formatting to it.
+macro = {
+    definition = "DI_CurrencyMagnitude(Amount)"
+    replace_with = "Select_CFixedPoint(LessThan_CFixedPoint(Amount, '(CFixedPoint)0'), Subtract_CFixedPoint('(CFixedPoint)0', Amount), Amount)"
+}
+
+macro = {
+    definition = "DI_CurrencyWholeGroups(Magnitude, Divisor)"
+    replace_with = "Divide_CFixedPoint(Subtract_CFixedPoint(Magnitude, Modulo_CFixedPoint(Magnitude, Divisor)), Divisor)"
+}
+
+macro = {
+    definition = "DI_CurrencyGroup(Value)"
+    replace_with = "Modulo_CFixedPoint(Value, '(CFixedPoint)1000')"
+}
+
+macro = {
+    definition = "DI_CurrencyGroupPadding(Group, NeedsPadding)"
+    replace_with = "Select_CString(NeedsPadding, Select_CString(LessThan_CFixedPoint(Group, '(CFixedPoint)10'), '00', Select_CString(LessThan_CFixedPoint(Group, '(CFixedPoint)100'), '0', '')), '')"
+}
+
+macro = {
+    definition = "DI_CurrencyEarlierGroup(WholeGroups)"
+    replace_with = "Select_CString(LessThan_CFixedPoint(WholeGroups, '(CFixedPoint)1'), '', Concatenate(DI_CurrencyGroupPadding(DI_CurrencyGroup(WholeGroups), GreaterThanOrEqualTo_CFixedPoint(WholeGroups, '(CFixedPoint)1000')), Concatenate(IntToString(FixedPointToInt(DI_CurrencyGroup(WholeGroups))), ',')))"
+}
+
+macro = {
+    definition = "DI_CurrencyPrefix(Amount)"
+    replace_with = "Concatenate(Select_CString(LessThan_CFixedPoint(Amount, '(CFixedPoint)0'), '-', ''), DI_CurrencyGroupPrefix(DI_CurrencyMagnitude(Amount)))"
+}
+
+macro = {
+    definition = "DI_CurrencyGroupPrefix(Magnitude)"
+    replace_with = "Concatenate(DI_CurrencyEarlierGroup(DI_CurrencyWholeGroups(Magnitude, '(CFixedPoint)1000000000000000')), Concatenate(DI_CurrencyEarlierGroup(DI_CurrencyWholeGroups(Magnitude, '(CFixedPoint)1000000000000')), Concatenate(DI_CurrencyEarlierGroup(DI_CurrencyWholeGroups(Magnitude, '(CFixedPoint)1000000000')), Concatenate(DI_CurrencyEarlierGroup(DI_CurrencyWholeGroups(Magnitude, '(CFixedPoint)1000000')), Concatenate(DI_CurrencyEarlierGroup(DI_CurrencyWholeGroups(Magnitude, '(CFixedPoint)1000')), DI_CurrencyGroupPadding(DI_CurrencyGroup(Magnitude), GreaterThanOrEqualTo_CFixedPoint(Magnitude, '(CFixedPoint)1000')))))))"
+}

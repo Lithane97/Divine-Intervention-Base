@@ -420,7 +420,10 @@ DI_create_weapon_final = {
 
     scope:newly_created_artifact = {
         $DECORATION_EFFECT$ = yes
+        DI_AC_apply_original_picks_effect = yes
         get_artifact_feature_references_effect = yes
+        DI_AC_apply_original_picks_effect = yes
+        set_artifact_name = $WEAPON_NAME$
         set_artifact_description = $WEAPON_DESC$
         if = {
             limit = { NOT = { DI_AC_has_custom_artifact_modifiers_trigger = yes } }
@@ -488,7 +491,8 @@ DI_create_armor_rarity = {
 }
 
 DI_create_armor_final = {
-    # Final armor creation with double parameter injection
+    # The game's material and decoration rolls check the precise armor subtype.
+    save_scope_value_as = { name = armor_type value = var:artifact_subtype }
     create_artifact = {
         name = placeholder
         description = placeholder
@@ -502,9 +506,13 @@ DI_create_armor_final = {
     }
 
     scope:newly_created_artifact = {
+        DI_AC_apply_original_picks_effect = yes
         set_artifact_feature_group = armor_decoration
+        DI_AC_apply_original_picks_effect = yes
         set_artifact_feature_group = armor_property
+        DI_AC_apply_original_picks_effect = yes
         get_artifact_feature_references_effect = yes
+        DI_AC_apply_original_picks_effect = yes
         set_artifact_name = artifact_armor_name
         set_artifact_description = artifact_armor_description
         if = {
@@ -512,6 +520,7 @@ DI_create_armor_final = {
             DI_add_new_armor_modifiers_effect = yes
         }
     }
+    clear_saved_scope = armor_type
 }
 
 # Internal regalia creation (crown + regalia)
@@ -562,7 +571,10 @@ DI_create_crown_final = {
     }
 
     scope:newly_created_artifact = {
+        DI_AC_apply_original_picks_effect = yes
         get_artifact_feature_references_effect = yes
+        DI_AC_apply_original_picks_effect = yes
+        set_artifact_name = artifact_crown_name
         set_artifact_description = artifact_crown_description
         remove_artifact_modifier = artifact_placeholder_modifier
 
@@ -607,7 +619,10 @@ DI_create_regalia_final = {
             limit = { NOT = { DI_AC_has_custom_artifact_modifiers_trigger = yes } }
             add_scaled_artifact_modifier_minor_prestige_effect = yes
         }
+        DI_AC_apply_original_picks_effect = yes
         get_artifact_feature_references_effect = yes
+        DI_AC_apply_original_picks_effect = yes
+        set_artifact_name = artifact_regalia_name
         set_artifact_description = artifact_regalia_description
         remove_artifact_modifier = artifact_placeholder_modifier
 
@@ -698,7 +713,10 @@ DI_create_necklace_final = {
     }
 
     scope:newly_created_artifact = {
+        DI_AC_apply_original_picks_effect = yes
         get_artifact_feature_references_effect = yes
+        DI_AC_apply_original_picks_effect = yes
+        set_artifact_name = artifact_necklace_name
         set_artifact_description = artifact_necklace_description
         remove_artifact_modifier = artifact_placeholder_modifier
         if = {
@@ -741,6 +759,7 @@ DI_create_brooch_final = {
     }
 
     scope:newly_created_artifact = {
+        DI_AC_apply_original_picks_effect = yes
         # Brooch decoration handling
         if = {
             limit = {
@@ -760,7 +779,10 @@ DI_create_brooch_final = {
             }
             set_artifact_feature_group = brooch_centerpiece
         }
+        DI_AC_apply_original_picks_effect = yes
         get_artifact_feature_references_effect = yes
+        DI_AC_apply_original_picks_effect = yes
+        set_artifact_name = artifact_brooch_name
         set_artifact_description = artifact_brooch_description
         if = {
             limit = { NOT = { DI_AC_has_custom_artifact_modifiers_trigger = yes } }
@@ -811,6 +833,8 @@ DI_create_throne_final = {
     }
 
     scope:newly_created_artifact = {
+        DI_AC_apply_original_picks_effect = yes
+        set_artifact_name = artifact_throne_name
         set_artifact_description = artifact_throne_description
         if = {
             limit = { NOT = { DI_AC_has_custom_artifact_modifiers_trigger = yes } }
@@ -919,7 +943,10 @@ DI_create_pedestal_box_final = {
         save_scope_as = newly_created_artifact
     }
     scope:newly_created_artifact = {
+        DI_AC_apply_original_picks_effect = yes
         get_artifact_feature_references_effect = yes
+        DI_AC_apply_original_picks_effect = yes
+        set_artifact_name = $ARTIFACT_NAME$
         set_artifact_description = $DESCRIPTION$
         if = {
             limit = { NOT = { DI_AC_has_custom_artifact_modifiers_trigger = yes } }
@@ -954,6 +981,8 @@ DI_create_goblet_final = {
         save_scope_as = newly_created_artifact
     }
     scope:newly_created_artifact = {
+        DI_AC_apply_original_picks_effect = yes
+        set_artifact_name = artifact_goblet_name
         set_artifact_description = artifact_goblet_description
         if = {
             limit = { NOT = { DI_AC_has_custom_artifact_modifiers_trigger = yes } }
@@ -986,7 +1015,9 @@ DI_create_furniture_final = {
         save_scope_as = newly_created_artifact
     }
     scope:newly_created_artifact = {
+        DI_AC_apply_original_picks_effect = yes
         get_artifact_feature_references_effect = yes
+        DI_AC_apply_original_picks_effect = yes
         if = {
             limit = { NOT = { DI_AC_has_custom_artifact_modifiers_trigger = yes } }
             add_scaled_artifact_modifier_grandeur_small_effect = yes
@@ -1006,6 +1037,7 @@ DI_create_furniture_final = {
             limit = { always = $HAS_CABINET_VAR$ }
             set_variable = { name = cabinet value = yes }
         }
+        set_artifact_name = $ARTIFACT_NAME$
         set_artifact_description = $DESCRIPTION$
     }
 }
@@ -1016,7 +1048,7 @@ DI_create_shield_final = {
         name = artifact_wall_shield_name
         creator = root
         rarity = $RARITY$
-        description = artifact_wall_shield_description
+        description = placeholder
         visuals = $VISUALS$
         type = $ARTIFACT_TYPE$
         modifier = artifact_placeholder_modifier
@@ -1025,6 +1057,9 @@ DI_create_shield_final = {
         save_scope_as = newly_created_artifact
     }
     scope:newly_created_artifact = {
+        DI_AC_apply_original_picks_effect = yes
+        set_artifact_name = artifact_wall_shield_name
+        set_artifact_description = artifact_wall_shield_description
         if = {
             limit = { NOT = { DI_AC_has_custom_artifact_modifiers_trigger = yes } }
             add_scaled_artifact_modifier_grandeur_small_effect = yes
@@ -1058,6 +1093,8 @@ DI_create_tapestry_final = {
         save_scope_as = newly_created_artifact
     }
     scope:newly_created_artifact = {
+        DI_AC_apply_original_picks_effect = yes
+        set_artifact_name = artifact_wall_tapestry_name
         set_artifact_description = artifact_wall_tapestry_description
         if = {
             limit = { NOT = { DI_AC_has_custom_artifact_modifiers_trigger = yes } }
@@ -1153,8 +1190,13 @@ DI_artifact_create_for_recipient_effect = {
     # Get artifact parameters based on type
     DI_get_artifact_params = yes
 
-    # Route to appropriate creation effect based on category
+    # Route to appropriate creation effect based on category. Generated types
+    # come first: DI_get_artifact_params leaves artifact_category unchanged for them.
     if = {
+        limit = { DI_AC_generated_type_trigger = yes }
+        DI_AC_generated_create_effect = yes
+    }
+    else_if = {
         limit = { var:artifact_category = flag:weapon }
         DI_create_weapon_internal = yes
     }

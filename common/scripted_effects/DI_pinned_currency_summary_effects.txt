@@ -1,0 +1,116 @@
+﻿DI_pins_refresh_currency_summary_effect = {
+    save_temporary_scope_as = DI_pins_summary_viewer
+    DI_pins_summarize_currency_effect = { CURRENCY = gold ACCOUNT = this BALANCE = gold }
+    DI_pins_summarize_currency_effect = { CURRENCY = prestige ACCOUNT = this BALANCE = prestige }
+    DI_pins_summarize_currency_effect = { CURRENCY = piety ACCOUNT = this BALANCE = piety }
+    DI_pins_summarize_currency_effect = { CURRENCY = renown ACCOUNT = dynasty BALANCE = dynasty.dynasty_prestige }
+    DI_pins_summarize_currency_effect = { CURRENCY = influence ACCOUNT = this BALANCE = influence }
+    DI_pins_summarize_currency_effect = { CURRENCY = provisions ACCOUNT = domicile BALANCE = domicile.provisions }
+    DI_pins_summarize_currency_effect = { CURRENCY = herd ACCOUNT = domicile BALANCE = domicile.herd }
+    DI_pins_summarize_currency_effect = { CURRENCY = barter_goods ACCOUNT = this BALANCE = barter_goods }
+    DI_pins_summarize_currency_effect = { CURRENCY = treasury ACCOUNT = this BALANCE = treasury }
+    DI_pins_summarize_currency_effect = { CURRENCY = merit ACCOUNT = this BALANCE = merit_level }
+    set_variable = { name = DI_pins_summary_ready value = yes days = 1 }
+}
+
+DI_pins_summarize_currency_effect = {
+    clear_local_variable_list = DI_pins_summary_accounts
+    clear_local_variable_list = DI_pins_summary_holders
+    set_local_variable = { name = DI_pins_summary_count value = 0 }
+    set_local_variable = { name = DI_pins_summary_low value = 0 }
+    set_local_variable = { name = DI_pins_summary_high value = 0 }
+    remove_variable ?= DI_pins_summary_$CURRENCY$_median
+
+    every_in_list = {
+        variable = DI_selected_pinned_characters
+        limit = {
+            is_alive = yes
+            DI_pins_currency_supported_trigger = { CURRENCY = flag:$CURRENCY$ }
+        }
+        if = {
+            limit = {
+                NOT = { is_target_in_local_variable_list = { name = DI_pins_summary_accounts target = $ACCOUNT$ } }
+            }
+            add_to_local_variable_list = { name = DI_pins_summary_accounts target = $ACCOUNT$ }
+            add_to_local_variable_list = { name = DI_pins_summary_holders target = this }
+            set_local_variable = { name = DI_pins_summary_current value = $BALANCE$ }
+            if = {
+                limit = {
+                    OR = {
+                        local_var:DI_pins_summary_count = 0
+                        local_var:DI_pins_summary_current < local_var:DI_pins_summary_low
+                    }
+                }
+                set_local_variable = { name = DI_pins_summary_low value = local_var:DI_pins_summary_current }
+            }
+            if = {
+                limit = {
+                    OR = {
+                        local_var:DI_pins_summary_count = 0
+                        local_var:DI_pins_summary_current > local_var:DI_pins_summary_high
+                    }
+                }
+                set_local_variable = { name = DI_pins_summary_high value = local_var:DI_pins_summary_current }
+            }
+            change_local_variable = { name = DI_pins_summary_count add = 1 }
+        }
+    }
+
+    set_variable = { name = DI_pins_summary_$CURRENCY$_count value = local_var:DI_pins_summary_count days = 2 }
+    set_variable = { name = DI_pins_summary_$CURRENCY$_low value = local_var:DI_pins_summary_low days = 2 }
+    set_variable = { name = DI_pins_summary_$CURRENCY$_high value = local_var:DI_pins_summary_high days = 2 }
+    if = {
+        limit = { local_var:DI_pins_summary_count = 1 }
+        set_variable = { name = DI_pins_summary_$CURRENCY$_median value = local_var:DI_pins_summary_low days = 2 }
+    }
+    else_if = {
+        limit = { local_var:DI_pins_summary_count > 1 }
+        DI_pins_find_median_effect = { CURRENCY = $CURRENCY$ BALANCE = $BALANCE$ }
+    }
+    clear_local_variable_list = DI_pins_summary_accounts
+    clear_local_variable_list = DI_pins_summary_holders
+}
+
+# Count positions in the sorted list. Tied balances still occupy separate positions.
+DI_pins_find_median_effect = {
+    set_local_variable = { name = DI_pins_summary_rank value = 0 }
+    set_local_variable = {
+        name = DI_pins_summary_first_middle
+        value = { value = local_var:DI_pins_summary_count add = 1 divide = 2 floor = yes }
+    }
+    set_local_variable = {
+        name = DI_pins_summary_last_middle
+        value = { value = local_var:DI_pins_summary_count divide = 2 floor = yes add = 1 }
+    }
+    ordered_in_local_list = {
+        variable = DI_pins_summary_holders
+        order_by = $BALANCE$
+        max = local_var:DI_pins_summary_last_middle
+        check_range_bounds = no
+
+        change_local_variable = { name = DI_pins_summary_rank add = 1 }
+        if = {
+            limit = { local_var:DI_pins_summary_rank = local_var:DI_pins_summary_first_middle }
+            set_local_variable = { name = DI_pins_summary_middle_balance value = $BALANCE$ }
+        }
+        if = {
+            limit = { local_var:DI_pins_summary_rank = local_var:DI_pins_summary_last_middle }
+            set_local_variable = { name = DI_pins_summary_median value = $BALANCE$ }
+            if = {
+                limit = { local_var:DI_pins_summary_first_middle != local_var:DI_pins_summary_last_middle }
+                # Halve before adding so large balances cannot overflow during averaging.
+                set_local_variable = {
+                    name = DI_pins_summary_median
+                    value = {
+                        value = local_var:DI_pins_summary_median
+                        divide = 2
+                        add = { value = local_var:DI_pins_summary_middle_balance divide = 2 }
+                    }
+                }
+            }
+            scope:DI_pins_summary_viewer = {
+                set_variable = { name = DI_pins_summary_$CURRENCY$_median value = local_var:DI_pins_summary_median days = 2 }
+            }
+        }
+    }
+}

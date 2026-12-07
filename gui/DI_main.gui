@@ -495,10 +495,20 @@
                                 blockoverride "di_section_heading" { text = DI_workspace_utilities }
                                 blockoverride "di_section_content" { using = DI_Main_Utilities_Tools }
                             }
+                            DI_Window_Section = {
+                                visible = "[GetVariableSystem.HasValue('DI_main_workspace', 'button_position')]"
+                                blockoverride "di_section_bounds" {
+                                    position = { 14 12 }
+                                    size = { 528 340 }
+                                }
+                                blockoverride "di_section_heading" { text = DI_button_position_page_title }
+                                blockoverride "di_section_content" { using = DI_Main_Button_Position_Page }
+                            }
                         }
                     }
                 }
-                # Classic layout: every tool on one screen. Utilities opens from the footer.
+                # Classic layout: every tool on one screen. Utilities, and the Menu Button
+                # Position page inside it, open from the footer.
                 widget = {
                     size = { 726 364 }
                     visible = "[GetScriptedGui('DI_classic_main_menu_check').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
@@ -507,7 +517,7 @@
                         parentanchor = top|hcenter
                         widgetanchor = top|hcenter
                         position = { 0 4 }
-                        visible = "[Not(GetVariableSystem.HasValue('DI_main_workspace', 'utilities'))]"
+                        visible = "[Not(Or(GetVariableSystem.HasValue('DI_main_workspace', 'utilities'), GetVariableSystem.HasValue('DI_main_workspace', 'button_position')))]"
                         spacing = 5
                         hbox = {
                             spacing = 8
@@ -603,6 +613,16 @@
                         blockoverride "di_section_heading_size" { size = { 692 32 } }
                         blockoverride "di_section_heading" { text = DI_workspace_utilities }
                         blockoverride "di_section_content" { using = DI_Main_Utilities_Tools }
+                    }
+                    DI_Window_Section = {
+                        visible = "[GetVariableSystem.HasValue('DI_main_workspace', 'button_position')]"
+                        blockoverride "di_section_bounds" {
+                            position = { 14 12 }
+                            size = { 698 340 }
+                        }
+                        blockoverride "di_section_heading_size" { size = { 692 32 } }
+                        blockoverride "di_section_heading" { text = DI_button_position_page_title }
+                        blockoverride "di_section_content" { using = DI_Main_Button_Position_Page }
                     }
                 }
             }
@@ -752,7 +772,7 @@ types DIMainMenuCards
         blockoverride "di_label" { text = DI_death_title }
         blockoverride "di_summary" { text = DI_death_summary }
         blockoverride "di_action" {
-            onclick = "[GetVariableSystem.Clear('DI_death_killer_picker')]"
+            onclick = "[GetVariableSystem.Clear('DI_death_character_picker')]"
             onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
             onclick = "[GetVariableSystem.Set('DI_death_window_visible', 'yes')]"
         }
@@ -814,6 +834,209 @@ template DI_Main_Utilities_Tools
             tooltip = DI_toggle_classic_main_menu_tt
             down = "[GetScriptedGui('DI_classic_main_menu_check').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
             onclick = "[GetScriptedGui('DI_toggle_classic_main_menu').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+        }
+        DI_UI_Icon_Button = {
+            size = { 170 35 }
+            blockoverride "di_icon" { texture = "gfx/interface/icons/flat_icons/arrow_vertical.dds" }
+            blockoverride "di_label" { text = DI_workspace_button_position }
+            tooltip = DI_workspace_button_position_tt
+            using = DI_Main_Navigate_button_position
+        }
+    }
+}
+
+# Menu Button Position page, opened from Utilities: a D-pad that moves the
+# Divine Intervention button. Up and down move it one slot, the outer arrows
+# jump to the top or bottom limit, left and right switch columns, and the
+# middle returns to the game rule column. The arrows run the same effects and
+# limits as the DI_interface_settings events, so saved positions carry over.
+types DIMainButtonPosition
+{
+    type DI_Main_Position_Arrow = DI_UI_Button {
+        parentanchor = top|left
+        widgetanchor = top|left
+        size = { 46 46 }
+        block "di_arrow_icons" {}
+    }
+
+    type DI_Main_Position_Arrow_Icon = icon_flat_standard_gold {
+        parentanchor = center
+        widgetanchor = center
+        size = { 26 26 }
+        alwaystransparent = yes
+    }
+}
+
+template DI_Main_Button_Position_Page
+{
+    vbox = {
+        spacing = 14
+        text_multi = {
+            using = DI_UI_Label_Text
+            size = { 500 66 }
+            autoresize = no
+            multiline = yes
+            align = left|top
+            text = DI_button_position_page_desc
+        }
+        hbox = {
+            layoutpolicy_horizontal = expanding
+            spacing = 36
+            expand = {}
+            widget = {
+                size = { 186 230 }
+                DI_Main_Position_Arrow = {
+                    position = { 70 0 }
+                    size = { 46 30 }
+                    tooltip = DI_button_position_top_tt
+                    enabled = "[GetScriptedGui('DI_button_position_top_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                    onclick = "[GetScriptedGui('DI_button_position_top_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                    blockoverride "di_arrow_icons" {
+                        DI_Main_Position_Arrow_Icon = {
+                            position = { 0 -5 }
+                            size = { 18 18 }
+                            texture = "gfx/interface/icons/flat_icons/arrow_up.dds"
+                        }
+                        DI_Main_Position_Arrow_Icon = {
+                            position = { 0 5 }
+                            size = { 18 18 }
+                            texture = "gfx/interface/icons/flat_icons/arrow_up.dds"
+                        }
+                    }
+                }
+                DI_Main_Position_Arrow = {
+                    position = { 70 36 }
+                    tooltip = DI_button_position_up_tt
+                    enabled = "[GetScriptedGui('DI_button_position_up_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                    onclick = "[GetScriptedGui('DI_button_position_up_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                    blockoverride "di_arrow_icons" {
+                        DI_Main_Position_Arrow_Icon = {
+                            size = { 28 28 }
+                            texture = "gfx/interface/icons/flat_icons/arrow_up.dds"
+                        }
+                    }
+                }
+                # Left is the column beside the sidebar, right the sidebar column.
+                DI_Main_Position_Arrow = {
+                    position = { 0 92 }
+                    size = { 52 46 }
+                    tooltip = DI_button_position_left_tt
+                    enabled = "[Not(GetScriptedGui('DI_shortcut_new_column_check').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
+                    onclick = "[GetScriptedGui('DI_button_position_left_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                    blockoverride "di_arrow_icons" {
+                        DI_Main_Position_Arrow_Icon = {
+                            size = { 16 28 }
+                            mirror = horizontal
+                            texture = "gfx/interface/icons/flat_icons/arrow.dds"
+                        }
+                    }
+                }
+                DI_Main_Position_Arrow = {
+                    position = { 70 92 }
+                    tooltip = DI_button_position_use_rule_tt
+                    enabled = "[GetScriptedGui('DI_button_position_use_rule_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                    onclick = "[GetScriptedGui('DI_button_position_use_rule_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                    blockoverride "di_arrow_icons" {
+                        DI_Main_Position_Arrow_Icon = {
+                            texture = "gfx/interface/icons/flat_icons/rules.dds"
+                        }
+                    }
+                }
+                DI_Main_Position_Arrow = {
+                    position = { 134 92 }
+                    size = { 52 46 }
+                    tooltip = DI_button_position_right_tt
+                    enabled = "[GetScriptedGui('DI_shortcut_new_column_check').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                    onclick = "[GetScriptedGui('DI_button_position_right_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                    blockoverride "di_arrow_icons" {
+                        DI_Main_Position_Arrow_Icon = {
+                            size = { 16 28 }
+                            texture = "gfx/interface/icons/flat_icons/arrow.dds"
+                        }
+                    }
+                }
+                DI_Main_Position_Arrow = {
+                    position = { 70 148 }
+                    tooltip = DI_button_position_down_tt
+                    enabled = "[GetScriptedGui('DI_button_position_down_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                    onclick = "[GetScriptedGui('DI_button_position_down_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                    blockoverride "di_arrow_icons" {
+                        DI_Main_Position_Arrow_Icon = {
+                            size = { 28 28 }
+                            texture = "gfx/interface/icons/flat_icons/arrow_down.dds"
+                        }
+                    }
+                }
+                DI_Main_Position_Arrow = {
+                    position = { 70 200 }
+                    size = { 46 30 }
+                    tooltip = DI_button_position_bottom_tt
+                    enabled = "[GetScriptedGui('DI_button_position_bottom_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                    onclick = "[GetScriptedGui('DI_button_position_bottom_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                    blockoverride "di_arrow_icons" {
+                        DI_Main_Position_Arrow_Icon = {
+                            position = { 0 -5 }
+                            size = { 18 18 }
+                            texture = "gfx/interface/icons/flat_icons/arrow_down.dds"
+                        }
+                        DI_Main_Position_Arrow_Icon = {
+                            position = { 0 5 }
+                            size = { 18 18 }
+                            texture = "gfx/interface/icons/flat_icons/arrow_down.dds"
+                        }
+                    }
+                }
+            }
+            vbox = {
+                spacing = 8
+                hbox = {
+                    layoutpolicy_horizontal = expanding
+                    spacing = 8
+                    text_single = {
+                        using = DI_UI_Secondary_Text
+                        size = { 60 24 }
+                        autoresize = no
+                        align = left|vcenter
+                        text = DI_button_position_column_label
+                    }
+                    text_single = {
+                        using = DI_UI_Label_Text
+                        size = { 190 24 }
+                        autoresize = no
+                        align = left|vcenter
+                        visible = "[GetScriptedGui('DI_shortcut_new_column_check').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                        text = setting_DI_button_position_new_column
+                    }
+                    text_single = {
+                        using = DI_UI_Label_Text
+                        size = { 190 24 }
+                        autoresize = no
+                        align = left|vcenter
+                        visible = "[Not(GetScriptedGui('DI_shortcut_new_column_check').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
+                        text = setting_DI_button_position_sidebar
+                    }
+                }
+                # Slots above the normal bottom position, out of the slots available.
+                hbox = {
+                    layoutpolicy_horizontal = expanding
+                    spacing = 8
+                    text_single = {
+                        using = DI_UI_Secondary_Text
+                        size = { 60 24 }
+                        autoresize = no
+                        align = left|vcenter
+                        text = DI_button_position_height_label
+                    }
+                    text_single = {
+                        using = DI_UI_Label_Text
+                        size = { 190 24 }
+                        autoresize = no
+                        align = left|vcenter
+                        raw_text = "[Select_CFixedPoint(GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_button_rows_up').IsSet, GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_button_rows_up').GetValue, '(CFixedPoint)0')|0] / [Select_CFixedPoint(GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_button_spacer_count').IsSet, GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_button_spacer_count').GetValue, '(CFixedPoint)0')|0]"
+                    }
+                }
+            }
+            expand = {}
         }
     }
 }

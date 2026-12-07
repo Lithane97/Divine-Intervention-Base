@@ -1,10 +1,17 @@
 ﻿window = {
     name = "DI_pinned_characters_window"
-    using = DI_Window_Size_Wide
+    using = DI_Window_Size_Extra_Wide
     using = DI_Window_Frame
     alwaystransparent = no
 
     visible = "[GetVariableSystem.Exists('DI_pinned_characters_window_visible')]"
+
+    state = {
+        name = refresh_currency_summary
+        trigger_when = "[And4(GetVariableSystem.Exists('DI_pinned_characters_window_visible'), DI_PinsCurrenciesActive, DI_PinsHasMultipleSelections, Not(DI_PinsCurrencySummaryReady))]"
+        duration = 0.1
+        on_finish = "[GetScriptedGui('DI_pins_refresh_currency_summary_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+    }
 
     state = {
         name = _show
@@ -25,7 +32,7 @@
 
         blockoverride "di_window_header" {
             DI_Window_Header = {
-                blockoverride "di_header_size" { size = { 726 56 } }
+                blockoverride "di_header_size" { size = { 888 56 } }
                 blockoverride "di_header_title" { text = DI_pinned_characters }
                 blockoverride "di_header_close" {
                     onclick = "[GetVariableSystem.Clear('DI_pinned_characters_window_visible')]"
@@ -35,7 +42,7 @@
 
         blockoverride "di_window_content" {
             widget = {
-                size = { 726 608 }
+                size = { 888 668 }
                 using = DI_Pins_Roster
                 using = DI_Pins_Actions
             }
@@ -43,7 +50,7 @@
 
         blockoverride "di_window_footer" {
             DI_Window_Footer = {
-                size = { 726 34 }
+                size = { 888 34 }
                 blockoverride "di_footer_contents" {
                     DI_UI_Button = {
                         size = { 128 34 }
