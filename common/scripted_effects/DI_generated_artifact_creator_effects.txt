@@ -167,60 +167,125 @@ DI_AC_weapon_modifiers_effect = {
     DI_add_new_modifiers_effect = yes
 }
 
-# Player scope: copy settings into saved scopes passed to the naming event.
-DI_AC_save_name_settings_effect = {
-    DI_AC_save_name_setting_effect = { VAR = DI_artifact_type PREFIX = $PREFIX$ }
-    DI_AC_save_name_setting_effect = { VAR = DI_artifact_quality PREFIX = $PREFIX$ }
-    DI_AC_save_name_setting_effect = { VAR = DI_AC_pick_animal_hide_type PREFIX = $PREFIX$ }
-    DI_AC_save_name_setting_effect = { VAR = DI_AC_slot_1_modifier PREFIX = $PREFIX$ }
-    DI_AC_save_name_setting_effect = { VAR = DI_AC_slot_1_count PREFIX = $PREFIX$ }
-    DI_AC_save_name_setting_effect = { VAR = DI_AC_slot_2_modifier PREFIX = $PREFIX$ }
-    DI_AC_save_name_setting_effect = { VAR = DI_AC_slot_2_count PREFIX = $PREFIX$ }
-    DI_AC_save_name_setting_effect = { VAR = DI_AC_slot_3_modifier PREFIX = $PREFIX$ }
-    DI_AC_save_name_setting_effect = { VAR = DI_AC_slot_3_count PREFIX = $PREFIX$ }
-    DI_AC_save_name_setting_effect = { VAR = DI_AC_slot_4_modifier PREFIX = $PREFIX$ }
-    DI_AC_save_name_setting_effect = { VAR = DI_AC_slot_4_count PREFIX = $PREFIX$ }
-    DI_AC_save_name_setting_effect = { VAR = DI_AC_slot_5_modifier PREFIX = $PREFIX$ }
-    DI_AC_save_name_setting_effect = { VAR = DI_AC_slot_5_count PREFIX = $PREFIX$ }
-    DI_AC_save_name_setting_effect = { VAR = DI_AC_slot_6_modifier PREFIX = $PREFIX$ }
-    DI_AC_save_name_setting_effect = { VAR = DI_AC_slot_6_count PREFIX = $PREFIX$ }
-    DI_AC_save_name_setting_effect = { VAR = DI_AC_legendary_trophy PREFIX = $PREFIX$ }
-}
-
-DI_AC_save_name_setting_effect = {
-    clear_saved_scope = $PREFIX$_$VAR$
+# Scope that receives the setting: copies FROM's variable, or removes it when FROM has none.
+DI_AC_copy_setting_effect = {
     if = {
-        limit = { has_variable = $VAR$ }
-        save_scope_value_as = { name = $PREFIX$_$VAR$ value = var:$VAR$ }
+        limit = { $FROM$ = { has_variable = $SOURCE$ } }
+        set_variable = { name = $TARGET$ value = $FROM$.var:$SOURCE$ }
     }
+    else = { remove_variable = $TARGET$ }
 }
 
-# Player scope: load either the requested settings or the previous live settings.
-DI_AC_apply_name_settings_effect = {
-    DI_AC_apply_name_setting_effect = { VAR = DI_artifact_type PREFIX = $PREFIX$ }
-    DI_AC_apply_name_setting_effect = { VAR = DI_artifact_quality PREFIX = $PREFIX$ }
-    DI_AC_apply_name_setting_effect = { VAR = DI_AC_pick_animal_hide_type PREFIX = $PREFIX$ }
-    DI_AC_apply_name_setting_effect = { VAR = DI_AC_slot_1_modifier PREFIX = $PREFIX$ }
-    DI_AC_apply_name_setting_effect = { VAR = DI_AC_slot_1_count PREFIX = $PREFIX$ }
-    DI_AC_apply_name_setting_effect = { VAR = DI_AC_slot_2_modifier PREFIX = $PREFIX$ }
-    DI_AC_apply_name_setting_effect = { VAR = DI_AC_slot_2_count PREFIX = $PREFIX$ }
-    DI_AC_apply_name_setting_effect = { VAR = DI_AC_slot_3_modifier PREFIX = $PREFIX$ }
-    DI_AC_apply_name_setting_effect = { VAR = DI_AC_slot_3_count PREFIX = $PREFIX$ }
-    DI_AC_apply_name_setting_effect = { VAR = DI_AC_slot_4_modifier PREFIX = $PREFIX$ }
-    DI_AC_apply_name_setting_effect = { VAR = DI_AC_slot_4_count PREFIX = $PREFIX$ }
-    DI_AC_apply_name_setting_effect = { VAR = DI_AC_slot_5_modifier PREFIX = $PREFIX$ }
-    DI_AC_apply_name_setting_effect = { VAR = DI_AC_slot_5_count PREFIX = $PREFIX$ }
-    DI_AC_apply_name_setting_effect = { VAR = DI_AC_slot_6_modifier PREFIX = $PREFIX$ }
-    DI_AC_apply_name_setting_effect = { VAR = DI_AC_slot_6_count PREFIX = $PREFIX$ }
-    DI_AC_apply_name_setting_effect = { VAR = DI_AC_legendary_trophy PREFIX = $PREFIX$ }
+# Recipient scope: remember the player's settings for this recipient's naming event.
+DI_AC_store_name_request_effect = {
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_artifact_type TARGET = DI_AC_requested_DI_artifact_type }
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_artifact_quality TARGET = DI_AC_requested_DI_artifact_quality }
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_AC_pick_animal_hide_type TARGET = DI_AC_requested_DI_AC_pick_animal_hide_type }
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_AC_slot_1_modifier TARGET = DI_AC_requested_DI_AC_slot_1_modifier }
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_AC_slot_1_count TARGET = DI_AC_requested_DI_AC_slot_1_count }
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_AC_slot_2_modifier TARGET = DI_AC_requested_DI_AC_slot_2_modifier }
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_AC_slot_2_count TARGET = DI_AC_requested_DI_AC_slot_2_count }
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_AC_slot_3_modifier TARGET = DI_AC_requested_DI_AC_slot_3_modifier }
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_AC_slot_3_count TARGET = DI_AC_requested_DI_AC_slot_3_count }
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_AC_slot_4_modifier TARGET = DI_AC_requested_DI_AC_slot_4_modifier }
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_AC_slot_4_count TARGET = DI_AC_requested_DI_AC_slot_4_count }
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_AC_slot_5_modifier TARGET = DI_AC_requested_DI_AC_slot_5_modifier }
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_AC_slot_5_count TARGET = DI_AC_requested_DI_AC_slot_5_count }
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_AC_slot_6_modifier TARGET = DI_AC_requested_DI_AC_slot_6_modifier }
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_AC_slot_6_count TARGET = DI_AC_requested_DI_AC_slot_6_count }
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_AC_legendary_trophy TARGET = DI_AC_requested_DI_AC_legendary_trophy }
 }
 
-DI_AC_apply_name_setting_effect = {
-    if = {
-        limit = { exists = scope:$PREFIX$_$VAR$ }
-        set_variable = { name = $VAR$ value = scope:$PREFIX$_$VAR$ }
-    }
-    else = { remove_variable = $VAR$ }
+# Recipient scope: forget the request once the naming event is answered.
+DI_AC_clear_name_request_effect = {
+    remove_variable = DI_AC_requested_DI_artifact_type
+    remove_variable = DI_AC_requested_DI_artifact_quality
+    remove_variable = DI_AC_requested_DI_AC_pick_animal_hide_type
+    remove_variable = DI_AC_requested_DI_AC_slot_1_modifier
+    remove_variable = DI_AC_requested_DI_AC_slot_1_count
+    remove_variable = DI_AC_requested_DI_AC_slot_2_modifier
+    remove_variable = DI_AC_requested_DI_AC_slot_2_count
+    remove_variable = DI_AC_requested_DI_AC_slot_3_modifier
+    remove_variable = DI_AC_requested_DI_AC_slot_3_count
+    remove_variable = DI_AC_requested_DI_AC_slot_4_modifier
+    remove_variable = DI_AC_requested_DI_AC_slot_4_count
+    remove_variable = DI_AC_requested_DI_AC_slot_5_modifier
+    remove_variable = DI_AC_requested_DI_AC_slot_5_count
+    remove_variable = DI_AC_requested_DI_AC_slot_6_modifier
+    remove_variable = DI_AC_requested_DI_AC_slot_6_count
+    remove_variable = DI_AC_requested_DI_AC_legendary_trophy
+}
+
+# Player scope: keep the live settings, then load the request stored on scope:DI_AC_name_target.
+DI_AC_load_name_request_effect = {
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_artifact_type TARGET = DI_AC_live_DI_artifact_type }
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_artifact_quality TARGET = DI_AC_live_DI_artifact_quality }
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_AC_pick_animal_hide_type TARGET = DI_AC_live_DI_AC_pick_animal_hide_type }
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_AC_slot_1_modifier TARGET = DI_AC_live_DI_AC_slot_1_modifier }
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_AC_slot_1_count TARGET = DI_AC_live_DI_AC_slot_1_count }
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_AC_slot_2_modifier TARGET = DI_AC_live_DI_AC_slot_2_modifier }
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_AC_slot_2_count TARGET = DI_AC_live_DI_AC_slot_2_count }
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_AC_slot_3_modifier TARGET = DI_AC_live_DI_AC_slot_3_modifier }
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_AC_slot_3_count TARGET = DI_AC_live_DI_AC_slot_3_count }
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_AC_slot_4_modifier TARGET = DI_AC_live_DI_AC_slot_4_modifier }
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_AC_slot_4_count TARGET = DI_AC_live_DI_AC_slot_4_count }
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_AC_slot_5_modifier TARGET = DI_AC_live_DI_AC_slot_5_modifier }
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_AC_slot_5_count TARGET = DI_AC_live_DI_AC_slot_5_count }
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_AC_slot_6_modifier TARGET = DI_AC_live_DI_AC_slot_6_modifier }
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_AC_slot_6_count TARGET = DI_AC_live_DI_AC_slot_6_count }
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_AC_legendary_trophy TARGET = DI_AC_live_DI_AC_legendary_trophy }
+    DI_AC_copy_setting_effect = { FROM = scope:DI_AC_name_target SOURCE = DI_AC_requested_DI_artifact_type TARGET = DI_artifact_type }
+    DI_AC_copy_setting_effect = { FROM = scope:DI_AC_name_target SOURCE = DI_AC_requested_DI_artifact_quality TARGET = DI_artifact_quality }
+    DI_AC_copy_setting_effect = { FROM = scope:DI_AC_name_target SOURCE = DI_AC_requested_DI_AC_pick_animal_hide_type TARGET = DI_AC_pick_animal_hide_type }
+    DI_AC_copy_setting_effect = { FROM = scope:DI_AC_name_target SOURCE = DI_AC_requested_DI_AC_slot_1_modifier TARGET = DI_AC_slot_1_modifier }
+    DI_AC_copy_setting_effect = { FROM = scope:DI_AC_name_target SOURCE = DI_AC_requested_DI_AC_slot_1_count TARGET = DI_AC_slot_1_count }
+    DI_AC_copy_setting_effect = { FROM = scope:DI_AC_name_target SOURCE = DI_AC_requested_DI_AC_slot_2_modifier TARGET = DI_AC_slot_2_modifier }
+    DI_AC_copy_setting_effect = { FROM = scope:DI_AC_name_target SOURCE = DI_AC_requested_DI_AC_slot_2_count TARGET = DI_AC_slot_2_count }
+    DI_AC_copy_setting_effect = { FROM = scope:DI_AC_name_target SOURCE = DI_AC_requested_DI_AC_slot_3_modifier TARGET = DI_AC_slot_3_modifier }
+    DI_AC_copy_setting_effect = { FROM = scope:DI_AC_name_target SOURCE = DI_AC_requested_DI_AC_slot_3_count TARGET = DI_AC_slot_3_count }
+    DI_AC_copy_setting_effect = { FROM = scope:DI_AC_name_target SOURCE = DI_AC_requested_DI_AC_slot_4_modifier TARGET = DI_AC_slot_4_modifier }
+    DI_AC_copy_setting_effect = { FROM = scope:DI_AC_name_target SOURCE = DI_AC_requested_DI_AC_slot_4_count TARGET = DI_AC_slot_4_count }
+    DI_AC_copy_setting_effect = { FROM = scope:DI_AC_name_target SOURCE = DI_AC_requested_DI_AC_slot_5_modifier TARGET = DI_AC_slot_5_modifier }
+    DI_AC_copy_setting_effect = { FROM = scope:DI_AC_name_target SOURCE = DI_AC_requested_DI_AC_slot_5_count TARGET = DI_AC_slot_5_count }
+    DI_AC_copy_setting_effect = { FROM = scope:DI_AC_name_target SOURCE = DI_AC_requested_DI_AC_slot_6_modifier TARGET = DI_AC_slot_6_modifier }
+    DI_AC_copy_setting_effect = { FROM = scope:DI_AC_name_target SOURCE = DI_AC_requested_DI_AC_slot_6_count TARGET = DI_AC_slot_6_count }
+    DI_AC_copy_setting_effect = { FROM = scope:DI_AC_name_target SOURCE = DI_AC_requested_DI_AC_legendary_trophy TARGET = DI_AC_legendary_trophy }
+}
+
+# Player scope: put the live settings back.
+DI_AC_restore_live_settings_effect = {
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_AC_live_DI_artifact_type TARGET = DI_artifact_type }
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_AC_live_DI_artifact_quality TARGET = DI_artifact_quality }
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_AC_live_DI_AC_pick_animal_hide_type TARGET = DI_AC_pick_animal_hide_type }
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_AC_live_DI_AC_slot_1_modifier TARGET = DI_AC_slot_1_modifier }
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_AC_live_DI_AC_slot_1_count TARGET = DI_AC_slot_1_count }
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_AC_live_DI_AC_slot_2_modifier TARGET = DI_AC_slot_2_modifier }
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_AC_live_DI_AC_slot_2_count TARGET = DI_AC_slot_2_count }
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_AC_live_DI_AC_slot_3_modifier TARGET = DI_AC_slot_3_modifier }
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_AC_live_DI_AC_slot_3_count TARGET = DI_AC_slot_3_count }
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_AC_live_DI_AC_slot_4_modifier TARGET = DI_AC_slot_4_modifier }
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_AC_live_DI_AC_slot_4_count TARGET = DI_AC_slot_4_count }
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_AC_live_DI_AC_slot_5_modifier TARGET = DI_AC_slot_5_modifier }
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_AC_live_DI_AC_slot_5_count TARGET = DI_AC_slot_5_count }
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_AC_live_DI_AC_slot_6_modifier TARGET = DI_AC_slot_6_modifier }
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_AC_live_DI_AC_slot_6_count TARGET = DI_AC_slot_6_count }
+    DI_AC_copy_setting_effect = { FROM = scope:player SOURCE = DI_AC_live_DI_AC_legendary_trophy TARGET = DI_AC_legendary_trophy }
+    remove_variable = DI_AC_live_DI_artifact_type
+    remove_variable = DI_AC_live_DI_artifact_quality
+    remove_variable = DI_AC_live_DI_AC_pick_animal_hide_type
+    remove_variable = DI_AC_live_DI_AC_slot_1_modifier
+    remove_variable = DI_AC_live_DI_AC_slot_1_count
+    remove_variable = DI_AC_live_DI_AC_slot_2_modifier
+    remove_variable = DI_AC_live_DI_AC_slot_2_count
+    remove_variable = DI_AC_live_DI_AC_slot_3_modifier
+    remove_variable = DI_AC_live_DI_AC_slot_3_count
+    remove_variable = DI_AC_live_DI_AC_slot_4_modifier
+    remove_variable = DI_AC_live_DI_AC_slot_4_count
+    remove_variable = DI_AC_live_DI_AC_slot_5_modifier
+    remove_variable = DI_AC_live_DI_AC_slot_5_count
+    remove_variable = DI_AC_live_DI_AC_slot_6_modifier
+    remove_variable = DI_AC_live_DI_AC_slot_6_count
+    remove_variable = DI_AC_live_DI_AC_legendary_trophy
 }
 
 DI_AC_create_animal_hide_effect = {
@@ -230,10 +295,8 @@ DI_AC_create_animal_hide_effect = {
             NOT = { has_variable = story_cycle_cat_name }
         }
         save_scope_as = DI_AC_name_target
-        scope:player = {
-            DI_AC_save_name_settings_effect = { PREFIX = DI_AC_requested }
-            trigger_event = DI_AC_generated.1
-        }
+        DI_AC_store_name_request_effect = yes
+        scope:player = { trigger_event = DI_AC_generated.1 }
     }
     else_if = {
         limit = {
@@ -241,10 +304,8 @@ DI_AC_create_animal_hide_effect = {
             NOT = { has_variable = story_cycle_dog_name }
         }
         save_scope_as = DI_AC_name_target
-        scope:player = {
-            DI_AC_save_name_settings_effect = { PREFIX = DI_AC_requested }
-            trigger_event = DI_AC_generated.2
-        }
+        DI_AC_store_name_request_effect = yes
+        scope:player = { trigger_event = DI_AC_generated.2 }
     }
     else = {
         DI_AC_make_animal_hide_effect = { RARITY = $RARITY$ }
@@ -308,10 +369,7 @@ DI_AC_make_animal_hide_effect = {
 # Recipient scope, with scope:owner and scope:player saved.
 DI_AC_setup_animal_hide_effect = {
     if = {
-        limit = { exists = scope:player.var:DI_AC_pick_animal_hide_type }
-        save_scope_value_as = { name = DI_AC_roll value = scope:player.var:DI_AC_pick_animal_hide_type }
-    }
-    else = {
+        limit = { NOT = { exists = scope:player.var:DI_AC_pick_animal_hide_type } }
         random_list = {
             1 = { save_scope_value_as = { name = DI_AC_roll value = flag:animal_hide_type_boar } }
             1 = { save_scope_value_as = { name = DI_AC_roll value = flag:animal_hide_type_fox } }
@@ -323,47 +381,47 @@ DI_AC_setup_animal_hide_effect = {
         }
     }
     if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_hide_type_boar }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_hide_type ?= flag:animal_hide_type_boar scope:DI_AC_roll ?= flag:animal_hide_type_boar } }
         save_scope_value_as = { name = animal_hide_size value = flag:small }
         scope:owner = { set_variable = { name = animal_type value = flag:boar } }
     }
     else_if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_hide_type_cat }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_hide_type ?= flag:animal_hide_type_cat scope:DI_AC_roll ?= flag:animal_hide_type_cat } }
         save_scope_value_as = { name = animal_hide_size value = flag:small }
         scope:owner = { set_variable = { name = animal_type value = flag:cat } }
     }
     else_if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_hide_type_dog }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_hide_type ?= flag:animal_hide_type_dog scope:DI_AC_roll ?= flag:animal_hide_type_dog } }
         save_scope_value_as = { name = animal_hide_size value = flag:small }
         scope:owner = { set_variable = { name = animal_type value = flag:dog } }
     }
     else_if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_hide_type_fox }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_hide_type ?= flag:animal_hide_type_fox scope:DI_AC_roll ?= flag:animal_hide_type_fox } }
         save_scope_value_as = { name = animal_hide_size value = flag:small }
         scope:owner = { set_variable = { name = animal_type value = flag:fox } }
     }
     else_if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_hide_type_gazelle }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_hide_type ?= flag:animal_hide_type_gazelle scope:DI_AC_roll ?= flag:animal_hide_type_gazelle } }
         save_scope_value_as = { name = animal_hide_size value = flag:small }
         scope:owner = { set_variable = { name = animal_type value = flag:gazelle } }
     }
     else_if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_hide_type_hare }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_hide_type ?= flag:animal_hide_type_hare scope:DI_AC_roll ?= flag:animal_hide_type_hare } }
         save_scope_value_as = { name = animal_hide_size value = flag:small }
         scope:owner = { set_variable = { name = animal_type value = flag:hare } }
     }
     else_if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_hide_type_hyena }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_hide_type ?= flag:animal_hide_type_hyena scope:DI_AC_roll ?= flag:animal_hide_type_hyena } }
         save_scope_value_as = { name = animal_hide_size value = flag:small }
         scope:owner = { set_variable = { name = animal_type value = flag:hyena } }
     }
     else_if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_hide_type_lynx }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_hide_type ?= flag:animal_hide_type_lynx scope:DI_AC_roll ?= flag:animal_hide_type_lynx } }
         save_scope_value_as = { name = animal_hide_size value = flag:small }
         scope:owner = { set_variable = { name = animal_type value = flag:lynx } }
     }
     else_if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_hide_type_roe }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_hide_type ?= flag:animal_hide_type_roe scope:DI_AC_roll ?= flag:animal_hide_type_roe } }
         save_scope_value_as = { name = animal_hide_size value = flag:small }
         scope:owner = { set_variable = { name = animal_type value = flag:roe } }
     }
@@ -427,10 +485,7 @@ DI_AC_create_animal_hide_big_effect = {
 # Recipient scope, with scope:owner and scope:player saved.
 DI_AC_setup_animal_hide_big_effect = {
     if = {
-        limit = { exists = scope:player.var:DI_AC_pick_animal_hide_type }
-        save_scope_value_as = { name = DI_AC_roll value = scope:player.var:DI_AC_pick_animal_hide_type }
-    }
-    else = {
+        limit = { NOT = { exists = scope:player.var:DI_AC_pick_animal_hide_type } }
         random_list = {
             1 = { save_scope_value_as = { name = DI_AC_roll value = flag:animal_hide_type_antelope } }
             1 = { save_scope_value_as = { name = DI_AC_roll value = flag:animal_hide_type_aurochs } }
@@ -448,67 +503,67 @@ DI_AC_setup_animal_hide_big_effect = {
         }
     }
     if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_hide_type_antelope }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_hide_type ?= flag:animal_hide_type_antelope scope:DI_AC_roll ?= flag:animal_hide_type_antelope } }
         save_scope_value_as = { name = animal_hide_size value = flag:big }
         scope:owner = { set_variable = { name = animal_type value = flag:antelope } }
     }
     else_if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_hide_type_aurochs }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_hide_type ?= flag:animal_hide_type_aurochs scope:DI_AC_roll ?= flag:animal_hide_type_aurochs } }
         save_scope_value_as = { name = animal_hide_size value = flag:big }
         scope:owner = { set_variable = { name = animal_type value = flag:aurochs } }
     }
     else_if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_hide_type_bear }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_hide_type ?= flag:animal_hide_type_bear scope:DI_AC_roll ?= flag:animal_hide_type_bear } }
         save_scope_value_as = { name = animal_hide_size value = flag:big }
         scope:owner = { set_variable = { name = animal_type value = flag:bear } }
     }
     else_if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_hide_type_bison }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_hide_type ?= flag:animal_hide_type_bison scope:DI_AC_roll ?= flag:animal_hide_type_bison } }
         save_scope_value_as = { name = animal_hide_size value = flag:big }
         scope:owner = { set_variable = { name = animal_type value = flag:bison } }
     }
     else_if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_hide_type_elk }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_hide_type ?= flag:animal_hide_type_elk scope:DI_AC_roll ?= flag:animal_hide_type_elk } }
         save_scope_value_as = { name = animal_hide_size value = flag:big }
         scope:owner = { set_variable = { name = animal_type value = flag:elk } }
     }
     else_if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_hide_type_hart }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_hide_type ?= flag:animal_hide_type_hart scope:DI_AC_roll ?= flag:animal_hide_type_hart } }
         save_scope_value_as = { name = animal_hide_size value = flag:big }
         scope:owner = { set_variable = { name = animal_type value = flag:hart } }
     }
     else_if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_hide_type_hyena }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_hide_type ?= flag:animal_hide_type_hyena scope:DI_AC_roll ?= flag:animal_hide_type_hyena } }
         save_scope_value_as = { name = animal_hide_size value = flag:small }
         scope:owner = { set_variable = { name = animal_type value = flag:hyena } }
     }
     else_if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_hide_type_leopard }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_hide_type ?= flag:animal_hide_type_leopard scope:DI_AC_roll ?= flag:animal_hide_type_leopard } }
         save_scope_value_as = { name = animal_hide_size value = flag:big }
         scope:owner = { set_variable = { name = animal_type value = flag:leopard } }
     }
     else_if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_hide_type_lion }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_hide_type ?= flag:animal_hide_type_lion scope:DI_AC_roll ?= flag:animal_hide_type_lion } }
         save_scope_value_as = { name = animal_hide_size value = flag:big }
         scope:owner = { set_variable = { name = animal_type value = flag:lion } }
     }
     else_if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_hide_type_roe }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_hide_type ?= flag:animal_hide_type_roe scope:DI_AC_roll ?= flag:animal_hide_type_roe } }
         save_scope_value_as = { name = animal_hide_size value = flag:small }
         scope:owner = { set_variable = { name = animal_type value = flag:roe } }
     }
     else_if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_hide_type_stag }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_hide_type ?= flag:animal_hide_type_stag scope:DI_AC_roll ?= flag:animal_hide_type_stag } }
         save_scope_value_as = { name = animal_hide_size value = flag:big }
         scope:owner = { set_variable = { name = animal_type value = flag:stag } }
     }
     else_if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_hide_type_tiger }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_hide_type ?= flag:animal_hide_type_tiger scope:DI_AC_roll ?= flag:animal_hide_type_tiger } }
         save_scope_value_as = { name = animal_hide_size value = flag:big }
         scope:owner = { set_variable = { name = animal_type value = flag:tiger } }
     }
     else_if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_hide_type_wolf }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_hide_type ?= flag:animal_hide_type_wolf scope:DI_AC_roll ?= flag:animal_hide_type_wolf } }
         save_scope_value_as = { name = animal_hide_size value = flag:big }
         scope:owner = { set_variable = { name = animal_type value = flag:wolf } }
     }
@@ -568,10 +623,7 @@ DI_AC_create_animal_skull_effect = {
 # Recipient scope, with scope:owner and scope:player saved.
 DI_AC_setup_animal_skull_effect = {
     if = {
-        limit = { exists = scope:player.var:DI_AC_pick_animal_skull_type }
-        save_scope_value_as = { name = DI_AC_roll value = scope:player.var:DI_AC_pick_animal_skull_type }
-    }
-    else = {
+        limit = { NOT = { exists = scope:player.var:DI_AC_pick_animal_skull_type } }
         random_list = {
             1 = { save_scope_value_as = { name = DI_AC_roll value = flag:animal_skull_type_antelope } }
             1 = { save_scope_value_as = { name = DI_AC_roll value = flag:animal_skull_type_aurochs } }
@@ -594,75 +646,75 @@ DI_AC_setup_animal_skull_effect = {
         }
     }
     if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_skull_type_antelope }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_skull_type ?= flag:animal_skull_type_antelope scope:DI_AC_roll ?= flag:animal_skull_type_antelope } }
         scope:owner = { set_variable = { name = animal_type value = flag:antelope } }
     }
     else_if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_skull_type_aurochs }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_skull_type ?= flag:animal_skull_type_aurochs scope:DI_AC_roll ?= flag:animal_skull_type_aurochs } }
         scope:owner = { set_variable = { name = animal_type value = flag:aurochs } }
     }
     else_if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_skull_type_bear }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_skull_type ?= flag:animal_skull_type_bear scope:DI_AC_roll ?= flag:animal_skull_type_bear } }
         scope:owner = { set_variable = { name = animal_type value = flag:bear } }
     }
     else_if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_skull_type_bison }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_skull_type ?= flag:animal_skull_type_bison scope:DI_AC_roll ?= flag:animal_skull_type_bison } }
         scope:owner = { set_variable = { name = animal_type value = flag:bison } }
     }
     else_if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_skull_type_boar }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_skull_type ?= flag:animal_skull_type_boar scope:DI_AC_roll ?= flag:animal_skull_type_boar } }
         scope:owner = { set_variable = { name = animal_type value = flag:boar } }
     }
     else_if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_skull_type_elk }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_skull_type ?= flag:animal_skull_type_elk scope:DI_AC_roll ?= flag:animal_skull_type_elk } }
         scope:owner = { set_variable = { name = animal_type value = flag:elk } }
     }
     else_if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_skull_type_gazelle }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_skull_type ?= flag:animal_skull_type_gazelle scope:DI_AC_roll ?= flag:animal_skull_type_gazelle } }
         scope:owner = { set_variable = { name = animal_type value = flag:gazelle } }
     }
     else_if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_skull_type_hart }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_skull_type ?= flag:animal_skull_type_hart scope:DI_AC_roll ?= flag:animal_skull_type_hart } }
         scope:owner = { set_variable = { name = animal_type value = flag:hart } }
     }
     else_if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_skull_type_horse }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_skull_type ?= flag:animal_skull_type_horse scope:DI_AC_roll ?= flag:animal_skull_type_horse } }
         scope:owner = { set_variable = { name = animal_type value = flag:horse } }
     }
     else_if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_skull_type_hyena }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_skull_type ?= flag:animal_skull_type_hyena scope:DI_AC_roll ?= flag:animal_skull_type_hyena } }
         scope:owner = { set_variable = { name = animal_type value = flag:hyena } }
     }
     else_if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_skull_type_leopard }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_skull_type ?= flag:animal_skull_type_leopard scope:DI_AC_roll ?= flag:animal_skull_type_leopard } }
         scope:owner = { set_variable = { name = animal_type value = flag:leopard } }
     }
     else_if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_skull_type_lion }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_skull_type ?= flag:animal_skull_type_lion scope:DI_AC_roll ?= flag:animal_skull_type_lion } }
         scope:owner = { set_variable = { name = animal_type value = flag:lion } }
     }
     else_if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_skull_type_lynx }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_skull_type ?= flag:animal_skull_type_lynx scope:DI_AC_roll ?= flag:animal_skull_type_lynx } }
         scope:owner = { set_variable = { name = animal_type value = flag:lynx } }
     }
     else_if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_skull_type_roe }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_skull_type ?= flag:animal_skull_type_roe scope:DI_AC_roll ?= flag:animal_skull_type_roe } }
         scope:owner = { set_variable = { name = animal_type value = flag:roe } }
     }
     else_if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_skull_type_stag }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_skull_type ?= flag:animal_skull_type_stag scope:DI_AC_roll ?= flag:animal_skull_type_stag } }
         scope:owner = { set_variable = { name = animal_type value = flag:stag } }
     }
     else_if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_skull_type_tiger }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_skull_type ?= flag:animal_skull_type_tiger scope:DI_AC_roll ?= flag:animal_skull_type_tiger } }
         scope:owner = { set_variable = { name = animal_type value = flag:tiger } }
     }
     else_if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_skull_type_unicorn }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_skull_type ?= flag:animal_skull_type_unicorn scope:DI_AC_roll ?= flag:animal_skull_type_unicorn } }
         scope:owner = { set_variable = { name = animal_type value = flag:unicorn } }
     }
     else_if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_skull_type_wolf }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_skull_type ?= flag:animal_skull_type_wolf scope:DI_AC_roll ?= flag:animal_skull_type_wolf } }
         scope:owner = { set_variable = { name = animal_type value = flag:wolf } }
     }
     clear_saved_scope = DI_AC_roll
@@ -809,10 +861,7 @@ DI_AC_create_animal_trinket_effect = {
 # Recipient scope, with scope:owner and scope:player saved.
 DI_AC_setup_animal_trinket_effect = {
     if = {
-        limit = { exists = scope:player.var:DI_AC_pick_animal_trinket_type }
-        save_scope_value_as = { name = DI_AC_roll value = scope:player.var:DI_AC_pick_animal_trinket_type }
-    }
-    else = {
+        limit = { NOT = { exists = scope:player.var:DI_AC_pick_animal_trinket_type } }
         random_list = {
             1 = { save_scope_value_as = { name = DI_AC_roll value = flag:animal_trinket_type_claws } }
             1 = { save_scope_value_as = { name = DI_AC_roll value = flag:animal_trinket_type_fangs } }
@@ -823,27 +872,27 @@ DI_AC_setup_animal_trinket_effect = {
         }
     }
     if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_trinket_type_claws }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_trinket_type ?= flag:animal_trinket_type_claws scope:DI_AC_roll ?= flag:animal_trinket_type_claws } }
         scope:owner = { set_variable = { name = animal_type value = flag:bear } }
     }
     else_if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_trinket_type_fangs }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_trinket_type ?= flag:animal_trinket_type_fangs scope:DI_AC_roll ?= flag:animal_trinket_type_fangs } }
         scope:owner = { set_variable = { name = animal_type value = flag:hyena } }
     }
     else_if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_trinket_type_foot }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_trinket_type ?= flag:animal_trinket_type_foot scope:DI_AC_roll ?= flag:animal_trinket_type_foot } }
         scope:owner = { set_variable = { name = animal_type value = flag:hare } }
     }
     else_if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_trinket_type_horn }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_trinket_type ?= flag:animal_trinket_type_horn scope:DI_AC_roll ?= flag:animal_trinket_type_horn } }
         scope:owner = { set_variable = { name = animal_type value = flag:aurochs } }
     }
     else_if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_trinket_type_tail }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_trinket_type ?= flag:animal_trinket_type_tail scope:DI_AC_roll ?= flag:animal_trinket_type_tail } }
         scope:owner = { set_variable = { name = animal_type value = flag:fox } }
     }
     else_if = {
-        limit = { scope:DI_AC_roll ?= flag:animal_trinket_type_tusk }
+        limit = { OR = { scope:player.var:DI_AC_pick_animal_trinket_type ?= flag:animal_trinket_type_tusk scope:DI_AC_roll ?= flag:animal_trinket_type_tusk } }
         scope:owner = { set_variable = { name = animal_type value = flag:boar } }
     }
     clear_saved_scope = DI_AC_roll
@@ -852,125 +901,153 @@ DI_AC_setup_animal_trinket_effect = {
 DI_AC_create_book_effect = {
     if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_alchemy }
-        DI_AC_call_book_effect = { SUBJECT = flag:alchemy }
+        DI_AC_call_book_effect = { SUBJECT = flag:alchemy TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_animals }
-        DI_AC_call_book_effect = { SUBJECT = flag:animals }
+        DI_AC_call_book_effect = { SUBJECT = flag:animals TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_blademaster }
-        DI_AC_call_book_effect = { SUBJECT = flag:blademaster }
+        DI_AC_call_book_effect = { SUBJECT = flag:blademaster TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_cannibal }
-        DI_AC_call_book_effect = { SUBJECT = flag:cannibal }
+        DI_AC_call_book_effect = { SUBJECT = flag:cannibal TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_childhood }
-        DI_AC_call_book_effect = { SUBJECT = flag:childhood }
+        DI_AC_call_book_effect = { SUBJECT = flag:childhood TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_deviant }
-        DI_AC_call_book_effect = { SUBJECT = flag:deviant }
+        DI_AC_call_book_effect = { SUBJECT = flag:deviant TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_diplomacy }
-        DI_AC_call_book_effect = { SUBJECT = flag:diplomacy }
+        DI_AC_call_book_effect = { SUBJECT = flag:diplomacy TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_dynasty }
-        DI_AC_call_book_effect = { SUBJECT = flag:dynasty }
+        DI_AC_call_book_effect = { SUBJECT = flag:dynasty TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_empire }
-        DI_AC_call_book_effect = { SUBJECT = flag:empire }
+        DI_AC_call_book_effect = { SUBJECT = flag:empire TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_family_epic }
-        DI_AC_call_book_effect = { SUBJECT = flag:family_epic }
+        scope:owner = {
+            if = { limit = { NOT = { has_variable = composition_type } }
+                random_list = {
+                    1 = { set_variable = { name = composition_type value = flag:chronicle } }
+                    1 = { set_variable = { name = composition_type value = flag:poem } }
+                    1 = { set_variable = { name = composition_type value = flag:song } }
+                }
+                save_scope_value_as = { name = DI_AC_set_composition_type value = yes }
+            }
+        }
+        DI_AC_call_book_effect = { SUBJECT = flag:family_epic TOPIC = flag:family_epic }
+        if = { limit = { exists = scope:DI_AC_set_composition_type }
+            scope:owner = { remove_variable = composition_type }
+            clear_saved_scope = DI_AC_set_composition_type
+        }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_family_epic_great }
-        DI_AC_call_book_effect = { SUBJECT = flag:family_epic_great }
+        scope:owner = {
+            if = { limit = { NOT = { has_variable = composition_type } }
+                random_list = {
+                    1 = { set_variable = { name = composition_type value = flag:chronicle } }
+                    1 = { set_variable = { name = composition_type value = flag:poem } }
+                    1 = { set_variable = { name = composition_type value = flag:song } }
+                }
+                save_scope_value_as = { name = DI_AC_set_composition_type value = yes }
+            }
+        }
+        DI_AC_call_book_effect = { SUBJECT = flag:family_epic_great TOPIC = flag:family_epic_great }
+        if = { limit = { exists = scope:DI_AC_set_composition_type }
+            scope:owner = { remove_variable = composition_type }
+            clear_saved_scope = DI_AC_set_composition_type
+        }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_herbalist }
-        DI_AC_call_book_effect = { SUBJECT = flag:herbalist }
+        DI_AC_call_book_effect = { SUBJECT = flag:herbalist TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_hunter }
-        DI_AC_call_book_effect = { SUBJECT = flag:hunter }
+        DI_AC_call_book_effect = { SUBJECT = flag:hunter TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_intrigue }
-        DI_AC_call_book_effect = { SUBJECT = flag:intrigue }
+        DI_AC_call_book_effect = { SUBJECT = flag:intrigue TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_kingdom }
-        DI_AC_call_book_effect = { SUBJECT = flag:kingdom }
+        DI_AC_call_book_effect = { SUBJECT = flag:kingdom TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_language_manual }
-        DI_AC_call_book_effect = { SUBJECT = flag:language_manual }
+        DI_AC_call_book_effect = { SUBJECT = flag:language_manual TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_learning }
-        DI_AC_call_book_effect = { SUBJECT = flag:learning }
+        DI_AC_call_book_effect = { SUBJECT = flag:learning TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_lunatic }
-        DI_AC_call_book_effect = { SUBJECT = flag:lunatic }
+        DI_AC_call_book_effect = { SUBJECT = flag:lunatic TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_martial }
-        DI_AC_call_book_effect = { SUBJECT = flag:martial }
+        DI_AC_call_book_effect = { SUBJECT = flag:martial TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_medicine }
-        DI_AC_call_book_effect = { SUBJECT = flag:medicine }
+        DI_AC_call_book_effect = { SUBJECT = flag:medicine TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_mystic }
-        DI_AC_call_book_effect = { SUBJECT = flag:mystic }
+        DI_AC_call_book_effect = { SUBJECT = flag:mystic TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_relationship }
-        DI_AC_call_book_effect = { SUBJECT = flag:relationship }
+        DI_AC_call_book_effect = { SUBJECT = flag:relationship TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_religious_text }
-        DI_AC_call_book_effect = { SUBJECT = flag:religious_text }
+        DI_AC_call_book_effect = { SUBJECT = flag:religious_text TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_reveler }
-        DI_AC_call_book_effect = { SUBJECT = flag:reveler }
+        DI_AC_call_book_effect = { SUBJECT = flag:reveler TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_stewardship }
-        DI_AC_call_book_effect = { SUBJECT = flag:stewardship }
+        DI_AC_call_book_effect = { SUBJECT = flag:stewardship TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_torturer }
-        DI_AC_call_book_effect = { SUBJECT = flag:torturer }
+        DI_AC_call_book_effect = { SUBJECT = flag:torturer TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_witch }
-        DI_AC_call_book_effect = { SUBJECT = flag:witch }
+        DI_AC_call_book_effect = { SUBJECT = flag:witch TOPIC = flag:no }
     }
     else = {
-        DI_AC_call_book_effect = { SUBJECT = flag:no }
+        DI_AC_call_book_effect = { SUBJECT = flag:no TOPIC = flag:no }
     }
     scope:newly_created_artifact ?= { set_artifact_rarity = $RARITY$ }
 }
 
-# Recipient scope: the game's own effect makes it, about SUBJECT (flag:no for any).
+# Recipient scope: the game's own effect makes it, about SUBJECT and TOPIC (flag:no for any).
 DI_AC_call_book_effect = {
     create_artifact_book_effect = {
         OWNER = scope:owner
         CREATOR = scope:owner
         SET_SUBJECT = $SUBJECT$
-        SET_TOPIC = flag:no
+        SET_TOPIC = $TOPIC$
     }
 }
 
@@ -1084,126 +1161,154 @@ DI_AC_create_elixir_effect = {
 DI_AC_create_journal_effect = {
     if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_alchemy }
-        DI_AC_call_journal_effect = { SUBJECT = flag:alchemy }
+        DI_AC_call_journal_effect = { SUBJECT = flag:alchemy TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_animals }
-        DI_AC_call_journal_effect = { SUBJECT = flag:animals }
+        DI_AC_call_journal_effect = { SUBJECT = flag:animals TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_blademaster }
-        DI_AC_call_journal_effect = { SUBJECT = flag:blademaster }
+        DI_AC_call_journal_effect = { SUBJECT = flag:blademaster TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_cannibal }
-        DI_AC_call_journal_effect = { SUBJECT = flag:cannibal }
+        DI_AC_call_journal_effect = { SUBJECT = flag:cannibal TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_childhood }
-        DI_AC_call_journal_effect = { SUBJECT = flag:childhood }
+        DI_AC_call_journal_effect = { SUBJECT = flag:childhood TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_deviant }
-        DI_AC_call_journal_effect = { SUBJECT = flag:deviant }
+        DI_AC_call_journal_effect = { SUBJECT = flag:deviant TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_diplomacy }
-        DI_AC_call_journal_effect = { SUBJECT = flag:diplomacy }
+        DI_AC_call_journal_effect = { SUBJECT = flag:diplomacy TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_dynasty }
-        DI_AC_call_journal_effect = { SUBJECT = flag:dynasty }
+        DI_AC_call_journal_effect = { SUBJECT = flag:dynasty TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_empire }
-        DI_AC_call_journal_effect = { SUBJECT = flag:empire }
+        DI_AC_call_journal_effect = { SUBJECT = flag:empire TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_family_epic }
-        DI_AC_call_journal_effect = { SUBJECT = flag:family_epic }
+        scope:owner = {
+            if = { limit = { NOT = { has_variable = composition_type } }
+                random_list = {
+                    1 = { set_variable = { name = composition_type value = flag:chronicle } }
+                    1 = { set_variable = { name = composition_type value = flag:poem } }
+                    1 = { set_variable = { name = composition_type value = flag:song } }
+                }
+                save_scope_value_as = { name = DI_AC_set_composition_type value = yes }
+            }
+        }
+        DI_AC_call_journal_effect = { SUBJECT = flag:family_epic TOPIC = flag:family_epic }
+        if = { limit = { exists = scope:DI_AC_set_composition_type }
+            scope:owner = { remove_variable = composition_type }
+            clear_saved_scope = DI_AC_set_composition_type
+        }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_family_epic_great }
-        DI_AC_call_journal_effect = { SUBJECT = flag:family_epic_great }
+        scope:owner = {
+            if = { limit = { NOT = { has_variable = composition_type } }
+                random_list = {
+                    1 = { set_variable = { name = composition_type value = flag:chronicle } }
+                    1 = { set_variable = { name = composition_type value = flag:poem } }
+                    1 = { set_variable = { name = composition_type value = flag:song } }
+                }
+                save_scope_value_as = { name = DI_AC_set_composition_type value = yes }
+            }
+        }
+        DI_AC_call_journal_effect = { SUBJECT = flag:family_epic_great TOPIC = flag:family_epic_great }
+        if = { limit = { exists = scope:DI_AC_set_composition_type }
+            scope:owner = { remove_variable = composition_type }
+            clear_saved_scope = DI_AC_set_composition_type
+        }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_herbalist }
-        DI_AC_call_journal_effect = { SUBJECT = flag:herbalist }
+        DI_AC_call_journal_effect = { SUBJECT = flag:herbalist TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_hunter }
-        DI_AC_call_journal_effect = { SUBJECT = flag:hunter }
+        DI_AC_call_journal_effect = { SUBJECT = flag:hunter TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_intrigue }
-        DI_AC_call_journal_effect = { SUBJECT = flag:intrigue }
+        DI_AC_call_journal_effect = { SUBJECT = flag:intrigue TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_kingdom }
-        DI_AC_call_journal_effect = { SUBJECT = flag:kingdom }
+        DI_AC_call_journal_effect = { SUBJECT = flag:kingdom TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_language_manual }
-        DI_AC_call_journal_effect = { SUBJECT = flag:language_manual }
+        DI_AC_call_journal_effect = { SUBJECT = flag:language_manual TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_learning }
-        DI_AC_call_journal_effect = { SUBJECT = flag:learning }
+        DI_AC_call_journal_effect = { SUBJECT = flag:learning TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_lunatic }
-        DI_AC_call_journal_effect = { SUBJECT = flag:lunatic }
+        DI_AC_call_journal_effect = { SUBJECT = flag:lunatic TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_martial }
-        DI_AC_call_journal_effect = { SUBJECT = flag:martial }
+        DI_AC_call_journal_effect = { SUBJECT = flag:martial TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_medicine }
-        DI_AC_call_journal_effect = { SUBJECT = flag:medicine }
+        DI_AC_call_journal_effect = { SUBJECT = flag:medicine TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_mystic }
-        DI_AC_call_journal_effect = { SUBJECT = flag:mystic }
+        DI_AC_call_journal_effect = { SUBJECT = flag:mystic TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_relationship }
-        DI_AC_call_journal_effect = { SUBJECT = flag:relationship }
+        DI_AC_call_journal_effect = { SUBJECT = flag:relationship TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_religious_text }
-        DI_AC_call_journal_effect = { SUBJECT = flag:religious_text }
+        DI_AC_call_journal_effect = { SUBJECT = flag:religious_text TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_reveler }
-        DI_AC_call_journal_effect = { SUBJECT = flag:reveler }
+        DI_AC_call_journal_effect = { SUBJECT = flag:reveler TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_stewardship }
-        DI_AC_call_journal_effect = { SUBJECT = flag:stewardship }
+        DI_AC_call_journal_effect = { SUBJECT = flag:stewardship TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_torturer }
-        DI_AC_call_journal_effect = { SUBJECT = flag:torturer }
+        DI_AC_call_journal_effect = { SUBJECT = flag:torturer TOPIC = flag:no }
     }
     else_if = {
         limit = { scope:player.var:DI_AC_pick_book_subject ?= flag:book_subject_witch }
-        DI_AC_call_journal_effect = { SUBJECT = flag:witch }
+        DI_AC_call_journal_effect = { SUBJECT = flag:witch TOPIC = flag:no }
     }
     else = {
-        DI_AC_call_journal_effect = { SUBJECT = flag:no }
+        DI_AC_call_journal_effect = { SUBJECT = flag:no TOPIC = flag:no }
     }
     scope:newly_created_artifact ?= { set_artifact_rarity = $RARITY$ }
 }
 
-# Recipient scope: the game's own effect makes it, about SUBJECT (flag:no for any).
+# Recipient scope: the game's own effect makes it, about SUBJECT and TOPIC (flag:no for any).
 DI_AC_call_journal_effect = {
     save_scope_value_as = { name = should_be_trinket value = yes }
     create_artifact_book_effect = {
         OWNER = scope:owner
         CREATOR = scope:owner
         SET_SUBJECT = $SUBJECT$
-        SET_TOPIC = flag:no
+        SET_TOPIC = $TOPIC$
     }
 }
 
