@@ -1,13 +1,17 @@
-﻿# Death Manager: kill the Primary or the checked pinned characters by a chosen method.
+﻿# Death Manager: use a chosen victim or the checked pinned characters.
 # The window passes its choices as flags; DI_death_kill_victim_effect does the killing.
 
-DI_death_select_killer_sgui = {
+DI_death_select_character_sgui = {
     scope = character
-    saved_scopes = { target }
+    saved_scopes = { target role }
     effect = {
         if = {
-            limit = { exists = scope:target }
-            set_variable = { name = DI_death_killer_char value = scope:target }
+            limit = { scope:target ?= { is_alive = yes } }
+            switch = {
+                trigger = scope:role
+                flag:victim = { set_variable = { name = DI_death_victim_char value = scope:target } }
+                flag:killer = { set_variable = { name = DI_death_killer_char value = scope:target } }
+            }
         }
     }
 }
@@ -21,19 +25,11 @@ DI_death_has_pinned_killer_sgui = {
     }
 }
 
-DI_death_has_secondary_sgui = {
+DI_death_has_victim_sgui = {
     scope = character
     is_valid = {
-        exists = var:DI_secondary_character
-        var:DI_secondary_character = { is_alive = yes }
-    }
-}
-
-DI_death_has_primary_sgui = {
-    scope = character
-    is_valid = {
-        exists = var:DI_primary_character
-        var:DI_primary_character = { is_alive = yes }
+        exists = var:DI_death_victim_char
+        var:DI_death_victim_char = { is_alive = yes }
     }
 }
 
@@ -42,18 +38,15 @@ DI_death_kill_sgui = {
     saved_scopes = { victims killer method secret include_me }
     is_valid = {
         NOT = { scope:method = flag:none }
-        trigger_if = {
-            limit = { scope:killer = flag:secondary }
-            exists = var:DI_secondary_character
-            var:DI_secondary_character = { is_alive = yes }
+        OR = {
+            scope:killer = flag:none
+            scope:killer = flag:me
+            scope:killer = flag:random
+            AND = {
+                scope:killer = flag:pinned
+                var:DI_death_killer_char ?= { is_alive = yes }
+            }
         }
-        trigger_else_if = {
-            limit = { scope:killer = flag:pinned }
-            exists = var:DI_death_killer_char
-            var:DI_death_killer_char = { is_alive = yes }
-        }
-        # CK3 rejects a trigger_else_if without a closing trigger_else.
-        trigger_else = { always = yes }
         trigger_if = {
             limit = { scope:victims = flag:list }
             any_in_list = {
@@ -66,8 +59,8 @@ DI_death_kill_sgui = {
             }
         }
         trigger_else = {
-            exists = var:DI_primary_character
-            var:DI_primary_character = {
+            exists = var:DI_death_victim_char
+            var:DI_death_victim_char = {
                 is_alive = yes
                 trigger_if = {
                     limit = { this = root }

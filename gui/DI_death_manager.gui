@@ -1,11 +1,36 @@
-﻿# Death Manager: kill the Primary or the checked pinned characters by a chosen method and killer.
+﻿# Death Manager: choose an individual victim or use the checked pinned characters.
+types DI_Death_Manager_Widgets
+{
+    type DI_Death_Character_Button = DI_UI_Target_Button {
+        size = { 150 34 }
+        using = tooltip_below
+        buttonText = {
+            text_single = {
+                using = DI_UI_Label_Text
+                size = { 100% 100% }
+                autoresize = no
+                margin = { 10 0 }
+                align = center|nobaseline
+                fontsize_min = 12
+                elide = right
+                alwaystransparent = yes
+            }
+        }
+    }
+}
+
 window = {
     name = "DI_death_manager_window"
     using = DI_Window_Size_Wide
     using = DI_Window_Frame
     alwaystransparent = no
     visible = "[GetVariableSystem.Exists('DI_death_window_visible')]"
-    state = { name = _show using = Animation_FadeIn_Quick on_finish = "[PdxGuiWidget.StackTop]" }
+    state = {
+        name = _show
+        using = Animation_FadeIn_Quick
+        on_finish = "[PdxGuiWidget.StackTop]"
+        on_finish = "[GetVariableSystem.ClearIf('DI_death_killer', GetVariableSystem.HasValue('DI_death_killer', 'secondary'))]"
+    }
     state = { name = _hide using = Animation_FadeOut_Quick }
 
     DI_Window_Layout = {
@@ -19,10 +44,12 @@ window = {
                 blockoverride "di_header_size" { size = { 726 56 } }
                 blockoverride "di_header_title_width" { maximumsize = { 661 -1 } }
                 blockoverride "di_header_title" { text = DI_death_title }
-                blockoverride "di_header_close" {
-                    onclick = "[GetVariableSystem.Clear('DI_death_window_visible')]"
-                    onclick = "[GetVariableSystem.Clear('DI_death_killer_picker')]"
-                    onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+                blockoverride "di_header_close" { using = DI_Close_Death_Manager }
+                blockoverride "di_header_extra" {
+                    DI_Pins_Editor_Back_Button = {
+                        name = "DI_pins_back_from_death_manager"
+                        blockoverride "di_pins_back_close" { using = DI_Close_Death_Manager }
+                    }
                 }
             }
         }
@@ -40,16 +67,16 @@ window = {
                         align = left|vcenter
                         text = DI_death_victims
                     }
-                    DI_UI_Button = {
-                        size = { 150 34 }
-                        using = tooltip_below
-                        text = DI_death_victim_primary
-                        tooltip = DI_death_victim_primary_tt
+                    DI_Death_Character_Button = {
+                        text = "[Select_CString(GetScriptedGui('DI_death_has_victim_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetPlayer.MakeScope.Var('DI_death_victim_char').Char.GetNameNoTooltip, Localize('DI_select_character'))]"
+                        tooltip = DI_death_victim_character_tt
                         down = "[Not(GetVariableSystem.HasValue('DI_death_victims', 'list'))]"
                         onclick = "[GetVariableSystem.Clear('DI_death_victims')]"
+                        onclick = "[GetScriptedGui('DI_pins_refresh_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                        onclick = "[GetVariableSystem.SetOrToggle('DI_death_character_picker', 'victim')]"
                         onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
                     }
-                    DI_UI_Button = {
+                    DI_UI_Target_Button = {
                         size = { 150 34 }
                         using = tooltip_below
                         button_ignore = none
@@ -57,8 +84,11 @@ window = {
                         tooltip = DI_death_victim_list_tt
                         down = "[GetVariableSystem.HasValue('DI_death_victims', 'list')]"
                         onclick = "[GetVariableSystem.Set('DI_death_victims', 'list')]"
+                        onclick = "[GetVariableSystem.Clear('DI_death_character_picker')]"
                         onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
                         onrightclick = "[GetVariableSystem.Set('DI_death_victims', 'list')]"
+                        onrightclick = "[GetVariableSystem.Clear('DI_death_character_picker')]"
+                        onrightclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
                         onrightclick = "[GetScriptedGui('DI_pins_refresh_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
                         onrightclick = "[GetVariableSystem.Set('DI_pinned_characters_window_visible', 'yes')]"
                     }
@@ -80,55 +110,43 @@ window = {
                         align = left|vcenter
                         text = DI_death_killer
                     }
-                    DI_UI_Button = {
+                    DI_UI_Target_Button = {
                         size = { 120 34 }
                         using = tooltip_below
                         text = DI_death_killer_none
                         tooltip = DI_death_killer_none_tt
                         down = "[Not(GetVariableSystem.Exists('DI_death_killer'))]"
                         onclick = "[GetVariableSystem.Clear('DI_death_killer')]"
-                        onclick = "[GetVariableSystem.Clear('DI_death_killer_picker')]"
+                        onclick = "[GetVariableSystem.Clear('DI_death_character_picker')]"
                         onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
                     }
-                    DI_UI_Button = {
+                    DI_UI_Target_Button = {
                         size = { 120 34 }
                         using = tooltip_below
                         text = DI_death_killer_me
                         tooltip = DI_death_killer_me_tt
                         down = "[GetVariableSystem.HasValue('DI_death_killer', 'me')]"
                         onclick = "[GetVariableSystem.Set('DI_death_killer', 'me')]"
-                        onclick = "[GetVariableSystem.Clear('DI_death_killer_picker')]"
+                        onclick = "[GetVariableSystem.Clear('DI_death_character_picker')]"
                         onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
                     }
-                    DI_UI_Button = {
-                        size = { 120 34 }
-                        using = tooltip_below
-                        text = DI_death_killer_secondary
-                        tooltip = DI_death_killer_secondary_tt
-                        down = "[GetVariableSystem.HasValue('DI_death_killer', 'secondary')]"
-                        onclick = "[GetVariableSystem.Set('DI_death_killer', 'secondary')]"
-                        onclick = "[GetVariableSystem.Clear('DI_death_killer_picker')]"
-                        onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
-                    }
-                    DI_UI_Button = {
-                        size = { 120 34 }
-                        using = tooltip_below
-                        text = DI_death_killer_pinned
+                    DI_Death_Character_Button = {
+                        text = "[Select_CString(GetScriptedGui('DI_death_has_pinned_killer_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetPlayer.MakeScope.Var('DI_death_killer_char').Char.GetNameNoTooltip, Localize('DI_select_character'))]"
                         tooltip = DI_death_killer_pinned_tt
                         down = "[GetVariableSystem.HasValue('DI_death_killer', 'pinned')]"
                         onclick = "[GetVariableSystem.Set('DI_death_killer', 'pinned')]"
                         onclick = "[GetScriptedGui('DI_pins_refresh_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                        onclick = "[GetVariableSystem.Toggle('DI_death_killer_picker')]"
+                        onclick = "[GetVariableSystem.SetOrToggle('DI_death_character_picker', 'killer')]"
                         onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
                     }
-                    DI_UI_Button = {
+                    DI_UI_Target_Button = {
                         size = { 120 34 }
                         using = tooltip_below
                         text = DI_death_killer_random
                         tooltip = DI_death_killer_random_tt
                         down = "[GetVariableSystem.HasValue('DI_death_killer', 'random')]"
                         onclick = "[GetVariableSystem.Set('DI_death_killer', 'random')]"
-                        onclick = "[GetVariableSystem.Clear('DI_death_killer_picker')]"
+                        onclick = "[GetVariableSystem.Clear('DI_death_character_picker')]"
                         onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
                     }
                     expand = {}
@@ -144,16 +162,16 @@ window = {
                         using = DI_UI_Label_Text
                         maximumsize = { 340 -1 }
                         elide = right
-                        visible = "[And(Not(GetVariableSystem.HasValue('DI_death_victims', 'list')), GetScriptedGui('DI_death_has_primary_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
-                        datacontext = "[GetPlayer.MakeScope.Var('DI_primary_character').Char]"
+                        visible = "[And(Not(GetVariableSystem.HasValue('DI_death_victims', 'list')), GetScriptedGui('DI_death_has_victim_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
+                        datacontext = "[GetPlayer.MakeScope.Var('DI_death_victim_char').Char]"
                         text = DI_death_preview_victim
                     }
                     text_single = {
                         using = DI_UI_Label_Text
                         maximumsize = { 340 -1 }
                         elide = right
-                        visible = "[Nor(GetVariableSystem.HasValue('DI_death_victims', 'list'), GetScriptedGui('DI_death_has_primary_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
-                        text = DI_death_preview_no_primary
+                        visible = "[Nor(GetVariableSystem.HasValue('DI_death_victims', 'list'), GetScriptedGui('DI_death_has_victim_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
+                        text = DI_death_preview_no_victim
                     }
                     text_single = {
                         using = DI_UI_Label_Text
@@ -180,14 +198,6 @@ window = {
                         using = DI_UI_Label_Text
                         maximumsize = { 340 -1 }
                         elide = right
-                        visible = "[And(GetVariableSystem.HasValue('DI_death_killer', 'secondary'), GetScriptedGui('DI_death_has_secondary_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
-                        datacontext = "[GetPlayer.MakeScope.Var('DI_secondary_character').Char]"
-                        text = DI_death_preview_killer
-                    }
-                    text_single = {
-                        using = DI_UI_Label_Text
-                        maximumsize = { 340 -1 }
-                        elide = right
                         visible = "[And(GetVariableSystem.HasValue('DI_death_killer', 'pinned'), GetScriptedGui('DI_death_has_pinned_killer_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
                         datacontext = "[GetPlayer.MakeScope.Var('DI_death_killer_char').Char]"
                         text = DI_death_preview_killer
@@ -196,7 +206,7 @@ window = {
                         using = DI_UI_Label_Text
                         maximumsize = { 340 -1 }
                         elide = right
-                        visible = "[Or(And(GetVariableSystem.HasValue('DI_death_killer', 'secondary'), Not(GetScriptedGui('DI_death_has_secondary_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End))), And(GetVariableSystem.HasValue('DI_death_killer', 'pinned'), Not(GetScriptedGui('DI_death_has_pinned_killer_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End))))]"
+                        visible = "[And(GetVariableSystem.HasValue('DI_death_killer', 'pinned'), Not(GetScriptedGui('DI_death_has_pinned_killer_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)))]"
                         text = DI_death_preview_killer_missing
                     }
                     text_single = {
@@ -217,7 +227,7 @@ window = {
                 scissor = yes
                 DI_Window_Split = {
                     size = { 726 474 }
-                    visible = "[Not(GetVariableSystem.Exists('DI_death_killer_picker'))]"
+                    visible = "[Not(GetVariableSystem.Exists('DI_death_character_picker'))]"
                     blockoverride "di_split_navigation" {
                         DI_Window_Category_Column = {
                             blockoverride "di_category_size" { size = { 158 474 } }
@@ -299,13 +309,13 @@ window = {
                 }
                 vbox = {
                     size = { 726 474 }
-                    visible = "[GetVariableSystem.Exists('DI_death_killer_picker')]"
+                    visible = "[GetVariableSystem.Exists('DI_death_character_picker')]"
                     spacing = 8
                     text_single = {
                         using = DI_UI_Heading_Text
                         size = { 726 28 }
                         align = left|vcenter
-                        text = DI_death_choose_killer
+                        text = "[SelectLocalization(GetVariableSystem.HasValue('DI_death_character_picker', 'victim'), 'DI_death_choose_victim', 'DI_death_choose_killer')]"
                     }
                     DI_UI_Scrollbox = {
                         size = { 726 438 }
@@ -322,7 +332,7 @@ window = {
                                 maxhorizontalslots = 1
                                 addcolumn = 710
                                 addrow = 40
-                                datamodel = "[GetPlayer.MakeScope.GetList(Select_CString(GetVariableSystem.Exists('DI_death_killer_picker'), 'pinned_characters', 'DI_pin_empty_roster'))]"
+                                datamodel = "[GetPlayer.MakeScope.GetList(Select_CString(GetVariableSystem.Exists('DI_death_character_picker'), 'pinned_characters', 'DI_pin_empty_roster'))]"
                                 datamodel_reuse_widgets = yes
                                 item = {
                                     DI_UI_Button = {
@@ -330,10 +340,9 @@ window = {
                                         datacontext = "[Scope.GetCharacter]"
                                         text = "[Character.GetUINameNotMeNoTooltip]"
                                         enabled = "[Character.IsAlive]"
-                                        down = "[ObjectsEqual(Character.Self, GetPlayer.MakeScope.Var('DI_death_killer_char').Char)]"
-                                        onclick = "[GetScriptedGui('DI_death_select_killer_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target', Character.MakeScope).End)]"
-                                        onclick = "[GetVariableSystem.Set('DI_death_killer', 'pinned')]"
-                                        onclick = "[GetVariableSystem.Clear('DI_death_killer_picker')]"
+                                        down = "[ObjectsEqual(Character.Self, GetPlayer.MakeScope.Var(Select_CString(GetVariableSystem.HasValue('DI_death_character_picker', 'victim'), 'DI_death_victim_char', 'DI_death_killer_char')).Char)]"
+                                        onclick = "[GetScriptedGui('DI_death_select_character_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target', Character.MakeScope).AddScope('role', MakeScopeFlag(GetVariableSystem.Get('DI_death_character_picker'))).End)]"
+                                        onclick = "[GetVariableSystem.Clear('DI_death_character_picker')]"
                                         onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
                                     }
                                 }
@@ -361,7 +370,7 @@ window = {
                         visible = "[Not(GetVariableSystem.Exists('DI_death_confirm'))]"
                         text = DI_death_kill
                         tooltip = DI_death_kill_tt
-                        enabled = "[And(Not(GetVariableSystem.Exists('DI_death_killer_picker')), GetScriptedGui('DI_death_kill_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('victims', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_victims'), GetVariableSystem.Get('DI_death_victims'), 'primary'))).AddScope('killer', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_killer'), GetVariableSystem.Get('DI_death_killer'), 'none'))).AddScope('method', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_method'), GetVariableSystem.Get('DI_death_method'), 'none'))).AddScope('secret', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_secret'), 'yes', 'no'))).AddScope('include_me', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_include_me'), 'yes', 'no'))).End))]"
+                        enabled = "[And(Not(GetVariableSystem.Exists('DI_death_character_picker')), GetScriptedGui('DI_death_kill_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('victims', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_victims'), GetVariableSystem.Get('DI_death_victims'), 'primary'))).AddScope('killer', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_killer'), GetVariableSystem.Get('DI_death_killer'), 'none'))).AddScope('method', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_method'), GetVariableSystem.Get('DI_death_method'), 'none'))).AddScope('secret', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_secret'), 'yes', 'no'))).AddScope('include_me', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_include_me'), 'yes', 'no'))).End))]"
                         onclick = "[GetVariableSystem.Set('DI_death_confirm', 'yes')]"
                     }
                     # The victim count for a List kill, shown while confirming.
@@ -381,7 +390,7 @@ window = {
                         visible = "[GetVariableSystem.Exists('DI_death_confirm')]"
                         text = DI_death_confirm
                         tooltip = DI_death_confirm_tt
-                        enabled = "[GetScriptedGui('DI_death_kill_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('victims', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_victims'), GetVariableSystem.Get('DI_death_victims'), 'primary'))).AddScope('killer', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_killer'), GetVariableSystem.Get('DI_death_killer'), 'none'))).AddScope('method', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_method'), GetVariableSystem.Get('DI_death_method'), 'none'))).AddScope('secret', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_secret'), 'yes', 'no'))).AddScope('include_me', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_include_me'), 'yes', 'no'))).End)]"
+                        enabled = "[And(Not(GetVariableSystem.Exists('DI_death_character_picker')), GetScriptedGui('DI_death_kill_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('victims', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_victims'), GetVariableSystem.Get('DI_death_victims'), 'primary'))).AddScope('killer', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_killer'), GetVariableSystem.Get('DI_death_killer'), 'none'))).AddScope('method', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_method'), GetVariableSystem.Get('DI_death_method'), 'none'))).AddScope('secret', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_secret'), 'yes', 'no'))).AddScope('include_me', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_include_me'), 'yes', 'no'))).End))]"
                         onclick = "[GetScriptedGui('DI_death_kill_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('victims', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_victims'), GetVariableSystem.Get('DI_death_victims'), 'primary'))).AddScope('killer', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_killer'), GetVariableSystem.Get('DI_death_killer'), 'none'))).AddScope('method', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_method'), GetVariableSystem.Get('DI_death_method'), 'none'))).AddScope('secret', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_secret'), 'yes', 'no'))).AddScope('include_me', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_death_include_me'), 'yes', 'no'))).End)]"
                         onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
                     }
@@ -395,4 +404,12 @@ window = {
             }
         }
     }
+}
+
+template DI_Close_Death_Manager
+{
+    onclick = "[GetVariableSystem.Clear('DI_pins_back_from_death_manager')]"
+    onclick = "[GetVariableSystem.Clear('DI_death_window_visible')]"
+    onclick = "[GetVariableSystem.Clear('DI_death_character_picker')]"
+    onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
 }
