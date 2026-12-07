@@ -18,10 +18,12 @@ window = {
             DI_Window_Header = {
                 blockoverride "di_header_size" { size = { 600 56 } }
                 blockoverride "di_header_title" { text = DI_char_editor }
-                blockoverride "di_header_close" {
-                    onclick = "[GetVariableSystem.Toggle('DI_char_editor_window_visible')]"
-                    onclick = "[GetVariableSystem.Clear('show_char_editor')]"
-                    onclick = "[GetVariableSystem.Clear('DI_modifier_clear_pending')]"
+                blockoverride "di_header_close" { using = DI_Close_Character_Editor }
+                blockoverride "di_header_extra" {
+                    DI_Pins_Editor_Back_Button = {
+                        name = "DI_pins_back_from_character_editor"
+                        blockoverride "di_pins_back_close" { using = DI_Close_Character_Editor }
+                    }
                 }
             }
         }
@@ -209,4 +211,12 @@ window = {
             }
         }
     }
+}
+
+template DI_Close_Character_Editor
+{
+    onclick = "[GetVariableSystem.Clear('DI_pins_back_from_character_editor')]"
+    onclick = "[GetVariableSystem.Clear('DI_char_editor_window_visible')]"
+    onclick = "[GetVariableSystem.Clear('show_char_editor')]"
+    onclick = "[GetVariableSystem.Clear('DI_modifier_clear_pending')]"
 }

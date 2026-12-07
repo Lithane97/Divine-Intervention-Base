@@ -20,6 +20,7 @@ DI_pins_open_roster_sgui = {
         }
         DI_pins_prune_dead_effect = yes
         DI_pins_build_filtered_roster_effect = yes
+        remove_variable ?= DI_pins_summary_ready
     }
 }
 
@@ -57,6 +58,7 @@ DI_pins_toggle_selection_sgui = {
         else = {
             add_to_variable_list = { name = DI_selected_pinned_characters target = scope:target }
         }
+        remove_variable ?= DI_pins_summary_ready
     }
 }
 
@@ -155,6 +157,7 @@ DI_pins_clear_selection_sgui = {
     scope = character
     effect = {
         clear_variable_list = DI_selected_pinned_characters
+        remove_variable ?= DI_pins_summary_ready
     }
 }
 
@@ -177,6 +180,24 @@ DI_ce_set_target_mode_sgui = {
             }
         }
     }
+}
+
+DI_pins_can_display_currency_sgui = {
+    scope = character
+    saved_scopes = { currency }
+    is_valid = {
+        is_alive = yes
+        DI_pins_currency_supported_trigger = { CURRENCY = scope:currency }
+    }
+}
+
+DI_pins_refresh_currency_summary_sgui = {
+    scope = character
+    is_valid = {
+        has_variable_list = DI_selected_pinned_characters
+        variable_list_size = { name = DI_selected_pinned_characters value > 1 }
+    }
+    effect = { DI_pins_refresh_currency_summary_effect = yes }
 }
 
 DI_pins_adjust_currency_sgui = {
@@ -212,5 +233,6 @@ DI_pins_adjust_currency_sgui = {
             }
             DI_pins_adjust_currency_effect = yes
         }
+        remove_variable ?= DI_pins_summary_ready
     }
 }

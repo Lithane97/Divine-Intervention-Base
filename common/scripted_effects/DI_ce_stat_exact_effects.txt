@@ -1,11 +1,18 @@
 ﻿# Exact Stats tab changes for stress, dread, tyranny and legitimacy.
-# add_stress, add_dread, add_tyranny and add_legitimacy are multiplied by the character's gain/loss
-# modifiers, which script cannot read. This follows DI_bga_set_fulfillment_effect: the first step in
-# each direction requests at most 1 point to measure that direction's multiplier, and later steps divide
-# the remaining difference by it. Stops within 0.01 of $TARGET$, after two steps in a row without
-# progress, when a step does not move the value at all (for example a DI stat lock), or after 8 steps.
-# $STAT$ is stress, dread, tyranny or legitimacy. $TARGET$ is a number or a script value.
 DI_ce_set_stat_effect = {
+    DI_ce_set_stat_with_effect = {
+        STAT = $STAT$
+        TARGET = $TARGET$
+        CHANGE_EFFECT = add_$STAT$
+        TOLERANCE = 0.01
+        COMPENSATE_ROUNDING = no
+    }
+}
+
+# The first step in each direction requests at most 1 point to measure its multiplier.
+# Later steps divide the remaining difference by that multiplier. Stops at the target
+# or tolerance, after two steps without progress, when a step has no effect, or after 8 steps.
+DI_ce_set_stat_with_effect = {
     set_variable = { name = DI_ce_stat_target value = $TARGET$ }
     set_variable = { name = DI_ce_stat_steps value = 0 }
     set_variable = { name = DI_ce_stat_no_progress value = 0 }
@@ -13,7 +20,8 @@ DI_ce_set_stat_effect = {
     while = {
         limit = {
             var:DI_ce_stat_steps < 8
-            var:DI_ce_stat_absdiff >= 0.01
+            var:DI_ce_stat_absdiff > 0
+            var:DI_ce_stat_absdiff >= $TOLERANCE$
             NOT = { has_variable = DI_ce_stat_stop }
         }
         change_variable = { name = DI_ce_stat_steps add = 1 }
@@ -22,10 +30,13 @@ DI_ce_set_stat_effect = {
         if = {
             limit = { var:DI_ce_stat_diff > 0 }
             if = {
-                limit = { has_variable = DI_ce_stat_gain_ratio }
-                set_variable = {
-                    name = DI_ce_stat_request
-                    value = { value = var:DI_ce_stat_diff divide = var:DI_ce_stat_gain_ratio }
+                limit = {
+                    has_variable = DI_ce_stat_gain_ratio
+                    var:DI_ce_stat_gain_ratio > 0
+                }
+                DI_ce_stat_scaled_request_effect = {
+                    RATIO = var:DI_ce_stat_gain_ratio
+                    COMPENSATE_ROUNDING = $COMPENSATE_ROUNDING$
                 }
             }
             else = {
@@ -34,7 +45,7 @@ DI_ce_set_stat_effect = {
                     value = { value = var:DI_ce_stat_diff max = 1 }
                 }
             }
-            add_$STAT$ = var:DI_ce_stat_request
+            $CHANGE_EFFECT$ = var:DI_ce_stat_request
             set_variable = {
                 name = DI_ce_stat_measured
                 value = { value = $STAT$ subtract = var:DI_ce_stat_before }
@@ -52,10 +63,13 @@ DI_ce_set_stat_effect = {
         }
         else = {
             if = {
-                limit = { has_variable = DI_ce_stat_loss_ratio }
-                set_variable = {
-                    name = DI_ce_stat_request
-                    value = { value = var:DI_ce_stat_diff divide = var:DI_ce_stat_loss_ratio }
+                limit = {
+                    has_variable = DI_ce_stat_loss_ratio
+                    var:DI_ce_stat_loss_ratio > 0
+                }
+                DI_ce_stat_scaled_request_effect = {
+                    RATIO = var:DI_ce_stat_loss_ratio
+                    COMPENSATE_ROUNDING = $COMPENSATE_ROUNDING$
                 }
             }
             else = {
@@ -64,7 +78,7 @@ DI_ce_set_stat_effect = {
                     value = { value = var:DI_ce_stat_diff min = -1 }
                 }
             }
-            add_$STAT$ = var:DI_ce_stat_request
+            $CHANGE_EFFECT$ = var:DI_ce_stat_request
             set_variable = {
                 name = DI_ce_stat_measured
                 value = { value = $STAT$ subtract = var:DI_ce_stat_before }
@@ -107,6 +121,24 @@ DI_ce_set_stat_effect = {
     remove_variable ?= DI_ce_stat_gain_ratio
     remove_variable ?= DI_ce_stat_loss_ratio
     remove_variable ?= DI_ce_stat_stop
+}
+
+# Add back the amount lost when fixed-point division rounds the request toward zero.
+DI_ce_stat_scaled_request_effect = {
+    set_variable = {
+        name = DI_ce_stat_request
+        value = { value = var:DI_ce_stat_diff divide = $RATIO$ }
+    }
+    if = {
+        limit = { always = $COMPENSATE_ROUNDING$ }
+        change_variable = {
+            name = DI_ce_stat_request
+            add = {
+                value = var:DI_ce_stat_diff
+                subtract = { value = var:DI_ce_stat_request multiply = $RATIO$ }
+            }
+        }
+    }
 }
 
 # Stores the signed and absolute distance from the current value to DI_ce_stat_target.

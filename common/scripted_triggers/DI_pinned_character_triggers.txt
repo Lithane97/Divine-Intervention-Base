@@ -186,9 +186,9 @@ DI_pins_realm_ruler_or_vassal_trigger = {
     }
 }
 
-DI_pins_currency_eligible_trigger = {
+DI_pins_currency_supported_trigger = {
     switch = {
-        trigger = scope:currency
+        trigger = $CURRENCY$
         flag:renown = { exists = dynasty }
         flag:influence = { government_has_flag = government_has_influence }
         flag:provisions = { domicile ?= { domicile_uses_provisions = yes } }
@@ -198,14 +198,19 @@ DI_pins_currency_eligible_trigger = {
         }
         flag:barter_goods = { government_has_flag = government_use_barter_goods }
         flag:treasury = { has_treasury = yes }
-        flag:merit = {
-            government_has_flag = government_has_merit
-            trigger_if = {
-                limit = { scope:direction < 0 }
-                merit_level > 0
-            }
-            trigger_else = { merit_level < maximum_merit_level }
-        }
+        flag:merit = { government_has_flag = government_has_merit }
         fallback = { always = yes }
+    }
+}
+
+DI_pins_currency_eligible_trigger = {
+    DI_pins_currency_supported_trigger = { CURRENCY = scope:currency }
+    trigger_if = {
+        limit = { scope:currency = flag:merit }
+        trigger_if = {
+            limit = { scope:direction < 0 }
+            merit_level > 0
+        }
+        trigger_else = { merit_level < maximum_merit_level }
     }
 }

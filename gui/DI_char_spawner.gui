@@ -39,8 +39,12 @@
                 blockoverride "di_header_size" { size = { 600 56 } }
                 blockoverride "di_header_title_width" { maximumsize = { 536 -1 } }
                 blockoverride "di_header_title" { text = DI_char_spawner }
-                blockoverride "di_header_close" {
-                    onclick = "[GetVariableSystem.Toggle('DI_char_spawner_window_visible')]"
+                blockoverride "di_header_close" { using = DI_Close_Character_Spawner }
+                blockoverride "di_header_extra" {
+                    DI_Pins_Editor_Back_Button = {
+                        name = "DI_pins_back_from_character_spawner"
+                        blockoverride "di_pins_back_close" { using = DI_Close_Character_Spawner }
+                    }
                 }
             }
         }
@@ -60,7 +64,7 @@
                     text = DI_modifier_target
                 }
 
-                DI_UI_Button = {
+                DI_UI_Target_Button = {
                     size = { 96 34 }
                     parentanchor = center
                     widgetanchor = center
@@ -71,7 +75,7 @@
                     onclick = "[GetVariableSystem.Clear('DI_cs_options_menu')]"
                 }
 
-                DI_UI_Button = {
+                DI_UI_Target_Button = {
                     size = { 96 34 }
                     parentanchor = center
                     widgetanchor = center
@@ -81,7 +85,7 @@
                     onclick = "[GetVariableSystem.Clear('DI_cs_options_menu')]"
                 }
 
-                DI_UI_Button = {
+                DI_UI_Target_Button = {
                     size = { 96 34 }
                     parentanchor = center
                     widgetanchor = center
@@ -743,4 +747,10 @@ types DICharSpawnerShared
         blockoverride "di_cs_spawn_icon" { texture = "[CourtPositionType.GetIcon]" }
         blockoverride "di_cs_spawn_label" { text = "[CourtPositionType.GetNameNoTooltip]" }
     }
+}
+
+template DI_Close_Character_Spawner
+{
+    onclick = "[GetVariableSystem.Clear('DI_pins_back_from_character_spawner')]"
+    onclick = "[GetVariableSystem.Clear('DI_char_spawner_window_visible')]"
 }

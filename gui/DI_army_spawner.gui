@@ -16,9 +16,12 @@ window = {
             DI_Window_Header = {
                 blockoverride "di_header_size" { size = { 600 56 } }
                 blockoverride "di_header_title" { text = DI_army_spawner }
-                blockoverride "di_header_close" {
-                    onclick = "[GetVariableSystem.Clear('DI_AS_category_menu')]"
-                    onclick = "[GetVariableSystem.Toggle('DI_army_spawner_window_visible')]"
+                blockoverride "di_header_close" { using = DI_Close_Army_Spawner }
+                blockoverride "di_header_extra" {
+                    DI_Pins_Editor_Back_Button = {
+                        name = "DI_pins_back_from_army_spawner"
+                        blockoverride "di_pins_back_close" { using = DI_Close_Army_Spawner }
+                    }
                 }
             }
         }
@@ -86,4 +89,11 @@ window = {
             }
         }
     }
+}
+
+template DI_Close_Army_Spawner
+{
+    onclick = "[GetVariableSystem.Clear('DI_pins_back_from_army_spawner')]"
+    onclick = "[GetVariableSystem.Clear('DI_AS_category_menu')]"
+    onclick = "[GetVariableSystem.Clear('DI_army_spawner_window_visible')]"
 }
