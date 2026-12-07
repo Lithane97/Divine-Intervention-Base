@@ -162,12 +162,17 @@ DI_load_artifact_type_dropdown = {
     scope = character # Player Character
 
     is_valid = {
-        NOT = { has_global_variable_list = DI_artifact_type_filter_choices }
+        OR = {
+            NOT = { has_global_variable_list = DI_artifact_type_filter_choices }
+            # A save made before the updater added a category has the old list.
+            DI_AC_generated_categories_missing_trigger = yes
+        }
     }
 
     effect = {
         save_scope_as = player
 
+        clear_global_variable_list = DI_artifact_type_filter_choices
         add_to_global_variable_list = { name = DI_artifact_type_filter_choices target = flag:DI_category_weapon }
         add_to_global_variable_list = { name = DI_artifact_type_filter_choices target = flag:DI_category_armor }
         add_to_global_variable_list = { name = DI_artifact_type_filter_choices target = flag:DI_category_regalia }
@@ -176,6 +181,8 @@ DI_load_artifact_type_dropdown = {
         add_to_global_variable_list = { name = DI_artifact_type_filter_choices target = flag:DI_category_pedestal }
         add_to_global_variable_list = { name = DI_artifact_type_filter_choices target = flag:DI_category_furniture }
         add_to_global_variable_list = { name = DI_artifact_type_filter_choices target = flag:DI_category_ornament }
+        # Categories only the DI Updater Tool's generated types use.
+        DI_AC_generated_categories_effect = yes
     }
 }
 
@@ -189,6 +196,7 @@ DI_load_artifact_subtype_dropdown = {
     effect = {
         save_scope_as = player
 
+        DI_AC_clear_feature_picks_effect = yes
         clear_global_variable_list = DI_artifact_subtype_filter_choices
 
         switch = {
@@ -270,6 +278,8 @@ DI_load_artifact_subtype_dropdown = {
 				set_variable = { name = DI_artifact_type value = flag:small_shield }
             }
         }
+        # Types the DI Updater Tool generates, after the hand-written ones.
+        DI_AC_generated_subtypes_effect = yes
     }
 }
 ### Dropdown Selection Handlers ###
@@ -395,6 +405,8 @@ DI_artifact_subtype_select = {
             limit = { scope:subtype = flag:DI_subtype_tapestry }
             set_variable = { name = DI_artifact_type value = flag:tapestry }
         }
+        # Types the DI Updater Tool generates.
+        DI_AC_generated_subtype_select_effect = yes
     }
 }
 
