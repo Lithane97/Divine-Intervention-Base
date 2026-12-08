@@ -19,12 +19,6 @@ window = {
                 blockoverride "di_header_size" { size = { 600 56 } }
                 blockoverride "di_header_title" { text = DI_char_editor }
                 blockoverride "di_header_close" { using = DI_Close_Character_Editor }
-                blockoverride "di_header_extra" {
-                    DI_Pins_Editor_Back_Button = {
-                        name = "DI_pins_back_from_character_editor"
-                        blockoverride "di_pins_back_close" { using = DI_Close_Character_Editor }
-                    }
-                }
             }
         }
 
@@ -40,6 +34,7 @@ window = {
                 DI_CE_Main_Tab = {
                     position = { 101 0 }
                     onclick = "[GetVariableSystem.Set('char_editor_tab', 'stats')]"
+                    onclick = "[GetScriptedGui('DI_ce_invalidate_stats_list_summary').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
                     down = "[GetVariableSystem.HasValue('char_editor_tab', 'stats')]"
                     text = DI_ce_stats_tab
                 }
@@ -215,7 +210,6 @@ window = {
 
 template DI_Close_Character_Editor
 {
-    onclick = "[GetVariableSystem.Clear('DI_pins_back_from_character_editor')]"
     onclick = "[GetVariableSystem.Clear('DI_char_editor_window_visible')]"
     onclick = "[GetVariableSystem.Clear('show_char_editor')]"
     onclick = "[GetVariableSystem.Clear('DI_modifier_clear_pending')]"

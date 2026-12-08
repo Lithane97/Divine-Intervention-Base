@@ -1,4 +1,108 @@
-﻿# Stats actions use the Character Editor target mode.
+﻿DI_ce_refresh_stats_list_summary = {
+    scope = character
+    is_valid = {
+        has_variable = DI_ce_use_selected_pins
+        NOT = { has_variable = DI_ce_stats_list_summary_ready }
+    }
+    effect = { DI_ce_refresh_stats_list_summary_effect = yes }
+}
+
+DI_ce_invalidate_stats_list_summary = {
+    scope = character
+    effect = { remove_variable ?= DI_ce_stats_list_summary_ready }
+}
+
+# Stats actions use the Character Editor target mode.
+DI_ce_editor_age_preset = {
+    scope = character
+    saved_scopes = { DI_ce_age_preset }
+    is_valid = {
+        trigger_if = {
+            limit = { DI_ce_targets_pinned_trigger = yes }
+            any_in_list = {
+                variable = pinned_characters
+                DI_ce_pinned_edit_target_trigger = yes NOT = { age = scope:DI_ce_age_preset }
+            }
+        }
+        trigger_else = { is_alive = yes NOT = { age = scope:DI_ce_age_preset } }
+    }
+    effect = {
+        remove_variable ?= DI_ce_stats_list_summary_ready
+        if = {
+            limit = { DI_ce_targets_pinned_trigger = yes }
+            every_in_list = {
+                variable = pinned_characters
+                limit = { DI_ce_pinned_edit_target_trigger = yes NOT = { age = scope:DI_ce_age_preset } }
+                set_age = scope:DI_ce_age_preset
+            }
+        }
+        else_if = {
+            limit = { is_alive = yes NOT = { age = scope:DI_ce_age_preset } }
+            set_age = scope:DI_ce_age_preset
+        }
+    }
+}
+
+DI_ce_editor_age_subtract = {
+    scope = character
+    saved_scopes = { age_step }
+    is_valid = {
+        trigger_if = {
+            limit = { DI_ce_targets_pinned_trigger = yes }
+            any_in_list = {
+                variable = pinned_characters
+                DI_ce_pinned_edit_target_trigger = yes age > 1
+            }
+        }
+        trigger_else = { is_alive = yes age > 1 }
+    }
+    effect = {
+        remove_variable ?= DI_ce_stats_list_summary_ready
+        if = {
+            limit = { DI_ce_targets_pinned_trigger = yes }
+            every_in_list = {
+                variable = pinned_characters
+                limit = { DI_ce_pinned_edit_target_trigger = yes age > 1 }
+                change_age = DI_ce_age_subtract_delta
+            }
+        }
+        else_if = {
+            limit = { is_alive = yes age > 1 }
+            change_age = DI_ce_age_subtract_delta
+        }
+    }
+}
+
+DI_ce_editor_age_add = {
+    scope = character
+    saved_scopes = { age_step }
+    is_valid = {
+        trigger_if = {
+            limit = { DI_ce_targets_pinned_trigger = yes }
+            any_in_list = {
+                variable = pinned_characters
+                DI_ce_pinned_edit_target_trigger = yes
+            }
+        }
+        trigger_else = { is_alive = yes }
+    }
+    effect = {
+        remove_variable ?= DI_ce_stats_list_summary_ready
+        if = {
+            limit = { DI_ce_targets_pinned_trigger = yes }
+            every_in_list = {
+                variable = pinned_characters
+                limit = { DI_ce_pinned_edit_target_trigger = yes }
+                change_age = DI_ce_age_step_value
+            }
+        }
+        else_if = {
+            limit = { is_alive = yes }
+            change_age = DI_ce_age_step_value
+        }
+    }
+}
+
 DI_ce_stats_is_immortal = {
     scope = character
     is_valid = { is_alive = yes is_immortal = yes }
@@ -19,6 +123,7 @@ DI_ce_editor_dread_min = {
         }
     }
     effect = {
+        remove_variable ?= DI_ce_stats_list_summary_ready
         if = {
             limit = { DI_ce_targets_pinned_trigger = yes }
             every_in_list = {
@@ -55,6 +160,7 @@ DI_ce_editor_dread_subtract = {
         }
     }
     effect = {
+        remove_variable ?= DI_ce_stats_list_summary_ready
         if = {
             limit = { DI_ce_targets_pinned_trigger = yes }
             every_in_list = {
@@ -90,6 +196,7 @@ DI_ce_editor_dread_mid = {
         }
     }
     effect = {
+        remove_variable ?= DI_ce_stats_list_summary_ready
         if = {
             limit = { DI_ce_targets_pinned_trigger = yes }
             every_in_list = {
@@ -126,6 +233,7 @@ DI_ce_editor_dread_add = {
         }
     }
     effect = {
+        remove_variable ?= DI_ce_stats_list_summary_ready
         if = {
             limit = { DI_ce_targets_pinned_trigger = yes }
             every_in_list = {
@@ -161,6 +269,7 @@ DI_ce_editor_dread_max = {
         }
     }
     effect = {
+        remove_variable ?= DI_ce_stats_list_summary_ready
         if = {
             limit = { DI_ce_targets_pinned_trigger = yes }
             every_in_list = {
@@ -196,6 +305,7 @@ DI_ce_editor_tyranny_min = {
         }
     }
     effect = {
+        remove_variable ?= DI_ce_stats_list_summary_ready
         if = {
             limit = { DI_ce_targets_pinned_trigger = yes }
             every_in_list = {
@@ -232,6 +342,7 @@ DI_ce_editor_tyranny_subtract = {
         }
     }
     effect = {
+        remove_variable ?= DI_ce_stats_list_summary_ready
         if = {
             limit = { DI_ce_targets_pinned_trigger = yes }
             every_in_list = {
@@ -267,6 +378,7 @@ DI_ce_editor_tyranny_mid = {
         }
     }
     effect = {
+        remove_variable ?= DI_ce_stats_list_summary_ready
         if = {
             limit = { DI_ce_targets_pinned_trigger = yes }
             every_in_list = {
@@ -303,6 +415,7 @@ DI_ce_editor_tyranny_add = {
         }
     }
     effect = {
+        remove_variable ?= DI_ce_stats_list_summary_ready
         if = {
             limit = { DI_ce_targets_pinned_trigger = yes }
             every_in_list = {
@@ -338,6 +451,7 @@ DI_ce_editor_tyranny_max = {
         }
     }
     effect = {
+        remove_variable ?= DI_ce_stats_list_summary_ready
         if = {
             limit = { DI_ce_targets_pinned_trigger = yes }
             every_in_list = {
@@ -375,6 +489,7 @@ DI_ce_editor_visual_age_min = {
         }
     }
     effect = {
+        remove_variable ?= DI_ce_stats_list_summary_ready
         if = {
             limit = { DI_ce_targets_pinned_trigger = yes }
             every_in_list = {
@@ -414,6 +529,7 @@ DI_ce_editor_visual_age_subtract = {
         }
     }
     effect = {
+        remove_variable ?= DI_ce_stats_list_summary_ready
         if = {
             limit = { DI_ce_targets_pinned_trigger = yes }
             every_in_list = {
@@ -452,6 +568,7 @@ DI_ce_editor_visual_age_mid = {
         }
     }
     effect = {
+        remove_variable ?= DI_ce_stats_list_summary_ready
         if = {
             limit = { DI_ce_targets_pinned_trigger = yes }
             every_in_list = {
@@ -490,6 +607,7 @@ DI_ce_editor_visual_age_add = {
         }
     }
     effect = {
+        remove_variable ?= DI_ce_stats_list_summary_ready
         if = {
             limit = { DI_ce_targets_pinned_trigger = yes }
             every_in_list = {
@@ -527,6 +645,7 @@ DI_ce_editor_visual_age_max = {
         }
     }
     effect = {
+        remove_variable ?= DI_ce_stats_list_summary_ready
         if = {
             limit = { DI_ce_targets_pinned_trigger = yes }
             every_in_list = {
@@ -564,6 +683,7 @@ DI_ce_stats_lock_available = {
 DI_ce_stats_lock_dread = {
     scope = character
     effect = {
+        remove_variable ?= DI_ce_stats_list_summary_ready
         if = {
             limit = { DI_ce_targets_pinned_trigger = yes }
             every_in_list = {
@@ -581,6 +701,7 @@ DI_ce_stats_lock_dread = {
 DI_ce_stats_unlock_dread = {
     scope = character
     effect = {
+        remove_variable ?= DI_ce_stats_list_summary_ready
         if = {
             limit = { DI_ce_targets_pinned_trigger = yes }
             every_in_list = {
@@ -598,6 +719,7 @@ DI_ce_stats_unlock_dread = {
 DI_ce_stats_lock_tyranny = {
     scope = character
     effect = {
+        remove_variable ?= DI_ce_stats_list_summary_ready
         if = {
             limit = { DI_ce_targets_pinned_trigger = yes }
             every_in_list = {
@@ -615,6 +737,7 @@ DI_ce_stats_lock_tyranny = {
 DI_ce_stats_unlock_tyranny = {
     scope = character
     effect = {
+        remove_variable ?= DI_ce_stats_list_summary_ready
         if = {
             limit = { DI_ce_targets_pinned_trigger = yes }
             every_in_list = {
@@ -649,6 +772,7 @@ DI_ce_editor_legitimacy_min = {
         }
     }
     effect = {
+        remove_variable ?= DI_ce_stats_list_summary_ready
         if = {
             limit = { DI_ce_targets_pinned_trigger = yes }
             every_in_list = {
@@ -688,6 +812,7 @@ DI_ce_editor_legitimacy_subtract = {
         }
     }
     effect = {
+        remove_variable ?= DI_ce_stats_list_summary_ready
         if = {
             limit = { DI_ce_targets_pinned_trigger = yes }
             every_in_list = {
@@ -726,6 +851,7 @@ DI_ce_editor_legitimacy_mid = {
         }
     }
     effect = {
+        remove_variable ?= DI_ce_stats_list_summary_ready
         if = {
             limit = { DI_ce_targets_pinned_trigger = yes }
             every_in_list = {
@@ -765,6 +891,7 @@ DI_ce_editor_legitimacy_add = {
         }
     }
     effect = {
+        remove_variable ?= DI_ce_stats_list_summary_ready
         if = {
             limit = { DI_ce_targets_pinned_trigger = yes }
             every_in_list = {
@@ -803,6 +930,7 @@ DI_ce_editor_legitimacy_max = {
         }
     }
     effect = {
+        remove_variable ?= DI_ce_stats_list_summary_ready
         if = {
             limit = { DI_ce_targets_pinned_trigger = yes }
             every_in_list = {
@@ -843,6 +971,7 @@ DI_ce_editor_legitimacy_level_down = {
         }
     }
     effect = {
+        remove_variable ?= DI_ce_stats_list_summary_ready
         if = {
             limit = { DI_ce_targets_pinned_trigger = yes }
             every_in_list = {
@@ -881,6 +1010,7 @@ DI_ce_editor_legitimacy_level_up = {
         }
     }
     effect = {
+        remove_variable ?= DI_ce_stats_list_summary_ready
         if = {
             limit = { DI_ce_targets_pinned_trigger = yes }
             every_in_list = {
@@ -903,6 +1033,7 @@ DI_ce_editor_legitimacy_level_up = {
 DI_ce_stats_lock_legitimacy = {
     scope = character
     effect = {
+        remove_variable ?= DI_ce_stats_list_summary_ready
         if = {
             limit = { DI_ce_targets_pinned_trigger = yes }
             every_in_list = {
@@ -920,6 +1051,7 @@ DI_ce_stats_lock_legitimacy = {
 DI_ce_stats_unlock_legitimacy = {
     scope = character
     effect = {
+        remove_variable ?= DI_ce_stats_list_summary_ready
         if = {
             limit = { DI_ce_targets_pinned_trigger = yes }
             every_in_list = {
@@ -953,6 +1085,7 @@ DI_ce_editor_stress_min = {
         }
     }
     effect = {
+        remove_variable ?= DI_ce_stats_list_summary_ready
         if = {
             limit = { DI_ce_targets_pinned_trigger = yes }
             every_in_list = {
@@ -991,6 +1124,7 @@ DI_ce_editor_stress_subtract = {
         }
     }
     effect = {
+        remove_variable ?= DI_ce_stats_list_summary_ready
         if = {
             limit = { DI_ce_targets_pinned_trigger = yes }
             every_in_list = {
@@ -1028,6 +1162,7 @@ DI_ce_editor_stress_mid = {
         }
     }
     effect = {
+        remove_variable ?= DI_ce_stats_list_summary_ready
         if = {
             limit = { DI_ce_targets_pinned_trigger = yes }
             every_in_list = {
@@ -1066,6 +1201,7 @@ DI_ce_editor_stress_add = {
         }
     }
     effect = {
+        remove_variable ?= DI_ce_stats_list_summary_ready
         if = {
             limit = { DI_ce_targets_pinned_trigger = yes }
             every_in_list = {
@@ -1103,6 +1239,7 @@ DI_ce_editor_stress_max = {
         }
     }
     effect = {
+        remove_variable ?= DI_ce_stats_list_summary_ready
         if = {
             limit = { DI_ce_targets_pinned_trigger = yes }
             every_in_list = {
@@ -1126,6 +1263,7 @@ DI_ce_editor_stress_max = {
 DI_ce_stats_lock_stress = {
     scope = character
     effect = {
+        remove_variable ?= DI_ce_stats_list_summary_ready
         if = {
             limit = { DI_ce_targets_pinned_trigger = yes }
             every_in_list = {
@@ -1143,6 +1281,7 @@ DI_ce_stats_lock_stress = {
 DI_ce_stats_unlock_stress = {
     scope = character
     effect = {
+        remove_variable ?= DI_ce_stats_list_summary_ready
         if = {
             limit = { DI_ce_targets_pinned_trigger = yes }
             every_in_list = {

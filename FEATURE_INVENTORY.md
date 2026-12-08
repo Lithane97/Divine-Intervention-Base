@@ -184,12 +184,12 @@ Allows direct editing of the six character skills:
 - Learning
 - Prowess
 
-Clicking a skill sets its base value to that skill's target. Each skill has its own target with - and + buttons (Shift: 5, Ctrl: 10). Each skill's target starts at the shared target at the top; changing the shared target afterwards doesn't move them.
+Left-click a skill name to set its base value to that skill's target. Right-click it to add the target amount to its current base, up to the active cap for that skill. Each skill has its own target with - and + buttons (Shift: 5, Ctrl: 10). Each skill's target starts at the shared target at the top; changing the shared target afterwards doesn't move them.
 Left-click a skill's target number to copy the shared target to it. Right-click the number to make it the shared target. **Set All** copies the shared target to every skill.
 
 ### Stats Tab
 
-Uses the shared **Player**, **Pinned**, and **List** target row. Player shows the player's current values. Pinned applies actions to all living pins, and List applies actions to checked living pins. Group values display as a dash. Right-click **List** to choose the checked targets in Pinned Characters.
+Uses the shared **Player**, **Pinned**, and **List** target row. Player shows the player's current values. Pinned applies actions to all living pins, and List applies actions to checked living pins. Pinned displays a dash. List shows the current value for one eligible checked character, or the median across eligible checked characters. Hover over a median to see the lowest and highest values. Right-click **List** to choose the checked targets in Pinned Characters.
 
 The stress, dread, tyranny and legitimacy buttons apply exact amounts. They measure how much the character's gain and loss modifiers scale each change and correct for it, so presets land on their value and steps move by the stated amount. A note under the target row explains the locks: a lock is a modifier that blocks all gains and losses, it takes effect after the game runs for one tick, and a locked stat cannot be changed with these buttons either.
 
@@ -199,11 +199,12 @@ Legitimacy uses 0 / 600 / 1,500 presets, 1-point steps (Shift: 10, Control: 100)
 
 Each stat has an icon, name, live gold-colored value, and minimum / decrease / midpoint / increase / preset controls:
 
+- **Age**: minimum 1, with 50 and 100 presets and one-year steps with no editor maximum.
+- **Immortal Visual Age**: minimum 1, midpoint 50, and a 100 preset; one-year steps with no editor maximum. Controls are disabled for mortal characters.
 - **Dread**: 0 to 100; midpoint 50; one-point steps.
 - **Tyranny**: 0 to 1,000; midpoint 500; one-point steps.
-- **Immortal Visual Age**: minimum 1, midpoint 50, and a 100 preset; one-year steps with no editor maximum. Controls are disabled for mortal characters.
 
-The single-arrow controls use one-point steps normally, five with Shift, or ten with Control. Control takes precedence when both keys are held. Steps stop at the stat bounds; visual age has no editor maximum.
+The single-arrow controls use one-point steps normally, five with Shift, or ten with Control. Control takes precedence when both keys are held. Steps stop at the stat bounds. Age and visual age have no editor maximum.
 
 ### Perk Points Tab
 
@@ -302,17 +303,17 @@ Major features:
 - Check individual characters, use **Select Visible** to add matches, or use **Select Only Matches** to replace the selection. The action panel shows matching and selected counts.
 - Rows show a head portrait, full name, age, and available title, house, or court details, plus culture and rite. Click the portrait or name to open the character sheet.
 - Unpin individuals, clear the roster, import the base game's pins, or pin all living characters. **Pin Player** pins your current character and checks them.
-- Adjust gold, prestige, piety, renown, influence, provisions, herd, barter goods, treasury, and merit rank for eligible checked characters. Renown applies once per dynasty and merit rank changes one level at a time.
+- Adjust gold, prestige, piety, renown, influence, provisions, herd, barter goods, treasury, and merit rank for eligible checked characters. Hold Shift for ×2, Ctrl for ×5, or both for ×10 the currency increment. Renown applies once per dynasty and merit rank changes one level at a time.
 - Check one character to use the **Quick Actions** panel:
-  - Change their age.
   - House arrest, imprison, or release them. Right-click **Execute** to kill them.
   - **Play As** switches you to that character. Your pinned list stays with your current character.
   - **Make House Head** makes them the head of their house. **Make My Heir** designates one of your own children as your heir. **Rename** opens the naming event.
   - **Set as Primary** or **Set as Secondary** opens the Diplomacy Manager with that character selected. Setting a primary also makes their spouse the tertiary character.
   - **Edit Selection** opens the Character Editor in **List** mode with that character.
-- Stress and legitimacy are in the Character Editor's **Stats** tab, and titles are in the Title Manager.
+- Age, stress, and legitimacy are in the Character Editor's **Stats** tab, and titles are in the Title Manager.
 - On the **Currencies** tab, use **Edit Selection** to open the Character Editor in **List** mode for the checked characters. Right-click **List** in the editor to change the selection.
 - Both **Edit Selection** buttons open the editor on the tab you last used, or on **Presents** the first time.
+- **Editor Links** opens tools alongside Pinned Characters. You can change the checked selection while the tool is open and close either window independently.
 
 ## 5. GUI: Title Manager
 
@@ -441,7 +442,7 @@ This window spawns men-at-arms or special units for the player. It includes:
 
 Open the skull button menu, then select **Diplomacy Manager**.
 
-The manager works with a primary, secondary, and tertiary character. Characters can be selected from pinned characters and cleared individually.
+The manager works with a primary, secondary, and tertiary character. Characters can be selected from pinned characters and cleared individually. Choose an action category from the tabs below the title. Switch between **Direct** and **Bulk** beside the window title.
 
 ### Relations Tab
 
@@ -466,6 +467,9 @@ It can reset or apply selected relationship states between the primary and secon
 
 - Add the secondary character to the primary character's court/camp and move them to that character's current location. The recipient must be a free, non-hostage non-ruler, and the primary must be playable.
 - Abdicate the primary landed ruler (player or AI), allowing the game to resolve succession.
+- **Make Merchant** founds a merchant company for an eligible unlanded character with a house.
+- **Make Patrician** brings an existing merchant into the Primary character's republic, retaining the company. Existing merchant charters end, and debts owed to the merchant are forgiven.
+- Both actions require **Silk & Silver** and support **Character**, **Pinned**, and **List** targets in Bulk mode.
 
 ### Treaties Tab
 
@@ -515,6 +519,7 @@ Controls family and marriage links:
 - Arrange matrilineal betrothal.
 - Break betrothal.
 - Make characters siblings.
+- Make the primary character the guardian of the selected children under 16 in Direct or Bulk mode, replacing any previous guardian.
 
 ## 9. GUI: Artifact Creator
 

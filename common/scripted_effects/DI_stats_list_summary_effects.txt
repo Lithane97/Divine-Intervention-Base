@@ -1,0 +1,59 @@
+﻿DI_ce_refresh_stats_list_summary_effect = {
+    DI_ce_summarize_stats_list_effect = { STAT = age VALUE = age ELIGIBLE = always }
+    DI_ce_summarize_stats_list_effect = { STAT = visual_age VALUE = DI_ce_visual_age_value ELIGIBLE = is_immortal }
+    DI_ce_summarize_stats_list_effect = { STAT = stress VALUE = DI_ce_stress_value ELIGIBLE = always }
+    DI_ce_summarize_stats_list_effect = { STAT = legitimacy VALUE = DI_ce_legitimacy_value ELIGIBLE = has_legitimacy }
+    DI_ce_summarize_stats_list_effect = { STAT = dread VALUE = DI_ce_dread_value ELIGIBLE = always }
+    DI_ce_summarize_stats_list_effect = { STAT = tyranny VALUE = DI_ce_tyranny_value ELIGIBLE = always }
+    DI_ce_summarize_stats_list_effect = { STAT = fulfillment VALUE = DI_ce_fulfillment_value ELIGIBLE = is_playable_character }
+    set_variable = { name = DI_ce_stats_list_summary_ready value = yes days = 1 }
+}
+
+DI_ce_summarize_stats_list_effect = {
+    clear_local_variable_list = DI_ce_stats_list_targets
+    set_local_variable = { name = DI_ce_stats_list_count value = 0 }
+    set_local_variable = { name = DI_ce_stats_list_low value = 0 }
+    set_local_variable = { name = DI_ce_stats_list_high value = 0 }
+
+    every_in_list = {
+        variable = DI_selected_pinned_characters
+        limit = {
+            is_alive = yes
+            $ELIGIBLE$ = yes
+            prev = { DI_pins_contains_character_trigger = { CHARACTER = prev } }
+        }
+        add_to_local_variable_list = { name = DI_ce_stats_list_targets target = this }
+        if = {
+            limit = { local_var:DI_ce_stats_list_count = 0 }
+            set_local_variable = { name = DI_ce_stats_list_low value = $VALUE$ }
+            set_local_variable = { name = DI_ce_stats_list_high value = $VALUE$ }
+        }
+        else = {
+            set_local_variable = {
+                name = DI_ce_stats_list_low
+                value = { value = local_var:DI_ce_stats_list_low max = $VALUE$ }
+            }
+            set_local_variable = {
+                name = DI_ce_stats_list_high
+                value = { value = local_var:DI_ce_stats_list_high min = $VALUE$ }
+            }
+        }
+        change_local_variable = { name = DI_ce_stats_list_count add = 1 }
+    }
+
+    set_local_variable = { name = DI_list_median_result value = local_var:DI_ce_stats_list_low }
+    if = {
+        limit = { local_var:DI_ce_stats_list_count > 1 }
+        DI_find_local_list_median_effect = {
+            LIST = DI_ce_stats_list_targets
+            COUNT = local_var:DI_ce_stats_list_count
+            VALUE = $VALUE$
+        }
+    }
+
+    set_variable = { name = DI_ce_stats_list_$STAT$_count value = local_var:DI_ce_stats_list_count days = 2 }
+    set_variable = { name = DI_ce_stats_list_$STAT$_low value = local_var:DI_ce_stats_list_low days = 2 }
+    set_variable = { name = DI_ce_stats_list_$STAT$_high value = local_var:DI_ce_stats_list_high days = 2 }
+    set_variable = { name = DI_ce_stats_list_$STAT$_median value = local_var:DI_list_median_result days = 2 }
+    clear_local_variable_list = DI_ce_stats_list_targets
+}

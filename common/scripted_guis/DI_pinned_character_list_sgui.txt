@@ -59,6 +59,7 @@ DI_pins_toggle_selection_sgui = {
             add_to_variable_list = { name = DI_selected_pinned_characters target = scope:target }
         }
         remove_variable ?= DI_pins_summary_ready
+        remove_variable ?= DI_ce_stats_list_summary_ready
     }
 }
 
@@ -158,6 +159,7 @@ DI_pins_clear_selection_sgui = {
     effect = {
         clear_variable_list = DI_selected_pinned_characters
         remove_variable ?= DI_pins_summary_ready
+        remove_variable ?= DI_ce_stats_list_summary_ready
     }
 }
 
@@ -165,6 +167,7 @@ DI_ce_set_target_mode_sgui = {
     scope = character
     saved_scopes = { mode }
     effect = {
+        remove_variable ?= DI_ce_stats_list_summary_ready
         remove_variable = DI_ce_use_selected_pins
         if = {
             limit = { scope:mode = flag:list }
@@ -202,7 +205,7 @@ DI_pins_refresh_currency_summary_sgui = {
 
 DI_pins_adjust_currency_sgui = {
     scope = character
-    saved_scopes = { currency direction }
+    saved_scopes = { currency direction DI_pin_currency_multiplier }
 
     is_valid = {
         var:DI_misc_variables_story ?= { has_variable = DI_increment_value }
@@ -216,7 +219,13 @@ DI_pins_adjust_currency_sgui = {
     effect = {
         save_scope_value_as = {
             name = DI_pin_currency_amount
-            value = var:DI_misc_variables_story.var:DI_increment_value
+            value = {
+                value = var:DI_misc_variables_story.var:DI_increment_value
+                if = {
+                    limit = { exists = scope:DI_pin_currency_multiplier }
+                    multiply = scope:DI_pin_currency_multiplier
+                }
+            }
         }
         save_scope_value_as = {
             name = DI_pin_currency_delta

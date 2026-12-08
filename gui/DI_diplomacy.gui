@@ -19,15 +19,11 @@ window = {
             using = DI_Diplomacy_Header
         }
 
-        blockoverride "di_window_target" {
-            using = DI_Diplomacy_Target_Row
-        }
-
         blockoverride "di_window_tabs" {
             hbox = {
-                name = "tabs"
                 size = { 600 34 }
                 spacing = 6
+
                 DI_UI_Tab = {
                     size = { 115 34 }
                     text = DI_tab_relations
@@ -62,8 +58,11 @@ window = {
         }
 
         blockoverride "di_window_content" {
+            using = DI_Diplomacy_Target_Row
+
             DI_UI_Scrollbox = {
-                size = { 600 373 }
+                size = { 600 0 }
+                layoutpolicy_vertical = expanding
                 visible = "[GetVariableSystem.HasValue('diplomacy_tab', 'relations')]"
                 using = Animation_Tab_Switch
                 blockoverride "scrollbox_margins" { margin = { 0 8 } }
@@ -73,7 +72,7 @@ window = {
                     vbox = {
                         name = "relations_list"
                         layoutpolicy_horizontal = expanding
-                        margin = { 24 0 }
+                        margin = { 12 0 }
                         spacing = 5
 
                         DI_Relation_Button = {
@@ -341,7 +340,8 @@ window = {
             }
 
             DI_UI_Scrollbox = {
-                size = { 600 417 }
+                size = { 600 0 }
+                layoutpolicy_vertical = expanding
                 visible = "[And(GetVariableSystem.HasValue('diplomacy_tab', 'treaties'), Not(GetVariableSystem.Exists('DI_diplomacy_relation_batch')))]"
                 using = Animation_Tab_Switch
                 blockoverride "scrollbox_margins" { margin = { 0 8 } }
@@ -351,7 +351,7 @@ window = {
                     vbox = {
                         name = "treaties_list"
                         layoutpolicy_horizontal = expanding
-                        margin = { 24 0 }
+                        margin = { 12 0 }
                         spacing = 5
 
                         hbox = {
@@ -632,14 +632,15 @@ window = {
             }
 
             DI_UI_Scrollbox = {
-                size = { 600 373 }
+                size = { 600 0 }
+                layoutpolicy_vertical = expanding
                 visible = "[And(GetVariableSystem.HasValue('diplomacy_tab', 'treaties'), GetVariableSystem.Exists('DI_diplomacy_relation_batch'))]"
                 using = Animation_Tab_Switch
                 blockoverride "scrollbox_margins" { margin = { 0 8 } }
                 blockoverride "scrollbox_content" {
                     vbox = {
                         layoutpolicy_horizontal = expanding
-                        margin = { 24 0 }
+                        margin = { 12 0 }
                         spacing = 5
 
                         hbox = {
@@ -693,7 +694,8 @@ window = {
             }
 
             DI_UI_Scrollbox = {
-                size = { 600 417 }
+                size = { 600 0 }
+                layoutpolicy_vertical = expanding
                 visible = "[And(GetVariableSystem.HasValue('diplomacy_tab', 'political'), Not(GetVariableSystem.Exists('DI_diplomacy_relation_batch')))]"
                 using = Animation_Tab_Switch
                 blockoverride "scrollbox_margins" { margin = { 0 8 } }
@@ -701,7 +703,7 @@ window = {
                     vbox = {
                         name = "political_list"
                         layoutpolicy_horizontal = expanding
-                        margin = { 24 0 }
+                        margin = { 12 0 }
                         spacing = 5
                         hbox = {
                             layoutpolicy_horizontal = expanding
@@ -745,19 +747,34 @@ window = {
                                 onclick = "[GetScriptedGui('DI_dip_abdicate_primary').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
                             }
                         }
+
+                        DI_Diplomacy_Bulk_Action_Row = {
+                            text = DI_dip_make_merchant_button
+                            tooltip = DI_dip_make_merchant_direct_tt
+                            enabled = "[And(HasDlcFeature('silk_and_silver'), GetScriptedGui('DI_dip_make_merchant').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
+                            onclick = "[GetScriptedGui('DI_dip_make_merchant').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                        }
+
+                        DI_Diplomacy_Bulk_Action_Row = {
+                            text = DI_dip_make_patrician_button
+                            tooltip = DI_dip_make_patrician_direct_tt
+                            enabled = "[And(HasDlcFeature('silk_and_silver'), GetScriptedGui('DI_dip_make_patrician').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
+                            onclick = "[GetScriptedGui('DI_dip_make_patrician').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                        }
                     }
                 }
             }
 
             DI_UI_Scrollbox = {
-                size = { 600 417 }
+                size = { 600 0 }
+                layoutpolicy_vertical = expanding
                 visible = "[And(GetVariableSystem.HasValue('diplomacy_tab', 'political'), GetVariableSystem.Exists('DI_diplomacy_relation_batch'))]"
                 using = Animation_Tab_Switch
                 blockoverride "scrollbox_margins" { margin = { 0 8 } }
                 blockoverride "scrollbox_content" {
                     vbox = {
                         layoutpolicy_horizontal = expanding
-                        margin = { 24 0 }
+                        margin = { 12 0 }
                         spacing = 5
 
                         DI_Diplomacy_Bulk_Action_Row = {
@@ -767,13 +784,28 @@ window = {
                             onclick = "[GetScriptedGui('DI_dip_bulk_action').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('action', MakeScopeFlag('add_to_court')).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'))).End)]"
                         }
 
+                        DI_Diplomacy_Bulk_Action_Row = {
+                            text = DI_dip_make_merchant_button
+                            tooltip = DI_dip_make_merchant_bulk_tt
+                            enabled = "[And(HasDlcFeature('silk_and_silver'), GetScriptedGui('DI_dip_bulk_action').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('action', MakeScopeFlag('make_merchant')).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'))).End))]"
+                            onclick = "[GetScriptedGui('DI_dip_bulk_action').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('action', MakeScopeFlag('make_merchant')).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'))).End)]"
+                        }
+
+                        DI_Diplomacy_Bulk_Action_Row = {
+                            text = DI_dip_make_patrician_button
+                            tooltip = DI_dip_make_patrician_bulk_tt
+                            enabled = "[And(HasDlcFeature('silk_and_silver'), GetScriptedGui('DI_dip_bulk_action').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('action', MakeScopeFlag('make_patrician')).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'))).End))]"
+                            onclick = "[GetScriptedGui('DI_dip_bulk_action').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('action', MakeScopeFlag('make_patrician')).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'))).End)]"
+                        }
+
                         expand = {}
                     }
                 }
             }
 
             DI_UI_Scrollbox = {
-                size = { 600 417 }
+                size = { 600 0 }
+                layoutpolicy_vertical = expanding
                 visible = "[And(GetVariableSystem.HasValue('diplomacy_tab', 'wars'), Not(GetVariableSystem.Exists('DI_diplomacy_relation_batch')))]"
                 using = Animation_Tab_Switch
                 blockoverride "scrollbox_margins" { margin = { 0 8 } }
@@ -783,7 +815,7 @@ window = {
                     vbox = {
                         name = "wars_list"
                         layoutpolicy_horizontal = expanding
-                        margin = { 24 0 }
+                        margin = { 12 0 }
                         spacing = 5
 
                         DI_Diplomacy_Bulk_Action_Row = {
@@ -862,14 +894,15 @@ window = {
             }
 
             DI_UI_Scrollbox = {
-                size = { 600 373 }
+                size = { 600 0 }
+                layoutpolicy_vertical = expanding
                 visible = "[And(GetVariableSystem.HasValue('diplomacy_tab', 'wars'), GetVariableSystem.Exists('DI_diplomacy_relation_batch'))]"
                 using = Animation_Tab_Switch
                 blockoverride "scrollbox_margins" { margin = { 0 8 } }
                 blockoverride "scrollbox_content" {
                     vbox = {
                         layoutpolicy_horizontal = expanding
-                        margin = { 24 0 }
+                        margin = { 12 0 }
                         spacing = 5
 
                         DI_Diplomacy_Bulk_Action_Row = {
@@ -899,7 +932,8 @@ window = {
             }
 
             DI_UI_Scrollbox = {
-                size = { 600 417 }
+                size = { 600 0 }
+                layoutpolicy_vertical = expanding
                 visible = "[And(GetVariableSystem.HasValue('diplomacy_tab', 'family'), Not(GetVariableSystem.Exists('DI_diplomacy_relation_batch')))]"
                 using = Animation_Tab_Switch
                 blockoverride "scrollbox_margins" { margin = { 0 8 } }
@@ -909,7 +943,7 @@ window = {
                     vbox = {
                         name = "family_list"
                         layoutpolicy_horizontal = expanding
-                        margin = { 24 0 }
+                        margin = { 12 0 }
                         spacing = 5
 
                         hbox = {
@@ -1430,19 +1464,27 @@ window = {
                                 tooltip = DI_dip_make_siblings_button_tt
                             }
                         }
+
+                        DI_Diplomacy_Bulk_Action_Row = {
+                            text = DI_dip_make_guardian_button
+                            tooltip = DI_dip_make_guardian_direct_tt
+                            enabled = "[GetScriptedGui('DI_dip_make_guardian').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                            onclick = "[GetScriptedGui('DI_dip_make_guardian').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                        }
                     }
                 }
             }
 
             DI_UI_Scrollbox = {
-                size = { 600 417 }
+                size = { 600 0 }
+                layoutpolicy_vertical = expanding
                 visible = "[And(GetVariableSystem.HasValue('diplomacy_tab', 'family'), GetVariableSystem.Exists('DI_diplomacy_relation_batch'))]"
                 using = Animation_Tab_Switch
                 blockoverride "scrollbox_margins" { margin = { 0 8 } }
                 blockoverride "scrollbox_content" {
                     vbox = {
                         layoutpolicy_horizontal = expanding
-                        margin = { 24 0 }
+                        margin = { 12 0 }
                         spacing = 5
 
                         DI_Diplomacy_Bulk_Action_Row = {
@@ -1464,6 +1506,13 @@ window = {
                             tooltip = DI_diplomacy_bulk_secondary_tt
                             enabled = "[GetScriptedGui('DI_dip_bulk_action').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('action', MakeScopeFlag('make_siblings')).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'))).End)]"
                             onclick = "[GetScriptedGui('DI_dip_bulk_action').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('action', MakeScopeFlag('make_siblings')).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'))).End)]"
+                        }
+
+                        DI_Diplomacy_Bulk_Action_Row = {
+                            text = DI_dip_make_guardian_button
+                            tooltip = DI_dip_make_guardian_bulk_tt
+                            enabled = "[GetScriptedGui('DI_dip_bulk_action').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('action', MakeScopeFlag('make_guardian')).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'))).End)]"
+                            onclick = "[GetScriptedGui('DI_dip_bulk_action').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('action', MakeScopeFlag('make_guardian')).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'))).End)]"
                         }
 
                         expand = {}

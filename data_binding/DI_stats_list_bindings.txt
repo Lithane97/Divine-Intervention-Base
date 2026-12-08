@@ -1,0 +1,19 @@
+﻿macro = {
+    definition = "DI_CEStatsListNeedsRefresh"
+    replace_with = "GetScriptedGui('DI_ce_refresh_stats_list_summary').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)"
+}
+
+macro = {
+    definition = "DI_CEStatsListValue(Metric)"
+    replace_with = "GetPlayer.MakeScope.ScriptValue(Concatenate('DI_ce_stats_list_', Concatenate(PdxGuiWidget.GetName, Concatenate('_', Metric))))"
+}
+
+macro = {
+    definition = "DI_CEStatsListHasValue"
+    replace_with = "And3(GetPlayer.MakeScope.Var('DI_ce_use_selected_pins').IsSet, Not(DI_CEStatsListNeedsRefresh), GreaterThan_CFixedPoint(DI_CEStatsListValue('count'), '(CFixedPoint)0'))"
+}
+
+macro = {
+    definition = "DI_CEStatsListShowsMedian"
+    replace_with = "And(DI_CEStatsListHasValue, GreaterThan_CFixedPoint(DI_CEStatsListValue('count'), '(CFixedPoint)1'))"
+}

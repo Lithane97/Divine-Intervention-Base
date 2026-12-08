@@ -1,0 +1,40 @@
+﻿# Count positions in the sorted list. Tied balances still occupy separate positions.
+DI_find_local_list_median_effect = {
+    set_local_variable = { name = DI_list_median_rank value = 0 }
+    set_local_variable = {
+        name = DI_list_median_first_middle
+        value = { value = $COUNT$ add = 1 divide = 2 floor = yes }
+    }
+    set_local_variable = {
+        name = DI_list_median_last_middle
+        value = { value = $COUNT$ divide = 2 floor = yes add = 1 }
+    }
+    ordered_in_local_list = {
+        variable = $LIST$
+        order_by = $VALUE$
+        max = local_var:DI_list_median_last_middle
+        check_range_bounds = no
+
+        change_local_variable = { name = DI_list_median_rank add = 1 }
+        if = {
+            limit = { local_var:DI_list_median_rank = local_var:DI_list_median_first_middle }
+            set_local_variable = { name = DI_list_median_first_value value = $VALUE$ }
+        }
+        if = {
+            limit = { local_var:DI_list_median_rank = local_var:DI_list_median_last_middle }
+            set_local_variable = { name = DI_list_median_result value = $VALUE$ }
+            if = {
+                limit = { local_var:DI_list_median_first_middle != local_var:DI_list_median_last_middle }
+                # Halve before adding so large balances cannot overflow during averaging.
+                set_local_variable = {
+                    name = DI_list_median_result
+                    value = {
+                        value = local_var:DI_list_median_result
+                        divide = 2
+                        add = { value = local_var:DI_list_median_first_value divide = 2 }
+                    }
+                }
+            }
+        }
+    }
+}
