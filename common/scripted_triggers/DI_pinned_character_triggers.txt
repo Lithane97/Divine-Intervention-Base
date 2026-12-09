@@ -186,6 +186,11 @@ DI_pins_realm_ruler_or_vassal_trigger = {
     }
 }
 
+DI_pins_large_selection_trigger = {
+    has_variable_list = DI_selected_pinned_characters
+    variable_list_size = { name = DI_selected_pinned_characters value > 256 }
+}
+
 DI_pins_currency_supported_trigger = {
     switch = {
         trigger = $CURRENCY$
@@ -204,11 +209,11 @@ DI_pins_currency_supported_trigger = {
 }
 
 DI_pins_currency_eligible_trigger = {
-    DI_pins_currency_supported_trigger = { CURRENCY = scope:currency }
+    DI_pins_currency_supported_trigger = { CURRENCY = $CURRENCY$ }
     trigger_if = {
-        limit = { scope:currency = flag:merit }
+        limit = { $CURRENCY$ = flag:merit }
         trigger_if = {
-            limit = { scope:direction < 0 }
+            limit = { $DIRECTION$ < 0 }
             merit_level > 0
         }
         trigger_else = { merit_level < maximum_merit_level }

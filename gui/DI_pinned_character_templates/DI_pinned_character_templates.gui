@@ -69,7 +69,7 @@
             size = { 128 32 }
             text = DI_pins_select_visible
             tooltip = DI_pins_select_visible_tt
-            enabled = "[Not(IsDataModelEmpty(GetPlayer.MakeScope.GetList(Select_CString(Or3(Not(IsDataModelEmpty(GetPlayer.MakeScope.GetList('DI_pin_filter_cultures'))), Not(IsDataModelEmpty(GetPlayer.MakeScope.GetList('DI_pin_filter_rites'))), Not(IsDataModelEmpty(GetPlayer.MakeScope.GetList('DI_pin_filter_relationships')))), 'DI_pin_filtered_roster', 'pinned_characters'))))]"
+            enabled = "[DI_PinsHasRosterMatches]"
             onclick = "[GetScriptedGui('DI_pins_select_visible_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
             onclick = "[GetVariableSystem.Clear('DI_pin_filter_menu')]"
         }
@@ -80,7 +80,7 @@
             size = { 144 32 }
             text = DI_pins_select_only_matches
             tooltip = DI_pins_select_only_matches_tt
-            enabled = "[Not(IsDataModelEmpty(GetPlayer.MakeScope.GetList(Select_CString(Or3(Not(IsDataModelEmpty(GetPlayer.MakeScope.GetList('DI_pin_filter_cultures'))), Not(IsDataModelEmpty(GetPlayer.MakeScope.GetList('DI_pin_filter_rites'))), Not(IsDataModelEmpty(GetPlayer.MakeScope.GetList('DI_pin_filter_relationships')))), 'DI_pin_filtered_roster', 'pinned_characters'))))]"
+            enabled = "[DI_PinsHasRosterMatches]"
             onclick = "[GetScriptedGui('DI_pins_select_only_matches_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
             onclick = "[GetVariableSystem.Clear('DI_pin_filter_menu')]"
         }
@@ -102,45 +102,33 @@
             position = { 8 86 }
             size = { 412 574 }
 
-            blockoverride "scrollbox_margins" {
-                layoutpolicy_horizontal = expanding
-                margin_top = 15
-                margin_bottom = 15
-                margin_left = 6
-                margin_right = 6
-                spacing = 5
-                ignoreinvisible = yes
-            }
-            blockoverride "scrollbox_content" {
-                text_single = {
-                    using = DI_UI_Label_Text
-                    size = { 382 48 }
-                    autoresize = no
-                    align = center|vcenter
-                    visible = "[IsDataModelEmpty(GetPlayer.MakeScope.GetList('pinned_characters'))]"
-                    text = DI_pins_empty
-                }
-                text_single = {
-                    using = DI_UI_Label_Text
-                    size = { 382 48 }
-                    autoresize = no
-                    align = center|vcenter
-                    visible = "[And(Not(IsDataModelEmpty(GetPlayer.MakeScope.GetList('pinned_characters'))), And(Or3(Not(IsDataModelEmpty(GetPlayer.MakeScope.GetList('DI_pin_filter_cultures'))), Not(IsDataModelEmpty(GetPlayer.MakeScope.GetList('DI_pin_filter_rites'))), Not(IsDataModelEmpty(GetPlayer.MakeScope.GetList('DI_pin_filter_relationships')))), IsDataModelEmpty(GetPlayer.MakeScope.GetList('DI_pin_filtered_roster'))))]"
-                    text = DI_pins_filtered_empty
-                }
+            blockoverride "scrollbox_replace_vbox" {
                 fixedgridbox = {
-                    parentanchor = top|left
-                    widgetanchor = top|left
-                    layoutpolicy_horizontal = expanding
-                    minimumsize = { 386 73 }
                     maxhorizontalslots = 1
-                    addcolumn = 386
+                    addcolumn = 392
                     addrow = 73
-                    datamodel = "[GetPlayer.MakeScope.GetList(Select_CString(GetVariableSystem.Exists('DI_pinned_characters_window_visible'), Select_CString(Or3(Not(IsDataModelEmpty(GetPlayer.MakeScope.GetList('DI_pin_filter_cultures'))), Not(IsDataModelEmpty(GetPlayer.MakeScope.GetList('DI_pin_filter_rites'))), Not(IsDataModelEmpty(GetPlayer.MakeScope.GetList('DI_pin_filter_relationships')))), 'DI_pin_filtered_roster', 'pinned_characters'), 'DI_pin_empty_roster'))]"
+                    datamodel = "[DI_PinsRosterModel]"
                     datamodel_reuse_widgets = yes
-                    item = { DI_Pins_Roster_Row = {} }
+                    item = {
+                        widget = {
+                            size = { 392 73 }
+                            DI_Pins_Roster_Row = { position = { 6 0 } }
+                        }
+                    }
                 }
             }
+        }
+        text_single = {
+            using = DI_UI_Label_Text
+            parentanchor = top|left
+            widgetanchor = top|left
+            position = { 14 101 }
+            size = { 382 48 }
+            autoresize = no
+            align = center|vcenter
+            alwaystransparent = yes
+            visible = "[Not(DI_PinsHasRosterMatches)]"
+            text = "[SelectLocalization(DI_PinsHasPins, 'DI_pins_filtered_empty', 'DI_pins_empty')]"
         }
         DI_Pins_Filter_Menu = {
             position = { 8 41 }
@@ -582,6 +570,16 @@ template DI_Pins_Actions
             tooltip = DI_pins_selected_count_tt
         }
         using = DI_Pins_Currencies
+        DI_UI_Button = {
+            parentanchor = top|left
+            widgetanchor = top|left
+            position = { 10 580 }
+            size = { 230 34 }
+            visible = "[And(DI_PinsCurrenciesActive, DI_PinsLargeSelection)]"
+            text = DI_pins_refresh_balances
+            tooltip = DI_pins_refresh_balances_tt
+            onclick = "[GetScriptedGui('DI_pins_refresh_currency_summary_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+        }
         using = DI_Pins_Character_Actions
         using = DI_Pins_Editor_Links
 
@@ -636,11 +634,11 @@ template DI_Pins_Currencies
         DI_Pins_Currency_Row = {
             blockoverride "di_pin_currency_summary_name" { name = "gold" }
             blockoverride "di_pin_currency_decrease" {
-                enabled = "[GetScriptedGui('DI_pins_adjust_currency_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('gold')).AddScope('direction', MakeScopeValue('(CFixedPoint)-1')).End)]"
+                enabled = "[DI_PinsCanAdjustCurrency('gold')]"
                 onclick = "[GetScriptedGui('DI_pins_adjust_currency_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('gold')).AddScope('direction', MakeScopeValue('(CFixedPoint)-1')).AddScope('DI_pin_currency_multiplier', MakeScopeValue(DI_PinsCurrencyMultiplier)).End)]"
             }
             blockoverride "di_pin_currency_increase" {
-                enabled = "[GetScriptedGui('DI_pins_adjust_currency_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('gold')).AddScope('direction', MakeScopeValue('(CFixedPoint)1')).End)]"
+                enabled = "[DI_PinsCanAdjustCurrency('gold')]"
                 onclick = "[GetScriptedGui('DI_pins_adjust_currency_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('gold')).AddScope('direction', MakeScopeValue('(CFixedPoint)1')).AddScope('DI_pin_currency_multiplier', MakeScopeValue(DI_PinsCurrencyMultiplier)).End)]"
             }
             blockoverride "di_pin_currency_icon" { texture = "gfx/interface/icons/icon_gold.dds" }
@@ -650,11 +648,11 @@ template DI_Pins_Currencies
         DI_Pins_Currency_Row = {
             blockoverride "di_pin_currency_summary_name" { name = "prestige" }
             blockoverride "di_pin_currency_decrease" {
-                enabled = "[GetScriptedGui('DI_pins_adjust_currency_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('prestige')).AddScope('direction', MakeScopeValue('(CFixedPoint)-1')).End)]"
+                enabled = "[DI_PinsCanAdjustCurrency('prestige')]"
                 onclick = "[GetScriptedGui('DI_pins_adjust_currency_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('prestige')).AddScope('direction', MakeScopeValue('(CFixedPoint)-1')).AddScope('DI_pin_currency_multiplier', MakeScopeValue(DI_PinsCurrencyMultiplier)).End)]"
             }
             blockoverride "di_pin_currency_increase" {
-                enabled = "[GetScriptedGui('DI_pins_adjust_currency_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('prestige')).AddScope('direction', MakeScopeValue('(CFixedPoint)1')).End)]"
+                enabled = "[DI_PinsCanAdjustCurrency('prestige')]"
                 onclick = "[GetScriptedGui('DI_pins_adjust_currency_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('prestige')).AddScope('direction', MakeScopeValue('(CFixedPoint)1')).AddScope('DI_pin_currency_multiplier', MakeScopeValue(DI_PinsCurrencyMultiplier)).End)]"
             }
             blockoverride "di_pin_currency_icon" { texture = "gfx/interface/icons/modifiers/icon_prestige_01.dds" }
@@ -664,11 +662,11 @@ template DI_Pins_Currencies
         DI_Pins_Currency_Row = {
             blockoverride "di_pin_currency_summary_name" { name = "piety" }
             blockoverride "di_pin_currency_decrease" {
-                enabled = "[GetScriptedGui('DI_pins_adjust_currency_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('piety')).AddScope('direction', MakeScopeValue('(CFixedPoint)-1')).End)]"
+                enabled = "[DI_PinsCanAdjustCurrency('piety')]"
                 onclick = "[GetScriptedGui('DI_pins_adjust_currency_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('piety')).AddScope('direction', MakeScopeValue('(CFixedPoint)-1')).AddScope('DI_pin_currency_multiplier', MakeScopeValue(DI_PinsCurrencyMultiplier)).End)]"
             }
             blockoverride "di_pin_currency_increase" {
-                enabled = "[GetScriptedGui('DI_pins_adjust_currency_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('piety')).AddScope('direction', MakeScopeValue('(CFixedPoint)1')).End)]"
+                enabled = "[DI_PinsCanAdjustCurrency('piety')]"
                 onclick = "[GetScriptedGui('DI_pins_adjust_currency_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('piety')).AddScope('direction', MakeScopeValue('(CFixedPoint)1')).AddScope('DI_pin_currency_multiplier', MakeScopeValue(DI_PinsCurrencyMultiplier)).End)]"
             }
             blockoverride "di_pin_currency_icon" { texture = "[GetPlayer.GetPietyLevelTexture]" }
@@ -678,11 +676,11 @@ template DI_Pins_Currencies
         DI_Pins_Currency_Row = {
             blockoverride "di_pin_currency_summary_name" { name = "renown" }
             blockoverride "di_pin_currency_decrease" {
-                enabled = "[GetScriptedGui('DI_pins_adjust_currency_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('renown')).AddScope('direction', MakeScopeValue('(CFixedPoint)-1')).End)]"
+                enabled = "[DI_PinsCanAdjustCurrency('renown')]"
                 onclick = "[GetScriptedGui('DI_pins_adjust_currency_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('renown')).AddScope('direction', MakeScopeValue('(CFixedPoint)-1')).AddScope('DI_pin_currency_multiplier', MakeScopeValue(DI_PinsCurrencyMultiplier)).End)]"
             }
             blockoverride "di_pin_currency_increase" {
-                enabled = "[GetScriptedGui('DI_pins_adjust_currency_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('renown')).AddScope('direction', MakeScopeValue('(CFixedPoint)1')).End)]"
+                enabled = "[DI_PinsCanAdjustCurrency('renown')]"
                 onclick = "[GetScriptedGui('DI_pins_adjust_currency_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('renown')).AddScope('direction', MakeScopeValue('(CFixedPoint)1')).AddScope('DI_pin_currency_multiplier', MakeScopeValue(DI_PinsCurrencyMultiplier)).End)]"
             }
             blockoverride "di_pin_currency_icon" { texture = "gfx/interface/icons/modifiers/icon_dynasty_prestige_01.dds" }
@@ -696,11 +694,11 @@ template DI_Pins_Currencies
         DI_Pins_Currency_Row = {
             blockoverride "di_pin_currency_summary_name" { name = "influence" }
             blockoverride "di_pin_currency_decrease" {
-                enabled = "[GetScriptedGui('DI_pins_adjust_currency_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('influence')).AddScope('direction', MakeScopeValue('(CFixedPoint)-1')).End)]"
+                enabled = "[DI_PinsCanAdjustCurrency('influence')]"
                 onclick = "[GetScriptedGui('DI_pins_adjust_currency_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('influence')).AddScope('direction', MakeScopeValue('(CFixedPoint)-1')).AddScope('DI_pin_currency_multiplier', MakeScopeValue(DI_PinsCurrencyMultiplier)).End)]"
             }
             blockoverride "di_pin_currency_increase" {
-                enabled = "[GetScriptedGui('DI_pins_adjust_currency_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('influence')).AddScope('direction', MakeScopeValue('(CFixedPoint)1')).End)]"
+                enabled = "[DI_PinsCanAdjustCurrency('influence')]"
                 onclick = "[GetScriptedGui('DI_pins_adjust_currency_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('influence')).AddScope('direction', MakeScopeValue('(CFixedPoint)1')).AddScope('DI_pin_currency_multiplier', MakeScopeValue(DI_PinsCurrencyMultiplier)).End)]"
             }
             blockoverride "di_pin_currency_icon" { texture = "gfx/interface/icons/modifiers/icon_influence_01.dds" }
@@ -713,11 +711,11 @@ template DI_Pins_Currencies
         DI_Pins_Currency_Row = {
             blockoverride "di_pin_currency_summary_name" { name = "provisions" }
             blockoverride "di_pin_currency_decrease" {
-                enabled = "[GetScriptedGui('DI_pins_adjust_currency_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('provisions')).AddScope('direction', MakeScopeValue('(CFixedPoint)-1')).End)]"
+                enabled = "[DI_PinsCanAdjustCurrency('provisions')]"
                 onclick = "[GetScriptedGui('DI_pins_adjust_currency_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('provisions')).AddScope('direction', MakeScopeValue('(CFixedPoint)-1')).AddScope('DI_pin_currency_multiplier', MakeScopeValue(DI_PinsCurrencyMultiplier)).End)]"
             }
             blockoverride "di_pin_currency_increase" {
-                enabled = "[GetScriptedGui('DI_pins_adjust_currency_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('provisions')).AddScope('direction', MakeScopeValue('(CFixedPoint)1')).End)]"
+                enabled = "[DI_PinsCanAdjustCurrency('provisions')]"
                 onclick = "[GetScriptedGui('DI_pins_adjust_currency_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('provisions')).AddScope('direction', MakeScopeValue('(CFixedPoint)1')).AddScope('DI_pin_currency_multiplier', MakeScopeValue(DI_PinsCurrencyMultiplier)).End)]"
             }
             blockoverride "di_pin_currency_icon" {
@@ -734,11 +732,11 @@ template DI_Pins_Currencies
         DI_Pins_Currency_Row = {
             blockoverride "di_pin_currency_summary_name" { name = "herd" }
             blockoverride "di_pin_currency_decrease" {
-                enabled = "[GetScriptedGui('DI_pins_adjust_currency_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('herd')).AddScope('direction', MakeScopeValue('(CFixedPoint)-1')).End)]"
+                enabled = "[DI_PinsCanAdjustCurrency('herd')]"
                 onclick = "[GetScriptedGui('DI_pins_adjust_currency_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('herd')).AddScope('direction', MakeScopeValue('(CFixedPoint)-1')).AddScope('DI_pin_currency_multiplier', MakeScopeValue(DI_PinsCurrencyMultiplier)).End)]"
             }
             blockoverride "di_pin_currency_increase" {
-                enabled = "[GetScriptedGui('DI_pins_adjust_currency_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('herd')).AddScope('direction', MakeScopeValue('(CFixedPoint)1')).End)]"
+                enabled = "[DI_PinsCanAdjustCurrency('herd')]"
                 onclick = "[GetScriptedGui('DI_pins_adjust_currency_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('herd')).AddScope('direction', MakeScopeValue('(CFixedPoint)1')).AddScope('DI_pin_currency_multiplier', MakeScopeValue(DI_PinsCurrencyMultiplier)).End)]"
             }
             blockoverride "di_pin_currency_icon" { texture = "gfx/interface/icons/icon_herd.dds" }
@@ -751,11 +749,11 @@ template DI_Pins_Currencies
         DI_Pins_Currency_Row = {
             blockoverride "di_pin_currency_summary_name" { name = "barter_goods" }
             blockoverride "di_pin_currency_decrease" {
-                enabled = "[GetScriptedGui('DI_pins_adjust_currency_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('barter_goods')).AddScope('direction', MakeScopeValue('(CFixedPoint)-1')).End)]"
+                enabled = "[DI_PinsCanAdjustCurrency('barter_goods')]"
                 onclick = "[GetScriptedGui('DI_pins_adjust_currency_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('barter_goods')).AddScope('direction', MakeScopeValue('(CFixedPoint)-1')).AddScope('DI_pin_currency_multiplier', MakeScopeValue(DI_PinsCurrencyMultiplier)).End)]"
             }
             blockoverride "di_pin_currency_increase" {
-                enabled = "[GetScriptedGui('DI_pins_adjust_currency_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('barter_goods')).AddScope('direction', MakeScopeValue('(CFixedPoint)1')).End)]"
+                enabled = "[DI_PinsCanAdjustCurrency('barter_goods')]"
                 onclick = "[GetScriptedGui('DI_pins_adjust_currency_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('barter_goods')).AddScope('direction', MakeScopeValue('(CFixedPoint)1')).AddScope('DI_pin_currency_multiplier', MakeScopeValue(DI_PinsCurrencyMultiplier)).End)]"
             }
             blockoverride "di_pin_currency_icon" { texture = "gfx/interface/icons/icon_barter.dds" }
@@ -768,11 +766,11 @@ template DI_Pins_Currencies
         DI_Pins_Currency_Row = {
             blockoverride "di_pin_currency_summary_name" { name = "treasury" }
             blockoverride "di_pin_currency_decrease" {
-                enabled = "[GetScriptedGui('DI_pins_adjust_currency_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('treasury')).AddScope('direction', MakeScopeValue('(CFixedPoint)-1')).End)]"
+                enabled = "[DI_PinsCanAdjustCurrency('treasury')]"
                 onclick = "[GetScriptedGui('DI_pins_adjust_currency_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('treasury')).AddScope('direction', MakeScopeValue('(CFixedPoint)-1')).AddScope('DI_pin_currency_multiplier', MakeScopeValue(DI_PinsCurrencyMultiplier)).End)]"
             }
             blockoverride "di_pin_currency_increase" {
-                enabled = "[GetScriptedGui('DI_pins_adjust_currency_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('treasury')).AddScope('direction', MakeScopeValue('(CFixedPoint)1')).End)]"
+                enabled = "[DI_PinsCanAdjustCurrency('treasury')]"
                 onclick = "[GetScriptedGui('DI_pins_adjust_currency_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('treasury')).AddScope('direction', MakeScopeValue('(CFixedPoint)1')).AddScope('DI_pin_currency_multiplier', MakeScopeValue(DI_PinsCurrencyMultiplier)).End)]"
             }
             blockoverride "di_pin_currency_icon" { texture = "gfx/interface/icons/icon_imperial_treasury.dds" }
@@ -787,13 +785,13 @@ template DI_Pins_Currencies
             blockoverride "di_pin_currency_decrease" {
                 using = tooltip_below
                 tooltip = DI_pins_merit_decrease_tt
-                enabled = "[GetScriptedGui('DI_pins_adjust_currency_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('merit')).AddScope('direction', MakeScopeValue('(CFixedPoint)-1')).End)]"
+                enabled = "[DI_PinsCanAdjustCurrency('merit_decrease')]"
                 onclick = "[GetScriptedGui('DI_pins_adjust_currency_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('merit')).AddScope('direction', MakeScopeValue('(CFixedPoint)-1')).End)]"
             }
             blockoverride "di_pin_currency_increase" {
                 using = tooltip_below
                 tooltip = DI_pins_merit_increase_tt
-                enabled = "[GetScriptedGui('DI_pins_adjust_currency_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('merit')).AddScope('direction', MakeScopeValue('(CFixedPoint)1')).End)]"
+                enabled = "[DI_PinsCanAdjustCurrency('merit_increase')]"
                 onclick = "[GetScriptedGui('DI_pins_adjust_currency_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('merit')).AddScope('direction', MakeScopeValue('(CFixedPoint)1')).End)]"
             }
             blockoverride "di_pin_currency_icon" { texture = "gfx/interface/icons/modifiers/icon_merit_04.dds" }

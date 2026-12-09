@@ -1,14 +1,50 @@
-﻿DI_pins_refresh_currency_summary_effect = {
-    DI_pins_summarize_currency_effect = { CURRENCY = gold ACCOUNT = this BALANCE = gold }
-    DI_pins_summarize_currency_effect = { CURRENCY = prestige ACCOUNT = this BALANCE = prestige }
-    DI_pins_summarize_currency_effect = { CURRENCY = piety ACCOUNT = this BALANCE = piety }
-    DI_pins_summarize_currency_effect = { CURRENCY = renown ACCOUNT = dynasty BALANCE = dynasty.dynasty_prestige }
-    DI_pins_summarize_currency_effect = { CURRENCY = influence ACCOUNT = this BALANCE = influence }
-    DI_pins_summarize_currency_effect = { CURRENCY = provisions ACCOUNT = domicile BALANCE = domicile.provisions }
-    DI_pins_summarize_currency_effect = { CURRENCY = herd ACCOUNT = domicile BALANCE = domicile.herd }
-    DI_pins_summarize_currency_effect = { CURRENCY = barter_goods ACCOUNT = this BALANCE = barter_goods }
-    DI_pins_summarize_currency_effect = { CURRENCY = treasury ACCOUNT = this BALANCE = treasury }
-    DI_pins_summarize_currency_effect = { CURRENCY = merit ACCOUNT = this BALANCE = merit_level }
+﻿DI_pins_invalidate_currency_cache_effect = {
+    remove_variable ?= DI_pins_summary_ready
+    clear_variable_list = DI_pins_available_currencies
+}
+
+DI_pins_refresh_currency_availability_effect = {
+    clear_variable_list = DI_pins_available_currencies
+    # A populated cache also covers selections that cannot use any currency.
+    add_to_variable_list = { name = DI_pins_available_currencies target = flag:ready days = 1 }
+    DI_pins_cache_currency_availability_effect = { CURRENCY = gold DIRECTION = 1 KEY = gold }
+    DI_pins_cache_currency_availability_effect = { CURRENCY = prestige DIRECTION = 1 KEY = prestige }
+    DI_pins_cache_currency_availability_effect = { CURRENCY = piety DIRECTION = 1 KEY = piety }
+    DI_pins_cache_currency_availability_effect = { CURRENCY = renown DIRECTION = 1 KEY = renown }
+    DI_pins_cache_currency_availability_effect = { CURRENCY = influence DIRECTION = 1 KEY = influence }
+    DI_pins_cache_currency_availability_effect = { CURRENCY = provisions DIRECTION = 1 KEY = provisions }
+    DI_pins_cache_currency_availability_effect = { CURRENCY = herd DIRECTION = 1 KEY = herd }
+    DI_pins_cache_currency_availability_effect = { CURRENCY = barter_goods DIRECTION = 1 KEY = barter_goods }
+    DI_pins_cache_currency_availability_effect = { CURRENCY = treasury DIRECTION = 1 KEY = treasury }
+    DI_pins_cache_currency_availability_effect = { CURRENCY = merit DIRECTION = 1 KEY = merit_increase }
+    DI_pins_cache_currency_availability_effect = { CURRENCY = merit DIRECTION = -1 KEY = merit_decrease }
+}
+
+DI_pins_cache_currency_availability_effect = {
+    save_temporary_scope_value_as = { name = DI_pins_currency_direction value = $DIRECTION$ }
+    if = {
+        limit = {
+            any_in_list = {
+                variable = DI_selected_pinned_characters
+                is_alive = yes
+                DI_pins_currency_eligible_trigger = { CURRENCY = flag:$CURRENCY$ DIRECTION = scope:DI_pins_currency_direction }
+            }
+        }
+        add_to_variable_list = { name = DI_pins_available_currencies target = flag:$KEY$ days = 1 }
+    }
+}
+
+DI_pins_refresh_currency_summary_effect = {
+    DI_pins_summarize_currency_effect = { CURRENCY = gold ACCOUNT = this SHARED_ACCOUNT = no BALANCE = gold }
+    DI_pins_summarize_currency_effect = { CURRENCY = prestige ACCOUNT = this SHARED_ACCOUNT = no BALANCE = prestige }
+    DI_pins_summarize_currency_effect = { CURRENCY = piety ACCOUNT = this SHARED_ACCOUNT = no BALANCE = piety }
+    DI_pins_summarize_currency_effect = { CURRENCY = renown ACCOUNT = dynasty SHARED_ACCOUNT = yes BALANCE = dynasty.dynasty_prestige }
+    DI_pins_summarize_currency_effect = { CURRENCY = influence ACCOUNT = this SHARED_ACCOUNT = no BALANCE = influence }
+    DI_pins_summarize_currency_effect = { CURRENCY = provisions ACCOUNT = domicile SHARED_ACCOUNT = yes BALANCE = domicile.provisions }
+    DI_pins_summarize_currency_effect = { CURRENCY = herd ACCOUNT = domicile SHARED_ACCOUNT = yes BALANCE = domicile.herd }
+    DI_pins_summarize_currency_effect = { CURRENCY = barter_goods ACCOUNT = this SHARED_ACCOUNT = no BALANCE = barter_goods }
+    DI_pins_summarize_currency_effect = { CURRENCY = treasury ACCOUNT = this SHARED_ACCOUNT = no BALANCE = treasury }
+    DI_pins_summarize_currency_effect = { CURRENCY = merit ACCOUNT = this SHARED_ACCOUNT = no BALANCE = merit_level }
     set_variable = { name = DI_pins_summary_ready value = yes days = 1 }
 }
 
@@ -28,9 +64,15 @@ DI_pins_summarize_currency_effect = {
         }
         if = {
             limit = {
-                NOT = { is_target_in_local_variable_list = { name = DI_pins_summary_accounts target = $ACCOUNT$ } }
+                trigger_if = {
+                    limit = { always = $SHARED_ACCOUNT$ }
+                    NOT = { is_target_in_local_variable_list = { name = DI_pins_summary_accounts target = $ACCOUNT$ } }
+                }
             }
-            add_to_local_variable_list = { name = DI_pins_summary_accounts target = $ACCOUNT$ }
+            if = {
+                limit = { always = $SHARED_ACCOUNT$ }
+                add_to_local_variable_list = { name = DI_pins_summary_accounts target = $ACCOUNT$ }
+            }
             add_to_local_variable_list = { name = DI_pins_summary_holders target = this }
             set_local_variable = { name = DI_pins_summary_current value = $BALANCE$ }
             if = {

@@ -7,8 +7,15 @@
     visible = "[GetVariableSystem.Exists('DI_pinned_characters_window_visible')]"
 
     state = {
+        name = DI_pins_refresh_currency_availability
+        trigger_when = "[And4(GetVariableSystem.Exists('DI_pinned_characters_window_visible'), DI_PinsCurrenciesActive, GetScriptedGui('DI_pins_refresh_currency_availability_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), IsDataModelEmpty(GetPlayer.MakeScope.GetList('DI_pins_available_currencies')))]"
+        duration = 0.1
+        on_finish = "[GetScriptedGui('DI_pins_refresh_currency_availability_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+    }
+
+    state = {
         name = refresh_currency_summary
-        trigger_when = "[And4(GetVariableSystem.Exists('DI_pinned_characters_window_visible'), DI_PinsCurrenciesActive, DI_PinsHasMultipleSelections, Not(DI_PinsCurrencySummaryReady))]"
+        trigger_when = "[And4(GetVariableSystem.Exists('DI_pinned_characters_window_visible'), DI_PinsCurrenciesActive, DI_PinsHasMultipleSelections, Not(Or(DI_PinsCurrencySummaryReady, DI_PinsLargeSelection)))]"
         duration = 0.1
         on_finish = "[GetScriptedGui('DI_pins_refresh_currency_summary_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
     }
@@ -75,7 +82,7 @@
                     DI_UI_Button = {
                         size = { 136 34 }
                         text = DI_clear_pins
-                        enabled = "[Not(IsDataModelEmpty(GetPlayer.MakeScope.GetList('pinned_characters')))]"
+                        enabled = "[DI_PinsHasPins]"
                         onclick = "[GetScriptedGui('DI_clear_all_pins').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
                     }
                 }
