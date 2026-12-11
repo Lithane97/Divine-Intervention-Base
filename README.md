@@ -1,12 +1,24 @@
-# Divine Intervention - Base
+# Divine Intervention Cheat Menu
 
 About
 -----
-Divine Intervention - Base is a mod for Crusader Kings III that provides the foundational files and shared assets used by the Divine Intervention mod family. It contains the core scripts, localization, and data required by the Divine Intervention sub-mods and is intended to be installed alongside any mod that depends on it.
+Divine Intervention adds a cheat menu and character interactions to Crusader Kings III. Edit characters, manage titles, change cultures and faiths, create artifacts, or apply changes to a group of pinned characters. This repository contains the playable base mod. Compatibility patches can extend it for other mods.
+
+[Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=2986538297) · [Feature inventory](FEATURE_INVENTORY.md) · [Contributor guide](CONTRIBUTING.md)
+
+Getting started
+---------------
+
+1. Enable **Divine Intervention Cheat Menu** in your launcher playset. Check [descriptor.mod](descriptor.mod) for the supported game version.
+2. Load a game and click the gold hand button on the right side of the HUD. If the button is hidden, close other windows and leave the pause menu.
+3. For character actions, right-click your character and choose **(DI) Interactions On**. Use **(DI) Pin Characters for Edit** to build a roster.
+4. Open **Pinned Characters**, check the characters you want to edit, then click **Edit Selection**. The Character Editor opens in **List** mode. Check the count before applying a change. Filters can hide checked characters.
+
+**Player** edits your character. **Pinned** edits the entire living roster. **List** edits only checked characters. The [Pinned Characters guide](FEATURE_INVENTORY.md#4-gui-pinned-characters) explains selection, filters, and what happens when you switch characters.
 
 Installation
 ------------
-These instructions assume Crusader Kings III is installed and that you are installing the mod from this repository or a release ZIP.
+Subscribe on the Steam Workshop or follow the manual steps for a clone or release ZIP. Enable only one copy of the base mod in a playset.
 
 Manual install
 - Locate your CK3 mods folder:

@@ -29,6 +29,7 @@ The main menu is a movable workspace launcher with Overview, Characters, Realm, 
 - **Clear All Pins**: Clears pinned characters and pinned-title state.
 - **Test Window**: Test/debug utility currently used to create/load a pinned trait list.
 - **Debug Mode**: Runs the `debug_mode` console command. This disables achievements.
+- **Instant Build** requires debug mode. It toggles instant construction and men-at-arms reinforcement. Using the command disables achievements for the playthrough.
 
 ## 2. Character Interactions
 
@@ -221,7 +222,9 @@ It also supports finishing or clearing individual lifestyle trees, and finishing
 
 ### Modifiers Tab
 
-The Modifiers tab targets the player or pinned characters. Only the modifier list scrolls, so the target, category buttons, and clear action remain available.
+Choose **Player** for your character, **Pinned** for every living pin, or **List** for the checked pins. Only the modifier list scrolls, so the target, category buttons, and clear action remain available.
+
+To give two characters the same modifier, check both in **Pinned Characters**, click **Edit Selection**, and open **Modifiers**. Confirm the target reads **List (2)**. Under **Stat Modifiers**, set **Copy Scale** to 3, then left-click the multiplier on a scalable row. Both characters now have that modifier at ×3. Right-clicking the multiplier clears it for both.
 
 - **Presets** groups fixed-strength modifiers into Trade, Military, Economy & Realm, Character, Politics & Faith, Travel, and Dynasty. Each row shows `0` when inactive, `1` when active, or **Mixed** when pinned targets differ. Use **+** to apply or **−** to remove a preset.
 - **Stat Modifiers** and **Men-at-Arms** use **+** and **−** to adjust each modifier's scale by 1, by 5 with Shift, or by 10 with Ctrl. The **Copy Scale** beside the Negative and Multiplier checkboxes has its own **−** and **+** (Shift: 5, Ctrl: 10). Left-click a modifier's scale to set it to the Copy Scale for every target; on/off modifiers stay at 1. In Pinned mode the scale button shows the highest scale. Right-click clears that modifier. Both modes keep their Negative and Multiplier controls. Men-at-Arms opens to **All** for shared modifiers and lists unit-specific modifiers under each unit type. **One Building Slot** is in the positive, additive Governing list.
@@ -294,7 +297,11 @@ Lists every language, including those added by the target mod. Left-click a lang
 
 Open the skull button menu, then select **Pinned Characters**.
 
-This window lists the characters pinned through character interactions or through the mod's pin helpers.
+This window lists the characters pinned through character interactions or through the mod's pin helpers. New pins start checked. Adding the same character again keeps their current check state, even when several groups overlap.
+
+**Switching characters and succession**
+
+Menu settings and pinned traits follow you when you change characters. Removing the last pinned trait leaves the list empty. Each living character keeps their own pinned-character roster when you switch. On death, the successor receives the previous character's living pins with the selection cleared. Losing a title alone does not transfer your settings to the new title holder.
 
 Major features:
 

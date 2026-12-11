@@ -1,0 +1,54 @@
+# Maintaining Divine Intervention
+
+Start with the [feature inventory](FEATURE_INVENTORY.md) for the player workflow. The [window registry](gui/scripted_widgets/DI_scripted_widgets.txt) maps each window to its GUI file. The [launcher](gui/DI_main.gui) shows what runs when the player opens it.
+
+## Find the edit point
+
+For a button, follow its `onclick` and `enabled` expressions. Search for the name passed to `GetScriptedGui` in `common/scripted_guis/`. If the GUI calls a macro, expand it in `data_binding/` first. Follow the scripted GUI's effects and triggers to the files below.
+
+| Feature | UI or entry point | Logic to inspect |
+| --- | --- | --- |
+| Player changes | [On-actions](common/on_action/DI_on_actions.txt) | [Menu ownership](common/scripted_effects/DI_player_switch_effects.txt), [settings defaults](common/story_cycles/DI_misc_variables_story.txt), [trait defaults](common/story_cycles/DI_trait_story.txt) |
+| Pin groups | [Character interactions](common/character_interactions/DI_character_interaction.txt) | [Membership, selection and succession](common/scripted_effects/DI_pinned_character_effects.txt), [player hooks](common/on_action/DI_pinned_character_on_actions.txt) |
+| Roster and currencies | [Window](gui/DI_pinned_characters.gui), [bindings](data_binding/DI_pinned_character_bindings.txt) | [List actions](common/scripted_guis/DI_pinned_character_list_sgui.txt), [filters](common/scripted_triggers/DI_pinned_character_triggers.txt), [currency cache](common/scripted_effects/DI_pinned_currency_summary_effects.txt) |
+| Modifier editing | [Modifiers tab](gui/DI_character_editor_templates/DI_ce_modifiers_tab.gui), [row bindings](common/scripted_guis/DI_modifier_scale_sgui.txt) | [Scale edits](common/scripted_effects/DI_modifier_scale_effects.txt), [legacy stacks](common/scripted_effects/DI_modifier_scale_migration_effects.txt), [display values](common/script_values/DI_modifier_scale_values.txt) |
+| Title Manager | [Window](gui/DI_title_manager.gui), [templates](gui/DI_title_manager_templates/) | [Shared actions](common/scripted_guis/DI_title_manager_sgui.txt). Check the Buildings, County stats and Domicile buildings updater stages for generated controls. |
+| Artifact Creator | [Window](gui/DI_artifact_creator.gui), [shared actions](common/scripted_guis/DI_artifact_sgui.txt) | The Artifact catalog stage uses `artifacts/artifact_catalog.py`, `artifact_creator_generator.py` and `artifact_feature_picker.py`. |
+| Dynasty Legacies | [Window](gui/DI_dynasty_legacies.gui), [shared actions](common/scripted_guis/DI_dynasty_legacies_sgui.txt) | Generate track rows and perk handlers together in `characters/dynasty_legacies_updater.py`. |
+| Trade Goods | [Window](gui/DI_trade_goods.gui), [actions](common/scripted_guis/DI_trade_goods_sgui.txt) | [Scale logic](common/scripted_effects/DI_trade_goods_effects.txt). Generate matching row IDs and effects in `buildings/trade_goods_updater.py`. |
+
+## Check generator ownership
+
+The DI Updater Tool lives in a separate repository. Run these PowerShell commands from its source directory with `$mod` set to the folder containing this mod's `descriptor.mod`.
+
+```powershell
+python -m di_updater.maintenance.file_owners "$mod" DI_title_manager.gui
+python -m di_updater.maintenance.file_owners "$mod" --check --report
+```
+
+The first command lists matching stage handlers in `di_updater/tasks.py`. The second writes `file_ownership.json` to the updater's reports directory. A stage may generate an entire file, patch one marked section or clean up retired keys. Inspect every listed handler before editing. For an unclassified file, search the updater source for its filename and any region markers.
+
+Edit generated content in the generator. Review the regenerated diff and rerun generation with unchanged inputs to catch unstable output. Keep temporary files and reports outside the Workshop folder.
+
+## Preserve state across saves
+
+| State | Owner and lifetime |
+| --- | --- |
+| `DI_misc_variables_story` | The player carries menu settings through character changes. The character variable points to the active story. An ordinary title transfer does not change its owner. |
+| `DI_traits_story` | The story holds the player's pinned traits. The character's `DI_pinned_traits` list mirrors it for display. An empty story is valid. |
+| `pinned_characters` | The character owns the roster. A living switch keeps separate rosters. Succession transfers living entries and clears the selection. |
+| `DI_selected_pinned_characters` | Checked subset of the roster. Adding an existing pin preserves its check state. Filters affect visibility and can hide checked pins. |
+| `DI_pin_filtered_roster` | Derived display list. Rebuild it after a batch or update individual rows when they change. Invalidate affected currency and stats summaries once per batch. |
+| `DI_modifier_copy_scale` | The player supplies the value. Each edit target owns its own modifier scales. Migrate legacy stacks before reading a target's scale. |
+
+Keep existing identifiers and file paths stable for saves and compatibility patches. For new symbols, use `DI_` and match the feature's existing prefix, including case. Examples include `DI_ce_`, `DI_pins_`, `DI_tm_`, `DI_AS_`, `DI_AC_`, `DI_fe_` and `DI_dl_`. Use a lowercase prefix for a new feature. Keep new helpers in the corresponding CK3 folder alongside the feature they serve.
+
+## Verify a change
+
+1. Add English labels and synchronize all nine languages. Preserve existing translations. Use UTF-8 with one BOM, LF and a final newline for CK3 text assets.
+2. Run `python -m di_updater.maintenance.validate_mod "$mod"` from the updater and `git diff --check` in each changed repository.
+3. For updater changes, run `./run_tests.ps1` from the updater's PowerShell prompt.
+4. Restart CK3 in debug mode and exercise the affected workflow. For roster changes, import overlapping groups twice with one existing pin unchecked. Try a filter, **Edit Selection**, a living switch and succession.
+5. Run `python -m di_updater.maintenance.state_audit "$mod" --log "$mod/../../logs/error.log" --details`. Review the full log for other errors. Hot reload can retain obsolete flag names.
+
+For a state warning, check the identifier type and its actual reads and writes. A variable and a flag with the same spelling are distinct. The updater's `maintenance/state_exceptions.py` holds the reviewed cases where CK3 cannot see a GUI or localization reference or an old save supplies the value. Base DI's generated event uses those exceptions. Older patches still depend on `DI_fix_variable_error`.
