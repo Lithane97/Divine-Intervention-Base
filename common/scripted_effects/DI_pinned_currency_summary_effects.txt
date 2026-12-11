@@ -100,12 +100,16 @@ DI_pins_summarize_currency_effect = {
     set_variable = { name = DI_pins_summary_$CURRENCY$_count value = local_var:DI_pins_summary_count days = 2 }
     set_variable = { name = DI_pins_summary_$CURRENCY$_low value = local_var:DI_pins_summary_low days = 2 }
     set_variable = { name = DI_pins_summary_$CURRENCY$_high value = local_var:DI_pins_summary_high days = 2 }
+    # A single balance or a group of equal balances needs no median search.
     if = {
-        limit = { local_var:DI_pins_summary_count = 1 }
-        set_variable = { name = DI_pins_summary_$CURRENCY$_median value = local_var:DI_pins_summary_low days = 2 }
+        limit = {
+            var:DI_pins_summary_$CURRENCY$_count > 0
+            var:DI_pins_summary_$CURRENCY$_low = var:DI_pins_summary_$CURRENCY$_high
+        }
+        set_variable = { name = DI_pins_summary_$CURRENCY$_median value = var:DI_pins_summary_$CURRENCY$_low days = 2 }
     }
     else_if = {
-        limit = { local_var:DI_pins_summary_count > 1 }
+        limit = { var:DI_pins_summary_$CURRENCY$_count > 1 }
         DI_find_local_list_median_effect = {
             LIST = DI_pins_summary_holders
             COUNT = local_var:DI_pins_summary_count

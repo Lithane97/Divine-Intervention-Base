@@ -234,6 +234,8 @@ DI_pins_large_selection_sgui = {
 DI_pins_refresh_currency_availability_sgui = {
     scope = character
     is_valid = {
+        # A completed scan can legitimately find no eligible currencies.
+        NOT = { is_target_in_variable_list = { name = DI_pins_available_currencies target = flag:ready } }
         has_variable_list = DI_selected_pinned_characters
         variable_list_size = { name = DI_selected_pinned_characters value > 0 }
         NOT = { DI_pins_large_selection_trigger = yes }
@@ -243,7 +245,7 @@ DI_pins_refresh_currency_availability_sgui = {
 
 DI_pins_can_adjust_currency_sgui = {
     scope = character
-    saved_scopes = { currency }
+    saved_scopes = { currency direction }
 
     is_valid = {
         # Large selections validate each recipient in the adjustment effect.
@@ -251,7 +253,19 @@ DI_pins_can_adjust_currency_sgui = {
             limit = { NOT = { DI_pins_large_selection_trigger = yes } }
             var:DI_misc_variables_story ?= { has_variable = DI_increment_value }
             has_variable_list = DI_pins_available_currencies
-            is_target_in_variable_list = { name = DI_pins_available_currencies target = scope:currency }
+            trigger_if = {
+                limit = { scope:currency = flag:merit }
+                trigger_if = {
+                    limit = { scope:direction > 0 }
+                    is_target_in_variable_list = { name = DI_pins_available_currencies target = flag:merit_increase }
+                }
+                trigger_else = {
+                    is_target_in_variable_list = { name = DI_pins_available_currencies target = flag:merit_decrease }
+                }
+            }
+            trigger_else = {
+                is_target_in_variable_list = { name = DI_pins_available_currencies target = scope:currency }
+            }
         }
     }
 }

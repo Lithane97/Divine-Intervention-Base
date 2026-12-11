@@ -35,7 +35,7 @@ Many files under `common/`, `events/`, `gui/` and `localization/` are written by
 
 - Prefix every new key, scripted effect, trigger, scripted GUI, variable and GUI type with `DI_`. Area prefixes are used inside that, such as `DI_ce_` (Character Editor), `DI_AS_` (Army Spawner), `DI_AC_` (Artifact Creator), `DI_fe_` (Faith Editor) and `DI_dl_` (Dynasty Legacies).
 - Windows are registered in `gui/scripted_widgets/DI_scripted_widgets.txt` and launched from the workspace cards in `gui/DI_main.gui`. Build new windows from the shared `DI_Window_*`, `DI_UI_*` and card templates so they match the existing workspaces.
-- A variable that GUI reads before any script sets it needs an entry in the error suppression event, or CK3 logs errors. The updater generates that event.
+- Check new GUI and script state with the Updater Tool's `di_updater.maintenance.state_audit` command and a fresh debug log. Prefer real script reads and writes of the correct type. The updater generates `events/DI_error_suppression.txt` from reviewed exceptions in `di_updater/maintenance/state_exceptions.py`. Keep its first-line marker. Older compatibility patches still call `DI_fix_variable_error` from Base.
 - Check vanilla definitions in the game files before using a trigger, effect, modifier or data function. Don't guess at CK3 script syntax.
 
 ## Testing
