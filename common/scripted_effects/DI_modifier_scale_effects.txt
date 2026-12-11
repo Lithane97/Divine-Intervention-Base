@@ -84,9 +84,16 @@ DI_sync_domain_limit_caps_effect = {
         remove_all_character_modifier_instances = domain_limit_max
     }
     remove_variable ?= DI_scale_domain_limit_max
+    if = {
+        limit = { has_character_modifier = domain_limit_max_neg }
+        remove_all_character_modifier_instances = domain_limit_max_neg
+    }
+    remove_variable ?= DI_scale_domain_limit_max_neg
     DI_migrate_modifier_scale_effect = { MODIFIER = domain_limit }
+    DI_migrate_modifier_scale_effect = { MODIFIER = domain_limit_neg }
 
     DI_sync_domain_limit_cap_effect = { BONUS = domain_limit CAP = DI_scaled_domain_cap }
+    DI_sync_domain_limit_cap_effect = { BONUS = domain_limit_neg CAP = DI_scaled_domain_cap_neg }
     DI_sync_domain_limit_cap_effect = { BONUS = DI_domain_limit CAP = DI_domain_limit_max }
     DI_sync_domain_limit_cap_effect = { BONUS = DI_true_rulers CAP = DI_true_rulers_domain_cap }
 }
@@ -113,14 +120,8 @@ DI_sync_domain_limit_cap_effect = {
 
 DI_set_domain_limit_neg_scale_effect = {
     DI_set_modifier_scale_effect = { MODIFIER = $MODIFIER$ }
-    DI_clear_modifier_scale_effect = { MODIFIER = domain_limit_max_neg }
-    if = {
-        limit = {
-            scope:DI_modifier_target_scale > 0
-            NOT = { government_has_flag = government_uses_domain_limit }
-        }
-        add_character_modifier = domain_limit_max_neg
-    }
+    remove_all_character_modifier_instances = DI_scaled_domain_cap_neg
+    DI_sync_domain_limit_caps_effect = yes
 }
 
 DI_set_vassal_limit_scale_effect = {
