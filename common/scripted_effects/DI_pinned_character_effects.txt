@@ -1,44 +1,57 @@
-﻿# Pinned membership belongs exclusively to the character issuing the command.
-# Add: current scope is the candidate; OWNER is the character owning the list.
-# No helper reads target-character flags or imports membership from another player.
+﻿# OWNER is the player. Never mark a candidate on another player's behalf.
+# Rebuilds only add living members. The caller rebuilds the filter once.
 DI_pins_add_effect = {
     if = {
         limit = { is_alive = yes }
-        save_scope_as = DI_pins_candidate
+        save_temporary_scope_as = DI_pins_candidate
         $OWNER$ = {
             if = {
-                limit = {
-                    NOT = {
-                        DI_pins_contains_character_trigger = { CHARACTER = scope:DI_pins_candidate }
-                    }
-                }
+                limit = { NOT = { DI_pins_contains_character_trigger = { CHARACTER = scope:DI_pins_candidate } } }
                 add_to_variable_list = { name = pinned_characters target = scope:DI_pins_candidate }
-                DI_pins_update_filtered_entry_effect = { CHARACTER = scope:DI_pins_candidate }
             }
         }
     }
 }
 
-# For new pins from the player: a character pinned for the first time is also
-# selected. Characters already pinned keep their current selection. Rebuilds
-# such as normalize and succession use DI_pins_add_effect, which never selects.
-DI_pins_add_and_select_effect = {
+# The selection is a subset of the roster. Only first-time pins get selected.
+# Callers invalidate summaries once after processing all overlapping groups.
+DI_pins_batch_add_effect = {
     if = {
         limit = { is_alive = yes }
-        save_scope_as = DI_pins_new_pin
+        save_temporary_scope_as = DI_pins_candidate
         $OWNER$ = {
             if = {
-                limit = {
-                    NOT = { DI_pins_contains_character_trigger = { CHARACTER = scope:DI_pins_new_pin } }
-                    NOT = { DI_pins_character_selected_trigger = { CHARACTER = scope:DI_pins_new_pin } }
+                limit = { NOT = { DI_pins_contains_character_trigger = { CHARACTER = scope:DI_pins_candidate } } }
+                DI_pins_append_selected_effect = yes
+                if = {
+                    limit = { always = $UPDATE_FILTER$ }
+                    DI_pins_update_filtered_entry_effect = { CHARACTER = scope:DI_pins_candidate }
                 }
-                add_to_variable_list = { name = DI_selected_pinned_characters target = scope:DI_pins_new_pin }
-                DI_pins_invalidate_currency_cache_effect = yes
-                remove_variable ?= DI_ce_stats_list_summary_ready
             }
         }
-        DI_pins_add_effect = { OWNER = $OWNER$ }
     }
+}
+
+# Owner scope. Candidate must be alive and absent from both lists.
+DI_pins_append_selected_effect = {
+    add_to_variable_list = { name = pinned_characters target = scope:DI_pins_candidate }
+    add_to_variable_list = { name = DI_selected_pinned_characters target = scope:DI_pins_candidate }
+}
+
+DI_pins_invalidate_selection_effect = {
+    DI_pins_invalidate_currency_cache_effect = yes
+    remove_variable ?= DI_ce_stats_list_summary_ready
+}
+
+DI_pins_finish_batch_effect = {
+    DI_pins_build_filtered_roster_effect = yes
+    DI_pins_invalidate_selection_effect = yes
+}
+
+# Single additions update only the new row, even with filters active.
+DI_pins_add_and_select_effect = {
+    DI_pins_batch_add_effect = { OWNER = $OWNER$ UPDATE_FILTER = yes }
+    $OWNER$ = { DI_pins_invalidate_selection_effect = yes }
 }
 
 # Remove and clear: current scope is the list owner.
@@ -46,16 +59,14 @@ DI_pins_remove_effect = {
     remove_list_variable = { name = pinned_characters target = $CHARACTER$ }
     remove_list_variable = { name = DI_selected_pinned_characters target = $CHARACTER$ }
     remove_list_variable = { name = DI_pin_filtered_roster target = $CHARACTER$ }
-    DI_pins_invalidate_currency_cache_effect = yes
-    remove_variable ?= DI_ce_stats_list_summary_ready
+    DI_pins_invalidate_selection_effect = yes
 }
 
 DI_pins_clear_effect = {
     clear_variable_list = pinned_characters
     clear_variable_list = DI_selected_pinned_characters
     clear_variable_list = DI_pin_filtered_roster
-    DI_pins_invalidate_currency_cache_effect = yes
-    remove_variable ?= DI_ce_stats_list_summary_ready
+    DI_pins_invalidate_selection_effect = yes
 }
 
 DI_pins_toggle_filter_option_effect = {
@@ -86,33 +97,43 @@ DI_pins_collect_filter_options_effect = {
     }
 }
 
+# Refresh relationship matches and select in the same pass. Do not reselect
+# previous matches when adding to the selection.
 DI_pins_select_matching_effect = {
+    clear_variable_list = DI_pin_filtered_roster
+    if = {
+        limit = { DI_pins_roster_filter_active_trigger = yes }
+        every_in_list = {
+            variable = pinned_characters
+            limit = { DI_pins_visible_candidate_trigger = yes }
+            save_temporary_scope_as = DI_pin_candidate
+            prev = {
+                add_to_variable_list = { name = DI_pin_filtered_roster target = scope:DI_pin_candidate }
+                DI_pins_select_candidate_effect = { KEEP_SELECTION = $KEEP_SELECTION$ }
+            }
+        }
+    }
+    else = {
+        every_in_list = {
+            variable = pinned_characters
+            limit = { is_alive = yes }
+            save_temporary_scope_as = DI_pin_candidate
+            prev = { DI_pins_select_candidate_effect = { KEEP_SELECTION = $KEEP_SELECTION$ } }
+        }
+    }
+    DI_pins_invalidate_selection_effect = yes
+}
+
+DI_pins_select_candidate_effect = {
     if = {
         limit = {
             trigger_if = {
-                limit = { has_variable_list = DI_pin_filter_relationships }
-                variable_list_size = { name = DI_pin_filter_relationships value > 0 }
-            }
-            trigger_else = { always = no }
-        }
-        DI_pins_build_filtered_roster_effect = yes
-    }
-    every_in_list = {
-        variable = pinned_characters
-        limit = {
-            DI_pins_visible_candidate_trigger = yes
-            trigger_if = {
                 limit = { always = $KEEP_SELECTION$ }
-                prev = { NOT = { DI_pins_character_selected_trigger = { CHARACTER = prev } } }
+                NOT = { DI_pins_character_selected_trigger = { CHARACTER = scope:DI_pin_candidate } }
             }
         }
-        save_temporary_scope_as = DI_pin_candidate
-        prev = {
-            add_to_variable_list = { name = DI_selected_pinned_characters target = scope:DI_pin_candidate }
-        }
+        add_to_variable_list = { name = DI_selected_pinned_characters target = scope:DI_pin_candidate }
     }
-    DI_pins_invalidate_currency_cache_effect = yes
-    remove_variable ?= DI_ce_stats_list_summary_ready
 }
 
 # Display-only cache for the active Culture and Rite filters.
@@ -149,7 +170,12 @@ DI_pins_build_filtered_roster_effect = {
     }
 }
 
-# Leave living pins and their selection untouched when opening the roster.
+# Pair pruning with DI_pins_finish_batch_effect after any additions.
+DI_pins_refresh_roster_effect = {
+    DI_pins_prune_dead_effect = yes
+    DI_pins_finish_batch_effect = yes
+}
+
 DI_pins_prune_dead_effect = {
     clear_local_variable_list = DI_pins_dead_snapshot
     every_in_list = {
@@ -161,7 +187,9 @@ DI_pins_prune_dead_effect = {
         variable = DI_pins_dead_snapshot
         save_temporary_scope_as = DI_pins_dead_entry
         prev = {
-            DI_pins_remove_effect = { CHARACTER = scope:DI_pins_dead_entry }
+            # The caller replaces the filtered roster after this snapshot.
+            remove_list_variable = { name = pinned_characters target = scope:DI_pins_dead_entry }
+            remove_list_variable = { name = DI_selected_pinned_characters target = scope:DI_pins_dead_entry }
         }
     }
     clear_local_variable_list = DI_pins_dead_snapshot
@@ -179,7 +207,6 @@ DI_pins_normalize_effect = {
         add_to_local_variable_list = { name = DI_pins_live_snapshot target = this }
     }
     clear_variable_list = pinned_characters
-    clear_variable_list = DI_pin_filtered_roster
     every_in_local_list = {
         variable = DI_pins_live_snapshot
         DI_pins_add_effect = { OWNER = scope:DI_pins_normalize_owner }
@@ -204,8 +231,7 @@ DI_pins_normalize_effect = {
         }
     }
     clear_local_variable_list = DI_pins_selected_snapshot
-    DI_pins_invalidate_currency_cache_effect = yes
-    remove_variable ?= DI_ce_stats_list_summary_ready
+    DI_pins_finish_batch_effect = yes
 }
 
 # Called only from on_player_character_change: root/current scope is the actual
@@ -222,17 +248,20 @@ DI_pins_player_changed_effect = {
             }
         }
         save_scope_as = DI_pins_successor
-        DI_pins_clear_effect = yes
+        clear_variable_list = pinned_characters
+        clear_variable_list = DI_selected_pinned_characters
         scope:previous_player_character = {
             every_in_list = {
                 variable = pinned_characters
-                limit = { is_alive = yes }
                 DI_pins_add_effect = { OWNER = scope:DI_pins_successor }
             }
             DI_pins_clear_effect = yes
         }
+        DI_pins_finish_batch_effect = yes
     }
-    DI_pins_normalize_effect = yes
+    else = {
+        DI_pins_normalize_effect = yes
+    }
 }
 
 # The currency and signed amount are set by the invoking scripted GUI.

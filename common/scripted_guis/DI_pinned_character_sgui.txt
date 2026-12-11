@@ -1,21 +1,47 @@
-﻿# Pin all living characters
+﻿# The world iterator visits each living character once. Compare against the
+# original pins only, so the lookup list never grows during the world scan.
 DI_pin_all_living = {
     scope = character
     effect = {
-        DI_pins_normalize_effect = yes
-        every_living_character = {
-            DI_pins_add_and_select_effect = { OWNER = root }
+        DI_pins_prune_dead_effect = yes
+        if = {
+            limit = {
+                has_variable_list = pinned_characters
+                variable_list_size = { name = pinned_characters value > 0 }
+            }
+            clear_local_variable_list = DI_pins_before_world
+            every_in_list = {
+                variable = pinned_characters
+                add_to_local_variable_list = { name = DI_pins_before_world target = this }
+            }
+            every_living_character = {
+                limit = {
+                    NOT = { is_target_in_local_variable_list = { name = DI_pins_before_world target = this } }
+                }
+                save_temporary_scope_as = DI_pins_candidate
+                root = { DI_pins_append_selected_effect = yes }
+            }
+            clear_local_variable_list = DI_pins_before_world
         }
+        else = {
+            clear_variable_list = DI_selected_pinned_characters
+            every_living_character = {
+                save_temporary_scope_as = DI_pins_candidate
+                root = { DI_pins_append_selected_effect = yes }
+            }
+        }
+        DI_pins_finish_batch_effect = yes
     }
 }
 
 DI_pin_pinned = {
     scope = character
     effect = {
-        DI_pins_normalize_effect = yes
+        DI_pins_prune_dead_effect = yes
         every_pinned_character = {
-            DI_pins_add_and_select_effect = { OWNER = root }
+            DI_pins_batch_add_effect = { OWNER = root UPDATE_FILTER = no }
         }
+        DI_pins_finish_batch_effect = yes
     }
 }
 
