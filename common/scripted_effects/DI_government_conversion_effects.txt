@@ -11,3 +11,73 @@
 
     change_government = $GOVERNMENT$
 }
+
+# Landed republics get their merchant-company domicile from a patrician title.
+DI_change_to_republic_effect = {
+    if = {
+        limit = { NOT = { has_government = republic_government } }
+        change_government = republic_government
+    }
+
+    if = {
+        limit = {
+            has_gdp_dlc_trigger = yes
+            exists = capital_province
+            is_landed = yes
+            has_government = republic_government
+        }
+        save_scope_as = republican_founder
+
+        # Like vanilla's republic founding effect, retire incompatible family
+        # titles before creating a company. The ruler keeps their landed titles.
+        every_held_title = {
+            limit = {
+                is_noble_family_title = yes
+                NOT = { title_domicile ?= { is_domicile_type = merchant_company } }
+            }
+            scope:republican_founder = { destroy_title = prev }
+        }
+
+        if = {
+            limit = {
+                NOT = {
+                    any_held_title = {
+                        is_noble_family_title = yes
+                        title_domicile ?= { is_domicile_type = merchant_company }
+                    }
+                }
+            }
+            if = {
+                limit = { NOT = { exists = house } }
+                create_dynasty = {}
+            }
+            else_if = {
+                limit = { house.house_head ?= { this != scope:republican_founder } }
+                create_cadet_branch = {}
+            }
+            create_dynamic_title = {
+                name = NEW_PATRICIAN_TITLE_NAME
+                tier = county
+                type = title_type_merchant_family
+                holder = scope:republican_founder
+                article = DEFAULT_TITLE_NAME_ARTICLE
+                save_scope_as = DI_new_patrician_title
+            }
+            scope:DI_new_patrician_title ?= {
+                set_coa = scope:republican_founder.house
+            }
+            clear_saved_scope = DI_new_patrician_title
+        }
+
+        gdp_republic_restore_family_succession_law_effect = yes
+        domicile ?= {
+            if = {
+                limit = {
+                    is_domicile_type = merchant_company
+                    domicile_location != scope:republican_founder.capital_province
+                }
+                move_domicile = scope:republican_founder.capital_province
+            }
+        }
+    }
+}

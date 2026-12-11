@@ -3,7 +3,14 @@
 }
 
 on_government_change = {
-	on_actions = { DI_sync_republic_vassal_caps_on_government_change }
+	on_actions = {
+		DI_sync_republic_vassal_caps_on_government_change
+		DI_sync_domain_limit_caps_on_government_change
+	}
+}
+
+DI_sync_domain_limit_caps_on_government_change = {
+	effect = { DI_sync_domain_limit_caps_effect = yes }
 }
 
 DI_sync_republic_vassal_caps_on_government_change = {
@@ -16,6 +23,22 @@ DI_sync_republic_vassal_caps_on_government_change = {
 		}
 	}
 	effect = { DI_sync_republic_vassal_caps_effect = yes }
+}
+
+on_player_character_change = {
+	on_actions = { DI_sync_domain_limit_caps_on_player_change }
+}
+
+DI_sync_domain_limit_caps_on_player_change = {
+	effect = {
+		DI_sync_domain_limit_caps_effect = yes
+		scope:previous_player_character ?= {
+			if = {
+				limit = { is_alive = yes }
+				DI_sync_domain_limit_caps_effect = yes
+			}
+		}
+	}
 }
 
 # A title is lost by a character
@@ -52,6 +75,7 @@ DI_on_game_start = {
 			}
 			create_story = DI_traits_story
 			create_story = DI_misc_variables_story
+			DI_sync_domain_limit_caps_effect = yes
 		}
 	}
 }

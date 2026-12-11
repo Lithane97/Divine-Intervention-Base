@@ -71,16 +71,43 @@ DI_set_modifier_scale_effect = {
 
 DI_set_domain_limit_scale_effect = {
     DI_set_modifier_scale_effect = { MODIFIER = $MODIFIER$ }
-    DI_clear_modifier_scale_effect = { MODIFIER = domain_limit_max }
+    # The cap snapshots the bonus scale when applied.
+    remove_all_character_modifier_instances = DI_scaled_domain_cap
+    DI_sync_domain_limit_caps_effect = yes
+}
+
+DI_sync_domain_limit_caps_effect = {
+    # Older saves shared this cap between True Rulers and the adjustable bonus.
+    # Rebuild caps from their source modifiers, so orphaned caps disappear.
+    if = {
+        limit = { has_character_modifier = domain_limit_max }
+        remove_all_character_modifier_instances = domain_limit_max
+    }
+    remove_variable ?= DI_scale_domain_limit_max
+    DI_migrate_modifier_scale_effect = { MODIFIER = domain_limit }
+
+    DI_sync_domain_limit_cap_effect = { BONUS = domain_limit CAP = DI_scaled_domain_cap }
+    DI_sync_domain_limit_cap_effect = { BONUS = DI_domain_limit CAP = DI_domain_limit_max }
+    DI_sync_domain_limit_cap_effect = { BONUS = DI_true_rulers CAP = DI_true_rulers_domain_cap }
+}
+
+DI_sync_domain_limit_cap_effect = {
     if = {
         limit = {
-            scope:DI_modifier_target_scale > 0
+            has_character_modifier = $BONUS$
             OR = {
                 NOT = { government_has_flag = government_uses_domain_limit }
                 government_has_flag = government_is_republic
             }
         }
-        add_character_modifier = domain_limit_max
+        if = {
+            limit = { NOT = { has_character_modifier = $CAP$ } }
+            add_character_modifier = $CAP$
+        }
+    }
+    else_if = {
+        limit = { has_character_modifier = $CAP$ }
+        remove_all_character_modifier_instances = $CAP$
     }
 }
 
