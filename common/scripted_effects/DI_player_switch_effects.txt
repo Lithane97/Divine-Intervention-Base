@@ -1,44 +1,179 @@
-﻿# Switch the player to $TARGET$. Current scope is the player character.
-# The DI menu stories and their variable move to the new character. Pinned
-# characters stay with each character (see DI_pins_player_changed_effect).
+﻿# The interaction and the pinned menu request a switch. CK3 also fires the
+# player-change hook for succession, debug switches and Choose a New Destiny.
 DI_switch_player_character_effect = {
-    $TARGET$ = {
-        save_scope_as = DI_switch_new_player
-        every_owned_story = {
-            limit = { story_type = DI_misc_variables_story }
-            end_story = yes
+    if = {
+        limit = {
+            is_ai = no
+            $TARGET$ = { is_alive = yes is_ai = yes }
         }
-        remove_variable ?= DI_misc_variables_story
+        set_player_character = $TARGET$
     }
+}
 
+# Character scope. Keep the story already referenced by the GUI when possible.
+# Never consult a reference pointing at another character's story.
+DI_ensure_menu_story_effect = {
+    if = {
+        limit = { NOT = { owns_story_of_type = $TYPE$ } }
+        create_story = $TYPE$
+    }
+    save_scope_as = DI_menu_owner
+    if = {
+        limit = {
+            exists = var:$TYPE$
+            any_owned_story = {
+                story_type = $TYPE$
+                this = scope:DI_menu_owner.var:$TYPE$
+            }
+        }
+        var:$TYPE$ = { save_scope_as = DI_kept_story }
+    }
+    else = {
+        random_owned_story = {
+            limit = { story_type = $TYPE$ }
+            save_scope_as = DI_kept_story
+        }
+        if = {
+            limit = { scope:DI_kept_story = { story_type = DI_traits_story } }
+            DI_merge_legacy_trait_stories_effect = yes
+        }
+        set_variable = { name = $TYPE$ value = scope:DI_kept_story }
+    }
     every_owned_story = {
         limit = {
-            OR = {
-                story_type = DI_traits_story
-                story_type = DI_misc_variables_story
+            story_type = $TYPE$
+            NOT = { this = scope:DI_kept_story }
+        }
+        end_story = yes
+    }
+}
+
+# Old saves had no trait story reference. Only merge copies when there
+# is no authoritative incoming story, so stale pins never override a switch.
+DI_merge_legacy_trait_stories_effect = {
+    every_owned_story = {
+        limit = {
+            story_type = DI_traits_story
+            NOT = { this = scope:DI_kept_story }
+            has_variable_list = DI_pinned_traits
+        }
+        every_in_list = {
+            variable = DI_pinned_traits
+            scope:DI_kept_story = {
+                if = {
+                    limit = {
+                        NOT = { is_target_in_variable_list = { name = DI_pinned_traits target = prev } }
+                    }
+                    add_to_variable_list = { name = DI_pinned_traits target = prev }
+                }
             }
         }
-        make_story_owner = scope:DI_switch_new_player
-
-        if = {
-            limit = { story_type = DI_misc_variables_story }
-            save_scope_as = DI_story
-        }
     }
+}
 
-    scope:DI_switch_new_player = {
-        DI_random_traits_effect = yes
-
-        if = {
-            limit = { exists = scope:DI_story }
-            set_variable = {
-                name = DI_misc_variables_story
-                value = scope:DI_story
-            }
-        }
-    }
-    remove_variable ?= DI_misc_variables_story
+# The story is authoritative. The character list is the GUI's local copy.
+DI_restore_pinned_traits_effect = {
+    DI_ensure_menu_story_effect = { TYPE = DI_traits_story }
     clear_variable_list = DI_pinned_traits
+    var:DI_traits_story = {
+        if = {
+            limit = { has_variable_list = DI_pinned_traits }
+            every_in_list = {
+                variable = DI_pinned_traits
+                scope:DI_menu_owner = {
+                    add_to_variable_list = { name = DI_pinned_traits target = prev }
+                }
+            }
+        }
+    }
+}
 
-    set_player_character = scope:DI_switch_new_player
+DI_ensure_menu_state_effect = {
+    DI_ensure_menu_story_effect = { TYPE = DI_misc_variables_story }
+    DI_restore_pinned_traits_effect = yes
+}
+
+# Story scope. If death runs first, keep the story alive until CK3 identifies
+# the actual player. Do not change the provisional owner's settings or lists.
+DI_menu_owner_death_effect = {
+    if = {
+        limit = {
+            OR = {
+                exists = story_owner.player_heir
+                AND = {
+                    exists = story_owner.primary_heir
+                    story_owner.primary_heir = { is_alive = yes is_ai = yes }
+                }
+            }
+        }
+        story_owner = {
+            set_variable = { name = DI_pending_$TYPE$ value = scope:story days = 1 }
+            remove_variable ?= $TYPE$
+        }
+        if = {
+            limit = { exists = story_owner.player_heir }
+            make_story_owner = story_owner.player_heir
+        }
+        else = { make_story_owner = story_owner.primary_heir }
+    }
+    else = { end_story = yes }
+}
+
+# Story scope. The incoming story wins over any stale destination
+# duplicates when DI_ensure_menu_state_effect runs after both transfers.
+DI_adopt_menu_story_effect = {
+    save_scope_as = DI_incoming_story
+    if = {
+        limit = { NOT = { story_owner = scope:DI_new_player } }
+        make_story_owner = scope:DI_new_player
+    }
+    scope:DI_new_player = {
+        set_variable = { name = $TYPE$ value = scope:DI_incoming_story }
+    }
+}
+
+# Previous character scope. Handle both possible orders of the death and
+# player-change callbacks. Do not take a story from another human player.
+DI_transfer_menu_story_effect = {
+    if = {
+        limit = { owns_story_of_type = $TYPE$ }
+        DI_ensure_menu_story_effect = { TYPE = $TYPE$ }
+        var:$TYPE$ = { DI_adopt_menu_story_effect = { TYPE = $TYPE$ } }
+    }
+    else_if = {
+        limit = {
+            is_alive = no
+            exists = var:DI_pending_$TYPE$
+            var:DI_pending_$TYPE$ = {
+                story_type = $TYPE$
+                OR = {
+                    story_owner = scope:DI_new_player
+                    story_owner = { is_ai = yes }
+                }
+            }
+        }
+        var:DI_pending_$TYPE$ = { DI_adopt_menu_story_effect = { TYPE = $TYPE$ } }
+    }
+    remove_variable ?= DI_pending_$TYPE$
+    remove_variable ?= $TYPE$
+}
+
+DI_menu_player_changed_effect = {
+    save_scope_as = DI_new_player
+    scope:previous_player_character ?= {
+        if = {
+            limit = {
+                NOT = { this = scope:DI_new_player }
+                OR = { is_alive = no is_ai = yes }
+            }
+            DI_transfer_menu_story_effect = { TYPE = DI_misc_variables_story }
+            DI_transfer_menu_story_effect = { TYPE = DI_traits_story }
+            clear_variable_list = DI_pinned_traits
+        }
+    }
+    DI_ensure_menu_state_effect = yes
+    if = {
+        limit = { NOT = { has_variable = DI_cs_random_traits } }
+        DI_random_traits_effect = yes
+    }
 }
