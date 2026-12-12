@@ -377,6 +377,27 @@ types DIStandardWidgets
         }
     }
 
+    # Shared by fixed-width popup choices and expanding inline options.
+    type DI_UI_Filter_Choice = DI_UI_Button {
+        using = DI_UI_Filter_Choice_Style
+        buttonText = {
+            text_single = {
+                using = DI_UI_Label_Text
+                size = { 100% 100% }
+                autoresize = no
+                margin = { 6 0 }
+                align = center|nobaseline
+                fontsize_min = 12
+                alwaystransparent = yes
+            }
+        }
+    }
+
+    type DI_UI_Filter_Option = DI_UI_Filter_Choice {
+        size = { 0 34 }
+        layoutpolicy_horizontal = expanding
+    }
+
     # Put this between the filter row and the results in the same vbox.
     type DI_UI_Filter_Menu = widget {
         layoutpolicy_horizontal = expanding
@@ -431,6 +452,7 @@ types DIStandardWidgets
                 alwaystransparent = no
                 button_dropdown = {
                     using = DI_UI_Button_Texture
+                    using = DI_UI_Filter_Choice_Style
                     using = DI_UI_Dropdown_Text
                     block "dropdown_size" { size = { 200 32 } }
                     button_trigger = none
@@ -476,6 +498,27 @@ template DI_UI_Heading_Text
 {
     using = Font_Type_Flavor
     default_format = "#high"
+}
+
+template DI_UI_Filter_Choice_Style
+{
+    using = DI_UI_Target_Texture
+    icon = {
+        texture = "gfx/interface/colors/white.dds"
+        color = { 0.92 0.72 0.38 1 }
+        size = { 3 22 }
+        parentanchor = left|vcenter
+        widgetanchor = left|vcenter
+        position = { 2 0 }
+        alwaystransparent = yes
+        block "di_filter_selected" { visible = no }
+    }
+}
+
+template DI_UI_Filter_Options
+{
+    margin_left = 8
+    margin_bottom = 4
 }
 
 template DI_UI_Dropdown_Text
