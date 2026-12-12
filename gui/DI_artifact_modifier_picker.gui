@@ -7,11 +7,32 @@
         position = { 0 116 }
         size = { 726 452 }
 
-        DI_UI_Scrollbox = {
+        DI_Modifier_Mode_Button = {
             parentanchor = top|left
             widgetanchor = top|left
             position = { 0 0 }
-            size = { 200 452 }
+            size = { 200 36 }
+            using = DI_mc_art_open
+            down = "[Not(GetVariableSystem.HasValue('DI_ac_modifier_tab', 'maa'))]"
+            blockoverride "DI_modifier_mode_label" { text = DI_modifier_stat_mode }
+        }
+
+        DI_Modifier_Mode_Button = {
+            parentanchor = top|left
+            widgetanchor = top|left
+            position = { 0 40 }
+            size = { 200 36 }
+            using = DI_mc_art_maa_open
+            down = "[GetVariableSystem.HasValue('DI_ac_modifier_tab', 'maa')]"
+            blockoverride "DI_modifier_mode_label" { text = DI_ce_tab_maa }
+        }
+
+        DI_UI_Scrollbox = {
+            visible = "[Not(GetVariableSystem.HasValue('DI_ac_modifier_tab', 'maa'))]"
+            parentanchor = top|left
+            widgetanchor = top|left
+            position = { 0 80 }
+            size = { 200 372 }
             blockoverride "scrollbox_margins" {
                 margin = { 6 6 }
                 margin_right = 16
@@ -22,12 +43,39 @@
         }
 
         DI_UI_Scrollbox = {
+            visible = "[Not(GetVariableSystem.HasValue('DI_ac_modifier_tab', 'maa'))]"
             parentanchor = top|left
             widgetanchor = top|left
             position = { 212 0 }
             size = { 514 188 }
             blockoverride "scrollbox_replace_vbox" {
                 using = DI_mc_art_rows
+            }
+        }
+
+        DI_UI_Scrollbox = {
+            visible = "[GetVariableSystem.HasValue('DI_ac_modifier_tab', 'maa')]"
+            parentanchor = top|left
+            widgetanchor = top|left
+            position = { 0 80 }
+            size = { 200 372 }
+            blockoverride "scrollbox_margins" {
+                margin = { 6 6 }
+                margin_right = 16
+            }
+            blockoverride "scrollbox_content" {
+                using = DI_mc_art_maa_categories
+            }
+        }
+
+        DI_UI_Scrollbox = {
+            visible = "[GetVariableSystem.HasValue('DI_ac_modifier_tab', 'maa')]"
+            parentanchor = top|left
+            widgetanchor = top|left
+            position = { 212 0 }
+            size = { 514 188 }
+            blockoverride "scrollbox_replace_vbox" {
+                using = DI_mc_art_maa_rows
             }
         }
 
@@ -56,8 +104,8 @@
                     DI_AS_Composition_Row = {
                         visible = "[GetPlayer.MakeScope.Var('DI_AC_slot_1_modifier').IsSet]"
                         blockoverride "composition_unit_name" {
-                            raw_text = "[TrimBack(GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_1_modifier').GetFlagKey).GetDescWithEffects)]"
-                            tooltip = "[Concatenate('×1 · ', GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_1_modifier').GetFlagKey).GetDescWithEffects)]"
+                            raw_text = "[Concatenate(Select_CString(StringIsEmpty(TrimBack(GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_1_modifier').GetFlagKey).GetDescWithEffects)), GetPlayer.MakeScope.Var('DI_AC_slot_1_modifier').GetFlagKey, TrimBack(GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_1_modifier').GetFlagKey).GetDescWithEffects)), Select_CString(Or(EqualTo_string(GetPlayer.MakeScope.Var('DI_AC_slot_1_modifier').GetFlagKey, 'DI_AC_MOD_PROWESS_NO_PORTRAIT_1'), EqualTo_string(GetPlayer.MakeScope.Var('DI_AC_slot_1_modifier').GetFlagKey, 'DI_AC_MOD_PROWESS_NO_PORTRAIT_NEG_1')), Localize('DI_mc_no_portrait'), ''))]"
+                            tooltip = "[Concatenate(Concatenate('×1 · ', Select_CString(StringIsEmpty(GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_1_modifier').GetFlagKey).GetDescWithEffects), GetPlayer.MakeScope.Var('DI_AC_slot_1_modifier').GetFlagKey, GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_1_modifier').GetFlagKey).GetDescWithEffects)), Select_CString(Or(EqualTo_string(GetPlayer.MakeScope.Var('DI_AC_slot_1_modifier').GetFlagKey, 'DI_AC_MOD_PROWESS_NO_PORTRAIT_1'), EqualTo_string(GetPlayer.MakeScope.Var('DI_AC_slot_1_modifier').GetFlagKey, 'DI_AC_MOD_PROWESS_NO_PORTRAIT_NEG_1')), Localize('DI_mc_no_portrait'), ''))]"
                         }
                         blockoverride "composition_decrease" {
                             tooltip = DI_AC_modifier_scale_step_tt
@@ -78,8 +126,8 @@
                     DI_AS_Composition_Row = {
                         visible = "[GetPlayer.MakeScope.Var('DI_AC_slot_2_modifier').IsSet]"
                         blockoverride "composition_unit_name" {
-                            raw_text = "[TrimBack(GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_2_modifier').GetFlagKey).GetDescWithEffects)]"
-                            tooltip = "[Concatenate('×1 · ', GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_2_modifier').GetFlagKey).GetDescWithEffects)]"
+                            raw_text = "[Concatenate(Select_CString(StringIsEmpty(TrimBack(GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_2_modifier').GetFlagKey).GetDescWithEffects)), GetPlayer.MakeScope.Var('DI_AC_slot_2_modifier').GetFlagKey, TrimBack(GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_2_modifier').GetFlagKey).GetDescWithEffects)), Select_CString(Or(EqualTo_string(GetPlayer.MakeScope.Var('DI_AC_slot_2_modifier').GetFlagKey, 'DI_AC_MOD_PROWESS_NO_PORTRAIT_1'), EqualTo_string(GetPlayer.MakeScope.Var('DI_AC_slot_2_modifier').GetFlagKey, 'DI_AC_MOD_PROWESS_NO_PORTRAIT_NEG_1')), Localize('DI_mc_no_portrait'), ''))]"
+                            tooltip = "[Concatenate(Concatenate('×1 · ', Select_CString(StringIsEmpty(GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_2_modifier').GetFlagKey).GetDescWithEffects), GetPlayer.MakeScope.Var('DI_AC_slot_2_modifier').GetFlagKey, GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_2_modifier').GetFlagKey).GetDescWithEffects)), Select_CString(Or(EqualTo_string(GetPlayer.MakeScope.Var('DI_AC_slot_2_modifier').GetFlagKey, 'DI_AC_MOD_PROWESS_NO_PORTRAIT_1'), EqualTo_string(GetPlayer.MakeScope.Var('DI_AC_slot_2_modifier').GetFlagKey, 'DI_AC_MOD_PROWESS_NO_PORTRAIT_NEG_1')), Localize('DI_mc_no_portrait'), ''))]"
                         }
                         blockoverride "composition_decrease" {
                             tooltip = DI_AC_modifier_scale_step_tt
@@ -100,8 +148,8 @@
                     DI_AS_Composition_Row = {
                         visible = "[GetPlayer.MakeScope.Var('DI_AC_slot_3_modifier').IsSet]"
                         blockoverride "composition_unit_name" {
-                            raw_text = "[TrimBack(GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_3_modifier').GetFlagKey).GetDescWithEffects)]"
-                            tooltip = "[Concatenate('×1 · ', GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_3_modifier').GetFlagKey).GetDescWithEffects)]"
+                            raw_text = "[Concatenate(Select_CString(StringIsEmpty(TrimBack(GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_3_modifier').GetFlagKey).GetDescWithEffects)), GetPlayer.MakeScope.Var('DI_AC_slot_3_modifier').GetFlagKey, TrimBack(GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_3_modifier').GetFlagKey).GetDescWithEffects)), Select_CString(Or(EqualTo_string(GetPlayer.MakeScope.Var('DI_AC_slot_3_modifier').GetFlagKey, 'DI_AC_MOD_PROWESS_NO_PORTRAIT_1'), EqualTo_string(GetPlayer.MakeScope.Var('DI_AC_slot_3_modifier').GetFlagKey, 'DI_AC_MOD_PROWESS_NO_PORTRAIT_NEG_1')), Localize('DI_mc_no_portrait'), ''))]"
+                            tooltip = "[Concatenate(Concatenate('×1 · ', Select_CString(StringIsEmpty(GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_3_modifier').GetFlagKey).GetDescWithEffects), GetPlayer.MakeScope.Var('DI_AC_slot_3_modifier').GetFlagKey, GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_3_modifier').GetFlagKey).GetDescWithEffects)), Select_CString(Or(EqualTo_string(GetPlayer.MakeScope.Var('DI_AC_slot_3_modifier').GetFlagKey, 'DI_AC_MOD_PROWESS_NO_PORTRAIT_1'), EqualTo_string(GetPlayer.MakeScope.Var('DI_AC_slot_3_modifier').GetFlagKey, 'DI_AC_MOD_PROWESS_NO_PORTRAIT_NEG_1')), Localize('DI_mc_no_portrait'), ''))]"
                         }
                         blockoverride "composition_decrease" {
                             tooltip = DI_AC_modifier_scale_step_tt
@@ -122,8 +170,8 @@
                     DI_AS_Composition_Row = {
                         visible = "[GetPlayer.MakeScope.Var('DI_AC_slot_4_modifier').IsSet]"
                         blockoverride "composition_unit_name" {
-                            raw_text = "[TrimBack(GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_4_modifier').GetFlagKey).GetDescWithEffects)]"
-                            tooltip = "[Concatenate('×1 · ', GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_4_modifier').GetFlagKey).GetDescWithEffects)]"
+                            raw_text = "[Concatenate(Select_CString(StringIsEmpty(TrimBack(GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_4_modifier').GetFlagKey).GetDescWithEffects)), GetPlayer.MakeScope.Var('DI_AC_slot_4_modifier').GetFlagKey, TrimBack(GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_4_modifier').GetFlagKey).GetDescWithEffects)), Select_CString(Or(EqualTo_string(GetPlayer.MakeScope.Var('DI_AC_slot_4_modifier').GetFlagKey, 'DI_AC_MOD_PROWESS_NO_PORTRAIT_1'), EqualTo_string(GetPlayer.MakeScope.Var('DI_AC_slot_4_modifier').GetFlagKey, 'DI_AC_MOD_PROWESS_NO_PORTRAIT_NEG_1')), Localize('DI_mc_no_portrait'), ''))]"
+                            tooltip = "[Concatenate(Concatenate('×1 · ', Select_CString(StringIsEmpty(GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_4_modifier').GetFlagKey).GetDescWithEffects), GetPlayer.MakeScope.Var('DI_AC_slot_4_modifier').GetFlagKey, GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_4_modifier').GetFlagKey).GetDescWithEffects)), Select_CString(Or(EqualTo_string(GetPlayer.MakeScope.Var('DI_AC_slot_4_modifier').GetFlagKey, 'DI_AC_MOD_PROWESS_NO_PORTRAIT_1'), EqualTo_string(GetPlayer.MakeScope.Var('DI_AC_slot_4_modifier').GetFlagKey, 'DI_AC_MOD_PROWESS_NO_PORTRAIT_NEG_1')), Localize('DI_mc_no_portrait'), ''))]"
                         }
                         blockoverride "composition_decrease" {
                             tooltip = DI_AC_modifier_scale_step_tt
@@ -144,8 +192,8 @@
                     DI_AS_Composition_Row = {
                         visible = "[GetPlayer.MakeScope.Var('DI_AC_slot_5_modifier').IsSet]"
                         blockoverride "composition_unit_name" {
-                            raw_text = "[TrimBack(GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_5_modifier').GetFlagKey).GetDescWithEffects)]"
-                            tooltip = "[Concatenate('×1 · ', GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_5_modifier').GetFlagKey).GetDescWithEffects)]"
+                            raw_text = "[Concatenate(Select_CString(StringIsEmpty(TrimBack(GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_5_modifier').GetFlagKey).GetDescWithEffects)), GetPlayer.MakeScope.Var('DI_AC_slot_5_modifier').GetFlagKey, TrimBack(GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_5_modifier').GetFlagKey).GetDescWithEffects)), Select_CString(Or(EqualTo_string(GetPlayer.MakeScope.Var('DI_AC_slot_5_modifier').GetFlagKey, 'DI_AC_MOD_PROWESS_NO_PORTRAIT_1'), EqualTo_string(GetPlayer.MakeScope.Var('DI_AC_slot_5_modifier').GetFlagKey, 'DI_AC_MOD_PROWESS_NO_PORTRAIT_NEG_1')), Localize('DI_mc_no_portrait'), ''))]"
+                            tooltip = "[Concatenate(Concatenate('×1 · ', Select_CString(StringIsEmpty(GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_5_modifier').GetFlagKey).GetDescWithEffects), GetPlayer.MakeScope.Var('DI_AC_slot_5_modifier').GetFlagKey, GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_5_modifier').GetFlagKey).GetDescWithEffects)), Select_CString(Or(EqualTo_string(GetPlayer.MakeScope.Var('DI_AC_slot_5_modifier').GetFlagKey, 'DI_AC_MOD_PROWESS_NO_PORTRAIT_1'), EqualTo_string(GetPlayer.MakeScope.Var('DI_AC_slot_5_modifier').GetFlagKey, 'DI_AC_MOD_PROWESS_NO_PORTRAIT_NEG_1')), Localize('DI_mc_no_portrait'), ''))]"
                         }
                         blockoverride "composition_decrease" {
                             tooltip = DI_AC_modifier_scale_step_tt
@@ -166,8 +214,8 @@
                     DI_AS_Composition_Row = {
                         visible = "[GetPlayer.MakeScope.Var('DI_AC_slot_6_modifier').IsSet]"
                         blockoverride "composition_unit_name" {
-                            raw_text = "[TrimBack(GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_6_modifier').GetFlagKey).GetDescWithEffects)]"
-                            tooltip = "[Concatenate('×1 · ', GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_6_modifier').GetFlagKey).GetDescWithEffects)]"
+                            raw_text = "[Concatenate(Select_CString(StringIsEmpty(TrimBack(GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_6_modifier').GetFlagKey).GetDescWithEffects)), GetPlayer.MakeScope.Var('DI_AC_slot_6_modifier').GetFlagKey, TrimBack(GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_6_modifier').GetFlagKey).GetDescWithEffects)), Select_CString(Or(EqualTo_string(GetPlayer.MakeScope.Var('DI_AC_slot_6_modifier').GetFlagKey, 'DI_AC_MOD_PROWESS_NO_PORTRAIT_1'), EqualTo_string(GetPlayer.MakeScope.Var('DI_AC_slot_6_modifier').GetFlagKey, 'DI_AC_MOD_PROWESS_NO_PORTRAIT_NEG_1')), Localize('DI_mc_no_portrait'), ''))]"
+                            tooltip = "[Concatenate(Concatenate('×1 · ', Select_CString(StringIsEmpty(GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_6_modifier').GetFlagKey).GetDescWithEffects), GetPlayer.MakeScope.Var('DI_AC_slot_6_modifier').GetFlagKey, GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_6_modifier').GetFlagKey).GetDescWithEffects)), Select_CString(Or(EqualTo_string(GetPlayer.MakeScope.Var('DI_AC_slot_6_modifier').GetFlagKey, 'DI_AC_MOD_PROWESS_NO_PORTRAIT_1'), EqualTo_string(GetPlayer.MakeScope.Var('DI_AC_slot_6_modifier').GetFlagKey, 'DI_AC_MOD_PROWESS_NO_PORTRAIT_NEG_1')), Localize('DI_mc_no_portrait'), ''))]"
                         }
                         blockoverride "composition_decrease" {
                             tooltip = DI_AC_modifier_scale_step_tt

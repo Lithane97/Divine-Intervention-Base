@@ -548,6 +548,14 @@ Artifact categories include pedestal, furniture, ornament, alchemy, armor, books
 
 Subtypes include many artifact shapes and slots such as animal hides, skulls, trinkets, armor variants, axe, bow, book, brooch, cabinet, chest, chronicle, crossbow, dagger, elixir, goblet, hammer, helmet, journal, longbow, mace, necklace, panacea, philosopher's stone, plate, regalia, ring, scientific apparatus, sculpture, seal of investiture, spear, sword, tapestry, throne, tournament favor, urn, wall icons/shields, and other display variants.
 
+### Artifact modifiers
+
+**Stat Modifiers** and **Men-at-Arms** use the same numeric stats and filters as the Character Editor. The two on/off penalties stay in the Character Editor. In either editor, open **Character → Skills** for flat and percentage changes to all six skills. Choose **Prowess (No portrait change)** for a flat bonus or penalty that leaves the portrait unchanged.
+
+In **Stat Modifiers**, **All DLC** shows all modifiers available with the host's enabled DLC. Both editors hide unavailable packs, their modifiers and filter choices that depend entirely on those packs. Pick a pack to narrow the results or **No DLC tag** for stats without a feature requirement in CK3's modifier formats. For example, with All Under Heaven enabled, choose **All Under Heaven → Character → Skills by level → Stewardship** to find Stewardship per Merit Level.
+
+Select a row to add it to **Selected Modifiers**. You can switch tabs and change filters without losing your selection. Adjust each slot from ×1 to ×10,000. Shift changes the scale by 5, Ctrl by 10 and Ctrl+Shift by 100. Right-click the multiplier to remove that slot.
+
 ### Artifact List
 
 The artifact list loads artifacts for the selected character and supports:
