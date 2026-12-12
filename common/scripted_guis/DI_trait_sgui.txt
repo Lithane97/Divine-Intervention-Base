@@ -69,6 +69,11 @@ DI_unpin_trait = {
                 target = scope:trait
             }
         }
+        # Restore immediately even when unpinning outside the Pinned tab.
+        if = {
+            limit = { NOT = { any_in_list = { variable = DI_pinned_traits always = yes } } }
+            DI_restore_pinned_traits_effect = yes
+        }
     }
 }
 
@@ -88,18 +93,11 @@ DI_trait_pinned = {
     }
 }
 
-# An empty story means the player deliberately unpinned all traits.
+# Restore a missing display list from the story before falling back to defaults.
 DI_pinned_trait_check = {
     scope = character
     is_valid = {
-        NOT = { has_variable_list = DI_pinned_traits }
-        OR = {
-            NOT = { owns_story_of_type = DI_traits_story }
-            any_owned_story = {
-                story_type = DI_traits_story
-                has_variable_list = DI_pinned_traits
-            }
-        }
+        NOT = { any_in_list = { variable = DI_pinned_traits always = yes } }
     }
 }
 

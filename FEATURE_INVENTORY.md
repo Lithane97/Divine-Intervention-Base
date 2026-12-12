@@ -301,7 +301,7 @@ This window lists the characters pinned through character interactions or throug
 
 **Switching characters and succession**
 
-Menu settings and pinned traits follow you when you change characters. Removing the last pinned trait leaves the list empty. Each living character keeps their own pinned-character roster when you switch. On death, the successor receives the previous character's living pins with the selection cleared. Losing a title alone does not transfer your settings to the new title holder.
+Menu settings and pinned traits follow you when you change characters. Removing the last pinned trait restores all of DI's custom traits, including Hereditary Health. Each living character keeps their own pinned-character roster when you switch. On death, the successor receives the previous character's living pins with the selection cleared. Losing a title alone does not transfer your settings to the new title holder.
 
 Major features:
 

@@ -44,25 +44,41 @@ DI_sync_domain_limit_caps_on_player_change = {
 	}
 }
 
-# Called from code once a year for "playable" (count+) characters.
-# Root is the character
-yearly_playable_pulse = {
-	on_actions = { DI_yearly_playable_pulse }
-}
-
 # Fires once per year for every character, including unlanded characters.
 random_yearly_everyone_pulse = {
 	on_actions = { DI_yearly_health_cleanup }
 }
 
 DI_yearly_health_cleanup = {
-	trigger = { has_character_modifier = DI_health_cleanup }
+	trigger = {
+		OR = {
+			has_trait = DI_hereditary_health
+			has_character_modifier = DI_health_cleanup
+			has_character_modifier = DI_perma_health
+			has_character_flag = DI_perma_health
+		}
+	}
 	effect = { DI_eliminated_health_problem_effect = yes }
 }
 
 DI_on_game_start = {
     effect = {
         set_global_variable = DI_loaded
+        # Older saves already have the trait browser lists. Leave new lists to the GUI loader.
+        if = {
+            limit = {
+                has_global_variable_list = DI_health_traits
+                NOT = { is_target_in_global_variable_list = { name = DI_health_traits target = trait:DI_hereditary_health } }
+            }
+            add_to_global_variable_list = { name = DI_health_traits target = trait:DI_hereditary_health }
+        }
+        if = {
+            limit = {
+                has_global_variable_list = DI_all_traits
+                NOT = { is_target_in_global_variable_list = { name = DI_all_traits target = trait:DI_hereditary_health } }
+            }
+            add_to_global_variable_list = { name = DI_all_traits target = trait:DI_hereditary_health }
+        }
         every_player = {
             DI_ensure_menu_state_effect = yes
             DI_sync_domain_limit_caps_effect = yes
@@ -72,13 +88,4 @@ DI_on_game_start = {
 
 DI_menu_on_player_change = {
     effect = { DI_menu_player_changed_effect = yes }
-}
-
-### Yearly Pulse, Handle Character Flags ###
-DI_yearly_playable_pulse = {
-	trigger = { has_character_flag = DI_perma_health }
-	effect = {
-		# If the character has the flag, call eliminate health problems
-		DI_eliminated_health_problem_effect = yes
-	}
 }

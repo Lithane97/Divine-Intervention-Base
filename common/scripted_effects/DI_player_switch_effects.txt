@@ -71,18 +71,55 @@ DI_merge_legacy_trait_stories_effect = {
     }
 }
 
+# Story scope. New stories and empty saved lists use the same custom traits.
+DI_seed_default_pinned_traits_effect = {
+    add_to_variable_list = {
+        name = DI_pinned_traits
+        target = trait:DI_immortal
+    }
+    add_to_variable_list = {
+        name = DI_pinned_traits
+        target = trait:DI_hereditary_health
+    }
+    add_to_variable_list = {
+        name = DI_pinned_traits
+        target = trait:100_stat_man
+    }
+    add_to_variable_list = {
+        name = DI_pinned_traits
+        target = trait:nnn_challenger
+    }
+    add_to_variable_list = {
+        name = DI_pinned_traits
+        target = trait:build_speed_cheat
+    }
+    add_to_variable_list = {
+        name = DI_pinned_traits
+        target = trait:stress_gain_remove
+    }
+    add_to_variable_list = {
+        name = DI_pinned_traits
+        target = trait:tyranny_gain_remove
+    }
+    add_to_variable_list = {
+        name = DI_pinned_traits
+        target = trait:boost_stats
+    }
+}
+
 # The story is authoritative. The character list is the GUI's local copy.
 DI_restore_pinned_traits_effect = {
     DI_ensure_menu_story_effect = { TYPE = DI_traits_story }
     clear_variable_list = DI_pinned_traits
     var:DI_traits_story = {
         if = {
-            limit = { has_variable_list = DI_pinned_traits }
-            every_in_list = {
-                variable = DI_pinned_traits
-                scope:DI_menu_owner = {
-                    add_to_variable_list = { name = DI_pinned_traits target = prev }
-                }
+            limit = { NOT = { any_in_list = { variable = DI_pinned_traits always = yes } } }
+            DI_seed_default_pinned_traits_effect = yes
+        }
+        every_in_list = {
+            variable = DI_pinned_traits
+            scope:DI_menu_owner = {
+                add_to_variable_list = { name = DI_pinned_traits target = prev }
             }
         }
     }

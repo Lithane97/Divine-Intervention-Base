@@ -35,7 +35,7 @@ Edit generated content in the generator. Review the regenerated diff and rerun g
 | State | Owner and lifetime |
 | --- | --- |
 | `DI_misc_variables_story` | The player carries menu settings through character changes. The character variable points to the active story. An ordinary title transfer does not change its owner. |
-| `DI_traits_story` | The story holds the player's pinned traits. The character's `DI_pinned_traits` list mirrors it for display. An empty story is valid. |
+| `DI_traits_story` | The story holds the player's pinned traits. The character's `DI_pinned_traits` list mirrors it for display. An empty story is repopulated with the custom traits by `DI_seed_default_pinned_traits_effect`. |
 | `pinned_characters` | The character owns the roster. A living switch keeps separate rosters. Succession transfers living entries and clears the selection. |
 | `DI_selected_pinned_characters` | Checked subset of the roster. Adding an existing pin preserves its check state. Filters affect visibility and can hide checked pins. |
 | `DI_pin_filtered_roster` | Derived display list. Rebuild it after a batch or update individual rows when they change. Invalidate affected currency and stats summaries once per batch. |
