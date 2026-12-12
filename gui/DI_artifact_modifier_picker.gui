@@ -1,147 +1,41 @@
-﻿types DIArtifactModifierWidgets
-{
-    type DI_AC_category_button = DI_UI_Button {
-        size = { 0 34 }
-        layoutpolicy_horizontal = expanding
-    }
-
-    type DI_AC_modifier_choice = DI_UI_List_Row {
-        raw_text = "[TrimBack(GetModifier(Scope.GetFlagName).GetDescWithEffects)]"
-        tooltip = "[GetModifier(Scope.GetFlagName).GetDescWithEffects]"
-        down = "[GetScriptedGui('DI_AC_modifier_selected').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('modifier', MakeScopeFlag(Scope.GetFlagName)).End)]"
-        enabled = "[GetScriptedGui('DI_AC_toggle_modifier').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('modifier', MakeScopeFlag(Scope.GetFlagName)).End)]"
-        onclick = "[GetScriptedGui('DI_AC_toggle_modifier').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('modifier', MakeScopeFlag(Scope.GetFlagName)).End)]"
-    }
-}
-
-template DI_Artifact_Modifiers
+﻿template DI_Artifact_Modifiers
 {
     widget = {
         parentanchor = top|left
         widgetanchor = top|left
         # Below the feature picker row.
         position = { 0 116 }
-        size = { 600 412 }
-
-        widget = {
-            parentanchor = top|left
-            widgetanchor = top|left
-            position = { 8 0 }
-            size = { 144 30 }
-
-            DI_UI_Checkbox = {
-                onclick = "[GetVariableSystem.Toggle('DI_AC_catalog_negative')]"
-                blockoverride "checkbox" { checked = "[GetVariableSystem.Exists('DI_AC_catalog_negative')]" }
-                blockoverride "text" { text = DI_modifier_neg }
-            }
-        }
+        size = { 726 452 }
 
         DI_UI_Scrollbox = {
             parentanchor = top|left
             widgetanchor = top|left
-            position = { 0 34 }
-            size = { 152 378 }
+            position = { 0 0 }
+            size = { 200 452 }
             blockoverride "scrollbox_margins" {
-                margin = { 15 21 }
-                margin_right = 20
+                margin = { 6 6 }
+                margin_right = 16
             }
             blockoverride "scrollbox_content" {
-                vbox = {
-                    layoutpolicy_horizontal = expanding
-                    spacing = 5
-                    DI_AC_category_button = {
-                        text = DI_modifier_maa_all
-                        down = "[Not(GetVariableSystem.Exists('DI_AC_catalog_category'))]"
-                        onclick = "[GetVariableSystem.Clear('DI_AC_catalog_category')]"
-                    }
-                    DI_AC_category_button = {
-                        text = DI_ce_tab_income
-                        down = "[GetVariableSystem.HasValue('DI_AC_catalog_category', 'income')]"
-                        onclick = "[GetVariableSystem.Set('DI_AC_catalog_category', 'income')]"
-                    }
-                    DI_AC_category_button = {
-                        text = DI_ce_tab_prestige
-                        down = "[GetVariableSystem.HasValue('DI_AC_catalog_category', 'prestige')]"
-                        onclick = "[GetVariableSystem.Set('DI_AC_catalog_category', 'prestige')]"
-                    }
-                    DI_AC_category_button = {
-                        text = DI_ce_tab_piety
-                        down = "[GetVariableSystem.HasValue('DI_AC_catalog_category', 'piety')]"
-                        onclick = "[GetVariableSystem.Set('DI_AC_catalog_category', 'piety')]"
-                    }
-                    DI_AC_category_button = {
-                        text = DI_ce_tab_opinion
-                        down = "[GetVariableSystem.HasValue('DI_AC_catalog_category', 'opinion')]"
-                        onclick = "[GetVariableSystem.Set('DI_AC_catalog_category', 'opinion')]"
-                    }
-                    DI_AC_category_button = {
-                        text = DI_ce_tab_health
-                        down = "[GetVariableSystem.HasValue('DI_AC_catalog_category', 'health')]"
-                        onclick = "[GetVariableSystem.Set('DI_AC_catalog_category', 'health')]"
-                    }
-                    DI_AC_category_button = {
-                        text = DI_ce_tab_intrigue
-                        down = "[GetVariableSystem.HasValue('DI_AC_catalog_category', 'intrigue')]"
-                        onclick = "[GetVariableSystem.Set('DI_AC_catalog_category', 'intrigue')]"
-                    }
-                    DI_AC_category_button = {
-                        text = DI_ce_tab_authority
-                        down = "[GetVariableSystem.HasValue('DI_AC_catalog_category', 'authority')]"
-                        onclick = "[GetVariableSystem.Set('DI_AC_catalog_category', 'authority')]"
-                    }
-                    DI_AC_category_button = {
-                        text = DI_ce_tab_governing
-                        down = "[GetVariableSystem.HasValue('DI_AC_catalog_category', 'governing')]"
-                        onclick = "[GetVariableSystem.Set('DI_AC_catalog_category', 'governing')]"
-                    }
-                    DI_AC_category_button = {
-                        text = DI_ce_tab_military
-                        down = "[GetVariableSystem.HasValue('DI_AC_catalog_category', 'military')]"
-                        onclick = "[GetVariableSystem.Set('DI_AC_catalog_category', 'military')]"
-                    }
-                    DI_AC_category_button = {
-                        text = DI_modifier_group_travel
-                        down = "[GetVariableSystem.HasValue('DI_AC_catalog_category', 'travel')]"
-                        onclick = "[GetVariableSystem.Set('DI_AC_catalog_category', 'travel')]"
-                    }
-                }
+                using = DI_mc_art_categories
             }
         }
 
         DI_UI_Scrollbox = {
             parentanchor = top|left
             widgetanchor = top|left
-            position = { 164 0 }
-            size = { 436 148 }
-            blockoverride "scrollbox_content" {
-                vbox = {
-                    layoutpolicy_horizontal = expanding
-                    margin = { 8 6 }
-
-                    fixedgridbox = {
-                        layoutpolicy_horizontal = expanding
-                        minimumsize = { 400 42 }
-                        maxhorizontalslots = 1
-                        addcolumn = 400
-                        addrow = 42
-                        datamodel_reuse_widgets = yes
-                        datamodel = "[GetGlobalList(Concatenate(Select_CString(GetVariableSystem.Exists('DI_AC_catalog_negative'), 'DI_AC_catalog_negative_', 'DI_AC_catalog_positive_'), Select_CString(GetVariableSystem.Exists('DI_AC_catalog_category'), GetVariableSystem.Get('DI_AC_catalog_category'), 'all')))]"
-                        item = {
-                            widget = {
-                                size = { 400 38 }
-                                DI_AC_modifier_choice = { size = { 100% 100% } }
-                            }
-                        }
-                    }
-                }
+            position = { 212 0 }
+            size = { 514 188 }
+            blockoverride "scrollbox_replace_vbox" {
+                using = DI_mc_art_rows
             }
         }
 
         text_single = {
             parentanchor = top|left
             widgetanchor = top|left
-            position = { 164 154 }
-            size = { 436 28 }
+            position = { 212 194 }
+            size = { 514 28 }
             using = DI_UI_Label_Text
             text = DI_AC_selected_modifiers
             align = left|vcenter
@@ -151,8 +45,8 @@ template DI_Artifact_Modifiers
         DI_UI_Scrollbox = {
             parentanchor = top|left
             widgetanchor = top|left
-            position = { 164 188 }
-            size = { 436 224 }
+            position = { 212 228 }
+            size = { 514 224 }
             blockoverride "scrollbox_content" {
                 vbox = {
                     layoutpolicy_horizontal = expanding
@@ -162,8 +56,8 @@ template DI_Artifact_Modifiers
                     DI_AS_Composition_Row = {
                         visible = "[GetPlayer.MakeScope.Var('DI_AC_slot_1_modifier').IsSet]"
                         blockoverride "composition_unit_name" {
-                            raw_text = "[TrimBack(GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_1_modifier').GetFlagName).GetDescWithEffects)]"
-                            tooltip = "[Concatenate('×1 · ', GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_1_modifier').GetFlagName).GetDescWithEffects)]"
+                            raw_text = "[TrimBack(GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_1_modifier').GetFlagKey).GetDescWithEffects)]"
+                            tooltip = "[Concatenate('×1 · ', GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_1_modifier').GetFlagKey).GetDescWithEffects)]"
                         }
                         blockoverride "composition_decrease" {
                             tooltip = DI_AC_modifier_scale_step_tt
@@ -184,8 +78,8 @@ template DI_Artifact_Modifiers
                     DI_AS_Composition_Row = {
                         visible = "[GetPlayer.MakeScope.Var('DI_AC_slot_2_modifier').IsSet]"
                         blockoverride "composition_unit_name" {
-                            raw_text = "[TrimBack(GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_2_modifier').GetFlagName).GetDescWithEffects)]"
-                            tooltip = "[Concatenate('×1 · ', GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_2_modifier').GetFlagName).GetDescWithEffects)]"
+                            raw_text = "[TrimBack(GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_2_modifier').GetFlagKey).GetDescWithEffects)]"
+                            tooltip = "[Concatenate('×1 · ', GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_2_modifier').GetFlagKey).GetDescWithEffects)]"
                         }
                         blockoverride "composition_decrease" {
                             tooltip = DI_AC_modifier_scale_step_tt
@@ -206,8 +100,8 @@ template DI_Artifact_Modifiers
                     DI_AS_Composition_Row = {
                         visible = "[GetPlayer.MakeScope.Var('DI_AC_slot_3_modifier').IsSet]"
                         blockoverride "composition_unit_name" {
-                            raw_text = "[TrimBack(GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_3_modifier').GetFlagName).GetDescWithEffects)]"
-                            tooltip = "[Concatenate('×1 · ', GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_3_modifier').GetFlagName).GetDescWithEffects)]"
+                            raw_text = "[TrimBack(GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_3_modifier').GetFlagKey).GetDescWithEffects)]"
+                            tooltip = "[Concatenate('×1 · ', GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_3_modifier').GetFlagKey).GetDescWithEffects)]"
                         }
                         blockoverride "composition_decrease" {
                             tooltip = DI_AC_modifier_scale_step_tt
@@ -228,8 +122,8 @@ template DI_Artifact_Modifiers
                     DI_AS_Composition_Row = {
                         visible = "[GetPlayer.MakeScope.Var('DI_AC_slot_4_modifier').IsSet]"
                         blockoverride "composition_unit_name" {
-                            raw_text = "[TrimBack(GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_4_modifier').GetFlagName).GetDescWithEffects)]"
-                            tooltip = "[Concatenate('×1 · ', GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_4_modifier').GetFlagName).GetDescWithEffects)]"
+                            raw_text = "[TrimBack(GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_4_modifier').GetFlagKey).GetDescWithEffects)]"
+                            tooltip = "[Concatenate('×1 · ', GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_4_modifier').GetFlagKey).GetDescWithEffects)]"
                         }
                         blockoverride "composition_decrease" {
                             tooltip = DI_AC_modifier_scale_step_tt
@@ -250,8 +144,8 @@ template DI_Artifact_Modifiers
                     DI_AS_Composition_Row = {
                         visible = "[GetPlayer.MakeScope.Var('DI_AC_slot_5_modifier').IsSet]"
                         blockoverride "composition_unit_name" {
-                            raw_text = "[TrimBack(GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_5_modifier').GetFlagName).GetDescWithEffects)]"
-                            tooltip = "[Concatenate('×1 · ', GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_5_modifier').GetFlagName).GetDescWithEffects)]"
+                            raw_text = "[TrimBack(GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_5_modifier').GetFlagKey).GetDescWithEffects)]"
+                            tooltip = "[Concatenate('×1 · ', GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_5_modifier').GetFlagKey).GetDescWithEffects)]"
                         }
                         blockoverride "composition_decrease" {
                             tooltip = DI_AC_modifier_scale_step_tt
@@ -272,8 +166,8 @@ template DI_Artifact_Modifiers
                     DI_AS_Composition_Row = {
                         visible = "[GetPlayer.MakeScope.Var('DI_AC_slot_6_modifier').IsSet]"
                         blockoverride "composition_unit_name" {
-                            raw_text = "[TrimBack(GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_6_modifier').GetFlagName).GetDescWithEffects)]"
-                            tooltip = "[Concatenate('×1 · ', GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_6_modifier').GetFlagName).GetDescWithEffects)]"
+                            raw_text = "[TrimBack(GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_6_modifier').GetFlagKey).GetDescWithEffects)]"
+                            tooltip = "[Concatenate('×1 · ', GetModifier(GetPlayer.MakeScope.Var('DI_AC_slot_6_modifier').GetFlagKey).GetDescWithEffects)]"
                         }
                         blockoverride "composition_decrease" {
                             tooltip = DI_AC_modifier_scale_step_tt

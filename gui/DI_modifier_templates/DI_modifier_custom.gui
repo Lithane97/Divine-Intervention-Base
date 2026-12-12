@@ -3,7 +3,7 @@
     widget = {
         parentanchor = top|left
         widgetanchor = top|left
-        size = { 436 378 }
+        using = DI_CE_List_Bounds
         visible = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'custom')]"
 
         DI_UI_Scrollbox = {
@@ -388,7 +388,8 @@ types DIModifierRows
                 using = DI_UI_Label_Text
                 size = { 0 40 }
                 layoutpolicy_horizontal = expanding
-                maximumsize = { 245 -1 }
+                maximumsize = { 288 -1 }
+                fontsize = 17
                 autoresize = no
                 multiline = yes
                 align = left|vcenter
@@ -401,27 +402,30 @@ types DIModifierRows
         }
         blockoverride "DI_modifier_remove_style" {
             text = DI_modifier_step_remove
-            tooltip = DI_modifier_scale_step_tt
+            using = tooltip_below
+            tooltip = DI_AC_modifier_scale_step_tt
         }
         blockoverride "DI_modifier_remove_action" {
-            onclick = "[ScriptedGui.Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_modifier_scale_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)-10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)-5', '(CFixedPoint)-1')))).AddScope('DI_modifier_scale_match', MakeScopeBool('(bool)no')).End)]"
+            onclick = "[ScriptedGui.Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_mc_choice', MakeScopeFlag(Scope.GetFlagKey)).AddScope('DI_modifier_scale_step', MakeScopeValue(Select_CFixedPoint(And(IsCtrlDown, IsShiftDown), '(CFixedPoint)-100', Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)-10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)-5', '(CFixedPoint)-1'))))).AddScope('DI_modifier_scale_match', MakeScopeBool('(bool)no')).End)]"
         }
         blockoverride "DI_modifier_row_state" {
             DI_UI_Button = {
                 size = { 58 30 }
                 button_ignore = none
                 block "DI_modifier_scale_text" {}
+                using = tooltip_below
                 tooltip = DI_modifier_scale_copy_tt
-                onclick = "[ScriptedGui.Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_modifier_scale_step', MakeScopeValue('(CFixedPoint)0')).AddScope('DI_modifier_scale_match', MakeScopeBool('(bool)yes')).End)]"
-                onrightclick = "[ScriptedGui.Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_modifier_scale_step', MakeScopeValue('(CFixedPoint)0')).AddScope('DI_modifier_scale_match', MakeScopeBool('(bool)no')).End)]"
+                onclick = "[ScriptedGui.Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_mc_choice', MakeScopeFlag(Scope.GetFlagKey)).AddScope('DI_modifier_scale_step', MakeScopeValue('(CFixedPoint)0')).AddScope('DI_modifier_scale_match', MakeScopeBool('(bool)yes')).End)]"
+                onrightclick = "[ScriptedGui.Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_mc_choice', MakeScopeFlag(Scope.GetFlagKey)).AddScope('DI_modifier_scale_step', MakeScopeValue('(CFixedPoint)0')).AddScope('DI_modifier_scale_match', MakeScopeBool('(bool)no')).End)]"
             }
         }
         blockoverride "DI_modifier_apply_style" {
             text = DI_modifier_step_add
-            tooltip = DI_modifier_scale_step_tt
+            using = tooltip_below
+            tooltip = DI_AC_modifier_scale_step_tt
         }
         blockoverride "DI_modifier_apply_action" {
-            onclick = "[ScriptedGui.Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_modifier_scale_step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).AddScope('DI_modifier_scale_match', MakeScopeBool('(bool)no')).End)]"
+            onclick = "[ScriptedGui.Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_mc_choice', MakeScopeFlag(Scope.GetFlagKey)).AddScope('DI_modifier_scale_step', MakeScopeValue(Select_CFixedPoint(And(IsCtrlDown, IsShiftDown), '(CFixedPoint)100', Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1'))))).AddScope('DI_modifier_scale_match', MakeScopeBool('(bool)no')).End)]"
         }
     }
 

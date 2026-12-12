@@ -4,7 +4,7 @@
         name = "modifiers_tab"
         parentanchor = top|left
         widgetanchor = top|left
-        size = { 600 572 }
+        size = { 726 612 }
         visible = "[GetVariableSystem.HasValue('char_editor_tab', 'modifiers')]"
         using = Animation_Tab_Switch
 
@@ -23,13 +23,14 @@
                     blockoverride "DI_modifier_mode_label" { text = DI_ce_tab_custom }
                 }
                 DI_Modifier_Mode_Button = {
-                    onclick = "[GetVariableSystem.Set('ce_modifiers_tab', 'income')]"
+                    onclick = "[GetVariableSystem.Set('ce_modifiers_tab', 'stats')]"
+                    using = DI_mc_stats_open
                     down = "[Not(Or(GetVariableSystem.HasValue('ce_modifiers_tab', 'custom'), GetVariableSystem.HasValue('ce_modifiers_tab', 'maa')))]"
                     blockoverride "DI_modifier_mode_label" { text = DI_modifier_stat_mode }
                 }
                 DI_Modifier_Mode_Button = {
                     onclick = "[GetVariableSystem.Set('ce_modifiers_tab', 'maa')]"
-                    onclick = "[GetVariableSystem.Set('maa_type', 'all')]"
+                    using = DI_mc_maa_open
                     down = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'maa')]"
                     blockoverride "DI_modifier_mode_label" { text = DI_ce_tab_maa }
                 }
@@ -40,8 +41,9 @@
             parentanchor = top|left
             widgetanchor = top|left
             position = { 6 80 }
-            size = { 588 30 }
+            size = { 714 30 }
             DI_UI_Filter_Row = {
+                ignoreinvisible = yes
                 visible = "[Not(GetVariableSystem.HasValue('ce_modifiers_tab', 'custom'))]"
                 size = { 0 30 }
                 spacing = 14
@@ -51,6 +53,7 @@
                     text_single = {
                         using = DI_UI_Label_Text
                         text = DI_modifier_copy_scale
+                        using = tooltip_below
                         tooltip = DI_modifier_copy_scale_tt
                     }
                     hbox = {
@@ -59,9 +62,10 @@
                             size = { 40 30 }
                             button_ignore = none
                             text = DI_modifier_step_remove
-                            tooltip = DI_modifier_copy_scale_subtract_tt
-                            enabled = "[GetScriptedGui('DI_modifier_copy_scale_subtract').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
-                            onclick = "[GetScriptedGui('DI_modifier_copy_scale_subtract').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
+                            using = tooltip_below
+                            tooltip = DI_ce_modifier_copy_scale_subtract_tt
+                            enabled = "[GetScriptedGui('DI_modifier_copy_scale_subtract').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('step', MakeScopeValue(Select_CFixedPoint(And(IsCtrlDown, IsShiftDown), '(CFixedPoint)100', Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1'))))).End)]"
+                            onclick = "[GetScriptedGui('DI_modifier_copy_scale_subtract').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('step', MakeScopeValue(Select_CFixedPoint(And(IsCtrlDown, IsShiftDown), '(CFixedPoint)100', Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1'))))).End)]"
                         }
                         text_single = {
                             using = DI_UI_Label_Text
@@ -69,27 +73,19 @@
                             autoresize = no
                             align = center|nobaseline
                             text = "[Concatenate('×', IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('DI_modifier_copy_scale_value'))))]"
+                            using = tooltip_below
                             tooltip = DI_modifier_copy_scale_tt
                         }
                         DI_UI_Action_Button = {
                             size = { 40 30 }
                             button_ignore = none
                             text = DI_modifier_step_add
-                            tooltip = DI_modifier_copy_scale_add_tt
-                            onclick = "[GetScriptedGui('DI_modifier_copy_scale_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('step', MakeScopeValue(Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1')))).End)]"
+                            using = tooltip_below
+                            tooltip = DI_ce_modifier_copy_scale_add_tt
+                            onclick = "[GetScriptedGui('DI_modifier_copy_scale_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('step', MakeScopeValue(Select_CFixedPoint(And(IsCtrlDown, IsShiftDown), '(CFixedPoint)100', Select_CFixedPoint(IsCtrlDown, '(CFixedPoint)10', Select_CFixedPoint(IsShiftDown, '(CFixedPoint)5', '(CFixedPoint)1'))))).End)]"
                         }
                     }
                     expand = {}
-                    DI_UI_Checkbox = {
-                        onclick = "[GetVariableSystem.Toggle('DI_modifier_neg')]"
-                        blockoverride "checkbox" { checked = "[GetVariableSystem.Exists('DI_modifier_neg')]" }
-                        blockoverride "text" { text = DI_modifier_neg }
-                    }
-                    DI_UI_Checkbox = {
-                        onclick = "[GetVariableSystem.Toggle('DI_modifier_mult')]"
-                        blockoverride "checkbox" { checked = "[GetVariableSystem.Exists('DI_modifier_mult')]" }
-                        blockoverride "text" { text = DI_modifier_mult }
-                    }
                 }
             }
         }
@@ -97,163 +93,51 @@
         DI_CE_Categories = {
             blockoverride "di_ce_categories" {
                 using = DI_CE_Modifier_Preset_Categories
-                using = DI_CE_Modifier_Stat_Categories
-                using = DI_CE_Modifier_MAA_Categories
+                DI_UI_Scrollbox = {
+                    parentanchor = top|left
+                    using = DI_CE_Category_Bounds
+                    visible = "[Not(Or(GetVariableSystem.HasValue('ce_modifiers_tab', 'custom'), GetVariableSystem.HasValue('ce_modifiers_tab', 'maa')))]"
+                    blockoverride "scrollbox_margins" {
+                        margin = { 4 6 }
+                        margin_right = 16
+                    }
+                    blockoverride "scrollbox_content" {
+                        using = DI_mc_stats_categories
+                    }
+                }
+                DI_UI_Scrollbox = {
+                    parentanchor = top|left
+                    using = DI_CE_Category_Bounds
+                    visible = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'maa')]"
+                    blockoverride "scrollbox_margins" {
+                        margin = { 4 6 }
+                        margin_right = 16
+                    }
+                    blockoverride "scrollbox_content" {
+                        using = DI_mc_maa_categories
+                    }
+                }
             }
         }
-
         DI_CE_List = {
             blockoverride "di_ce_list" {
                 using = DI_CE_Modifiers_Custom
                 DI_UI_Scrollbox = {
-                    using = DI_Modifier_List_Layout
-                    visible = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'prestige')]"
-                    blockoverride "scrollbox_content" {
-                        vbox = {
-                            layoutpolicy_horizontal = expanding
-                            ignoreinvisible = yes
-                            spacing = 4
-                            using = DI_CE_Modifiers_Prestige
-                        }
+                    parentanchor = top|left
+                    widgetanchor = top|left
+                    using = DI_CE_List_Bounds
+                    visible = "[Not(Or(GetVariableSystem.HasValue('ce_modifiers_tab', 'custom'), GetVariableSystem.HasValue('ce_modifiers_tab', 'maa')))]"
+                    blockoverride "scrollbox_replace_vbox" {
+                        using = DI_mc_stats_rows
                     }
                 }
                 DI_UI_Scrollbox = {
-                    using = DI_Modifier_List_Layout
-                    visible = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'piety')]"
-                    blockoverride "scrollbox_content" {
-                        vbox = {
-                            layoutpolicy_horizontal = expanding
-                            ignoreinvisible = yes
-                            spacing = 4
-                            using = DI_CE_Modifiers_Piety
-                        }
-                    }
-                }
-                DI_UI_Scrollbox = {
-                    using = DI_Modifier_List_Layout
-                    visible = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'income')]"
-                    blockoverride "scrollbox_content" {
-                        vbox = {
-                            layoutpolicy_horizontal = expanding
-                            ignoreinvisible = yes
-                            spacing = 4
-                            using = DI_CE_Modifiers_Income
-                        }
-                    }
-                }
-                DI_UI_Scrollbox = {
-                    using = DI_Modifier_List_Layout
-                    visible = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'opinion')]"
-                    blockoverride "scrollbox_content" {
-                        vbox = {
-                            layoutpolicy_horizontal = expanding
-                            ignoreinvisible = yes
-                            spacing = 4
-                            using = DI_CE_Modifiers_Opinion
-                        }
-                    }
-                }
-                DI_UI_Scrollbox = {
-                    using = DI_Modifier_List_Layout
-                    visible = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'health')]"
-                    blockoverride "scrollbox_content" {
-                        vbox = {
-                            layoutpolicy_horizontal = expanding
-                            ignoreinvisible = yes
-                            spacing = 4
-                            using = DI_CE_Modifiers_Health
-                        }
-                    }
-                }
-                DI_UI_Scrollbox = {
-                    using = DI_Modifier_List_Layout
-                    visible = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'intrigue')]"
-                    blockoverride "scrollbox_content" {
-                        vbox = {
-                            layoutpolicy_horizontal = expanding
-                            ignoreinvisible = yes
-                            spacing = 4
-                            using = DI_CE_Modifiers_Intrigue
-                        }
-                    }
-                }
-                DI_UI_Scrollbox = {
-                    using = DI_Modifier_List_Layout
-                    visible = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'authority')]"
-                    blockoverride "scrollbox_content" {
-                        vbox = {
-                            layoutpolicy_horizontal = expanding
-                            ignoreinvisible = yes
-                            spacing = 4
-                            using = DI_CE_Modifiers_Authority
-                        }
-                    }
-                }
-                DI_UI_Scrollbox = {
-                    using = DI_Modifier_List_Layout
-                    visible = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'provincial')]"
-                    blockoverride "scrollbox_content" {
-                        vbox = {
-                            layoutpolicy_horizontal = expanding
-                            ignoreinvisible = yes
-                            spacing = 4
-                            using = DI_CE_Modifiers_Provincial
-                        }
-                    }
-                }
-                DI_UI_Scrollbox = {
-                    using = DI_Modifier_List_Layout
-                    visible = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'governing')]"
-                    blockoverride "scrollbox_content" {
-                        vbox = {
-                            layoutpolicy_horizontal = expanding
-                            ignoreinvisible = yes
-                            spacing = 4
-                            using = DI_CE_Modifiers_Governing
-                        }
-                    }
-                }
-                DI_UI_Scrollbox = {
-                    using = DI_Modifier_List_Layout
-                    visible = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'military')]"
-                    blockoverride "scrollbox_content" {
-                        vbox = {
-                            layoutpolicy_horizontal = expanding
-                            ignoreinvisible = yes
-                            spacing = 4
-                            using = DI_CE_Modifiers_Military
-                        }
-                    }
-                }
-                DI_UI_Scrollbox = {
-                    using = DI_Modifier_List_Layout
-                    visible = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'learning')]"
-                    blockoverride "scrollbox_content" {
-                        vbox = {
-                            layoutpolicy_horizontal = expanding
-                            ignoreinvisible = yes
-                            spacing = 4
-                            using = DI_CE_Modifiers_Learning
-                        }
-                    }
-                }
-                DI_UI_Scrollbox = {
-                    using = DI_Modifier_List_Layout
-                    visible = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'travel')]"
-                    blockoverride "scrollbox_content" {
-                        using = DI_CE_Modifiers_Travel
-                    }
-                }
-                DI_UI_Scrollbox = {
-                    using = DI_Modifier_List_Layout
+                    parentanchor = top|left
+                    widgetanchor = top|left
+                    using = DI_CE_List_Bounds
                     visible = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'maa')]"
-                    blockoverride "scrollbox_content" {
-                        vbox = {
-                            layoutpolicy_horizontal = expanding
-                            ignoreinvisible = yes
-                            spacing = 4
-                            using = DI_CE_Modifiers_MAA
-                        }
+                    blockoverride "scrollbox_replace_vbox" {
+                        using = DI_mc_maa_rows
                     }
                 }
             }
@@ -303,7 +187,7 @@ template DI_CE_Modifier_Preset_Categories
     vbox = {
         visible = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'custom')]"
         parentanchor = top|left
-        size = { 144 404 }
+        using = DI_CE_Category_Bounds
         spacing = 2
 
             DI_Modifier_Category_Button = {
@@ -345,130 +229,6 @@ template DI_CE_Modifier_Preset_Categories
     }
 }
 
-template DI_CE_Modifier_Stat_Categories
-{
-    vbox = {
-        visible = "[Not(Or(GetVariableSystem.HasValue('ce_modifiers_tab', 'custom'), GetVariableSystem.HasValue('ce_modifiers_tab', 'maa')))]"
-        parentanchor = top|left
-        size = { 144 404 }
-        spacing = 2
-
-            DI_Modifier_Category_Button = {
-                onclick = "[GetVariableSystem.Set('ce_modifiers_tab', 'prestige')]"
-                down = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'prestige')]"
-                blockoverride "DI_modifier_category_label" { text = DI_ce_tab_prestige }
-            }
-            DI_Modifier_Category_Button = {
-                onclick = "[GetVariableSystem.Set('ce_modifiers_tab', 'piety')]"
-                down = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'piety')]"
-                blockoverride "DI_modifier_category_label" { text = DI_ce_tab_piety }
-            }
-            DI_Modifier_Category_Button = {
-                onclick = "[GetVariableSystem.Set('ce_modifiers_tab', 'income')]"
-                down = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'income')]"
-                blockoverride "DI_modifier_category_label" { text = DI_ce_tab_income }
-            }
-            DI_Modifier_Category_Button = {
-                onclick = "[GetVariableSystem.Set('ce_modifiers_tab', 'opinion')]"
-                down = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'opinion')]"
-                blockoverride "DI_modifier_category_label" { text = DI_ce_tab_opinion }
-            }
-            DI_Modifier_Category_Button = {
-                onclick = "[GetVariableSystem.Set('ce_modifiers_tab', 'health')]"
-                down = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'health')]"
-                blockoverride "DI_modifier_category_label" { text = DI_ce_tab_health }
-            }
-            DI_Modifier_Category_Button = {
-                onclick = "[GetVariableSystem.Set('ce_modifiers_tab', 'intrigue')]"
-                down = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'intrigue')]"
-                blockoverride "DI_modifier_category_label" { text = DI_ce_tab_intrigue }
-            }
-            DI_Modifier_Category_Button = {
-                onclick = "[GetVariableSystem.Set('ce_modifiers_tab', 'authority')]"
-                down = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'authority')]"
-                blockoverride "DI_modifier_category_label" { text = DI_ce_tab_authority }
-            }
-            DI_Modifier_Category_Button = {
-                onclick = "[GetVariableSystem.Set('ce_modifiers_tab', 'provincial')]"
-                down = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'provincial')]"
-                blockoverride "DI_modifier_category_label" { text = DI_ce_tab_provincial }
-            }
-            DI_Modifier_Category_Button = {
-                onclick = "[GetVariableSystem.Set('ce_modifiers_tab', 'governing')]"
-                down = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'governing')]"
-                blockoverride "DI_modifier_category_label" { text = DI_ce_tab_governing }
-            }
-            DI_Modifier_Category_Button = {
-                onclick = "[GetVariableSystem.Set('ce_modifiers_tab', 'military')]"
-                down = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'military')]"
-                blockoverride "DI_modifier_category_label" { text = DI_ce_tab_military }
-            }
-            DI_Modifier_Category_Button = {
-                onclick = "[GetVariableSystem.Set('ce_modifiers_tab', 'learning')]"
-                down = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'learning')]"
-                blockoverride "DI_modifier_category_label" { text = DI_ce_tab_learning }
-            }
-            DI_Modifier_Category_Button = {
-                onclick = "[GetVariableSystem.Set('ce_modifiers_tab', 'travel')]"
-                down = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'travel')]"
-                blockoverride "DI_modifier_category_label" { text = DI_modifier_group_travel }
-            }
-        expand = {}
-    }
-}
-
-template DI_CE_Modifier_MAA_Categories
-{
-    vbox = {
-        visible = "[GetVariableSystem.HasValue('ce_modifiers_tab', 'maa')]"
-        parentanchor = top|left
-        size = { 144 404 }
-        spacing = 2
-
-            DI_Modifier_Category_Button = {
-                onclick = "[GetVariableSystem.Set('maa_type', 'all')]"
-                down = "[GetVariableSystem.HasValue('maa_type', 'all')]"
-                blockoverride "DI_modifier_category_label" { text = DI_modifier_maa_all }
-            }
-            DI_Modifier_Category_Button = {
-                onclick = "[GetVariableSystem.Set('maa_type', 'skirmishers')]"
-                down = "[GetVariableSystem.HasValue('maa_type', 'skirmishers')]"
-                blockoverride "DI_modifier_category_label" { text = skirmishers }
-            }
-            DI_Modifier_Category_Button = {
-                onclick = "[GetVariableSystem.Set('maa_type', 'archers')]"
-                down = "[GetVariableSystem.HasValue('maa_type', 'archers')]"
-                blockoverride "DI_modifier_category_label" { text = archers }
-            }
-            DI_Modifier_Category_Button = {
-                onclick = "[GetVariableSystem.Set('maa_type', 'light_cavalry')]"
-                down = "[GetVariableSystem.HasValue('maa_type', 'light_cavalry')]"
-                blockoverride "DI_modifier_category_label" { text = light_cavalry }
-            }
-            DI_Modifier_Category_Button = {
-                onclick = "[GetVariableSystem.Set('maa_type', 'pikemen')]"
-                down = "[GetVariableSystem.HasValue('maa_type', 'pikemen')]"
-                blockoverride "DI_modifier_category_label" { text = pikemen }
-            }
-            DI_Modifier_Category_Button = {
-                onclick = "[GetVariableSystem.Set('maa_type', 'heavy_infantry')]"
-                down = "[GetVariableSystem.HasValue('maa_type', 'heavy_infantry')]"
-                blockoverride "DI_modifier_category_label" { text = heavy_infantry }
-            }
-            DI_Modifier_Category_Button = {
-                onclick = "[GetVariableSystem.Set('maa_type', 'siege_weapon')]"
-                down = "[GetVariableSystem.HasValue('maa_type', 'siege_weapon')]"
-                blockoverride "DI_modifier_category_label" { text = siege_weapon }
-            }
-            DI_Modifier_Category_Button = {
-                onclick = "[GetVariableSystem.Set('maa_type', 'heavy_cavalry')]"
-                down = "[GetVariableSystem.HasValue('maa_type', 'heavy_cavalry')]"
-                blockoverride "DI_modifier_category_label" { text = heavy_cavalry }
-            }
-        expand = {}
-    }
-}
-
 types DIModifierMenu
 {
     type DI_Modifier_Mode_Button = DI_UI_Tab {
@@ -489,7 +249,7 @@ template DI_Modifier_List_Layout
 {
     parentanchor = top|left
     widgetanchor = top|left
-    size = { 436 404 }
+    using = DI_CE_List_Bounds
     blockoverride "scrollbox_margins" {
         margin = { 7 6 }
         margin_right = 19
