@@ -369,7 +369,7 @@ template DI_Diplomacy_Target_Row
 
             DI_Diplomacy_Batch_Card = {
                 position = { 0 0 }
-                visible = "[GetVariableSystem.HasValue('diplomacy_tab', 'relations')]"
+                visible = "[Or(GetVariableSystem.HasValue('diplomacy_tab', 'relations'), GetVariableSystem.HasValue('diplomacy_tab', 'focus'))]"
                 blockoverride "batch_role" { text = DI_diplomacy_batch_primary }
                 blockoverride "batch_selection" {
                     visible = "[Not(GetVariableSystem.Exists('DI_diplomacy_primary_recipient'))]"
@@ -402,7 +402,7 @@ template DI_Diplomacy_Target_Row
             DI_Diplomacy_Target_Card = {
                 size = { 296 62 }
                 position = { 0 0 }
-                visible = "[Not(GetVariableSystem.HasValue('diplomacy_tab', 'relations'))]"
+                visible = "[Not(Or(GetVariableSystem.HasValue('diplomacy_tab', 'relations'), GetVariableSystem.HasValue('diplomacy_tab', 'focus')))]"
                 datacontext = "[GetPlayer.MakeScope.Var('DI_primary_character').Char]"
                 blockoverride "di_diplomacy_target_label" { text = DI_primary_character }
                 blockoverride "di_diplomacy_target_action" {
@@ -413,6 +413,7 @@ template DI_Diplomacy_Target_Row
 
             DI_Diplomacy_Secondary_Batch_Card = {
                 position = { 304 0 }
+                visible = "[Not(GetVariableSystem.HasValue('diplomacy_tab', 'focus'))]"
             }
         }
 

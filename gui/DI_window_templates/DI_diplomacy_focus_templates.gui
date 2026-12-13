@@ -7,18 +7,18 @@ types DI_Diplomacy_Focus_Types
 {
     type DI_Dip_Focus_Button = widget {
         size = { 88 62 }
-        visible = "[GetScriptedGui('DI_dip_set_focus').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('focus', MakeScopeFlag(FocusType.GetKey)).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
+        visible = "[GetScriptedGui('DI_dip_set_focus').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('focus', MakeScopeFlag(FocusType.GetKey)).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_primary_recipient'), GetVariableSystem.Get('DI_diplomacy_primary_recipient'), 'character'), 'character'))).End)]"
 
         DI_UI_List_Row = {
             size = { 100% 100% }
             layoutpolicy_horizontal = fixed
-            down = "[And(Not(GetVariableSystem.Exists('DI_diplomacy_relation_batch')), EqualTo_string(FocusType.GetKey, GetPlayer.MakeScope.Var('DI_secondary_character').Char.GetFocus.GetKey))]"
-            enabled = "[GetScriptedGui('DI_dip_set_focus').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('focus', MakeScopeFlag(FocusType.GetKey)).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
-            onclick = "[GetScriptedGui('DI_dip_set_focus').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('focus', MakeScopeFlag(FocusType.GetKey)).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
+            down = "[And(Not(GetVariableSystem.Exists('DI_diplomacy_relation_batch')), EqualTo_string(FocusType.GetKey, GetPlayer.MakeScope.Var('DI_primary_character').Char.GetFocus.GetKey))]"
+            enabled = "[GetScriptedGui('DI_dip_set_focus').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('focus', MakeScopeFlag(FocusType.GetKey)).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_primary_recipient'), GetVariableSystem.Get('DI_diplomacy_primary_recipient'), 'character'), 'character'))).End)]"
+            onclick = "[GetScriptedGui('DI_dip_set_focus').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('focus', MakeScopeFlag(FocusType.GetKey)).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_primary_recipient'), GetVariableSystem.Get('DI_diplomacy_primary_recipient'), 'character'), 'character'))).End)]"
             tooltip = DI_dip_focus_button_tt
         }
 
-        icon = {
+        icon_flat_standard_gold = {
             size = { 32 32 }
             parentanchor = top|hcenter
             widgetanchor = top|hcenter
@@ -102,10 +102,10 @@ template DI_Diplomacy_Focus_Tab
                     spacing = 6
                     visible = "[Not(GetVariableSystem.Exists('DI_diplomacy_relation_batch'))]"
 
-                    icon = {
+                    icon_flat_standard_gold = {
                         size = { 28 28 }
-                        visible = "[GetPlayer.MakeScope.Var('DI_secondary_character').Char.GetFocus.IsValid]"
-                        texture = "[GetPlayer.MakeScope.Var('DI_secondary_character').Char.GetFocus.GetIcon]"
+                        visible = "[GetPlayer.MakeScope.Var('DI_primary_character').Char.GetFocus.IsValid]"
+                        texture = "[GetPlayer.MakeScope.Var('DI_primary_character').Char.GetFocus.GetIcon]"
                         alwaystransparent = yes
                     }
                     text_single = {
@@ -114,7 +114,7 @@ template DI_Diplomacy_Focus_Tab
                         autoresize = no
                         align = left|vcenter
                         using = DI_UI_Label_Text
-                        text = "[SelectLocalization(GetPlayer.MakeScope.Var('DI_secondary_character').Char.GetFocus.IsValid, 'DI_dip_focus_current', 'DI_dip_focus_current_none')]"
+                        text = "[SelectLocalization(GetPlayer.MakeScope.Var('DI_primary_character').Char.GetFocus.IsValid, 'DI_dip_focus_current', 'DI_dip_focus_current_none')]"
                     }
                 }
 

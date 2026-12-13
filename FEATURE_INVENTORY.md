@@ -539,7 +539,7 @@ Controls family and marriage links:
 
 ### Focus Tab
 
-Sets lifestyle and education focuses. Direct mode targets the Secondary Character and shows their current focus. Bulk mode uses the Secondary **Character**, **Pinned** or **List** targets.
+Sets lifestyle and education focuses. Direct mode targets the Primary Character and shows their current focus. Bulk mode uses the Primary **Character**, **Pinned** or **List** targets.
 
 - **Education**: five education focuses for living children aged 6 to 15. Adults and younger children are skipped.
 - **Lifestyle**: one row per lifestyle for living adults. Each row shows only the focuses that fit the target's government (merchant and landless adventurer focuses replace the standard ones). The Wandering row needs **Roads to Power**.
