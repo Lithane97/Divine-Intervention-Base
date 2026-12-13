@@ -1,4 +1,4 @@
-version="0.6.3"
+version="0.7.0"
 tags={
 	"Utilities"
 	"1.21 'Florin'"
