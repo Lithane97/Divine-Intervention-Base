@@ -1,0 +1,52 @@
+﻿# Focus tab of the Diplomacy Manager: set a lifestyle or education focus.
+# The GUI passes the focus key as scope:focus and the targets as
+# scope:recipient (character = Secondary Character, pinned, list).
+DI_dip_set_focus = {
+    scope = character
+    saved_scopes = { focus recipient }
+
+    is_shown = {
+        DI_dip_focus_known_trigger = yes
+        trigger_if = {
+            limit = { DI_dip_focus_is_wanderer_trigger = yes }
+            has_dlc_feature = wandering_nobles
+        }
+        OR = {
+            DI_dip_focus_any_target_trigger = { CHECK = DI_dip_focus_shown_for_target_trigger }
+            # No living target yet: show the standard set so the tab isn't empty.
+            AND = {
+                NOT = { DI_dip_focus_any_target_trigger = { CHECK = DI_dip_focus_living_target_trigger } }
+                NOR = {
+                    DI_dip_focus_is_merchant_trigger = yes
+                    DI_dip_focus_is_adventurer_trigger = yes
+                }
+            }
+        }
+    }
+
+    is_valid = {
+        DI_dip_focus_known_trigger = yes
+        trigger_if = {
+            limit = { DI_dip_focus_is_wanderer_trigger = yes }
+            has_dlc_feature = wandering_nobles
+        }
+        DI_dip_focus_any_target_trigger = { CHECK = DI_dip_focus_valid_for_target_trigger }
+    }
+
+    effect = {
+        DI_dip_store_focus_choice_effect = yes
+        DI_collect_relation_side_effect = {
+            RECIPIENT = scope:recipient
+            CHARACTER = DI_secondary_character
+            LIST = DI_dip_focus_targets
+        }
+        every_in_list = {
+            list = DI_dip_focus_targets
+            limit = {
+                exists = local_var:DI_dip_focus_choice
+                DI_dip_focus_valid_for_target_trigger = yes
+            }
+            DI_dip_set_focus_effect = yes
+        }
+    }
+}
