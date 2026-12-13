@@ -101,6 +101,8 @@ types DIStandardWidgets
         block "di_filter_controls" {}
     }
 
+    # Labels shrink from 16 to 12 when too long, then end in "...". Subtypes
+    # change the label through these blocks instead of redefining buttonText.
     type DI_UI_Button = button_standard {
         using = DI_UI_Button_Texture
         buttonText = {
@@ -108,10 +110,12 @@ types DIStandardWidgets
                 using = DI_UI_Label_Text
                 size = { 100% 100% }
                 autoresize = no
-                margin = { 10 0 }
-                align = center|nobaseline
+                block "di_label_margin" { margin = { 10 0 } }
+                block "di_label_align" { align = center|nobaseline }
                 fontsize_min = 12
+                elide = right
                 alwaystransparent = yes
+                block "di_label_lines" {}
             }
         }
     }
@@ -222,10 +226,15 @@ types DIStandardWidgets
     # - Action: rows and buttons inside scrollboxes and footers that do something.
     #   Dark blue in current and black in classic, with vanilla's button layers
     #   removed so nothing else changes their fill.
+    # Long tab labels, such as translations, wrap onto a second line before
+    # they shrink. Give each tab a tooltip with its label for the rare case
+    # that still ends in "...".
     type DI_UI_Tab = DI_UI_Button {
         size = { 0 34 }
         layoutpolicy_horizontal = expanding
         using = DI_UI_Nav_Texture
+        blockoverride "di_label_margin" { margin = { 6 1 } }
+        blockoverride "di_label_lines" { multiline = yes }
     }
 
     type DI_UI_Target_Button = DI_UI_Button {
@@ -290,17 +299,7 @@ types DIStandardWidgets
 
     type DI_UI_Choice_Button = DI_UI_Button {
         size = { 42 38 }
-        buttonText = {
-            text_single = {
-                using = DI_UI_Label_Text
-                size = { 100% 100% }
-                autoresize = no
-                margin = { 4 0 }
-                align = center|nobaseline
-                fontsize_min = 12
-                alwaystransparent = yes
-            }
-        }
+        blockoverride "di_label_margin" { margin = { 4 0 } }
     }
 
     # Place the collapsible content immediately after the row. Bind its
@@ -309,18 +308,11 @@ types DIStandardWidgets
         size = { 0 36 }
         layoutpolicy_horizontal = expanding
         using = DI_UI_Accordion_Texture
-        buttonText = {
-            text_single = {
-                using = DI_UI_Label_Text
-                size = { 100% 100% }
-                autoresize = no
-                margin_left = 12
-                margin_right = 34
-                align = left|nobaseline
-                fontsize_min = 12
-                alwaystransparent = yes
-            }
+        blockoverride "di_label_margin" {
+            margin_left = 12
+            margin_right = 34
         }
+        blockoverride "di_label_align" { align = left|nobaseline }
         icon = {
             texture = "gfx/interface/buttons/button_tree_expand.dds"
             framesize = { 36 36 }
@@ -380,17 +372,7 @@ types DIStandardWidgets
     # Shared by fixed-width popup choices and expanding inline options.
     type DI_UI_Filter_Choice = DI_UI_Button {
         using = DI_UI_Filter_Choice_Style
-        buttonText = {
-            text_single = {
-                using = DI_UI_Label_Text
-                size = { 100% 100% }
-                autoresize = no
-                margin = { 6 0 }
-                align = center|nobaseline
-                fontsize_min = 12
-                alwaystransparent = yes
-            }
-        }
+        blockoverride "di_label_margin" { margin = { 6 0 } }
     }
 
     type DI_UI_Filter_Option = DI_UI_Filter_Choice {
