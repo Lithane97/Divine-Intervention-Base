@@ -1327,11 +1327,24 @@ types DIDiplomacyShared
 
     # The one action row of the Diplomacy Manager, in Direct and Bulk mode alike
     # (the name is historical). Rows set only text; the label sits at the left
-    # of the row, like the Character Editor's list rows. Plain DI_UI_Button
-    # labels (footer buttons) stay centered.
+    # of the row, like the Character Editor's list rows. The label is redefined
+    # here, as vanilla buttons do, because a blockoverride two types down from
+    # DI_UI_Button did not reach its label in game. Keep the settings in step
+    # with DI_UI_Button and DI_Relation_Button.
     type DI_Diplomacy_Bulk_Action_Row = DI_UI_List_Row {
         size = { 0 44 }
-        blockoverride "di_label_align" { align = left|nobaseline }
+        buttonText = {
+            text_single = {
+                using = DI_UI_Label_Text
+                size = { 100% 100% }
+                autoresize = no
+                margin = { 10 0 }
+                align = left|nobaseline
+                fontsize_min = 12
+                elide = right
+                alwaystransparent = yes
+            }
+        }
     }
 
     type DI_Relation_Button = widget {
