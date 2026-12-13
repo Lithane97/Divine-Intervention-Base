@@ -45,14 +45,35 @@ DI_dis_region_county_trigger = {
     }
 }
 
+# Landed title scope: the county a selected title stands for (a county itself,
+# a barony's county, or a higher title's capital county) passes CANDIDATE.
+DI_dis_title_county_trigger = {
+    trigger_if = {
+        limit = { tier = tier_county }
+        $CANDIDATE$ = yes
+    }
+    trigger_else_if = {
+        limit = { tier = tier_barony }
+        de_jure_liege ?= { $CANDIDATE$ = yes }
+    }
+    trigger_else = {
+        title_capital_county ?= { $CANDIDATE$ = yes }
+    }
+}
+
 # Character scope (the player). Cheap check for the Trigger and Start buttons.
-# Capital and Pinned County test the county itself; Region and Realm are only
+# Capital and Selected Titles test the counties themselves; Region and Realm are only
 # searched when clicked, because a world-wide search every frame is too slow.
 DI_dis_has_target_trigger = {
     switch = {
         trigger = scope:DI_dis_mode
         flag:capital = { capital_county ?= { $CANDIDATE$ = yes } }
-        flag:county = { var:DI_dis_county ?= { $CANDIDATE$ = yes } }
+        flag:selected = {
+            any_in_list = {
+                variable = DI_selected_titles
+                DI_dis_title_county_trigger = { CANDIDATE = $CANDIDATE$ }
+            }
+        }
         flag:realm = { is_landed = yes }
         flag:region = { always = yes }
     }
@@ -66,12 +87,13 @@ DI_dis_is_natural_disaster_trigger = {
     }
 }
 
-# Situation scope: touches the target chosen in the window.
+# Situation scope: touches the target chosen in the window. Selected Titles
+# needs DI_dis_collect_selected_counties_effect to have run first.
 DI_dis_situation_at_target_trigger = {
     switch = {
         trigger = scope:DI_dis_mode
         flag:capital = { any_situation_county = { this = root.capital_county } }
-        flag:county = { any_situation_county = { this = root.var:DI_dis_county } }
+        flag:selected = { any_situation_county = { is_in_list = DI_dis_target_counties } }
         flag:realm = {
             any_situation_county = {
                 holder ?= {

@@ -60,11 +60,11 @@ window = {
                     parentanchor = top|left
                     position = { 262 0 }
                     size = { 140 34 }
-                    text = DI_dis_target_county
+                    text = DI_dis_target_selected
                     using = tooltip_below
-                    tooltip = DI_dis_target_county_tt
-                    down = "[EqualTo_string('county', Select_CString(GetVariableSystem.Exists('DI_dis_target'), GetVariableSystem.Get('DI_dis_target'), 'capital'))]"
-                    onclick = "[GetVariableSystem.Set('DI_dis_target', 'county')]"
+                    tooltip = DI_dis_target_selected_tt
+                    down = "[EqualTo_string('selected', Select_CString(GetVariableSystem.Exists('DI_dis_target'), GetVariableSystem.Get('DI_dis_target'), 'capital'))]"
+                    onclick = "[GetVariableSystem.Set('DI_dis_target', 'selected')]"
                     onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
                     onclick = "[GetVariableSystem.Clear('DI_dis_confirm')]"
                 }
@@ -112,17 +112,27 @@ window = {
                     visible = "[EqualTo_string('realm', Select_CString(GetVariableSystem.Exists('DI_dis_target'), GetVariableSystem.Get('DI_dis_target'), 'capital'))]"
                     text = DI_dis_target_realm_desc
                 }
-                DI_UI_Filter_Menu_Button = {
+                text_single = {
+                    using = DI_UI_Label_Text
                     parentanchor = top|left
                     position = { 0 42 }
-                    size = { 300 34 }
-                    visible = "[EqualTo_string('county', Select_CString(GetVariableSystem.Exists('DI_dis_target'), GetVariableSystem.Get('DI_dis_target'), 'capital'))]"
-                    text = "[SelectLocalization(GetPlayer.MakeScope.Var('DI_dis_county').IsSet, 'DI_dis_county_chosen', 'DI_dis_county_none')]"
+                    size = { 400 34 }
+                    align = left|vcenter
+                    elide = right
+                    visible = "[EqualTo_string('selected', Select_CString(GetVariableSystem.Exists('DI_dis_target'), GetVariableSystem.Get('DI_dis_target'), 'capital'))]"
+                    text = DI_dis_target_selected_desc
+                }
+                DI_UI_Button = {
+                    parentanchor = top|left
+                    position = { 466 42 }
+                    size = { 260 34 }
+                    visible = "[EqualTo_string('selected', Select_CString(GetVariableSystem.Exists('DI_dis_target'), GetVariableSystem.Get('DI_dis_target'), 'capital'))]"
+                    text = DI_dis_open_title_manager
                     using = tooltip_below
-                    tooltip = DI_dis_county_menu_tt
-                    down = "[GetVariableSystem.HasValue('DI_dis_menu', 'county')]"
-                    onclick = "[GetVariableSystem.SetOrToggle('DI_dis_menu', 'county')]"
+                    tooltip = DI_dis_open_title_manager_tt
+                    onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
                     onclick = "[GetVariableSystem.Clear('DI_dis_confirm')]"
+                    onclick = "[GetVariableSystem.Set('DI_title_manager_window_visible', 'yes')]"
                 }
                 DI_UI_Filter_Menu_Button = {
                     parentanchor = top|left
@@ -231,7 +241,7 @@ window = {
                         size = { 466 34 }
                         align = left|vcenter
                         elide = right
-                        visible = "[And(EqualTo_string('flood', Select_CString(GetVariableSystem.Exists('DI_dis_type'), GetVariableSystem.Get('DI_dis_type'), 'earthquake')), And(Or(EqualTo_string('capital', Select_CString(GetVariableSystem.Exists('DI_dis_target'), GetVariableSystem.Get('DI_dis_target'), 'capital')), EqualTo_string('county', Select_CString(GetVariableSystem.Exists('DI_dis_target'), GetVariableSystem.Get('DI_dis_target'), 'capital'))), Not(GetScriptedGui('DI_dis_spawn_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_mode', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_target'), GetVariableSystem.Get('DI_dis_target'), 'capital'))).AddScope('DI_dis_type', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_type'), GetVariableSystem.Get('DI_dis_type'), 'earthquake'))).AddScope('DI_dis_severity', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_severity'), GetVariableSystem.Get('DI_dis_severity'), 'natural'))).AddScope('DI_dis_strike', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_strike'), 'yes', 'no'))).End))))]"
+                        visible = "[And(EqualTo_string('flood', Select_CString(GetVariableSystem.Exists('DI_dis_type'), GetVariableSystem.Get('DI_dis_type'), 'earthquake')), And(Or(EqualTo_string('capital', Select_CString(GetVariableSystem.Exists('DI_dis_target'), GetVariableSystem.Get('DI_dis_target'), 'capital')), EqualTo_string('selected', Select_CString(GetVariableSystem.Exists('DI_dis_target'), GetVariableSystem.Get('DI_dis_target'), 'capital'))), Not(GetScriptedGui('DI_dis_spawn_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_mode', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_target'), GetVariableSystem.Get('DI_dis_target'), 'capital'))).AddScope('DI_dis_type', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_type'), GetVariableSystem.Get('DI_dis_type'), 'earthquake'))).AddScope('DI_dis_severity', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_severity'), GetVariableSystem.Get('DI_dis_severity'), 'natural'))).AddScope('DI_dis_strike', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_strike'), 'yes', 'no'))).End))))]"
                         text = DI_dis_flood_no_river
                     }
                     DI_UI_Button = {
@@ -843,38 +853,6 @@ window = {
                     }
                 }
 
-                DI_UI_Filter_Menu = {
-                    using = DI_TM_Filter_Overlay
-                    position = { 0 80 }
-                    size = { 300 300 }
-                    visible = "[GetVariableSystem.HasValue('DI_dis_menu', 'county')]"
-                    blockoverride "di_filter_menu_panel_size" { size = { 300 300 } }
-                    blockoverride "di_filter_menu_options" {
-                        text_single = {
-                            using = DI_UI_Secondary_Text
-                            size = { 280 30 }
-                            visible = "[IsDataModelEmpty(GetPlayer.MakeScope.GetList('DI_pinned_titles'))]"
-                            text = DI_dis_no_pinned_titles
-                        }
-                        vbox = {
-                            layoutpolicy_horizontal = expanding
-                            spacing = 3
-                            datamodel = "[GetPlayer.MakeScope.GetList(Select_CString(GetVariableSystem.HasValue('DI_dis_menu', 'county'), 'DI_pinned_titles', 'DI_dis_no_list'))]"
-                            item = {
-                                DI_UI_Filter_Choice = {
-                                    size = { 280 30 }
-                                    datacontext = "[Scope.Title]"
-                                    text = "[Title.GetNameNoTooltip]"
-                                    enabled = "[GetScriptedGui('DI_dis_pick_county_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_target', Title.MakeScope).End)]"
-                                    down = "[GetScriptedGui('DI_dis_county_selected_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_target', Title.MakeScope).End)]"
-                                    blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_dis_county_selected_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_target', Title.MakeScope).End)]" }
-                                    onclick = "[GetScriptedGui('DI_dis_pick_county_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_target', Title.MakeScope).End)]"
-                                    onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
-                                }
-                            }
-                        }
-                    }
-                }
                 DI_UI_Filter_Menu = {
                     using = DI_TM_Filter_Overlay
                     position = { 0 80 }

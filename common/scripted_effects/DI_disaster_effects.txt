@@ -2,31 +2,58 @@
 # situations) and epidemics. The window passes its choices as flags, and every
 # choice is matched by name in a switch.
 
-# Character scope (the player). Saves scope:DI_dis_epicenter when a county fits.
-# CANDIDATE is the county trigger to use.
-DI_dis_find_county_effect = {
+# Character scope. Puts the county each selected Title Manager title stands for
+# into the temporary list DI_dis_target_counties.
+DI_dis_collect_selected_counties_effect = {
+    every_in_list = {
+        variable = DI_selected_titles
+        if = {
+            limit = { tier = tier_county }
+            save_temporary_scope_as = DI_dis_title_county
+        }
+        else_if = {
+            limit = { tier = tier_barony }
+            de_jure_liege ?= { save_temporary_scope_as = DI_dis_title_county }
+        }
+        else = {
+            title_capital_county ?= { save_temporary_scope_as = DI_dis_title_county }
+        }
+        scope:DI_dis_title_county ?= {
+            if = {
+                limit = { NOT = { is_in_list = DI_dis_target_counties } }
+                add_to_list = DI_dis_target_counties
+            }
+        }
+        clear_saved_scope = DI_dis_title_county
+    }
+}
+
+# Character scope (the player). Fills the temporary list DI_dis_spawn_counties
+# with the counties to use. Selected Titles gives every selected county; the
+# others give one. CANDIDATE is the county trigger to use.
+DI_dis_find_counties_effect = {
     switch = {
         trigger = scope:DI_dis_mode
         flag:capital = {
             capital_county ?= {
                 if = {
                     limit = { $CANDIDATE$ = yes }
-                    save_scope_as = DI_dis_epicenter
+                    add_to_list = DI_dis_spawn_counties
                 }
             }
         }
-        flag:county = {
-            var:DI_dis_county ?= {
-                if = {
-                    limit = { $CANDIDATE$ = yes }
-                    save_scope_as = DI_dis_epicenter
-                }
+        flag:selected = {
+            DI_dis_collect_selected_counties_effect = yes
+            every_in_list = {
+                list = DI_dis_target_counties
+                limit = { $CANDIDATE$ = yes }
+                add_to_list = DI_dis_spawn_counties
             }
         }
         flag:realm = {
             random_sub_realm_county = {
                 limit = { $CANDIDATE$ = yes }
-                save_scope_as = DI_dis_epicenter
+                add_to_list = DI_dis_spawn_counties
             }
         }
         flag:region = {
@@ -35,39 +62,54 @@ DI_dis_find_county_effect = {
                     DI_dis_region_county_trigger = yes
                     $CANDIDATE$ = yes
                 }
-                save_scope_as = DI_dis_epicenter
+                add_to_list = DI_dis_spawn_counties
             }
         }
     }
 }
 
-# Character scope. Starts one earthquake or flood through vanilla's own spawn
-# effects, then applies the chosen severity and Strike Now.
+# Character scope. Starts earthquakes or floods through vanilla's own spawn
+# effects, one per target county, then applies the chosen severity and Strike
+# Now. Each county is checked again just before, because an earlier flood in
+# the same batch can take its river.
 DI_dis_spawn_effect = {
-    DI_dis_find_county_effect = { CANDIDATE = DI_dis_candidate_county_trigger }
-    if = {
-        limit = { exists = scope:DI_dis_epicenter }
-        switch = {
-            trigger = scope:DI_dis_type
-            flag:earthquake = { spawn_earthquake_in_county_effect = { COUNTY = scope:DI_dis_epicenter } }
-            flag:flood = { spawn_flood_in_county_effect = { COUNTY = scope:DI_dis_epicenter } }
+    DI_dis_find_counties_effect = { CANDIDATE = DI_dis_candidate_county_trigger }
+    every_in_list = {
+        list = DI_dis_spawn_counties
+        save_scope_as = DI_dis_epicenter
+        if = {
+            limit = { DI_dis_candidate_county_trigger = yes }
+            root = { DI_dis_spawn_one_effect = yes }
         }
-        scope:situation ?= {
-            # Vanilla reads var:severity when the impact phase starts. Impact
-            # tiers: below 1.5, 1.5 to 2.5, and 2.5 or more.
-            switch = {
-                trigger = scope:DI_dis_severity
-                flag:mild = { set_variable = { name = severity value = 1 } }
-                flag:serious = { set_variable = { name = severity value = 2 } }
-                flag:catastrophic = { set_variable = { name = severity value = 3 } }
-            }
-            if = {
-                limit = { scope:DI_dis_strike = flag:yes }
-                situation_sub_region:disaster_area = { change_phase = { phase = impact } }
-            }
-        }
+        # Vanilla's spawn effects leave these behind; the next county needs its own.
+        clear_saved_scope = situation
+        clear_saved_scope = river_region
+        clear_saved_scope = DI_dis_epicenter
     }
     DI_dis_refresh_effect = yes
+}
+
+# Character scope, with scope:DI_dis_epicenter.
+DI_dis_spawn_one_effect = {
+    switch = {
+        trigger = scope:DI_dis_type
+        flag:earthquake = { spawn_earthquake_in_county_effect = { COUNTY = scope:DI_dis_epicenter } }
+        flag:flood = { spawn_flood_in_county_effect = { COUNTY = scope:DI_dis_epicenter } }
+    }
+    scope:situation ?= {
+        # Vanilla reads var:severity when the impact phase starts. Impact
+        # tiers: below 1.5, 1.5 to 2.5, and 2.5 or more.
+        switch = {
+            trigger = scope:DI_dis_severity
+            flag:mild = { set_variable = { name = severity value = 1 } }
+            flag:serious = { set_variable = { name = severity value = 2 } }
+            flag:catastrophic = { set_variable = { name = severity value = 3 } }
+        }
+        if = {
+            limit = { scope:DI_dis_strike = flag:yes }
+            situation_sub_region:disaster_area = { change_phase = { phase = impact } }
+        }
+    }
 }
 
 # Situation scope. Removes the impact modifiers vanilla only clears in its
@@ -100,6 +142,10 @@ DI_dis_clear_situation_effect = {
 # Character scope. ALL = yes clears every disaster; otherwise only those at the
 # window's target. Collected first, because ending one edits the global lists.
 DI_dis_clear_effect = {
+    if = {
+        limit = { scope:DI_dis_mode = flag:selected }
+        DI_dis_collect_selected_counties_effect = yes
+    }
     every_in_global_list = {
         variable = ongoing_earthquakes
         limit = {
@@ -165,22 +211,28 @@ DI_dis_outbreak_effect = {
     }
 }
 
-# Character scope. Starts an outbreak in the capital province of the target county.
+# Character scope. Starts an outbreak in the capital province of each target county.
 DI_dis_start_epidemic_effect = {
-    DI_dis_find_county_effect = { CANDIDATE = DI_dis_ep_candidate_county_trigger }
-    scope:DI_dis_epicenter.title_province ?= {
-        switch = {
-            trigger = scope:DI_dis_disease
-            flag:smallpox = { DI_dis_outbreak_effect = { TYPE = smallpox } }
-            flag:bubonic_plague = { DI_dis_outbreak_effect = { TYPE = bubonic_plague } }
-            flag:typhus = { DI_dis_outbreak_effect = { TYPE = typhus } }
-            flag:consumption = { DI_dis_outbreak_effect = { TYPE = consumption } }
-            flag:measles = { DI_dis_outbreak_effect = { TYPE = measles } }
-            flag:dysentery = { DI_dis_outbreak_effect = { TYPE = dysentery } }
-            flag:ergotism = { DI_dis_outbreak_effect = { TYPE = ergotism } }
-        }
+    DI_dis_find_counties_effect = { CANDIDATE = DI_dis_ep_candidate_county_trigger }
+    every_in_list = {
+        list = DI_dis_spawn_counties
+        title_province ?= { DI_dis_start_outbreak_here_effect = yes }
     }
     DI_dis_refresh_effect = yes
+}
+
+# Province scope.
+DI_dis_start_outbreak_here_effect = {
+    switch = {
+        trigger = scope:DI_dis_disease
+        flag:smallpox = { DI_dis_outbreak_effect = { TYPE = smallpox } }
+        flag:bubonic_plague = { DI_dis_outbreak_effect = { TYPE = bubonic_plague } }
+        flag:typhus = { DI_dis_outbreak_effect = { TYPE = typhus } }
+        flag:consumption = { DI_dis_outbreak_effect = { TYPE = consumption } }
+        flag:measles = { DI_dis_outbreak_effect = { TYPE = measles } }
+        flag:dysentery = { DI_dis_outbreak_effect = { TYPE = dysentery } }
+        flag:ergotism = { DI_dis_outbreak_effect = { TYPE = ergotism } }
+    }
 }
 
 # Epidemic scope.
