@@ -444,35 +444,52 @@ window = {
                                         addcolumn = 540
                                         addrow = 40
                                         datamodel = "[GetPlayer.MakeScope.Var('DI_acc_owner').Char.GetKnights]"
-                                        datamodel_reuse_widgets = yes
                                         item = {
                                             widget = {
                                                 size = { 536 36 }
                                                 DI_UI_Button = {
                                                     size = { 536 36 }
-                                                    text = "[Character.GetUINameNotMeNoTooltip]"
                                                     tooltip = DI_acc_pick_knight_tt
                                                     down = "[ObjectsEqual(Character.Self, GetPlayer.MakeScope.Var('DI_acc_pick').Char)]"
                                                     onclick = "[GetScriptedGui('DI_acc_select_character_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target', Character.MakeScope).AddScope('role', MakeScopeFlag('pick')).End)]"
                                                 }
-                                                hbox = {
+                                                # Name on the left and fixed tag columns on the right, so long names never run under the tags.
+                                                text_single = {
+                                                    using = DI_UI_Label_Text
+                                                    parentanchor = left|vcenter
+                                                    widgetanchor = left|vcenter
+                                                    position = { 10 0 }
+                                                    size = { 340 36 }
+                                                    autoresize = no
+                                                    align = left|vcenter
+                                                    elide = right
+                                                    fontsize_min = 12
+                                                    text = "[Character.GetUINameNotMeNoTooltip]"
+                                                    alwaystransparent = yes
+                                                }
+                                                text_single = {
+                                                    using = DI_UI_Secondary_Text
+                                                    parentanchor = right|vcenter
+                                                    widgetanchor = right|vcenter
+                                                    position = { -98 0 }
+                                                    size = { 86 36 }
+                                                    autoresize = no
+                                                    align = right|vcenter
+                                                    visible = "[Character.IsAcclaimedKnight]"
+                                                    text = DI_acc_tag_acclaimed
+                                                    alwaystransparent = yes
+                                                }
+                                                text_single = {
+                                                    using = DI_UI_Secondary_Text
                                                     parentanchor = right|vcenter
                                                     widgetanchor = right|vcenter
                                                     position = { -10 0 }
-                                                    spacing = 8
+                                                    size = { 86 36 }
+                                                    autoresize = no
+                                                    align = right|vcenter
+                                                    visible = "[Character.IsAccoladeSuccessor]"
+                                                    text = DI_acc_tag_successor
                                                     alwaystransparent = yes
-                                                    text_single = {
-                                                        using = DI_UI_Secondary_Text
-                                                        visible = "[Character.IsAcclaimedKnight]"
-                                                        text = DI_acc_tag_acclaimed
-                                                        alwaystransparent = yes
-                                                    }
-                                                    text_single = {
-                                                        using = DI_UI_Secondary_Text
-                                                        visible = "[Character.IsAccoladeSuccessor]"
-                                                        text = DI_acc_tag_successor
-                                                        alwaystransparent = yes
-                                                    }
                                                 }
                                             }
                                         }
