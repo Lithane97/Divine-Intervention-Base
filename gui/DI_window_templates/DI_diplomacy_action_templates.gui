@@ -1,131 +1,112 @@
 ﻿# Diplomacy Manager rows for actions that also exist as character
-# interactions. Each tab type is placed in both its Direct and Bulk scrollbox
-# (DI_diplomacy.gui). In Direct mode the Secondary receives the action; in
-# Bulk mode the Secondary card's Character, Pinned or List choice does.
+# interactions, one button per row like the rest of the manager. Each tab type
+# is placed in both its Direct and Bulk scrollbox (DI_diplomacy.gui). In Direct
+# mode the Secondary receives the action; in Bulk mode the Secondary card's
+# Character, Pinned or List choice does.
 # Script: common/scripted_guis/DI_diplomacy_actions_sgui.txt.
 
 types DI_Diplomacy_Action_Types
 {
-    type DI_Dip_Act_Button = DI_UI_List_Row {
-        size = { 0 44 }
-        layoutpolicy_horizontal = expanding
-        blockoverride "di_label_align" { align = center|nobaseline }
-    }
-
     # Political tab: hooks, prison, hostages, murder, diarchy.
     type DI_Dip_Act_Political_Rows = vbox {
         layoutpolicy_horizontal = expanding
         spacing = 5
         ignoreinvisible = yes
 
-        hbox = {
-            layoutpolicy_horizontal = expanding
-            spacing = 6
-            ignoreinvisible = yes
-            DI_Dip_Act_Button = {
-                text = DI_dip_act_hook_weak_button
-                tooltip = DI_dip_act_hook_weak_tt
-                enabled = "[GetScriptedGui('DI_dip_act_hook_weak').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
-                onclick = "[GetScriptedGui('DI_dip_act_hook_weak').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
-            }
-            DI_Dip_Act_Button = {
-                text = DI_dip_act_hook_strong_button
-                tooltip = DI_dip_act_hook_strong_tt
-                enabled = "[GetScriptedGui('DI_dip_act_hook_strong').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
-                onclick = "[GetScriptedGui('DI_dip_act_hook_strong').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
-            }
-            DI_Dip_Act_Button = {
-                text = DI_dip_act_hook_loyalty_button
-                tooltip = DI_dip_act_hook_loyalty_tt
-                enabled = "[GetScriptedGui('DI_dip_act_hook_loyalty').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
-                onclick = "[GetScriptedGui('DI_dip_act_hook_loyalty').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
-            }
-            DI_Dip_Act_Button = {
-                text = DI_dip_act_hook_remove_button
-                tooltip = DI_dip_act_hook_remove_tt
-                enabled = "[GetScriptedGui('DI_dip_act_hook_remove').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
-                onclick = "[GetScriptedGui('DI_dip_act_hook_remove').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
-            }
+        DI_Diplomacy_Bulk_Action_Row = {
+            text = DI_dip_act_hook_weak_button
+            tooltip = DI_dip_act_hook_weak_tt
+            enabled = "[GetScriptedGui('DI_dip_act_hook_weak').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
+            onclick = "[GetScriptedGui('DI_dip_act_hook_weak').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
         }
 
-        hbox = {
-            layoutpolicy_horizontal = expanding
-            spacing = 6
-            ignoreinvisible = yes
-            DI_Dip_Act_Button = {
-                text = DI_dip_act_imprison_button
-                tooltip = DI_dip_act_imprison_tt
-                enabled = "[GetScriptedGui('DI_dip_act_imprison').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
-                onclick = "[GetScriptedGui('DI_dip_act_imprison').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
-            }
-            DI_Dip_Act_Button = {
-                text = DI_dip_act_take_hostage_button
-                tooltip = DI_dip_act_take_hostage_tt
-                enabled = "[GetScriptedGui('DI_dip_act_take_hostage').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
-                onclick = "[GetScriptedGui('DI_dip_act_take_hostage').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
-            }
-            DI_Dip_Act_Button = {
-                text = DI_dip_act_release_hostage_button
-                tooltip = DI_dip_act_release_hostage_tt
-                enabled = "[GetScriptedGui('DI_dip_act_release_hostage').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
-                onclick = "[GetScriptedGui('DI_dip_act_release_hostage').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
-            }
+        DI_Diplomacy_Bulk_Action_Row = {
+            text = DI_dip_act_hook_strong_button
+            tooltip = DI_dip_act_hook_strong_tt
+            enabled = "[GetScriptedGui('DI_dip_act_hook_strong').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
+            onclick = "[GetScriptedGui('DI_dip_act_hook_strong').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
         }
 
-        hbox = {
-            layoutpolicy_horizontal = expanding
-            spacing = 6
-            ignoreinvisible = yes
-            DI_Dip_Act_Button = {
-                text = DI_dip_act_murder_button
-                tooltip = DI_dip_act_murder_tt
-                enabled = "[GetScriptedGui('DI_dip_act_murder').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
-                onclick = "[GetScriptedGui('DI_dip_act_murder').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
-            }
+        DI_Diplomacy_Bulk_Action_Row = {
+            text = DI_dip_act_hook_loyalty_button
+            tooltip = DI_dip_act_hook_loyalty_tt
+            enabled = "[GetScriptedGui('DI_dip_act_hook_loyalty').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
+            onclick = "[GetScriptedGui('DI_dip_act_hook_loyalty').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
         }
 
-        hbox = {
-            layoutpolicy_horizontal = expanding
-            spacing = 6
-            ignoreinvisible = yes
+        DI_Diplomacy_Bulk_Action_Row = {
+            text = DI_dip_act_hook_remove_button
+            tooltip = DI_dip_act_hook_remove_tt
+            enabled = "[GetScriptedGui('DI_dip_act_hook_remove').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
+            onclick = "[GetScriptedGui('DI_dip_act_hook_remove').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
+        }
+
+        DI_Diplomacy_Bulk_Action_Row = {
+            text = DI_dip_act_imprison_button
+            tooltip = DI_dip_act_imprison_tt
+            enabled = "[GetScriptedGui('DI_dip_act_imprison').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
+            onclick = "[GetScriptedGui('DI_dip_act_imprison').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
+        }
+
+        DI_Diplomacy_Bulk_Action_Row = {
+            text = DI_dip_act_take_hostage_button
+            tooltip = DI_dip_act_take_hostage_tt
+            enabled = "[GetScriptedGui('DI_dip_act_take_hostage').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
+            onclick = "[GetScriptedGui('DI_dip_act_take_hostage').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
+        }
+
+        DI_Diplomacy_Bulk_Action_Row = {
+            text = DI_dip_act_release_hostage_button
+            tooltip = DI_dip_act_release_hostage_tt
+            enabled = "[GetScriptedGui('DI_dip_act_release_hostage').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
+            onclick = "[GetScriptedGui('DI_dip_act_release_hostage').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
+        }
+
+        DI_Diplomacy_Bulk_Action_Row = {
+            text = DI_dip_act_murder_button
+            tooltip = DI_dip_act_murder_tt
+            enabled = "[GetScriptedGui('DI_dip_act_murder').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
+            onclick = "[GetScriptedGui('DI_dip_act_murder').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
+        }
+
+        DI_Diplomacy_Bulk_Action_Row = {
+            text = DI_dip_act_start_regency_button
+            tooltip = DI_dip_act_start_regency_tt
             visible = "[Not(GetVariableSystem.Exists('DI_diplomacy_relation_batch'))]"
-            DI_Dip_Act_Button = {
-                text = DI_dip_act_start_regency_button
-                tooltip = DI_dip_act_start_regency_tt
-                enabled = "[GetScriptedGui('DI_dip_act_start_regency').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                onclick = "[GetScriptedGui('DI_dip_act_start_regency').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-            }
-            DI_Dip_Act_Button = {
-                text = DI_dip_act_end_diarchy_button
-                tooltip = DI_dip_act_end_diarchy_tt
-                enabled = "[GetScriptedGui('DI_dip_act_end_diarchy').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                onclick = "[GetScriptedGui('DI_dip_act_end_diarchy').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-            }
+            enabled = "[GetScriptedGui('DI_dip_act_start_regency').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+            onclick = "[GetScriptedGui('DI_dip_act_start_regency').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
         }
 
-        hbox = {
-            layoutpolicy_horizontal = expanding
-            spacing = 6
-            ignoreinvisible = yes
+        DI_Diplomacy_Bulk_Action_Row = {
+            text = DI_dip_act_end_diarchy_button
+            tooltip = DI_dip_act_end_diarchy_tt
             visible = "[Not(GetVariableSystem.Exists('DI_diplomacy_relation_batch'))]"
-            DI_Dip_Act_Button = {
-                text = DI_dip_act_swing_0_button
-                tooltip = DI_dip_act_swing_0_tt
-                enabled = "[GetScriptedGui('DI_dip_act_swing_0').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                onclick = "[GetScriptedGui('DI_dip_act_swing_0').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-            }
-            DI_Dip_Act_Button = {
-                text = DI_dip_act_swing_50_button
-                tooltip = DI_dip_act_swing_50_tt
-                enabled = "[GetScriptedGui('DI_dip_act_swing_50').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                onclick = "[GetScriptedGui('DI_dip_act_swing_50').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-            }
-            DI_Dip_Act_Button = {
-                text = DI_dip_act_swing_100_button
-                tooltip = DI_dip_act_swing_100_tt
-                enabled = "[GetScriptedGui('DI_dip_act_swing_100').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                onclick = "[GetScriptedGui('DI_dip_act_swing_100').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-            }
+            enabled = "[GetScriptedGui('DI_dip_act_end_diarchy').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+            onclick = "[GetScriptedGui('DI_dip_act_end_diarchy').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+        }
+
+        DI_Diplomacy_Bulk_Action_Row = {
+            text = DI_dip_act_swing_0_button
+            tooltip = DI_dip_act_swing_0_tt
+            visible = "[Not(GetVariableSystem.Exists('DI_diplomacy_relation_batch'))]"
+            enabled = "[GetScriptedGui('DI_dip_act_swing_0').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+            onclick = "[GetScriptedGui('DI_dip_act_swing_0').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+        }
+
+        DI_Diplomacy_Bulk_Action_Row = {
+            text = DI_dip_act_swing_50_button
+            tooltip = DI_dip_act_swing_50_tt
+            visible = "[Not(GetVariableSystem.Exists('DI_diplomacy_relation_batch'))]"
+            enabled = "[GetScriptedGui('DI_dip_act_swing_50').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+            onclick = "[GetScriptedGui('DI_dip_act_swing_50').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+        }
+
+        DI_Diplomacy_Bulk_Action_Row = {
+            text = DI_dip_act_swing_100_button
+            tooltip = DI_dip_act_swing_100_tt
+            visible = "[Not(GetVariableSystem.Exists('DI_diplomacy_relation_batch'))]"
+            enabled = "[GetScriptedGui('DI_dip_act_swing_100').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+            onclick = "[GetScriptedGui('DI_dip_act_swing_100').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
         }
     }
 
@@ -135,22 +116,18 @@ types DI_Diplomacy_Action_Types
         spacing = 5
         ignoreinvisible = yes
 
-        hbox = {
-            layoutpolicy_horizontal = expanding
-            spacing = 6
-            ignoreinvisible = yes
-            DI_Dip_Act_Button = {
-                text = DI_dip_act_remove_claims_on_primary_button
-                tooltip = DI_dip_act_remove_claims_on_primary_tt
-                enabled = "[GetScriptedGui('DI_dip_act_remove_claims_on_primary').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
-                onclick = "[GetScriptedGui('DI_dip_act_remove_claims_on_primary').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
-            }
-            DI_Dip_Act_Button = {
-                text = DI_dip_act_remove_all_claims_button
-                tooltip = DI_dip_act_remove_all_claims_tt
-                enabled = "[GetScriptedGui('DI_dip_act_remove_all_claims').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
-                onclick = "[GetScriptedGui('DI_dip_act_remove_all_claims').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
-            }
+        DI_Diplomacy_Bulk_Action_Row = {
+            text = DI_dip_act_remove_claims_on_primary_button
+            tooltip = DI_dip_act_remove_claims_on_primary_tt
+            enabled = "[GetScriptedGui('DI_dip_act_remove_claims_on_primary').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
+            onclick = "[GetScriptedGui('DI_dip_act_remove_claims_on_primary').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
+        }
+
+        DI_Diplomacy_Bulk_Action_Row = {
+            text = DI_dip_act_remove_all_claims_button
+            tooltip = DI_dip_act_remove_all_claims_tt
+            enabled = "[GetScriptedGui('DI_dip_act_remove_all_claims').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
+            onclick = "[GetScriptedGui('DI_dip_act_remove_all_claims').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
         }
     }
 
@@ -160,41 +137,33 @@ types DI_Diplomacy_Action_Types
         spacing = 5
         ignoreinvisible = yes
 
-        hbox = {
-            layoutpolicy_horizontal = expanding
-            spacing = 6
-            ignoreinvisible = yes
-            DI_Dip_Act_Button = {
-                text = DI_dip_act_designate_heir_button
-                tooltip = DI_dip_act_designate_heir_tt
-                visible = "[Not(GetVariableSystem.Exists('DI_diplomacy_relation_batch'))]"
-                enabled = "[GetScriptedGui('DI_dip_act_designate_heir').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
-                onclick = "[GetScriptedGui('DI_dip_act_designate_heir').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
-            }
-            DI_Dip_Act_Button = {
-                text = DI_dip_act_disown_button
-                tooltip = DI_dip_act_disown_tt
-                enabled = "[GetScriptedGui('DI_dip_act_disown').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
-                onclick = "[GetScriptedGui('DI_dip_act_disown').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
-            }
-            DI_Dip_Act_Button = {
-                text = DI_dip_act_remove_child_button
-                tooltip = DI_dip_act_remove_child_tt
-                enabled = "[GetScriptedGui('DI_dip_act_remove_child').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
-                onclick = "[GetScriptedGui('DI_dip_act_remove_child').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
-            }
+        DI_Diplomacy_Bulk_Action_Row = {
+            text = DI_dip_act_designate_heir_button
+            tooltip = DI_dip_act_designate_heir_tt
+            visible = "[Not(GetVariableSystem.Exists('DI_diplomacy_relation_batch'))]"
+            enabled = "[GetScriptedGui('DI_dip_act_designate_heir').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
+            onclick = "[GetScriptedGui('DI_dip_act_designate_heir').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
         }
 
-        hbox = {
-            layoutpolicy_horizontal = expanding
-            spacing = 6
-            ignoreinvisible = yes
-            DI_Dip_Act_Button = {
-                text = DI_dip_act_end_pregnancy_button
-                tooltip = DI_dip_act_end_pregnancy_tt
-                enabled = "[GetScriptedGui('DI_dip_act_end_pregnancy').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
-                onclick = "[GetScriptedGui('DI_dip_act_end_pregnancy').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
-            }
+        DI_Diplomacy_Bulk_Action_Row = {
+            text = DI_dip_act_disown_button
+            tooltip = DI_dip_act_disown_tt
+            enabled = "[GetScriptedGui('DI_dip_act_disown').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
+            onclick = "[GetScriptedGui('DI_dip_act_disown').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
+        }
+
+        DI_Diplomacy_Bulk_Action_Row = {
+            text = DI_dip_act_remove_child_button
+            tooltip = DI_dip_act_remove_child_tt
+            enabled = "[GetScriptedGui('DI_dip_act_remove_child').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
+            onclick = "[GetScriptedGui('DI_dip_act_remove_child').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
+        }
+
+        DI_Diplomacy_Bulk_Action_Row = {
+            text = DI_dip_act_end_pregnancy_button
+            tooltip = DI_dip_act_end_pregnancy_tt
+            enabled = "[GetScriptedGui('DI_dip_act_end_pregnancy').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
+            onclick = "[GetScriptedGui('DI_dip_act_end_pregnancy').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_secondary_recipient'), GetVariableSystem.Get('DI_diplomacy_secondary_recipient'), 'character'), 'character'))).End)]"
         }
     }
 }
