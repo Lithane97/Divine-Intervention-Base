@@ -15,7 +15,7 @@ DI_dis_flood_county_valid_trigger = {
                 var:river_region ?= scope:DI_dis_river_temp
             }
         }
-        scope:DI_dis_flood_county.title_province = { geographical_region = scope:DI_dis_river_temp }
+        scope:DI_dis_flood_county.title_province ?= { geographical_region = scope:DI_dis_river_temp }
     }
 }
 
@@ -44,7 +44,8 @@ DI_dis_region_county_trigger = {
     OR = {
         NOT = { exists = root.var:DI_dis_region }
         root.var:DI_dis_region = flag:DI_de_region_any
-        title_province = { DI_province_in_region_choice_trigger = { CHOICE = root.var:DI_dis_region } }
+        # Some counties have no province; ?= skips them quietly.
+        title_province ?= { DI_province_in_region_choice_trigger = { CHOICE = root.var:DI_dis_region } }
     }
 }
 

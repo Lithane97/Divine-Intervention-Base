@@ -58,9 +58,10 @@ DI_dis_find_counties_effect = {
         }
         flag:region = {
             random_county = {
+                # The candidate check goes first: it drops unheld counties cheaply.
                 limit = {
-                    DI_dis_region_county_trigger = yes
                     $CANDIDATE$ = yes
+                    DI_dis_region_county_trigger = yes
                 }
                 add_to_list = DI_dis_spawn_counties
             }
@@ -130,10 +131,14 @@ DI_dis_clear_situation_effect = {
         remove_county_modifier = tgp_natural_disaster_fertility_1_county_modifier
         remove_county_modifier = tgp_natural_disaster_fertility_2_county_modifier
         remove_county_modifier = tgp_natural_disaster_fertility_3_county_modifier
-        title_province.barony.trade_market ?= {
-            remove_trade_market_modifier = gdp_natural_disaster_1_trade_modifier
-            remove_trade_market_modifier = gdp_natural_disaster_2_trade_modifier
-            remove_trade_market_modifier = gdp_natural_disaster_3_trade_modifier
+        title_province ?= {
+            barony ?= {
+                trade_market ?= {
+                    remove_trade_market_modifier = gdp_natural_disaster_1_trade_modifier
+                    remove_trade_market_modifier = gdp_natural_disaster_2_trade_modifier
+                    remove_trade_market_modifier = gdp_natural_disaster_3_trade_modifier
+                }
+            }
         }
     }
     end_situation = yes
