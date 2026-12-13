@@ -1,4 +1,4 @@
-﻿# Disaster Manager triggers. scope:DI_dis_type and scope:DI_dis_region are flags
+﻿# Disaster Manager triggers. scope:DI_dis_type and scope:DI_dis_mode are flags
 # from the window; they are only compared against literal flags here.
 
 # County scope. A flood needs a vanilla flood river (flood_region_list) that has
@@ -37,11 +37,14 @@ DI_dis_ep_candidate_county_trigger = {
     exists = holder
 }
 
-# County scope: inside the chosen region (Anywhere matches every county).
+# County scope: inside the region chosen in the window (root.var:DI_dis_region,
+# a DI_de_region_* flag). Unset or Anywhere matches every county. The flag is
+# read straight from the variable: a flag can't be saved as a scope value.
 DI_dis_region_county_trigger = {
     OR = {
-        scope:DI_dis_region = flag:DI_de_region_any
-        title_province = { DI_province_in_region_choice_trigger = { CHOICE = scope:DI_dis_region } }
+        NOT = { exists = root.var:DI_dis_region }
+        root.var:DI_dis_region = flag:DI_de_region_any
+        title_province = { DI_province_in_region_choice_trigger = { CHOICE = root.var:DI_dis_region } }
     }
 }
 
@@ -87,13 +90,12 @@ DI_dis_is_natural_disaster_trigger = {
     }
 }
 
-# Situation scope: touches the target chosen in the window. Selected Titles
-# needs DI_dis_collect_selected_counties_effect to have run first.
+# Situation scope: touches the target chosen in the window. Selected Titles is
+# handled in DI_dis_clear_effect, which walks the selected counties instead.
 DI_dis_situation_at_target_trigger = {
     switch = {
         trigger = scope:DI_dis_mode
         flag:capital = { any_situation_county = { this = root.capital_county } }
-        flag:selected = { any_situation_county = { is_in_list = DI_dis_target_counties } }
         flag:realm = {
             any_situation_county = {
                 holder ?= {

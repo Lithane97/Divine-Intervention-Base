@@ -142,9 +142,20 @@ DI_dis_clear_situation_effect = {
 # Character scope. ALL = yes clears every disaster; otherwise only those at the
 # window's target. Collected first, because ending one edits the global lists.
 DI_dis_clear_effect = {
+    # Selected Titles: collect the disasters touching each selected county.
     if = {
         limit = { scope:DI_dis_mode = flag:selected }
         DI_dis_collect_selected_counties_effect = yes
+        every_in_list = {
+            list = DI_dis_target_counties
+            every_county_situation = {
+                limit = {
+                    DI_dis_is_natural_disaster_trigger = yes
+                    NOT = { is_in_list = DI_dis_clear_list }
+                }
+                add_to_list = DI_dis_clear_list
+            }
+        }
     }
     every_in_global_list = {
         variable = ongoing_earthquakes
@@ -323,16 +334,5 @@ DI_dis_protect_effect = {
                 $ACTION$ = yes
             }
         }
-    }
-}
-
-# Character scope. Saves the region menu choice as scope:DI_dis_region.
-DI_dis_save_region_scope_effect = {
-    if = {
-        limit = { exists = var:DI_dis_region }
-        save_scope_value_as = { name = DI_dis_region value = var:DI_dis_region }
-    }
-    else = {
-        save_scope_value_as = { name = DI_dis_region value = flag:DI_de_region_any }
     }
 }
