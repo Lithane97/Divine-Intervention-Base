@@ -1,3 +1,36 @@
 ﻿DI_modifier_targets_pinned_trigger = {
     DI_ce_targets_pinned_trigger = yes
 }
+
+# Saved scope preset_state = yes asks whether any edit target has $MODIFIER$; no asks whether any lacks it.
+DI_modifier_preset_state_trigger = {
+    trigger_if = {
+        limit = {
+            any_owned_story = {
+                story_type = DI_misc_variables_story
+                has_variable = DI_ce_targets_pins
+            }
+        }
+        any_in_list = {
+            variable = pinned_characters
+            DI_ce_pinned_edit_target_trigger = yes
+            trigger_if = {
+                limit = { scope:preset_state = yes }
+                has_character_modifier = $MODIFIER$
+            }
+            trigger_else = {
+                NOT = { has_character_modifier = $MODIFIER$ }
+            }
+        }
+    }
+    trigger_else = {
+        is_alive = yes
+        trigger_if = {
+            limit = { scope:preset_state = yes }
+            has_character_modifier = $MODIFIER$
+        }
+        trigger_else = {
+            NOT = { has_character_modifier = $MODIFIER$ }
+        }
+    }
+}

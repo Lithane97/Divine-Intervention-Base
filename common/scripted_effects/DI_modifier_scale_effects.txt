@@ -17,6 +17,15 @@ DI_edit_modifier_scale_effect = {
                 SET_EFFECT = $SET_EFFECT$
             }
         }
+        # Pinned rows show the scale last applied to the pinned group.
+        if = {
+            limit = {
+                exists = scope:DI_modifier_target_scale
+                scope:DI_modifier_target_scale > 0
+            }
+            set_variable = { name = DI_scale_pins_$MODIFIER$ value = scope:DI_modifier_target_scale }
+        }
+        else = { remove_variable ?= DI_scale_pins_$MODIFIER$ }
     }
     else = {
         DI_apply_modifier_scale_edit_effect = {
@@ -27,9 +36,12 @@ DI_edit_modifier_scale_effect = {
     }
 }
 
+# Most rows use the plain set effect and allow any scale.
+DI_edit_scale_effect = {
+    DI_edit_modifier_scale_effect = { MODIFIER = $MODIFIER$ BINARY = no SET_EFFECT = DI_set_modifier_scale_effect }
+}
+
 DI_apply_modifier_scale_edit_effect = {
-    # Migrate this target before reading its current scale, in the same pass.
-    DI_migrate_all_modifier_scales_effect = yes
     save_scope_value_as = {
         name = DI_modifier_target_scale
         value = {
@@ -41,7 +53,13 @@ DI_apply_modifier_scale_edit_effect = {
             # A nonzero step adjusts this character's scale; zero clears it.
             else_if = {
                 limit = { scope:DI_modifier_scale_step != 0 }
-                value = DI_scale_current_$MODIFIER$
+                if = {
+                    limit = {
+                        has_character_modifier = $MODIFIER$
+                        has_variable = DI_scale_$MODIFIER$
+                    }
+                    value = var:DI_scale_$MODIFIER$
+                }
                 add = scope:DI_modifier_scale_step
             }
             min = 0
@@ -57,6 +75,20 @@ DI_apply_modifier_scale_edit_effect = {
 DI_clear_modifier_scale_effect = {
     remove_all_character_modifier_instances = $MODIFIER$
     remove_variable = DI_scale_$MODIFIER$
+    # The player holds the pinned rows' display value.
+    root = { remove_variable ?= DI_scale_pins_$MODIFIER$ }
+}
+
+# Clears eight modifiers per call. Repeat the last name to fill unused slots.
+DI_clear_modifier_scales_effect = {
+    DI_clear_modifier_scale_effect = { MODIFIER = $M1$ }
+    DI_clear_modifier_scale_effect = { MODIFIER = $M2$ }
+    DI_clear_modifier_scale_effect = { MODIFIER = $M3$ }
+    DI_clear_modifier_scale_effect = { MODIFIER = $M4$ }
+    DI_clear_modifier_scale_effect = { MODIFIER = $M5$ }
+    DI_clear_modifier_scale_effect = { MODIFIER = $M6$ }
+    DI_clear_modifier_scale_effect = { MODIFIER = $M7$ }
+    DI_clear_modifier_scale_effect = { MODIFIER = $M8$ }
 }
 
 DI_set_modifier_scale_effect = {
@@ -89,9 +121,6 @@ DI_sync_domain_limit_caps_effect = {
         remove_all_character_modifier_instances = domain_limit_max_neg
     }
     remove_variable ?= DI_scale_domain_limit_max_neg
-    DI_migrate_modifier_scale_effect = { MODIFIER = domain_limit }
-    DI_migrate_modifier_scale_effect = { MODIFIER = domain_limit_neg }
-
     DI_sync_domain_limit_cap_effect = { BONUS = domain_limit CAP = DI_scaled_domain_cap }
     DI_sync_domain_limit_cap_effect = { BONUS = domain_limit_neg CAP = DI_scaled_domain_cap_neg }
     DI_sync_domain_limit_cap_effect = { BONUS = DI_domain_limit CAP = DI_domain_limit_max }
@@ -161,23 +190,4 @@ DI_add_imperial_march_effect = {
 DI_remove_imperial_march_effect = {
     remove_character_modifier = DI_imperial_march
     DI_sync_republic_vassal_cap_effect = { BONUS = DI_imperial_march CAP = DI_imperial_march_republic_cap }
-}
-
-DI_migrate_modifier_scale_effect = {
-    if = {
-        limit = {
-            has_character_modifier = $MODIFIER$
-            NOT = { has_variable = DI_scale_$MODIFIER$ }
-        }
-        set_local_variable = { name = DI_modifier_legacy_count value = 0 }
-        # Single-instance removal lets the old stack count become the new scale.
-        while = {
-            limit = { has_character_modifier = $MODIFIER$ }
-            remove_character_modifier = $MODIFIER$
-            change_local_variable = { name = DI_modifier_legacy_count add = 1 }
-        }
-        save_scope_value_as = { name = DI_modifier_target_scale value = local_var:DI_modifier_legacy_count }
-        DI_set_modifier_scale_effect = { MODIFIER = $MODIFIER$ }
-        remove_local_variable = DI_modifier_legacy_count
-    }
 }
