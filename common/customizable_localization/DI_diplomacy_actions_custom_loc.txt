@@ -1,0 +1,208 @@
+﻿# Disabled-reason lines for the Diplomacy Manager actions in
+# common/scripted_guis/DI_diplomacy_actions_sgui.txt (Direct mode). Each shows
+# one reason or nothing; the tooltips chain them with the shared
+# DI_dip_conflict_* entries in DI_diplomacy_custom_loc.txt. Root is the player.
+
+DI_dip_act_conflict_has_weak_hook = {
+    type = character
+    text = {
+        trigger = {
+            DI_dip_act_pair_ready_trigger = yes
+            var:DI_primary_character = { has_hook_of_type = { target = root.var:DI_secondary_character type = favor_hook } }
+        }
+        localization_key = DI_dip_act_conflict_has_weak_hook_text
+    }
+    text = { fallback = yes localization_key = DI_dip_empty_text }
+}
+
+DI_dip_act_conflict_has_strong_hook = {
+    type = character
+    text = {
+        trigger = {
+            DI_dip_act_pair_ready_trigger = yes
+            var:DI_primary_character = { has_hook_of_type = { target = root.var:DI_secondary_character type = strong_test_hook } }
+        }
+        localization_key = DI_dip_act_conflict_has_strong_hook_text
+    }
+    text = { fallback = yes localization_key = DI_dip_empty_text }
+}
+
+DI_dip_act_conflict_has_loyalty_hook = {
+    type = character
+    text = {
+        trigger = {
+            DI_dip_act_pair_ready_trigger = yes
+            var:DI_primary_character = { has_hook_of_type = { target = root.var:DI_secondary_character type = loyalty_hook } }
+        }
+        localization_key = DI_dip_act_conflict_has_loyalty_hook_text
+    }
+    text = { fallback = yes localization_key = DI_dip_empty_text }
+}
+
+DI_dip_act_conflict_no_hook = {
+    type = character
+    text = {
+        trigger = {
+            DI_dip_act_pair_ready_trigger = yes
+            var:DI_primary_character = { NOT = { has_hook = root.var:DI_secondary_character } }
+        }
+        localization_key = DI_dip_act_conflict_no_hook_text
+    }
+    text = { fallback = yes localization_key = DI_dip_empty_text }
+}
+
+DI_dip_act_conflict_hostage_ruler = {
+    type = character
+    text = {
+        trigger = {
+            DI_dip_act_secondary_ready_trigger = yes
+            var:DI_secondary_character = { is_ruler = yes }
+        }
+        localization_key = DI_dip_act_conflict_hostage_ruler_text
+    }
+    text = { fallback = yes localization_key = DI_dip_empty_text }
+}
+
+DI_dip_act_conflict_not_hostage = {
+    type = character
+    text = {
+        trigger = {
+            DI_dip_act_secondary_ready_trigger = yes
+            var:DI_secondary_character = { is_hostage = no }
+        }
+        localization_key = DI_dip_act_conflict_not_hostage_text
+    }
+    text = { fallback = yes localization_key = DI_dip_empty_text }
+}
+
+DI_dip_act_conflict_player_target = {
+    type = character
+    text = {
+        trigger = {
+            DI_dip_act_secondary_ready_trigger = yes
+            var:DI_secondary_character = root
+        }
+        localization_key = DI_dip_act_conflict_player_target_text
+    }
+    text = { fallback = yes localization_key = DI_dip_empty_text }
+}
+
+DI_dip_act_conflict_no_claims_on_primary = {
+    type = character
+    text = {
+        trigger = {
+            DI_dip_act_pair_ready_trigger = yes
+            var:DI_secondary_character = {
+                NOT = { any_claim = { explicit = yes DI_dip_act_claim_on_primary_trigger = yes } }
+            }
+        }
+        localization_key = DI_dip_act_conflict_no_claims_on_primary_text
+    }
+    text = { fallback = yes localization_key = DI_dip_empty_text }
+}
+
+DI_dip_act_conflict_no_claims = {
+    type = character
+    text = {
+        trigger = {
+            DI_dip_act_secondary_ready_trigger = yes
+            var:DI_secondary_character = { NOT = { any_claim = { explicit = yes } } }
+        }
+        localization_key = DI_dip_act_conflict_no_claims_text
+    }
+    text = { fallback = yes localization_key = DI_dip_empty_text }
+}
+
+DI_dip_act_conflict_not_child = {
+    type = character
+    text = {
+        trigger = {
+            DI_dip_act_pair_ready_trigger = yes
+            var:DI_secondary_character = { NOT = { DI_dip_act_is_child_of_primary_trigger = yes } }
+        }
+        localization_key = DI_dip_act_conflict_not_child_text
+    }
+    text = { fallback = yes localization_key = DI_dip_empty_text }
+}
+
+DI_dip_act_conflict_already_heir = {
+    type = character
+    text = {
+        trigger = {
+            DI_dip_act_pair_ready_trigger = yes
+            var:DI_primary_character.designated_heir ?= var:DI_secondary_character
+        }
+        localization_key = DI_dip_act_conflict_already_heir_text
+    }
+    text = { fallback = yes localization_key = DI_dip_empty_text }
+}
+
+DI_dip_act_conflict_other_house = {
+    type = character
+    text = {
+        trigger = {
+            DI_dip_act_pair_ready_trigger = yes
+            NOT = {
+                var:DI_secondary_character = {
+                    exists = house
+                    exists = root.var:DI_primary_character.house
+                    house = root.var:DI_primary_character.house
+                }
+            }
+        }
+        localization_key = DI_dip_act_conflict_other_house_text
+    }
+    text = { fallback = yes localization_key = DI_dip_empty_text }
+}
+
+DI_dip_act_conflict_disown_protected = {
+    type = character
+    text = {
+        trigger = {
+            DI_dip_act_pair_ready_trigger = yes
+            OR = {
+                var:DI_primary_character.designated_heir ?= var:DI_secondary_character
+                var:DI_primary_character.father ?= var:DI_secondary_character
+                var:DI_primary_character.mother ?= var:DI_secondary_character
+            }
+        }
+        localization_key = DI_dip_act_conflict_disown_protected_text
+    }
+    text = { fallback = yes localization_key = DI_dip_empty_text }
+}
+
+DI_dip_act_conflict_not_pregnant = {
+    type = character
+    text = {
+        trigger = {
+            DI_dip_act_secondary_ready_trigger = yes
+            var:DI_secondary_character = { is_pregnant = no }
+        }
+        localization_key = DI_dip_act_conflict_not_pregnant_text
+    }
+    text = { fallback = yes localization_key = DI_dip_empty_text }
+}
+
+DI_dip_act_conflict_has_diarchy = {
+    type = character
+    text = {
+        trigger = {
+            DI_dip_act_primary_ready_trigger = yes
+            var:DI_primary_character = { has_active_diarchy = yes }
+        }
+        localization_key = DI_dip_act_conflict_has_diarchy_text
+    }
+    text = { fallback = yes localization_key = DI_dip_empty_text }
+}
+
+DI_dip_act_conflict_no_diarchy = {
+    type = character
+    text = {
+        trigger = {
+            DI_dip_act_primary_ready_trigger = yes
+            var:DI_primary_character = { has_active_diarchy = no }
+        }
+        localization_key = DI_dip_act_conflict_no_diarchy_text
+    }
+    text = { fallback = yes localization_key = DI_dip_empty_text }
+}
