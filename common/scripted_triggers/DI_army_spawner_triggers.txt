@@ -3,6 +3,16 @@
     exists = location
 }
 
+# Regiment mode needs a ruler, since only rulers keep men-at-arms regiments.
+DI_AS_eligible_recipient_trigger = {
+    trigger_if = {
+        limit = { root = { has_variable = DI_AS_as_regiment } }
+        is_alive = yes
+        is_ruler = yes
+    }
+    trigger_else = { DI_AS_eligible_owner_trigger = yes }
+}
+
 DI_AS_has_composition_trigger = {
     any_in_list = { variable = DI_AS_composition always = yes }
 }
@@ -10,6 +20,12 @@ DI_AS_has_composition_trigger = {
 DI_AS_valid_composition_trigger = {
     DI_AS_has_composition_trigger = yes
     trigger_if = {
+        # Regiment mode grants exactly one men-at-arms type.
+        limit = { has_variable = DI_AS_as_regiment }
+        variable_list_size = { name = DI_AS_composition value = 1 }
+        NOT = { is_target_in_variable_list = { name = DI_AS_composition target = flag:DI_AS_levies } }
+    }
+    trigger_else_if = {
         limit = { is_target_in_variable_list = { name = DI_AS_composition target = flag:DI_AS_levies } }
         variable_list_size = { name = DI_AS_composition value = 1 }
     }
@@ -45,6 +61,12 @@ DI_AS_can_toggle_unit_trigger = {
         always = yes
     }
     trigger_else_if = {
+        # Regiment mode: one men-at-arms type, no levies.
+        limit = { has_variable = DI_AS_as_regiment }
+        NOT = { scope:unit = flag:DI_AS_levies }
+        NOT = { DI_AS_has_composition_trigger = yes }
+    }
+    trigger_else_if = {
         limit = { scope:unit = flag:DI_AS_levies }
         NOT = { DI_AS_has_composition_trigger = yes }
     }
@@ -62,15 +84,15 @@ DI_AS_can_spawn_trigger = {
     DI_AS_valid_composition_trigger = yes
     trigger_if = {
         limit = { scope:recipient = flag:player }
-        DI_AS_eligible_owner_trigger = yes
+        DI_AS_eligible_recipient_trigger = yes
     }
     trigger_else_if = {
         limit = { scope:recipient = flag:pinned }
-        any_in_list = { variable = pinned_characters DI_AS_eligible_owner_trigger = yes }
+        any_in_list = { variable = pinned_characters DI_AS_eligible_recipient_trigger = yes }
     }
     trigger_else_if = {
         limit = { scope:recipient = flag:list }
-        any_in_list = { variable = DI_selected_pinned_characters DI_AS_eligible_owner_trigger = yes }
+        any_in_list = { variable = DI_selected_pinned_characters DI_AS_eligible_recipient_trigger = yes }
     }
     trigger_else = { always = no }
 }

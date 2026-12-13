@@ -451,6 +451,7 @@ This window spawns men-at-arms or special units for the player. It includes:
 - Lists of men-at-arms by type.
 - An **Other** category for nonstandard/special units.
 - An **Inheritable** checkbox under the composition. Checked, spawned troops pass to the recipient's heir; unchecked (the default), they disappear when the recipient dies.
+- An **As Regiment** checkbox beside it. Checked, Spawn gives each target ruler the one selected men-at-arms type as a permanent regiment (rounded to whole sub-regiments, filled to full strength) instead of raising an army. It allows exactly one men-at-arms type and no levies, and disables Inheritable and Name Army.
 - A warning that spawned special-unit levies can affect the military screen's levy balance until those units die off.
 
 ## 8. GUI: Diplomacy Manager

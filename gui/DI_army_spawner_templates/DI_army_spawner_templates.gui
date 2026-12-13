@@ -208,7 +208,7 @@ template DI_AS_Composer
 
                                 DI_AS_Unit_Toggle = {
                                     text = game_concept_levies
-                                    tooltip = DI_AS_levies_only_tt
+                                    tooltip = "[SelectLocalization(GetPlayer.MakeScope.Var('DI_AS_as_regiment').IsSet, 'DI_AS_as_regiment_tt', 'DI_AS_levies_only_tt')]"
                                     visible = "[Or(Not(GetVariableSystem.Exists('DI_AS_category')), GetVariableSystem.HasValue('DI_AS_category', 'other'))]"
                                     blockoverride "DI_AS_unit_selection" {
                                         enabled = "[GetScriptedGui('DI_AS_toggle_unit').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('unit', MakeScopeFlag('DI_AS_levies')).End)]"
@@ -228,7 +228,7 @@ template DI_AS_Composer
                     spacing = 8
                     DI_AS_Header_Label = {
                         text = DI_AS_composition_heading
-                        tooltip = DI_AS_composition_heading_tt
+                        tooltip = "[SelectLocalization(GetPlayer.MakeScope.Var('DI_AS_as_regiment').IsSet, 'DI_AS_as_regiment_tt', 'DI_AS_composition_heading_tt')]"
                     }
 
                     DI_UI_Scrollbox = {
@@ -250,11 +250,27 @@ template DI_AS_Composer
                         }
                     }
 
-                    DI_UI_Checkbox = {
-                        tooltip = DI_AS_inheritable_tt
-                        onclick = "[GetScriptedGui('DI_AS_toggle_inheritable').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                        blockoverride "checkbox" { checked = "[GetPlayer.MakeScope.Var('DI_AS_inheritable').IsSet]" }
-                        blockoverride "text" { text = DI_AS_inheritable }
+                    hbox = {
+                        size = { 296 26 }
+                        spacing = 16
+
+                        DI_UI_Checkbox = {
+                            tooltip = DI_AS_as_regiment_tt
+                            onclick = "[GetScriptedGui('DI_AS_toggle_regiment_mode').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                            blockoverride "checkbox" { checked = "[GetPlayer.MakeScope.Var('DI_AS_as_regiment').IsSet]" }
+                            blockoverride "text" { text = DI_AS_as_regiment }
+                        }
+
+                        # Regiments are permanent, so the army-only checkbox is disabled in regiment mode.
+                        DI_UI_Checkbox = {
+                            tooltip = DI_AS_inheritable_tt
+                            enabled = "[Not(GetPlayer.MakeScope.Var('DI_AS_as_regiment').IsSet)]"
+                            onclick = "[GetScriptedGui('DI_AS_toggle_inheritable').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                            blockoverride "checkbox" { checked = "[GetPlayer.MakeScope.Var('DI_AS_inheritable').IsSet]" }
+                            blockoverride "text" { text = DI_AS_inheritable }
+                        }
+
+                        expand = {}
                     }
                 }
             }

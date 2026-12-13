@@ -85,6 +85,20 @@ DI_AS_toggle_inheritable = {
     }
 }
 
+# Regiment checkbox: grant the single selected type as a permanent regiment.
+DI_AS_toggle_regiment_mode = {
+    scope = character
+    effect = {
+        if = {
+            limit = { has_variable = DI_AS_as_regiment }
+            remove_variable = DI_AS_as_regiment
+        }
+        else = {
+            set_variable = { name = DI_AS_as_regiment value = yes }
+        }
+    }
+}
+
 DI_AS_open_army_name_event = {
     scope = character
     effect = { trigger_event = DI_army_spawner.1 }
@@ -111,14 +125,14 @@ DI_AS_spawn_composition = {
                 limit = { scope:recipient = flag:pinned }
                 every_in_list = {
                     variable = pinned_characters
-                    limit = { DI_AS_eligible_owner_trigger = yes }
+                    limit = { DI_AS_eligible_recipient_trigger = yes }
                     DI_AS_spawn_for_character_effect = yes
                 }
             }
             else = {
                 every_in_list = {
                     variable = DI_selected_pinned_characters
-                    limit = { DI_AS_eligible_owner_trigger = yes }
+                    limit = { DI_AS_eligible_recipient_trigger = yes }
                     DI_AS_spawn_for_character_effect = yes
                 }
             }

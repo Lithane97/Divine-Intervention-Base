@@ -1,4 +1,61 @@
 ﻿DI_AS_spawn_for_character_effect = {
+    if = {
+        limit = { root = { has_variable = DI_AS_as_regiment } }
+        DI_AS_create_regiment_effect = yes
+    }
+    else = {
+        DI_AS_spawn_army_for_character_effect = yes
+    }
+}
+
+# Regiment mode: grant slot 1 as a permanent men-at-arms regiment.
+# The soldier count is turned into sub-regiments of the type's own size.
+DI_AS_create_regiment_effect = {
+    clear_saved_scope = DI_AS_new_regiment
+    # The effect does not return the regiment, so note the existing ones first.
+    every_maa_regiment = { add_to_temporary_list = DI_AS_existing_regiments }
+    create_maa_regiment = {
+        type = local_var:DI_AS_regiment_type_1
+        check_can_recruit = no
+        size = 1
+    }
+    random_maa_regiment = {
+        limit = { NOT = { is_in_list = DI_AS_existing_regiments } }
+        save_scope_as = DI_AS_new_regiment
+    }
+    if = {
+        limit = { exists = scope:DI_AS_new_regiment }
+        scope:DI_AS_new_regiment = {
+            # One sub-regiment holds maa_max_troops_count soldiers at size 1.
+            set_local_variable = {
+                name = DI_AS_regiment_extra_size
+                value = {
+                    value = local_var:DI_AS_regiment_amount_1
+                    divide = {
+                        value = maa_max_troops_count
+                        min = 1
+                    }
+                    round = yes
+                    subtract = 1
+                    min = 0
+                }
+            }
+            if = {
+                limit = { local_var:DI_AS_regiment_extra_size > 0 }
+                change_maa_regiment_size = {
+                    size = local_var:DI_AS_regiment_extra_size
+                    reinforce = yes
+                }
+            }
+            if = {
+                limit = { maa_current_troops_count < maa_max_troops_count }
+                change_maa_troops_count = maa_max_troops_count
+            }
+        }
+    }
+}
+
+DI_AS_spawn_army_for_character_effect = {
     location = { save_scope_as = DI_AS_spawn_location }
     # At peace CK3 may create only the special regiments. Do not reuse the last recipient's army.
     clear_saved_scope = DI_AS_spawned_army
