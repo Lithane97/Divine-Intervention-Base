@@ -1,0 +1,36 @@
+﻿# Region filter shared by the explorers. CHOICE is one of the Dynasty Explorer's
+# DI_de_region_* flags, which double as the menu labels. The caller handles
+# DI_de_region_any, which matches everything.
+
+# Province scope.
+DI_province_in_region_choice_trigger = {
+    OR = {
+        AND = { $CHOICE$ = flag:DI_de_region_britannia geographical_region = world_europe_west_britannia }
+        AND = { $CHOICE$ = flag:DI_de_region_francia geographical_region = world_europe_west_francia }
+        AND = { $CHOICE$ = flag:DI_de_region_germania geographical_region = world_europe_west_germania }
+        AND = { $CHOICE$ = flag:DI_de_region_iberia geographical_region = world_europe_west_iberia }
+        AND = { $CHOICE$ = flag:DI_de_region_italy geographical_region = world_europe_south_italy }
+        AND = { $CHOICE$ = flag:DI_de_region_scandinavia geographical_region = world_europe_north }
+        AND = { $CHOICE$ = flag:DI_de_region_east_europe geographical_region = world_europe_east }
+        AND = { $CHOICE$ = flag:DI_de_region_balkans geographical_region = world_europe_south_east }
+        AND = { $CHOICE$ = flag:DI_de_region_middle_east geographical_region = world_middle_east }
+        AND = { $CHOICE$ = flag:DI_de_region_africa geographical_region = world_africa }
+        AND = { $CHOICE$ = flag:DI_de_region_india geographical_region = world_india }
+        AND = { $CHOICE$ = flag:DI_de_region_steppe geographical_region = world_steppe }
+        AND = { $CHOICE$ = flag:DI_de_region_tibet geographical_region = world_tibet }
+        AND = { $CHOICE$ = flag:DI_de_region_east_asia geographical_region = world_asia_east }
+        AND = { $CHOICE$ = flag:DI_de_region_southeast_asia geographical_region = world_asia_southeast }
+    }
+}
+
+# Landed title scope. Uses the capital county, or the title's own province when it
+# has no capital (baronies).
+DI_title_in_region_choice_trigger = {
+    OR = {
+        title_capital_county ?= { title_province ?= { DI_province_in_region_choice_trigger = { CHOICE = $CHOICE$ } } }
+        AND = {
+            NOT = { exists = title_capital_county }
+            title_province ?= { DI_province_in_region_choice_trigger = { CHOICE = $CHOICE$ } }
+        }
+    }
+}

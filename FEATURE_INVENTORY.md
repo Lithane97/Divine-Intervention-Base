@@ -328,6 +328,8 @@ Major features:
 
 ## 5. GUI: Title Manager
 
+In **Title Explorer**, combine Tier, Properties, Area, Type and Region filters. Region uses the title's capital or, if it has no capital, its own location. Area uses kingdoms and empires selected in Title Manager. The selected count includes titles outside the current results. Selecting all matches replaces the existing selection, and clearing all pins also affects hidden titles.
+
 Open the skull button menu, then select **Title Manager**. Titles are normally loaded by using the **(DI) Pin Titles for Edit** character interaction first.
 
 ### Title List and Filters

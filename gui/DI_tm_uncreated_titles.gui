@@ -32,198 +32,509 @@
             }
         }
         blockoverride "di_window_content" {
-            vbox = {
+            # The dropdown panels sit outside the layout so each one opens directly
+            # under its button in the first row. Buttons are 116 x 34, 5 apart, at x 0,
+            # 121, 242, 363 and 484. Panels share their button's left edge, except
+            # Region, which shares its right edge. Move both together.
+            widget = {
                 size = { 600 616 }
-                layoutpolicy_vertical = fixed
-                spacing = 6
-                widget = {
-                    size = { 600 34 }
+                vbox = {
+                    size = { 600 616 }
+                    layoutpolicy_vertical = fixed
+                    spacing = 6
+                    # Filter dropdowns, one per category.
+                    widget = {
+                        size = { 600 34 }
 
-                    DI_UI_Filter_Menu_Button = {
-                        parentanchor = top|left
-                        widgetanchor = top|left
-                        size = { 156 34 }
-                        text = DI_title_manager_filter_loc
-                        down = "[GetVariableSystem.Exists('DI_tm_browser_filter_menu')]"
-                        onclick = "[GetVariableSystem.Toggle('DI_tm_browser_filter_menu')]"
+                        DI_UI_Filter_Menu_Button = {
+                            parentanchor = top|left
+                            widgetanchor = top|left
+                            position = { 0 0 }
+                            size = { 116 34 }
+                            text = DI_tm_browser_tier_button
+                            down = "[GetVariableSystem.HasValue('DI_tm_browser_filter_menu', 'tier')]"
+                            onclick = "[GetVariableSystem.SetOrToggle('DI_tm_browser_filter_menu', 'tier')]"
+                        }
+
+                        DI_UI_Filter_Menu_Button = {
+                            parentanchor = top|left
+                            widgetanchor = top|left
+                            position = { 121 0 }
+                            size = { 116 34 }
+                            text = DI_tm_browser_properties_button
+                            down = "[GetVariableSystem.HasValue('DI_tm_browser_filter_menu', 'properties')]"
+                            onclick = "[GetVariableSystem.SetOrToggle('DI_tm_browser_filter_menu', 'properties')]"
+                        }
+
+                        DI_UI_Filter_Menu_Button = {
+                            parentanchor = top|left
+                            widgetanchor = top|left
+                            position = { 242 0 }
+                            size = { 116 34 }
+                            text = DI_tm_browser_area_button
+                            tooltip = DI_tm_browser_area_hint
+                            down = "[GetVariableSystem.HasValue('DI_tm_browser_filter_menu', 'area')]"
+                            onclick = "[GetVariableSystem.SetOrToggle('DI_tm_browser_filter_menu', 'area')]"
+                        }
+
+                        DI_UI_Filter_Menu_Button = {
+                            parentanchor = top|left
+                            widgetanchor = top|left
+                            position = { 363 0 }
+                            size = { 116 34 }
+                            text = DI_tm_browser_type_button
+                            tooltip = DI_tm_browser_type_heading
+                            down = "[GetVariableSystem.HasValue('DI_tm_browser_filter_menu', 'type')]"
+                            onclick = "[GetVariableSystem.SetOrToggle('DI_tm_browser_filter_menu', 'type')]"
+                        }
+
+                        DI_UI_Filter_Menu_Button = {
+                            parentanchor = top|left
+                            widgetanchor = top|left
+                            position = { 484 0 }
+                            size = { 116 34 }
+                            text = "[Localize(GetPlayer.MakeScope.Var('DI_tm_browser_region').GetFlagName)]"
+                            tooltip = DI_tm_browser_region_tt
+                            down = "[GetVariableSystem.HasValue('DI_tm_browser_filter_menu', 'region')]"
+                            onclick = "[GetVariableSystem.SetOrToggle('DI_tm_browser_filter_menu', 'region')]"
+                        }
                     }
 
-                    DI_UI_Button = {
-                        parentanchor = top|left
-                        widgetanchor = top|left
-                        position = { 164 0 }
-                        size = { 132 34 }
-                        text = DI_pins_select_visible
-                        tooltip = DI_tm_select_visible_tt
-                        enabled = "[And(Not(GetPlayer.MakeScope.Var('DI_tm_browser_bulk_remaining').IsSet), And(Not(IsDataModelEmpty(GetPlayer.MakeScope.GetList('DI_tm_uncreated_results'))), Or(Not(GetScriptedGui('DI_tm_browser_types_filtered').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)), Not(IsZero(PdxGuiWidget.AccessParent.AccessParent.FindChild('DI_tm_browser_rows').CountVisibleChildren)))))]"
-                        onclick = "[GetScriptedGui('DI_tm_browser_select_results').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('replace_selection', MakeScopeBool('(bool)no')).AddScope('visible_count', MakeScopeValue(IntToFixedPoint(PdxGuiWidget.AccessParent.AccessParent.FindChild('DI_tm_browser_rows').CountVisibleChildren))).End)]"
-                        onclick = "[GetVariableSystem.Clear('DI_tm_browser_filter_menu')]"
+                    # Selection actions.
+                    widget = {
+                        size = { 600 34 }
+
+                        DI_UI_Button = {
+                            parentanchor = top|left
+                            widgetanchor = top|left
+                            position = { 0 0 }
+                            size = { 144 34 }
+                            text = DI_pins_select_visible
+                            tooltip = DI_tm_select_visible_tt
+                            enabled = "[And(Not(GetPlayer.MakeScope.Var('DI_tm_browser_bulk_remaining').IsSet), And(Not(IsDataModelEmpty(GetPlayer.MakeScope.GetList('DI_tm_uncreated_results'))), Or(Not(GetScriptedGui('DI_tm_browser_types_filtered').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)), Not(IsZero(PdxGuiWidget.AccessParent.AccessParent.FindChild('DI_tm_browser_rows').CountVisibleChildren)))))]"
+                            onclick = "[GetScriptedGui('DI_tm_browser_select_results').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('replace_selection', MakeScopeBool('(bool)no')).AddScope('visible_count', MakeScopeValue(IntToFixedPoint(PdxGuiWidget.AccessParent.AccessParent.FindChild('DI_tm_browser_rows').CountVisibleChildren))).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_tm_browser_filter_menu')]"
+                        }
+
+                        DI_UI_Button = {
+                            parentanchor = top|left
+                            widgetanchor = top|left
+                            position = { 150 0 }
+                            size = { 152 34 }
+                            text = DI_pins_select_only_matches
+                            tooltip = DI_tm_browser_select_matches_tt
+                            enabled = "[And(Not(GetPlayer.MakeScope.Var('DI_tm_browser_bulk_remaining').IsSet), And(Not(IsDataModelEmpty(GetPlayer.MakeScope.GetList('DI_tm_uncreated_results'))), Or(Not(GetScriptedGui('DI_tm_browser_types_filtered').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)), Not(IsZero(PdxGuiWidget.AccessParent.AccessParent.FindChild('DI_tm_browser_rows').CountVisibleChildren)))))]"
+                            onclick = "[GetScriptedGui('DI_tm_browser_select_results').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('replace_selection', MakeScopeBool('(bool)yes')).AddScope('visible_count', MakeScopeValue(IntToFixedPoint(PdxGuiWidget.AccessParent.AccessParent.FindChild('DI_tm_browser_rows').CountVisibleChildren))).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_tm_browser_filter_menu')]"
+                        }
+
+                        # Quick clear for every pinned title, the same action as Clear All Pinned Titles in Title Manager.
+                        DI_UI_Button = {
+                            parentanchor = top|right
+                            widgetanchor = top|right
+                            size = { 34 34 }
+                            raw_text = "×"
+                            tooltip = DI_title_filter_clear_pinned_loc
+                            enabled = "[And(Not(GetPlayer.MakeScope.Var('DI_tm_browser_bulk_remaining').IsSet), GetScriptedGui('DI_tm_clear_pinned_titles').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
+                            onclick = "[GetScriptedGui('DI_tm_clear_pinned_titles').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_tm_browser_filter_menu')]"
+                        }
                     }
 
-                    DI_UI_Button = {
-                        parentanchor = top|left
-                        widgetanchor = top|left
-                        position = { 304 0 }
-                        size = { 152 34 }
-                        text = DI_pins_select_only_matches
-                        tooltip = DI_tm_browser_select_matches_tt
-                        enabled = "[And(Not(GetPlayer.MakeScope.Var('DI_tm_browser_bulk_remaining').IsSet), And(Not(IsDataModelEmpty(GetPlayer.MakeScope.GetList('DI_tm_uncreated_results'))), Or(Not(GetScriptedGui('DI_tm_browser_types_filtered').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)), Not(IsZero(PdxGuiWidget.AccessParent.AccessParent.FindChild('DI_tm_browser_rows').CountVisibleChildren)))))]"
-                        onclick = "[GetScriptedGui('DI_tm_browser_select_results').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('replace_selection', MakeScopeBool('(bool)yes')).AddScope('visible_count', MakeScopeValue(IntToFixedPoint(PdxGuiWidget.AccessParent.AccessParent.FindChild('DI_tm_browser_rows').CountVisibleChildren))).End)]"
-                        onclick = "[GetVariableSystem.Clear('DI_tm_browser_filter_menu')]"
+                    # Counts: titles shown with the current filters, and the Title Manager selection.
+                    # Fixed-width text boxes, one per side, so labels can't run into each other.
+                    widget = {
+                        size = { 600 20 }
+                        text_single = {
+                            visible = "[Not(GetScriptedGui('DI_tm_browser_types_filtered').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
+                            parentanchor = top|left
+                            widgetanchor = top|left
+                            position = { 4 0 }
+                            size = { 380 20 }
+                            autoresize = no
+                            align = left|vcenter
+                            using = DI_UI_Secondary_Text
+                            fontsize_min = 11
+                            text = "DI_tm_browser_shown_count"
+                        }
+                        # The title type filter hides rows in the GUI, so also show how many the other filters found.
+                        text_single = {
+                            visible = "[GetScriptedGui('DI_tm_browser_types_filtered').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                            parentanchor = top|left
+                            widgetanchor = top|left
+                            position = { 4 0 }
+                            size = { 380 20 }
+                            autoresize = no
+                            align = left|vcenter
+                            using = DI_UI_Secondary_Text
+                            fontsize_min = 11
+                            raw_text = "[Localize('DI_tm_browser_shown_label')] #high [PdxGuiWidget.AccessParent.AccessParent.FindChild('DI_tm_browser_rows').CountVisibleChildren]#! / [GetDataModelSize(GetPlayer.MakeScope.GetList('DI_tm_uncreated_results'))]"
+                            tooltip = DI_tm_browser_shown_types_tt
+                        }
+                        text_single = {
+                            parentanchor = top|right
+                            widgetanchor = top|right
+                            position = { -4 0 }
+                            size = { 200 20 }
+                            autoresize = no
+                            align = right|vcenter
+                            using = DI_UI_Secondary_Text
+                            fontsize_min = 11
+                            text = "DI_tm_browser_selected_count"
+                            tooltip = DI_tm_browser_selected_tt
+                        }
                     }
-                }
 
-                widget = {
-                    size = { 600 576 }
+                    widget = {
+                        size = { 600 510 }
 
-                    DI_UI_Scrollbox = {
-                        parentanchor = top|left
-                        widgetanchor = top|left
-                        size = { 600 576 }
-                        blockoverride "scrollbox_content" {
-                            vbox = {
-                                layoutpolicy_horizontal = expanding
-                                # Bind the inactive layout to an empty list so it builds no title cards.
-                                fixedgridbox = {
-                                    visible = "[Not(GetScriptedGui('DI_tm_browser_types_filtered').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
-                                    layoutpolicy_horizontal = expanding
-                                    minimumsize = { 554 60 }
-                                    maxhorizontalslots = 1
-                                    addcolumn = 554
-                                    addrow = 60
-                                    datamodel_reuse_widgets = yes
-                                    datamodel = "[GetPlayer.MakeScope.GetList(Select_CString(GetScriptedGui('DI_tm_browser_types_filtered').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), 'DI_tm_browser_empty_rows', 'DI_tm_uncreated_results'))]"
-                                    item = { DI_tm_browser_result = {} }
-                                }
-                                # Only the GUI exposes the title type. Collapse nonmatching rows here.
+                        DI_UI_Scrollbox = {
+                            parentanchor = top|left
+                            widgetanchor = top|left
+                            size = { 600 510 }
+                            blockoverride "scrollbox_content" {
                                 vbox = {
-                                    name = "DI_tm_browser_rows"
-                                    visible = "[GetScriptedGui('DI_tm_browser_types_filtered').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                                    spacing = 2
-                                    ignoreinvisible = yes
-                                    datamodel = "[GetPlayer.MakeScope.GetList(Select_CString(GetScriptedGui('DI_tm_browser_types_filtered').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), 'DI_tm_uncreated_results', 'DI_tm_browser_empty_rows'))]"
-                                    item = {
-                                        DI_tm_browser_result = {
-                                            visible = "[GetScriptedGui('DI_tm_browser_type_matches').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', Scope.Title.GetTitleType.MakeScope).End)]"
-                                            state = {
-                                                name = collect_bulk_match
-                                                trigger_when = "[And(GetPlayer.MakeScope.Var('DI_tm_browser_bulk_remaining').IsSet, GetScriptedGui('DI_tm_browser_type_matches').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', Scope.Title.GetTitleType.MakeScope).End))]"
-                                                on_start = "[GetScriptedGui('DI_tm_browser_collect_bulk_match').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('title', Scope.Title.MakeScope).AddScope('choice', Scope.Title.GetTitleType.MakeScope).End)]"
+                                    layoutpolicy_horizontal = expanding
+                                    # Bind the inactive layout to an empty list so it builds no title cards.
+                                    fixedgridbox = {
+                                        visible = "[Not(GetScriptedGui('DI_tm_browser_types_filtered').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
+                                        layoutpolicy_horizontal = expanding
+                                        minimumsize = { 554 60 }
+                                        maxhorizontalslots = 1
+                                        addcolumn = 554
+                                        addrow = 60
+                                        datamodel_reuse_widgets = yes
+                                        datamodel = "[GetPlayer.MakeScope.GetList(Select_CString(GetScriptedGui('DI_tm_browser_types_filtered').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), 'DI_tm_browser_empty_rows', 'DI_tm_uncreated_results'))]"
+                                        item = { DI_tm_browser_result = {} }
+                                    }
+                                    # Only the GUI exposes the title type. Collapse nonmatching rows here.
+                                    vbox = {
+                                        name = "DI_tm_browser_rows"
+                                        visible = "[GetScriptedGui('DI_tm_browser_types_filtered').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                        spacing = 2
+                                        ignoreinvisible = yes
+                                        datamodel = "[GetPlayer.MakeScope.GetList(Select_CString(GetScriptedGui('DI_tm_browser_types_filtered').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), 'DI_tm_uncreated_results', 'DI_tm_browser_empty_rows'))]"
+                                        item = {
+                                            DI_tm_browser_result = {
+                                                visible = "[GetScriptedGui('DI_tm_browser_type_matches').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', Scope.Title.GetTitleType.MakeScope).End)]"
+                                                state = {
+                                                    name = collect_bulk_match
+                                                    trigger_when = "[And(GetPlayer.MakeScope.Var('DI_tm_browser_bulk_remaining').IsSet, GetScriptedGui('DI_tm_browser_type_matches').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', Scope.Title.GetTitleType.MakeScope).End))]"
+                                                    on_start = "[GetScriptedGui('DI_tm_browser_collect_bulk_match').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('title', Scope.Title.MakeScope).AddScope('choice', Scope.Title.GetTitleType.MakeScope).End)]"
+                                                }
                                             }
                                         }
                                     }
                                 }
                             }
                         }
-                    }
 
-                    text_single = {
-                        parentanchor = top|left
-                        widgetanchor = top|left
-                        position = { 14 14 }
-                        using = DI_UI_Label_Text
-                        text = DI_tm_browser_empty
-                        visible = "[Or(IsDataModelEmpty(GetPlayer.MakeScope.GetList('DI_tm_uncreated_results')), And(GetScriptedGui('DI_tm_browser_types_filtered').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), IsZero(PdxGuiWidget.AccessParent.FindChild('DI_tm_browser_rows').CountVisibleChildren)))]"
+                        text_single = {
+                            parentanchor = top|left
+                            widgetanchor = top|left
+                            position = { 14 14 }
+                            using = DI_UI_Label_Text
+                            text = DI_tm_browser_empty
+                            visible = "[Or(IsDataModelEmpty(GetPlayer.MakeScope.GetList('DI_tm_uncreated_results')), And(GetScriptedGui('DI_tm_browser_types_filtered').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), IsZero(PdxGuiWidget.AccessParent.FindChild('DI_tm_browser_rows').CountVisibleChildren)))]"
+                        }
                     }
+                }
 
-                    DI_UI_Filter_Menu = {
-                        visible = "[GetVariableSystem.Exists('DI_tm_browser_filter_menu')]"
-                        using = DI_TM_Filter_Overlay
-                        size = { 352 266 }
-                        blockoverride "di_filter_menu_panel_size" { size = { 352 266 } }
-                        blockoverride "di_filter_menu_options" {
-                            vbox = {
-                                spacing = 3
-                                text_single = { using = DI_UI_Secondary_Text text = DI_tm_browser_tier_heading }
+                # Tier menu: pick one or more tiers.
+                DI_UI_Filter_Menu = {
+                    visible = "[GetVariableSystem.HasValue('DI_tm_browser_filter_menu', 'tier')]"
+                    using = DI_TM_Filter_Overlay
+                    position = { 0 36 }
+                    size = { 190 142 }
+                    blockoverride "di_filter_menu_panel_size" { size = { 190 142 } }
+                    blockoverride "di_filter_menu_options" {
+                        DI_tm_browser_option = {
+                            size = { 166 29 }
+                            onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_title_filter_duchy')).End)]"
+                            down = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_title_filter_duchy')).End)]"
+                            blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_title_filter_duchy')).End)]" }
+                            text = DI_title_filter_duchy_loc
+                        }
+                        DI_tm_browser_option = {
+                            size = { 166 29 }
+                            onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_title_filter_kingdom')).End)]"
+                            down = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_title_filter_kingdom')).End)]"
+                            blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_title_filter_kingdom')).End)]" }
+                            text = DI_title_filter_kingdom_loc
+                        }
+                        DI_tm_browser_option = {
+                            size = { 166 29 }
+                            onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_title_filter_empire')).End)]"
+                            down = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_title_filter_empire')).End)]"
+                            blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_title_filter_empire')).End)]" }
+                            text = DI_title_filter_empire_loc
+                        }
+                        DI_tm_browser_option = {
+                            size = { 166 29 }
+                            onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_title_filter_hegemony')).End)]"
+                            down = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_title_filter_hegemony')).End)]"
+                            blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_title_filter_hegemony')).End)]" }
+                            text = DI_title_filter_hegemony_loc
+                        }
+                    }
+                }
+
+                # Properties menu: status (neither or both includes every title) and narrowing choices.
+                DI_UI_Filter_Menu = {
+                    visible = "[GetVariableSystem.HasValue('DI_tm_browser_filter_menu', 'properties')]"
+                    using = DI_TM_Filter_Overlay
+                    position = { 121 36 }
+                    size = { 260 206 }
+                    blockoverride "di_filter_menu_panel_size" { size = { 260 206 } }
+                    blockoverride "di_filter_menu_options" {
+                        DI_tm_browser_option = {
+                            size = { 236 29 }
+                            onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_created')).End)]"
+                            down = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_created')).End)]"
+                            blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_created')).End)]" }
+                            text = DI_tm_browser_created_label
+                        }
+                        DI_tm_browser_option = {
+                            size = { 236 29 }
+                            onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_uncreated')).End)]"
+                            down = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_uncreated')).End)]"
+                            blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_uncreated')).End)]" }
+                            text = DI_tm_browser_uncreated_label
+                        }
+                        DI_tm_browser_option = {
+                            size = { 236 29 }
+                            onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_titular')).End)]"
+                            down = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_titular')).End)]"
+                            blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_titular')).End)]" }
+                            text = DI_tm_browser_titular_label
+                        }
+                        DI_tm_browser_option = {
+                            size = { 236 29 }
+                            onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_parentless')).End)]"
+                            down = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_parentless')).End)]"
+                            blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_parentless')).End)]" }
+                            text = DI_tm_browser_parentless_label
+                        }
+                        DI_tm_browser_option = {
+                            size = { 236 29 }
+                            onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_has_counties')).End)]"
+                            down = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_has_counties')).End)]"
+                            blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_has_counties')).End)]" }
+                            text = DI_tm_browser_has_counties_label
+                        }
+                        DI_tm_browser_option = {
+                            size = { 236 29 }
+                            onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_previously_held')).End)]"
+                            down = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_previously_held')).End)]"
+                            blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_previously_held')).End)]" }
+                            text = DI_tm_browser_previously_held_label
+                        }
+                    }
+                }
+
+                # Area menu: uses the kingdoms and empires selected in Title Manager.
+                DI_UI_Filter_Menu = {
+                    visible = "[GetVariableSystem.HasValue('DI_tm_browser_filter_menu', 'area')]"
+                    using = DI_TM_Filter_Overlay
+                    position = { 242 36 }
+                    size = { 260 78 }
+                    blockoverride "di_filter_menu_panel_size" { size = { 260 78 } }
+                    blockoverride "di_filter_menu_options" {
+                        DI_tm_browser_option = {
+                            size = { 236 29 }
+                            tooltip = DI_tm_browser_area_hint
+                            onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_in_area')).End)]"
+                            down = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_in_area')).End)]"
+                            blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_in_area')).End)]" }
+                            text = DI_tm_browser_in_area_label
+                        }
+                        DI_tm_browser_option = {
+                            size = { 236 29 }
+                            tooltip = DI_tm_browser_area_hint
+                            onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_capital_area')).End)]"
+                            down = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_capital_area')).End)]"
+                            blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_capital_area')).End)]" }
+                            text = DI_tm_browser_capital_area_label
+                        }
+                    }
+                }
+
+                # Type menu: none selected includes all.
+                DI_UI_Filter_Menu = {
+                    visible = "[GetVariableSystem.HasValue('DI_tm_browser_filter_menu', 'type')]"
+                    using = DI_TM_Filter_Overlay
+                    position = { 363 36 }
+                    size = { 237 320 }
+                    blockoverride "di_filter_menu_panel_size" { size = { 237 320 } }
+                    blockoverride "di_filter_menu_options" {
+                        text_single = { using = DI_UI_Secondary_Text text = DI_tm_browser_type_heading }
+                        vbox = {
+                            spacing = 3
+                            datamodel = "[GetPlayer.MakeScope.GetList('DI_tm_browser_types')]"
+                            item = {
                                 DI_tm_browser_option = {
-                                    onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_title_filter_duchy')).End)]"
-                                    down = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_title_filter_duchy')).End)]"
-                                    blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_title_filter_duchy')).End)]" }
-                                    text = DI_title_filter_duchy_loc
-                                }
-                                DI_tm_browser_option = {
-                                    onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_title_filter_kingdom')).End)]"
-                                    down = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_title_filter_kingdom')).End)]"
-                                    blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_title_filter_kingdom')).End)]" }
-                                    text = DI_title_filter_kingdom_loc
-                                }
-                                DI_tm_browser_option = {
-                                    onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_title_filter_empire')).End)]"
-                                    down = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_title_filter_empire')).End)]"
-                                    blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_title_filter_empire')).End)]" }
-                                    text = DI_title_filter_empire_loc
-                                }
-                                DI_tm_browser_option = {
-                                    onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_title_filter_hegemony')).End)]"
-                                    down = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_title_filter_hegemony')).End)]"
-                                    blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_title_filter_hegemony')).End)]" }
-                                    text = DI_title_filter_hegemony_loc
-                                }
-                                text_single = { using = DI_UI_Secondary_Text text = DI_tm_browser_additional_heading }
-                                DI_tm_browser_option = {
-                                    onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_titular')).End)]"
-                                    down = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_titular')).End)]"
-                                    blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_titular')).End)]" }
-                                    text = DI_tm_browser_titular_label
-                                }
-                                DI_tm_browser_option = {
-                                    onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_parentless')).End)]"
-                                    down = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_parentless')).End)]"
-                                    blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_parentless')).End)]" }
-                                    text = DI_tm_browser_parentless_label
-                                }
-                                DI_tm_browser_option = {
-                                    onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_created')).End)]"
-                                    down = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_created')).End)]"
-                                    blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_created')).End)]" }
-                                    text = DI_tm_browser_created_label
-                                }
-                                DI_tm_browser_option = {
-                                    onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_uncreated')).End)]"
-                                    down = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_uncreated')).End)]"
-                                    blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_uncreated')).End)]" }
-                                    text = DI_tm_browser_uncreated_label
-                                }
-                                DI_tm_browser_option = {
-                                    tooltip = DI_tm_browser_area_hint
-                                    onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_in_area')).End)]"
-                                    down = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_in_area')).End)]"
-                                    blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_in_area')).End)]" }
-                                    text = DI_tm_browser_in_area_label
-                                }
-                                DI_tm_browser_option = {
-                                    onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_has_counties')).End)]"
-                                    down = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_has_counties')).End)]"
-                                    blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_has_counties')).End)]" }
-                                    text = DI_tm_browser_has_counties_label
-                                }
-                                DI_tm_browser_option = {
-                                    tooltip = DI_tm_browser_area_hint
-                                    onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_capital_area')).End)]"
-                                    down = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_capital_area')).End)]"
-                                    blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_capital_area')).End)]" }
-                                    text = DI_tm_browser_capital_area_label
-                                }
-                                DI_tm_browser_option = {
-                                    onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_previously_held')).End)]"
-                                    down = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_previously_held')).End)]"
-                                    blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_tm_browser_filter_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_previously_held')).End)]" }
-                                    text = DI_tm_browser_previously_held_label
-                                }
-                                text_single = { using = DI_UI_Secondary_Text text = DI_tm_browser_type_heading }
-                                vbox = {
-                                    spacing = 3
-                                    datamodel = "[GetPlayer.MakeScope.GetList('DI_tm_browser_types')]"
-                                    item = {
-                                        DI_tm_browser_option = {
-                                            onclick = "[GetScriptedGui('DI_tm_browser_toggle_type').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', Scope.TitleType.MakeScope).End)]"
-                                            down = "[GetScriptedGui('DI_tm_browser_type_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', Scope.TitleType.MakeScope).End)]"
-                                            blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_tm_browser_type_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', Scope.TitleType.MakeScope).End)]" }
-                                            text = "[Scope.TitleType.GetNameNoTooltip]"
-                                        }
-                                    }
+                                    size = { 213 29 }
+                                    onclick = "[GetScriptedGui('DI_tm_browser_toggle_type').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', Scope.TitleType.MakeScope).End)]"
+                                    down = "[GetScriptedGui('DI_tm_browser_type_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', Scope.TitleType.MakeScope).End)]"
+                                    blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_tm_browser_type_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', Scope.TitleType.MakeScope).End)]" }
+                                    text = "[Scope.TitleType.GetNameNoTooltip]"
                                 }
                             }
+                        }
+                    }
+                }
+
+                # Region menu: one choice at a time, using the Dynasty Explorer's region list.
+                DI_UI_Filter_Menu = {
+                    visible = "[GetVariableSystem.HasValue('DI_tm_browser_filter_menu', 'region')]"
+                    using = DI_TM_Filter_Overlay
+                    position = { 420 36 }
+                    size = { 180 320 }
+                    blockoverride "di_filter_menu_panel_size" { size = { 180 320 } }
+                    blockoverride "di_filter_menu_options" {
+                        DI_UI_Filter_Choice = {
+                            size = { 156 30 }
+                            text = DI_de_region_any
+                            down = "[GetScriptedGui('DI_tm_browser_region_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_any')).End)]"
+                            blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_tm_browser_region_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_any')).End)]" }
+                            onclick = "[GetScriptedGui('DI_tm_browser_set_region').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_any')).End)]"
+                            onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_refresh')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_tm_browser_filter_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 156 30 }
+                            text = DI_de_region_britannia
+                            down = "[GetScriptedGui('DI_tm_browser_region_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_britannia')).End)]"
+                            blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_tm_browser_region_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_britannia')).End)]" }
+                            onclick = "[GetScriptedGui('DI_tm_browser_set_region').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_britannia')).End)]"
+                            onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_refresh')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_tm_browser_filter_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 156 30 }
+                            text = DI_de_region_francia
+                            down = "[GetScriptedGui('DI_tm_browser_region_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_francia')).End)]"
+                            blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_tm_browser_region_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_francia')).End)]" }
+                            onclick = "[GetScriptedGui('DI_tm_browser_set_region').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_francia')).End)]"
+                            onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_refresh')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_tm_browser_filter_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 156 30 }
+                            text = DI_de_region_germania
+                            down = "[GetScriptedGui('DI_tm_browser_region_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_germania')).End)]"
+                            blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_tm_browser_region_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_germania')).End)]" }
+                            onclick = "[GetScriptedGui('DI_tm_browser_set_region').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_germania')).End)]"
+                            onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_refresh')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_tm_browser_filter_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 156 30 }
+                            text = DI_de_region_iberia
+                            down = "[GetScriptedGui('DI_tm_browser_region_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_iberia')).End)]"
+                            blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_tm_browser_region_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_iberia')).End)]" }
+                            onclick = "[GetScriptedGui('DI_tm_browser_set_region').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_iberia')).End)]"
+                            onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_refresh')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_tm_browser_filter_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 156 30 }
+                            text = DI_de_region_italy
+                            down = "[GetScriptedGui('DI_tm_browser_region_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_italy')).End)]"
+                            blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_tm_browser_region_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_italy')).End)]" }
+                            onclick = "[GetScriptedGui('DI_tm_browser_set_region').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_italy')).End)]"
+                            onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_refresh')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_tm_browser_filter_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 156 30 }
+                            text = DI_de_region_scandinavia
+                            down = "[GetScriptedGui('DI_tm_browser_region_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_scandinavia')).End)]"
+                            blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_tm_browser_region_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_scandinavia')).End)]" }
+                            onclick = "[GetScriptedGui('DI_tm_browser_set_region').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_scandinavia')).End)]"
+                            onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_refresh')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_tm_browser_filter_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 156 30 }
+                            text = DI_de_region_east_europe
+                            down = "[GetScriptedGui('DI_tm_browser_region_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_east_europe')).End)]"
+                            blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_tm_browser_region_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_east_europe')).End)]" }
+                            onclick = "[GetScriptedGui('DI_tm_browser_set_region').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_east_europe')).End)]"
+                            onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_refresh')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_tm_browser_filter_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 156 30 }
+                            text = DI_de_region_balkans
+                            down = "[GetScriptedGui('DI_tm_browser_region_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_balkans')).End)]"
+                            blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_tm_browser_region_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_balkans')).End)]" }
+                            onclick = "[GetScriptedGui('DI_tm_browser_set_region').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_balkans')).End)]"
+                            onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_refresh')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_tm_browser_filter_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 156 30 }
+                            text = DI_de_region_middle_east
+                            down = "[GetScriptedGui('DI_tm_browser_region_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_middle_east')).End)]"
+                            blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_tm_browser_region_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_middle_east')).End)]" }
+                            onclick = "[GetScriptedGui('DI_tm_browser_set_region').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_middle_east')).End)]"
+                            onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_refresh')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_tm_browser_filter_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 156 30 }
+                            text = DI_de_region_africa
+                            down = "[GetScriptedGui('DI_tm_browser_region_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_africa')).End)]"
+                            blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_tm_browser_region_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_africa')).End)]" }
+                            onclick = "[GetScriptedGui('DI_tm_browser_set_region').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_africa')).End)]"
+                            onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_refresh')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_tm_browser_filter_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 156 30 }
+                            text = DI_de_region_india
+                            down = "[GetScriptedGui('DI_tm_browser_region_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_india')).End)]"
+                            blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_tm_browser_region_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_india')).End)]" }
+                            onclick = "[GetScriptedGui('DI_tm_browser_set_region').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_india')).End)]"
+                            onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_refresh')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_tm_browser_filter_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 156 30 }
+                            text = DI_de_region_steppe
+                            down = "[GetScriptedGui('DI_tm_browser_region_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_steppe')).End)]"
+                            blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_tm_browser_region_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_steppe')).End)]" }
+                            onclick = "[GetScriptedGui('DI_tm_browser_set_region').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_steppe')).End)]"
+                            onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_refresh')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_tm_browser_filter_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 156 30 }
+                            text = DI_de_region_tibet
+                            down = "[GetScriptedGui('DI_tm_browser_region_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_tibet')).End)]"
+                            blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_tm_browser_region_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_tibet')).End)]" }
+                            onclick = "[GetScriptedGui('DI_tm_browser_set_region').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_tibet')).End)]"
+                            onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_refresh')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_tm_browser_filter_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 156 30 }
+                            text = DI_de_region_east_asia
+                            down = "[GetScriptedGui('DI_tm_browser_region_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_east_asia')).End)]"
+                            blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_tm_browser_region_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_east_asia')).End)]" }
+                            onclick = "[GetScriptedGui('DI_tm_browser_set_region').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_east_asia')).End)]"
+                            onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_refresh')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_tm_browser_filter_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 156 30 }
+                            text = DI_de_region_southeast_asia
+                            down = "[GetScriptedGui('DI_tm_browser_region_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_southeast_asia')).End)]"
+                            blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_tm_browser_region_active').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_southeast_asia')).End)]" }
+                            onclick = "[GetScriptedGui('DI_tm_browser_set_region').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_southeast_asia')).End)]"
+                            onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_refresh')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_tm_browser_filter_menu')]"
                         }
                     }
                 }

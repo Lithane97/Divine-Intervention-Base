@@ -25,6 +25,10 @@
             }
         }
         if = {
+            limit = { NOT = { has_variable = DI_tm_browser_region } }
+            set_variable = { name = DI_tm_browser_region value = flag:DI_de_region_any }
+        }
+        if = {
             limit = { scope:choice = flag:DI_tm_browser_refresh }
             clear_variable_list = DI_tm_browser_types
             every_title_type = {
@@ -74,6 +78,20 @@
             }
         }
     }
+}
+
+# Region menu choice (a DI_de_region_* flag). The GUI follows this with a
+# DI_tm_browser_filter refresh so the results are rebuilt.
+DI_tm_browser_set_region = {
+    scope = character
+    saved_scopes = { choice }
+    effect = { DI_set_region_choice_effect = { VAR = DI_tm_browser_region } }
+}
+
+DI_tm_browser_region_active = {
+    scope = character
+    saved_scopes = { choice }
+    is_valid = { var:DI_tm_browser_region ?= scope:choice }
 }
 
 DI_tm_browser_filter_active = {
