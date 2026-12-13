@@ -40,7 +40,7 @@ Edit generated content in the generator. Review the regenerated diff and rerun g
 | `pinned_characters` | The character owns the roster. A living switch keeps separate rosters. Succession transfers living entries and clears the selection. |
 | `DI_selected_pinned_characters` | Checked subset of the roster. Adding an existing pin preserves its check state. Filters affect visibility and can hide checked pins. |
 | `DI_pin_filtered_roster` | Derived display list. Rebuild it after a batch or update individual rows when they change. Invalidate affected currency and stats summaries once per batch. |
-| `DI_modifier_copy_scale` | The player supplies the value. Each edit target owns its own modifier scales. Pinned edits store the last target's scale in the player's `DI_scale_pins_*` variables for display. The editor no longer migrates legacy stacks. |
+| `DI_modifier_copy_scale` | The player supplies the value. Each edit target owns its own modifier scales. Group edits store medians in the player's `DI_scale_pins_*` variables. The minimum, maximum and generation stamp are per row. All rows in a generation share the target count. Invalidate it when the selection or target set changes. The editor no longer migrates legacy stacks. |
 
 Keep existing identifiers and file paths stable for saves and compatibility patches. For new symbols, use `DI_` and match the feature's existing prefix, including case. Examples include `DI_ce_`, `DI_pins_`, `DI_tm_`, `DI_AS_`, `DI_AC_`, `DI_fe_` and `DI_dl_`. Use a lowercase prefix for a new feature. Keep new helpers in the corresponding CK3 folder alongside the feature they serve.
 

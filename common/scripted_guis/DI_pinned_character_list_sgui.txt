@@ -187,6 +187,16 @@ DI_ce_set_target_mode_sgui = {
     saved_scopes = { mode }
     effect = {
         remove_variable ?= DI_ce_stats_list_summary_ready
+        # Changing target sets also invalidates equal-size selections.
+        if = {
+            limit = {
+                OR = {
+                    AND = { scope:mode = flag:list NOT = { has_variable = DI_ce_use_selected_pins } }
+                    AND = { NOT = { scope:mode = flag:list } has_variable = DI_ce_use_selected_pins }
+                }
+            }
+            DI_invalidate_scale_summaries_effect = yes
+        }
         remove_variable = DI_ce_use_selected_pins
         if = {
             limit = { scope:mode = flag:list }

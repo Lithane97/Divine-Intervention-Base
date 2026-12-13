@@ -232,7 +232,7 @@ To give two characters the same modifier, check both in **Pinned Characters**, c
 
 - **Presets** groups fixed-strength modifiers into Trade, Military, Economy & Realm, Character, Politics & Faith, Travel, and Dynasty. Each row shows `0` when inactive, `1` when active, or **Mixed** when pinned targets differ. Use **+** to apply or **−** to remove a preset.
 - **Stat Modifiers** and **Men-at-Arms** use the same steps for row scales and Copy Scale. Click **+** or **-** for 1, hold Shift for 5, Ctrl for 10, or Ctrl+Shift for 100. Left-click a row's multiplier to apply Copy Scale to every target. On/off modifiers stay at 1. Right-click the multiplier to clear the modifier.
-- In Pinned mode the displayed scale comes from the last target processed by the group edit. Individual scales can differ after a relative change, and changing the selection does not recalculate the display. Use Copy Scale to give everyone the same value.
+- In **Pinned** and **List** modes, the multiplier shows the median scale after you edit that row. Hover over it to see the minimum, maximum and number of characters included. Characters at zero count too. For example, scales of 0 and 3 give a median of 1.5. A dash means the row has no current group summary. Changing the roster or selection clears summaries until you edit each row again. Use Copy Scale to give everyone the same value.
 - Each editor modifier uses one scaled instance. The editor no longer converts old stacks automatically. If a legacy bonus has no saved scale, use Copy Scale to set the intended value explicitly.
 
 Modifier categories include:

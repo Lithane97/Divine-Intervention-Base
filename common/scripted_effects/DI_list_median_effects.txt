@@ -1,4 +1,6 @@
-﻿# Count positions in the sorted list. Tied balances still occupy separate positions.
+﻿# Ties occupy separate positions. For nonnegative scales, callers may omit zeros
+# from LIST but include them in COUNT. CK3 orders highest first, so missing
+# middle positions then have value zero. Other callers supply the full list.
 DI_find_local_list_median_effect = {
     set_local_variable = { name = DI_list_median_rank value = 0 }
     set_local_variable = {
@@ -9,6 +11,8 @@ DI_find_local_list_median_effect = {
         name = DI_list_median_last_middle
         value = { value = $COUNT$ divide = 2 floor = yes add = 1 }
     }
+    set_local_variable = { name = DI_list_median_first_value value = 0 }
+    set_local_variable = { name = DI_list_median_last_value value = 0 }
     ordered_in_local_list = {
         variable = $LIST$
         order_by = $VALUE$
@@ -22,18 +26,19 @@ DI_find_local_list_median_effect = {
         }
         if = {
             limit = { local_var:DI_list_median_rank = local_var:DI_list_median_last_middle }
-            set_local_variable = { name = DI_list_median_result value = $VALUE$ }
-            if = {
-                limit = { local_var:DI_list_median_first_middle != local_var:DI_list_median_last_middle }
-                # Halve before adding so large balances cannot overflow during averaging.
-                set_local_variable = {
-                    name = DI_list_median_result
-                    value = {
-                        value = local_var:DI_list_median_result
-                        divide = 2
-                        add = { value = local_var:DI_list_median_first_value divide = 2 }
-                    }
-                }
+            set_local_variable = { name = DI_list_median_last_value value = $VALUE$ }
+        }
+    }
+    set_local_variable = { name = DI_list_median_result value = local_var:DI_list_median_last_value }
+    if = {
+        limit = { local_var:DI_list_median_first_middle != local_var:DI_list_median_last_middle }
+        # Halve before adding so large balances cannot overflow during averaging.
+        set_local_variable = {
+            name = DI_list_median_result
+            value = {
+                value = local_var:DI_list_median_last_value
+                divide = 2
+                add = { value = local_var:DI_list_median_first_value divide = 2 }
             }
         }
     }

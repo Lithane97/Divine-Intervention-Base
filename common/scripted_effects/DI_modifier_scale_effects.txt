@@ -6,8 +6,15 @@ DI_edit_modifier_scale_effect = {
         name = DI_modifier_copy_scale
         value = DI_modifier_copy_scale_value
     }
+    # Retire this row once per click, including edits with no eligible targets.
+    remove_variable ?= DI_scale_pins_$MODIFIER$
+    remove_variable ?= DI_scale_low_$MODIFIER$
+    remove_variable ?= DI_scale_high_$MODIFIER$
+    remove_variable ?= DI_scale_stamp_$MODIFIER$
     if = {
         limit = { DI_modifier_targets_pinned_trigger = yes }
+        clear_local_variable_list = DI_scale_positive_targets
+        set_local_variable = { name = DI_scale_count value = 0 }
         every_in_list = {
             variable = pinned_characters
             limit = { DI_ce_pinned_edit_target_trigger = yes }
@@ -16,16 +23,10 @@ DI_edit_modifier_scale_effect = {
                 BINARY = $BINARY$
                 SET_EFFECT = $SET_EFFECT$
             }
+            DI_collect_scale_effect = yes
         }
-        # Pinned rows show the scale last applied to the pinned group.
-        if = {
-            limit = {
-                exists = scope:DI_modifier_target_scale
-                scope:DI_modifier_target_scale > 0
-            }
-            set_variable = { name = DI_scale_pins_$MODIFIER$ value = scope:DI_modifier_target_scale }
-        }
-        else = { remove_variable ?= DI_scale_pins_$MODIFIER$ }
+        DI_finish_scale_summary_effect = { MODIFIER = $MODIFIER$ }
+        clear_local_variable_list = DI_scale_positive_targets
     }
     else = {
         DI_apply_modifier_scale_edit_effect = {
@@ -34,6 +35,68 @@ DI_edit_modifier_scale_effect = {
             SET_EFFECT = $SET_EFFECT$
         }
     }
+}
+
+# A missing count invalidates every row at once. The next edit starts a new
+# generation, so old rows stay hidden even if the new group has the same size.
+DI_invalidate_scale_summaries_effect = {
+    remove_variable ?= DI_scale_group_count
+}
+
+# Called inside the edit pass after clamping the actual target scale.
+DI_collect_scale_effect = {
+    if = {
+        limit = { local_var:DI_scale_count = 0 }
+        set_local_variable = { name = DI_scale_low value = scope:DI_modifier_target_scale }
+        set_local_variable = { name = DI_scale_high value = scope:DI_modifier_target_scale }
+    }
+    else = {
+        if = {
+            limit = { scope:DI_modifier_target_scale < local_var:DI_scale_low }
+            set_local_variable = { name = DI_scale_low value = scope:DI_modifier_target_scale }
+        }
+        if = {
+            limit = { scope:DI_modifier_target_scale > local_var:DI_scale_high }
+            set_local_variable = { name = DI_scale_high value = scope:DI_modifier_target_scale }
+        }
+    }
+    change_local_variable = { name = DI_scale_count add = 1 }
+    # Copy and clear give a uniform result. Zero removes the scale variable.
+    if = {
+        limit = { scope:DI_modifier_scale_step != 0 scope:DI_modifier_target_scale > 0 }
+        add_to_local_variable_list = { name = DI_scale_positive_targets target = this }
+    }
+}
+
+DI_finish_scale_summary_effect = {
+    if = {
+        limit = { local_var:DI_scale_count > 0 }
+        if = {
+            limit = { NOT = { var:DI_scale_group_count ?= local_var:DI_scale_count } }
+            if = {
+                limit = { has_variable = DI_scale_generation }
+                change_variable = { name = DI_scale_generation add = 1 }
+            }
+            else = { set_variable = { name = DI_scale_generation value = 1 } }
+            set_variable = { name = DI_scale_group_count value = local_var:DI_scale_count }
+        }
+        set_variable = { name = DI_scale_low_$MODIFIER$ value = local_var:DI_scale_low }
+        set_variable = { name = DI_scale_high_$MODIFIER$ value = local_var:DI_scale_high }
+        if = {
+            limit = { var:DI_scale_low_$MODIFIER$ = var:DI_scale_high_$MODIFIER$ }
+            set_variable = { name = DI_scale_pins_$MODIFIER$ value = local_var:DI_scale_low }
+        }
+        else = {
+            DI_find_local_list_median_effect = {
+                LIST = DI_scale_positive_targets
+                COUNT = local_var:DI_scale_count
+                VALUE = var:DI_scale_$MODIFIER$
+            }
+            set_variable = { name = DI_scale_pins_$MODIFIER$ value = local_var:DI_list_median_result }
+        }
+        set_variable = { name = DI_scale_stamp_$MODIFIER$ value = var:DI_scale_generation }
+    }
+    else = { DI_invalidate_scale_summaries_effect = yes }
 }
 
 # Most rows use the plain set effect and allow any scale.
@@ -75,8 +138,6 @@ DI_apply_modifier_scale_edit_effect = {
 DI_clear_modifier_scale_effect = {
     remove_all_character_modifier_instances = $MODIFIER$
     remove_variable = DI_scale_$MODIFIER$
-    # The player holds the pinned rows' display value.
-    root = { remove_variable ?= DI_scale_pins_$MODIFIER$ }
 }
 
 # Clears eight modifiers per call. Repeat the last name to fill unused slots.
