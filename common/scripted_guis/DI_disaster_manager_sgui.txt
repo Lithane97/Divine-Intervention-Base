@@ -48,6 +48,20 @@ DI_dis_spawn_sgui = {
             scope:DI_dis_severity = flag:catastrophic
         }
         DI_dis_has_target_trigger = { CANDIDATE = DI_dis_candidate_county_trigger }
+        # Vanilla has no flood rivers in these regions (checked against
+        # global_flood_region), so a flood there could never start.
+        trigger_if = {
+            limit = {
+                scope:DI_dis_type = flag:flood
+                scope:DI_dis_mode = flag:region
+                exists = var:DI_dis_region
+            }
+            NOR = {
+                var:DI_dis_region = flag:DI_de_region_scandinavia
+                var:DI_dis_region = flag:DI_de_region_britannia
+                var:DI_dis_region = flag:DI_de_region_tibet
+            }
+        }
     }
     effect = {
         DI_dis_remember_mode_effect = yes
