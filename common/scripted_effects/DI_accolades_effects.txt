@@ -1,0 +1,139 @@
+﻿# Glory & Accolades: shared effects.
+# Vanilla has no effect that sets glory or rank, so set-rank drops glory to zero
+# and adds the rank's threshold (NAccolade.ACCOLADE_GLORY_LEVELS in the defines).
+
+# Scope: accolade. Sets glory to $GLORY$ and keeps vanilla's lifetime_glory total.
+DI_acc_set_glory_effect = {
+    if = {
+        limit = { has_variable = lifetime_glory }
+        # on_accolade_glory_change adds every change to lifetime_glory.
+        # DI_acc_on_glory_change restores it while this marker lasts.
+        set_variable = { name = DI_acc_keep_lifetime value = var:lifetime_glory days = 1 }
+    }
+    add_glory = -100000
+    add_glory = $GLORY$
+    if = {
+        limit = { has_variable = DI_acc_keep_lifetime }
+        set_variable = { name = lifetime_glory value = var:DI_acc_keep_lifetime }
+    }
+}
+
+# Scope: accolade. scope:rank is one of flag:r0 to flag:r6.
+DI_acc_set_rank_effect = {
+    switch = {
+        trigger = scope:rank
+        flag:r0 = { DI_acc_set_glory_effect = { GLORY = 0 } }
+        flag:r1 = { DI_acc_set_glory_effect = { GLORY = 100 } }
+        flag:r2 = { DI_acc_set_glory_effect = { GLORY = 300 } }
+        flag:r3 = { DI_acc_set_glory_effect = { GLORY = 600 } }
+        flag:r4 = { DI_acc_set_glory_effect = { GLORY = 1000 } }
+        flag:r5 = { DI_acc_set_glory_effect = { GLORY = 1500 } }
+        flag:r6 = { DI_acc_set_glory_effect = { GLORY = 2100 } }
+    }
+}
+
+# Scope: accolade. scope:amount is a step flag from the glory buttons.
+DI_acc_add_glory_step_effect = {
+    switch = {
+        trigger = scope:amount
+        flag:m1000 = { add_glory = -1000 }
+        flag:m250 = { add_glory = -250 }
+        flag:m50 = { add_glory = -50 }
+        flag:p50 = { add_glory = 50 }
+        flag:p250 = { add_glory = 250 }
+        flag:p1000 = { add_glory = 1000 }
+    }
+}
+
+# Scope: accolade. Makes scope:DI_acc_new_knight the Acclaimed Knight.
+# The new knight is set as successor first, so remove_acclaimed_knight always
+# has someone to pass to and never spawns a squire. The succession glory loss
+# is refunded.
+DI_acc_swap_knight_effect = {
+    save_scope_as = succeeding_accolade
+    save_scope_value_as = {
+        name = DI_acc_refund
+        value = {
+            value = accolade_succession_glory_loss
+            multiply = -1
+        }
+    }
+    scope:DI_acc_new_knight = { set_knight_status = force }
+    set_accolade_successor = scope:DI_acc_new_knight
+    remove_acclaimed_knight = yes
+    add_glory = scope:DI_acc_refund
+}
+
+# Scope: owner. scope:DI_acc_new_knight becomes the knight of a new accolade.
+DI_acc_create_with_type_effect = {
+    scope:DI_acc_new_knight = { set_knight_status = force }
+    create_accolade = {
+        knight = scope:DI_acc_new_knight
+        primary = $TYPE$
+    }
+}
+
+# Scope: owner. scope:type is the chosen accolade type flag.
+# The Create tab lists the same keys. Keep both in step with common/accolade_types.
+DI_acc_create_effect = {
+    switch = {
+        trigger = scope:type
+        flag:marauder_attribute = { DI_acc_create_with_type_effect = { TYPE = marauder_attribute } }
+        flag:idealist_attribute = { DI_acc_create_with_type_effect = { TYPE = idealist_attribute } }
+        flag:charmer_attribute = { DI_acc_create_with_type_effect = { TYPE = charmer_attribute } }
+        flag:thug_attribute = { DI_acc_create_with_type_effect = { TYPE = thug_attribute } }
+        flag:disciplinarian_attribute = { DI_acc_create_with_type_effect = { TYPE = disciplinarian_attribute } }
+        flag:fanatic_attribute = { DI_acc_create_with_type_effect = { TYPE = fanatic_attribute } }
+        flag:valiant_attribute = { DI_acc_create_with_type_effect = { TYPE = valiant_attribute } }
+        flag:stalwart_attribute = { DI_acc_create_with_type_effect = { TYPE = stalwart_attribute } }
+        flag:scoundrel_attribute = { DI_acc_create_with_type_effect = { TYPE = scoundrel_attribute } }
+        flag:politicker_attribute = { DI_acc_create_with_type_effect = { TYPE = politicker_attribute } }
+        flag:tactician_attribute = { DI_acc_create_with_type_effect = { TYPE = tactician_attribute } }
+        flag:reeve_attribute = { DI_acc_create_with_type_effect = { TYPE = reeve_attribute } }
+        flag:manipulator_attribute = { DI_acc_create_with_type_effect = { TYPE = manipulator_attribute } }
+        flag:mentor_attribute = { DI_acc_create_with_type_effect = { TYPE = mentor_attribute } }
+        flag:contender_attribute = { DI_acc_create_with_type_effect = { TYPE = contender_attribute } }
+        flag:huntsmaster_attribute = { DI_acc_create_with_type_effect = { TYPE = huntsmaster_attribute } }
+        flag:blademaster_attribute = { DI_acc_create_with_type_effect = { TYPE = blademaster_attribute } }
+        flag:master_of_revels_attribute = { DI_acc_create_with_type_effect = { TYPE = master_of_revels_attribute } }
+        flag:house_knight_attribute = { DI_acc_create_with_type_effect = { TYPE = house_knight_attribute } }
+        flag:archer_attribute = { DI_acc_create_with_type_effect = { TYPE = archer_attribute } }
+        flag:skirmisher_attribute = { DI_acc_create_with_type_effect = { TYPE = skirmisher_attribute } }
+        flag:pike_attribute = { DI_acc_create_with_type_effect = { TYPE = pike_attribute } }
+        flag:outrider_attribute = { DI_acc_create_with_type_effect = { TYPE = outrider_attribute } }
+        flag:vanguard_attribute = { DI_acc_create_with_type_effect = { TYPE = vanguard_attribute } }
+        flag:lancer_attribute = { DI_acc_create_with_type_effect = { TYPE = lancer_attribute } }
+        flag:crossbowmen_attribute = { DI_acc_create_with_type_effect = { TYPE = crossbowmen_attribute } }
+        flag:besieger_attribute = { DI_acc_create_with_type_effect = { TYPE = besieger_attribute } }
+        flag:camelry_attribute = { DI_acc_create_with_type_effect = { TYPE = camelry_attribute } }
+        flag:elephantry_attribute = { DI_acc_create_with_type_effect = { TYPE = elephantry_attribute } }
+        flag:horse_archer_attribute = { DI_acc_create_with_type_effect = { TYPE = horse_archer_attribute } }
+        flag:gunpowder_attribute = { DI_acc_create_with_type_effect = { TYPE = gunpowder_attribute } }
+    }
+}
+
+# Scope: owner. Steps the DI_stat_accolades scale (accolade slots) by scope:step.
+DI_acc_step_slots_effect = {
+    save_scope_value_as = {
+        name = DI_modifier_target_scale
+        value = {
+            value = 0
+            if = {
+                limit = {
+                    has_character_modifier = DI_stat_accolades
+                    has_variable = DI_scale_DI_stat_accolades
+                }
+                value = var:DI_scale_DI_stat_accolades
+            }
+            if = {
+                limit = { scope:step = flag:plus }
+                add = 1
+            }
+            else = {
+                subtract = 1
+            }
+            min = 0
+        }
+    }
+    DI_set_modifier_scale_effect = { MODIFIER = DI_stat_accolades }
+}

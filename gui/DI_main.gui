@@ -340,6 +340,10 @@
                                         DI_Main_Card_Title_Manager = {}
                                         DI_Main_Card_Diplomacy = {}
                                     }
+                                    hbox = {
+                                        spacing = 6
+                                        DI_Main_Card_Accolades = {}
+                                    }
                                 }
                             }
                             DI_Window_Section = {
@@ -608,6 +612,13 @@
                                 blockoverride "di_card_label_size" { size = { 175 18 } }
                                 blockoverride "di_card_summary_size" { size = { 175 28 } }
                             }
+                            DI_Main_Card_Accolades = {
+                                blockoverride "di_card_size" { size = { 228 58 } }
+                                blockoverride "di_card_content_size" { size = { 212 48 } }
+                                blockoverride "di_card_text_size" { size = { 175 48 } }
+                                blockoverride "di_card_label_size" { size = { 175 18 } }
+                                blockoverride "di_card_summary_size" { size = { 175 28 } }
+                            }
                         }
                         # Keeps the rows together at the top instead of spread over the area.
                         expand = {}
@@ -793,6 +804,18 @@ types DIMainMenuCards
             onclick = "[GetVariableSystem.Clear('DI_death_character_picker')]"
             onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
             onclick = "[GetVariableSystem.Set('DI_death_window_visible', 'yes')]"
+        }
+    }
+    type DI_Main_Card_Accolades = DI_UI_Tool_Card {
+        visible = "[GetScriptedGui('DI_mc_has_accolades').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+        blockoverride "di_icon" { texture = "gfx/interface/icons/flat_icons/knight.dds" }
+        blockoverride "di_label" { text = DI_acc_title }
+        blockoverride "di_summary" { text = DI_acc_summary_card }
+        blockoverride "di_action" {
+            onclick = "[GetScriptedGui('DI_acc_open_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+            onclick = "[GetVariableSystem.Clear('DI_acc_picker')]"
+            onclick = "[GetVariableSystem.Clear('DI_acc_retire_armed')]"
+            onclick = "[GetVariableSystem.Set('DI_acc_window_visible', 'yes')]"
         }
     }
 }
