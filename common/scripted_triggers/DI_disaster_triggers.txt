@@ -118,18 +118,33 @@ DI_dis_situation_at_target_trigger = {
 DI_dis_immune_to_epidemic_trigger = {
     OR = {
         has_character_flag = immune_to_disease
-        NOT = { immune_to_epidemic = { EPIDEMIC = $EPIDEMIC$ } }
+        DI_dis_outbreak_immune_trigger = { EPIDEMIC = $EPIDEMIC$ }
+        DI_dis_lifetime_immune_trigger = { EPIDEMIC = $EPIDEMIC$ }
+    }
+}
+
+# Character scope. EPIDEMIC is on the vanilla immunised_plagues list.
+DI_dis_outbreak_immune_trigger = {
+    is_target_in_variable_list = {
+        name = immunised_plagues
+        target = $EPIDEMIC$
+    }
+}
+
+# Character scope. Lifetime immunity to EPIDEMIC's own disease.
+DI_dis_lifetime_immune_trigger = {
+    OR = {
         AND = {
-            $EPIDEMIC$.epidemic_type.epidemic_trait = trait:smallpox
             has_character_flag = disease_immunity_smallpox
+            $EPIDEMIC$.epidemic_type.epidemic_trait = trait:smallpox
         }
         AND = {
-            $EPIDEMIC$.epidemic_type.epidemic_trait = trait:measles
             has_character_flag = disease_immunity_measles
+            $EPIDEMIC$.epidemic_type.epidemic_trait = trait:measles
         }
         AND = {
-            $EPIDEMIC$.epidemic_type.epidemic_trait = trait:bubonic_plague
             has_character_flag = disease_immunity_bubonic_plague
+            $EPIDEMIC$.epidemic_type.epidemic_trait = trait:bubonic_plague
         }
     }
 }
