@@ -21,7 +21,7 @@ DI_acc_set_glory_effect = {
 # Scope: accolade. scope:rank is one of flag:r0 to flag:r6.
 DI_acc_set_rank_effect = {
     switch = {
-        trigger = scope:rank
+        trigger = local_var:DI_acc_last_rank
         flag:r0 = { DI_acc_set_glory_effect = { GLORY = 0 } }
         flag:r1 = { DI_acc_set_glory_effect = { GLORY = 100 } }
         flag:r2 = { DI_acc_set_glory_effect = { GLORY = 300 } }
@@ -35,7 +35,7 @@ DI_acc_set_rank_effect = {
 # Scope: accolade. scope:amount is a step flag from the glory buttons.
 DI_acc_add_glory_step_effect = {
     switch = {
-        trigger = scope:amount
+        trigger = local_var:DI_acc_last_amount
         flag:m1000 = { add_glory = -1000 }
         flag:m250 = { add_glory = -250 }
         flag:m50 = { add_glory = -50 }
@@ -77,7 +77,7 @@ DI_acc_create_with_type_effect = {
 # The Create tab lists the same keys. Keep both in step with common/accolade_types.
 DI_acc_create_effect = {
     switch = {
-        trigger = scope:type
+        trigger = local_var:DI_acc_last_type
         flag:marauder_attribute = { DI_acc_create_with_type_effect = { TYPE = marauder_attribute } }
         flag:idealist_attribute = { DI_acc_create_with_type_effect = { TYPE = idealist_attribute } }
         flag:charmer_attribute = { DI_acc_create_with_type_effect = { TYPE = charmer_attribute } }
@@ -126,7 +126,7 @@ DI_acc_step_slots_effect = {
                 value = var:DI_scale_DI_stat_accolades
             }
             if = {
-                limit = { scope:step = flag:plus }
+                limit = { local_var:DI_acc_last_step = flag:plus }
                 add = 1
             }
             else = {
@@ -139,8 +139,8 @@ DI_acc_step_slots_effect = {
 }
 
 # Scope: the player (root). The window passes its choices as flags. These
-# effects store the last choice of each kind in a local variable (nothing is
-# saved), assigning every literal flag by
+# effects store each kind of choice in a local variable (nothing is saved),
+# which the action's own switches then read, assigning every literal flag by
 # name, so the script checker sees each flag being set (no state exceptions).
 # scope:role from the character pickers.
 DI_acc_remember_role_effect = {

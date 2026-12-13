@@ -33,7 +33,7 @@ DI_dis_collect_selected_counties_effect = {
 # others give one. CANDIDATE is the county trigger to use.
 DI_dis_find_counties_effect = {
     switch = {
-        trigger = scope:DI_dis_mode
+        trigger = local_var:DI_dis_last_mode
         flag:capital = {
             capital_county ?= {
                 if = {
@@ -93,7 +93,7 @@ DI_dis_spawn_effect = {
 # Character scope, with scope:DI_dis_epicenter.
 DI_dis_spawn_one_effect = {
     switch = {
-        trigger = scope:DI_dis_type
+        trigger = local_var:DI_dis_last_type
         flag:earthquake = { spawn_earthquake_in_county_effect = { COUNTY = scope:DI_dis_epicenter } }
         flag:flood = { spawn_flood_in_county_effect = { COUNTY = scope:DI_dis_epicenter } }
     }
@@ -101,13 +101,13 @@ DI_dis_spawn_one_effect = {
         # Vanilla reads var:severity when the impact phase starts. Impact
         # tiers: below 1.5, 1.5 to 2.5, and 2.5 or more.
         switch = {
-            trigger = scope:DI_dis_severity
+            trigger = local_var:DI_dis_last_severity
             flag:mild = { set_variable = { name = severity value = 1 } }
             flag:serious = { set_variable = { name = severity value = 2 } }
             flag:catastrophic = { set_variable = { name = severity value = 3 } }
         }
         if = {
-            limit = { scope:DI_dis_strike = flag:yes }
+            limit = { local_var:DI_dis_last_strike = flag:yes }
             situation_sub_region:disaster_area = { change_phase = { phase = impact } }
         }
     }
@@ -220,7 +220,7 @@ DI_dis_close_effect = {
 # outbreak intensity.
 DI_dis_outbreak_effect = {
     switch = {
-        trigger = scope:DI_dis_intensity
+        trigger = local_var:DI_dis_last_intensity
         flag:minor = { create_epidemic_outbreak = { type = $TYPE$ intensity = minor } }
         flag:major = { create_epidemic_outbreak = { type = $TYPE$ intensity = major } }
         flag:apocalyptic = { create_epidemic_outbreak = { type = $TYPE$ intensity = apocalyptic } }
@@ -240,7 +240,7 @@ DI_dis_start_epidemic_effect = {
 # Province scope.
 DI_dis_start_outbreak_here_effect = {
     switch = {
-        trigger = scope:DI_dis_disease
+        trigger = local_var:DI_dis_last_disease
         flag:smallpox = { DI_dis_outbreak_effect = { TYPE = smallpox } }
         flag:bubonic_plague = { DI_dis_outbreak_effect = { TYPE = bubonic_plague } }
         flag:typhus = { DI_dis_outbreak_effect = { TYPE = typhus } }
@@ -254,7 +254,7 @@ DI_dis_start_outbreak_here_effect = {
 # Epidemic scope.
 DI_dis_set_intensity_effect = {
     switch = {
-        trigger = scope:DI_dis_intensity
+        trigger = local_var:DI_dis_last_intensity
         flag:minor = { set_epidemic_outbreak_intensity = minor }
         flag:major = { set_epidemic_outbreak_intensity = major }
         flag:apocalyptic = { set_epidemic_outbreak_intensity = apocalyptic }
@@ -323,7 +323,7 @@ DI_dis_cure_character_effect = {
 # DI_dis_cure_character_effect; scope:DI_dis_who picks the characters.
 DI_dis_protect_effect = {
     switch = {
-        trigger = scope:DI_dis_who
+        trigger = local_var:DI_dis_last_who
         flag:me = { $ACTION$ = yes }
         flag:checked = {
             every_in_list = {
@@ -343,7 +343,8 @@ DI_dis_protect_effect = {
 }
 
 # Character scope. The window's choices arrive as flags. Each effect below
-# stores the last choice of one kind in a local variable (nothing is saved),
+# stores one kind of choice in a local variable (nothing is saved), which the
+# action's own switches then read,
 # assigning every literal flag by name, so
 # the script checker sees each flag being set (no state exceptions needed).
 DI_dis_remember_mode_effect = {
