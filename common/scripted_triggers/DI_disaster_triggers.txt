@@ -1,0 +1,87 @@
+﻿# Disaster Manager triggers. scope:DI_dis_type and scope:DI_dis_region are flags
+# from the window; they are only compared against literal flags here.
+
+# County scope. A flood needs a vanilla flood river (flood_region_list) that has
+# no flood running, the same check vanilla uses when it picks a river.
+DI_dis_flood_county_valid_trigger = {
+    save_temporary_scope_as = DI_dis_flood_county
+    NOT = { any_county_situation = { situation_type = natural_disaster_flood } }
+    any_in_global_list = {
+        variable = flood_region_list
+        save_temporary_scope_as = DI_dis_river_temp
+        NOT = {
+            any_in_global_list = {
+                variable = ongoing_floods
+                var:river_region ?= scope:DI_dis_river_temp
+            }
+        }
+        scope:DI_dis_flood_county.title_province = { geographical_region = scope:DI_dis_river_temp }
+    }
+}
+
+# County scope: can the chosen natural disaster start here?
+DI_dis_candidate_county_trigger = {
+    exists = holder
+    trigger_if = {
+        limit = { scope:DI_dis_type = flag:flood }
+        DI_dis_flood_county_valid_trigger = yes
+    }
+    trigger_else = {
+        scope:DI_dis_type = flag:earthquake
+        NOT = { any_county_situation = { situation_type = natural_disaster_earthquake } }
+    }
+}
+
+# County scope: can an epidemic start here?
+DI_dis_ep_candidate_county_trigger = {
+    exists = holder
+}
+
+# County scope: inside the chosen region (Anywhere matches every county).
+DI_dis_region_county_trigger = {
+    OR = {
+        scope:DI_dis_region = flag:DI_de_region_any
+        title_province = { DI_province_in_region_choice_trigger = { CHOICE = scope:DI_dis_region } }
+    }
+}
+
+# Character scope (the player). Cheap check for the Trigger and Start buttons.
+# Capital and Pinned County test the county itself; Region and Realm are only
+# searched when clicked, because a world-wide search every frame is too slow.
+DI_dis_has_target_trigger = {
+    switch = {
+        trigger = scope:DI_dis_mode
+        flag:capital = { capital_county ?= { $CANDIDATE$ = yes } }
+        flag:county = { var:DI_dis_county ?= { $CANDIDATE$ = yes } }
+        flag:realm = { is_landed = yes }
+        flag:region = { always = yes }
+    }
+}
+
+# Situation scope: one of the two vanilla natural disasters.
+DI_dis_is_natural_disaster_trigger = {
+    OR = {
+        situation_type = natural_disaster_earthquake
+        situation_type = natural_disaster_flood
+    }
+}
+
+# Situation scope: touches the target chosen in the window.
+DI_dis_situation_at_target_trigger = {
+    switch = {
+        trigger = scope:DI_dis_mode
+        flag:capital = { any_situation_county = { this = root.capital_county } }
+        flag:county = { any_situation_county = { this = root.var:DI_dis_county } }
+        flag:realm = {
+            any_situation_county = {
+                holder ?= {
+                    OR = {
+                        this = root
+                        target_is_liege_or_above = root
+                    }
+                }
+            }
+        }
+        flag:region = { any_situation_county = { DI_dis_region_county_trigger = yes } }
+    }
+}

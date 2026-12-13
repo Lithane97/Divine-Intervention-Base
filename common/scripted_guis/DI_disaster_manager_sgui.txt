@@ -1,0 +1,249 @@
+﻿# Disaster Manager. The window keeps its choices in GUI variables and passes
+# them here as flags; the effects match each flag by name.
+
+# Opening the window fills the lists of running disasters and epidemics.
+DI_dis_refresh_sgui = {
+    scope = character
+    effect = { DI_dis_refresh_effect = yes }
+}
+
+DI_dis_close_sgui = {
+    scope = character
+    effect = { DI_dis_close_effect = yes }
+}
+
+# Pinned title picker. A county is used as is; a barony uses its county and a
+# higher title its capital county.
+DI_dis_pick_county_sgui = {
+    scope = character
+    saved_scopes = { DI_dis_target }
+    is_valid = {
+        scope:DI_dis_target = {
+            OR = {
+                tier = tier_county
+                AND = {
+                    tier = tier_barony
+                    exists = de_jure_liege
+                }
+                exists = title_capital_county
+            }
+        }
+    }
+    effect = {
+        scope:DI_dis_target = {
+            if = {
+                limit = { tier = tier_county }
+                root = { set_variable = { name = DI_dis_county value = prev } }
+            }
+            else_if = {
+                limit = { tier = tier_barony }
+                de_jure_liege ?= { root = { set_variable = { name = DI_dis_county value = prev } } }
+            }
+            else = {
+                title_capital_county ?= { root = { set_variable = { name = DI_dis_county value = prev } } }
+            }
+        }
+    }
+}
+
+DI_dis_county_selected_sgui = {
+    scope = character
+    saved_scopes = { DI_dis_target }
+    is_valid = {
+        exists = var:DI_dis_county
+        OR = {
+            var:DI_dis_county = scope:DI_dis_target
+            scope:DI_dis_target.title_capital_county ?= var:DI_dis_county
+            scope:DI_dis_target.de_jure_liege ?= var:DI_dis_county
+        }
+    }
+}
+
+# Region menu: the shared Dynasty Explorer region list.
+DI_dis_set_region_sgui = {
+    scope = character
+    saved_scopes = { choice }
+    effect = { DI_set_region_choice_effect = { VAR = DI_dis_region } }
+}
+
+DI_dis_region_active_sgui = {
+    scope = character
+    saved_scopes = { choice }
+    is_valid = {
+        trigger_if = {
+            limit = { exists = var:DI_dis_region }
+            var:DI_dis_region = scope:choice
+        }
+        trigger_else = { scope:choice = flag:DI_de_region_any }
+    }
+}
+
+# Natural disasters ------------------------------------------------------------
+
+DI_dis_spawn_sgui = {
+    scope = character
+    saved_scopes = { DI_dis_mode DI_dis_type DI_dis_severity DI_dis_strike }
+    is_valid = {
+        OR = {
+            scope:DI_dis_type = flag:earthquake
+            scope:DI_dis_type = flag:flood
+        }
+        OR = {
+            scope:DI_dis_severity = flag:natural
+            scope:DI_dis_severity = flag:mild
+            scope:DI_dis_severity = flag:serious
+            scope:DI_dis_severity = flag:catastrophic
+        }
+        DI_dis_has_target_trigger = { CANDIDATE = DI_dis_candidate_county_trigger }
+    }
+    effect = {
+        DI_dis_save_region_scope_effect = yes
+        DI_dis_spawn_effect = yes
+    }
+}
+
+DI_dis_clear_at_target_sgui = {
+    scope = character
+    saved_scopes = { DI_dis_mode }
+    effect = {
+        DI_dis_save_region_scope_effect = yes
+        DI_dis_clear_effect = { ALL = no }
+    }
+}
+
+DI_dis_clear_all_sgui = {
+    scope = character
+    effect = {
+        save_scope_value_as = { name = DI_dis_mode value = flag:all }
+        DI_dis_clear_effect = { ALL = yes }
+    }
+}
+
+# Rows of the running disasters list.
+DI_dis_situation_in_warning_sgui = {
+    scope = character
+    saved_scopes = { DI_dis_target }
+    is_valid = { scope:DI_dis_target = { situation_current_phase = warning } }
+}
+
+DI_dis_situation_in_impact_sgui = {
+    scope = character
+    saved_scopes = { DI_dis_target }
+    is_valid = { scope:DI_dis_target = { situation_current_phase = impact } }
+}
+
+DI_dis_situation_in_recovery_sgui = {
+    scope = character
+    saved_scopes = { DI_dis_target }
+    is_valid = { scope:DI_dis_target = { situation_current_phase = recovery } }
+}
+
+DI_dis_situation_strike_sgui = {
+    scope = character
+    saved_scopes = { DI_dis_target }
+    is_valid = {
+        scope:DI_dis_target = {
+            DI_dis_is_natural_disaster_trigger = yes
+            situation_current_phase = warning
+        }
+    }
+    effect = {
+        scope:DI_dis_target = { situation_sub_region:disaster_area = { change_phase = { phase = impact } } }
+    }
+}
+
+DI_dis_situation_recover_sgui = {
+    scope = character
+    saved_scopes = { DI_dis_target }
+    is_valid = {
+        scope:DI_dis_target = {
+            DI_dis_is_natural_disaster_trigger = yes
+            NOT = { situation_current_phase = recovery }
+        }
+    }
+    effect = {
+        scope:DI_dis_target = { situation_sub_region:disaster_area = { change_phase = { phase = recovery } } }
+    }
+}
+
+DI_dis_situation_clear_sgui = {
+    scope = character
+    saved_scopes = { DI_dis_target }
+    is_valid = {
+        scope:DI_dis_target = { DI_dis_is_natural_disaster_trigger = yes }
+    }
+    effect = {
+        scope:DI_dis_target = { DI_dis_clear_situation_effect = yes }
+        DI_dis_refresh_effect = yes
+    }
+}
+
+# Epidemics ---------------------------------------------------------------------
+
+DI_dis_start_epidemic_sgui = {
+    scope = character
+    saved_scopes = { DI_dis_mode DI_dis_disease DI_dis_intensity }
+    is_valid = {
+        OR = {
+            scope:DI_dis_disease = flag:smallpox
+            scope:DI_dis_disease = flag:bubonic_plague
+            scope:DI_dis_disease = flag:typhus
+            scope:DI_dis_disease = flag:consumption
+            scope:DI_dis_disease = flag:measles
+            scope:DI_dis_disease = flag:dysentery
+            scope:DI_dis_disease = flag:ergotism
+        }
+        OR = {
+            scope:DI_dis_intensity = flag:minor
+            scope:DI_dis_intensity = flag:major
+            scope:DI_dis_intensity = flag:apocalyptic
+        }
+        DI_dis_has_target_trigger = { CANDIDATE = DI_dis_ep_candidate_county_trigger }
+    }
+    effect = {
+        DI_dis_save_region_scope_effect = yes
+        DI_dis_start_epidemic_effect = yes
+    }
+}
+
+DI_dis_epidemic_intensity_sgui = {
+    scope = character
+    saved_scopes = { DI_dis_target DI_dis_intensity }
+    is_valid = {
+        scope:DI_dis_target = {
+            switch = {
+                trigger = scope:DI_dis_intensity
+                flag:minor = { NOT = { outbreak_intensity = minor } }
+                flag:major = { NOT = { outbreak_intensity = major } }
+                flag:apocalyptic = { NOT = { outbreak_intensity = apocalyptic } }
+            }
+        }
+    }
+    effect = {
+        scope:DI_dis_target = { DI_dis_set_intensity_effect = yes }
+        DI_dis_refresh_effect = yes
+    }
+}
+
+DI_dis_epidemic_contain_sgui = {
+    scope = character
+    saved_scopes = { DI_dis_target }
+    is_valid = { exists = scope:DI_dis_target }
+    effect = {
+        scope:DI_dis_target = { DI_dis_contain_effect = yes }
+        DI_dis_refresh_effect = yes
+    }
+}
+
+DI_dis_immunise_sgui = {
+    scope = character
+    saved_scopes = { DI_dis_who }
+    is_valid = { any_epidemic = { always = yes } }
+    effect = { DI_dis_protect_effect = { ACTION = DI_dis_immunise_character_effect } }
+}
+
+DI_dis_cure_sgui = {
+    scope = character
+    saved_scopes = { DI_dis_who }
+    effect = { DI_dis_protect_effect = { ACTION = DI_dis_cure_character_effect } }
+}

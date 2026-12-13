@@ -1,0 +1,286 @@
+﻿# Disaster Manager effects: vanilla earthquakes and floods (All Under Heaven
+# situations) and epidemics. The window passes its choices as flags, and every
+# choice is matched by name in a switch.
+
+# Character scope (the player). Saves scope:DI_dis_epicenter when a county fits.
+# CANDIDATE is the county trigger to use.
+DI_dis_find_county_effect = {
+    switch = {
+        trigger = scope:DI_dis_mode
+        flag:capital = {
+            capital_county ?= {
+                if = {
+                    limit = { $CANDIDATE$ = yes }
+                    save_scope_as = DI_dis_epicenter
+                }
+            }
+        }
+        flag:county = {
+            var:DI_dis_county ?= {
+                if = {
+                    limit = { $CANDIDATE$ = yes }
+                    save_scope_as = DI_dis_epicenter
+                }
+            }
+        }
+        flag:realm = {
+            random_sub_realm_county = {
+                limit = { $CANDIDATE$ = yes }
+                save_scope_as = DI_dis_epicenter
+            }
+        }
+        flag:region = {
+            random_county = {
+                limit = {
+                    DI_dis_region_county_trigger = yes
+                    $CANDIDATE$ = yes
+                }
+                save_scope_as = DI_dis_epicenter
+            }
+        }
+    }
+}
+
+# Character scope. Starts one earthquake or flood through vanilla's own spawn
+# effects, then applies the chosen severity and Strike Now.
+DI_dis_spawn_effect = {
+    DI_dis_find_county_effect = { CANDIDATE = DI_dis_candidate_county_trigger }
+    if = {
+        limit = { exists = scope:DI_dis_epicenter }
+        switch = {
+            trigger = scope:DI_dis_type
+            flag:earthquake = { spawn_earthquake_in_county_effect = { COUNTY = scope:DI_dis_epicenter } }
+            flag:flood = { spawn_flood_in_county_effect = { COUNTY = scope:DI_dis_epicenter } }
+        }
+        scope:situation ?= {
+            # Vanilla reads var:severity when the impact phase starts. Impact
+            # tiers: below 1.5, 1.5 to 2.5, and 2.5 or more.
+            switch = {
+                trigger = scope:DI_dis_severity
+                flag:mild = { set_variable = { name = severity value = 1 } }
+                flag:serious = { set_variable = { name = severity value = 2 } }
+                flag:catastrophic = { set_variable = { name = severity value = 3 } }
+            }
+            if = {
+                limit = { scope:DI_dis_strike = flag:yes }
+                situation_sub_region:disaster_area = { change_phase = { phase = impact } }
+            }
+        }
+    }
+    DI_dis_refresh_effect = yes
+}
+
+# Situation scope. Removes the impact modifiers vanilla only clears in its
+# recovery event (they last 25 years otherwise), then ends the situation so
+# vanilla on_end cancels its great projects and global tracking.
+DI_dis_clear_situation_effect = {
+    every_situation_county = {
+        remove_county_modifier = tgp_natural_disaster_earthquake_1_county_modifier
+        remove_county_modifier = tgp_natural_disaster_earthquake_2_county_modifier
+        remove_county_modifier = tgp_natural_disaster_earthquake_3_county_modifier
+        remove_county_modifier = tgp_natural_disaster_flood_1_county_modifier
+        remove_county_modifier = tgp_natural_disaster_flood_2_county_modifier
+        remove_county_modifier = tgp_natural_disaster_flood_3_county_modifier
+        remove_county_modifier = tgp_natural_disaster_fortification_county_modifier
+        remove_county_modifier = tgp_natural_disaster_exodus_1_county_modifier
+        remove_county_modifier = tgp_natural_disaster_exodus_2_county_modifier
+        remove_county_modifier = tgp_natural_disaster_exodus_3_county_modifier
+        remove_county_modifier = tgp_natural_disaster_fertility_1_county_modifier
+        remove_county_modifier = tgp_natural_disaster_fertility_2_county_modifier
+        remove_county_modifier = tgp_natural_disaster_fertility_3_county_modifier
+        title_province.barony.trade_market ?= {
+            remove_trade_market_modifier = gdp_natural_disaster_1_trade_modifier
+            remove_trade_market_modifier = gdp_natural_disaster_2_trade_modifier
+            remove_trade_market_modifier = gdp_natural_disaster_3_trade_modifier
+        }
+    }
+    end_situation = yes
+}
+
+# Character scope. ALL = yes clears every disaster; otherwise only those at the
+# window's target. Collected first, because ending one edits the global lists.
+DI_dis_clear_effect = {
+    every_in_global_list = {
+        variable = ongoing_earthquakes
+        limit = {
+            DI_dis_is_natural_disaster_trigger = yes
+            OR = {
+                always = $ALL$
+                DI_dis_situation_at_target_trigger = yes
+            }
+        }
+        add_to_list = DI_dis_clear_list
+    }
+    every_in_global_list = {
+        variable = ongoing_floods
+        limit = {
+            DI_dis_is_natural_disaster_trigger = yes
+            OR = {
+                always = $ALL$
+                DI_dis_situation_at_target_trigger = yes
+            }
+        }
+        add_to_list = DI_dis_clear_list
+    }
+    every_in_list = {
+        list = DI_dis_clear_list
+        DI_dis_clear_situation_effect = yes
+    }
+    DI_dis_refresh_effect = yes
+}
+
+# Character scope. Rebuilds the window's lists of running disasters and
+# epidemics. DI_dis_close_effect empties them again.
+DI_dis_refresh_effect = {
+    clear_variable_list = DI_dis_situations
+    every_in_global_list = {
+        variable = ongoing_earthquakes
+        limit = { DI_dis_is_natural_disaster_trigger = yes }
+        root = { add_to_variable_list = { name = DI_dis_situations target = prev } }
+    }
+    every_in_global_list = {
+        variable = ongoing_floods
+        limit = { DI_dis_is_natural_disaster_trigger = yes }
+        root = { add_to_variable_list = { name = DI_dis_situations target = prev } }
+    }
+    clear_variable_list = DI_dis_epidemics
+    every_epidemic = {
+        root = { add_to_variable_list = { name = DI_dis_epidemics target = prev } }
+    }
+}
+
+DI_dis_close_effect = {
+    clear_variable_list = DI_dis_situations
+    clear_variable_list = DI_dis_epidemics
+}
+
+# Province scope. TYPE is an epidemic type; scope:DI_dis_intensity picks the
+# outbreak intensity.
+DI_dis_outbreak_effect = {
+    switch = {
+        trigger = scope:DI_dis_intensity
+        flag:minor = { create_epidemic_outbreak = { type = $TYPE$ intensity = minor } }
+        flag:major = { create_epidemic_outbreak = { type = $TYPE$ intensity = major } }
+        flag:apocalyptic = { create_epidemic_outbreak = { type = $TYPE$ intensity = apocalyptic } }
+    }
+}
+
+# Character scope. Starts an outbreak in the capital province of the target county.
+DI_dis_start_epidemic_effect = {
+    DI_dis_find_county_effect = { CANDIDATE = DI_dis_ep_candidate_county_trigger }
+    scope:DI_dis_epicenter.title_province ?= {
+        switch = {
+            trigger = scope:DI_dis_disease
+            flag:smallpox = { DI_dis_outbreak_effect = { TYPE = smallpox } }
+            flag:bubonic_plague = { DI_dis_outbreak_effect = { TYPE = bubonic_plague } }
+            flag:typhus = { DI_dis_outbreak_effect = { TYPE = typhus } }
+            flag:consumption = { DI_dis_outbreak_effect = { TYPE = consumption } }
+            flag:measles = { DI_dis_outbreak_effect = { TYPE = measles } }
+            flag:dysentery = { DI_dis_outbreak_effect = { TYPE = dysentery } }
+            flag:ergotism = { DI_dis_outbreak_effect = { TYPE = ergotism } }
+        }
+    }
+    DI_dis_refresh_effect = yes
+}
+
+# Epidemic scope.
+DI_dis_set_intensity_effect = {
+    switch = {
+        trigger = scope:DI_dis_intensity
+        flag:minor = { set_epidemic_outbreak_intensity = minor }
+        flag:major = { set_epidemic_outbreak_intensity = major }
+        flag:apocalyptic = { set_epidemic_outbreak_intensity = apocalyptic }
+    }
+}
+
+# Character scope, with scope:DI_dis_ep. Removes this epidemic's disease and
+# makes the character immune to this outbreak.
+DI_dis_cure_and_immunise_one_effect = {
+    if = {
+        limit = { has_trait = scope:DI_dis_ep.epidemic_type.epidemic_trait }
+        remove_trait = scope:DI_dis_ep.epidemic_type.epidemic_trait
+    }
+    # immune_to_epidemic is vanilla's "not immune yet" check despite its name.
+    if = {
+        limit = { immune_to_epidemic = { EPIDEMIC = scope:DI_dis_ep } }
+        give_epidemic_immunity = { EPIDEMIC = scope:DI_dis_ep }
+    }
+}
+
+# Epidemic scope. There is no vanilla effect that ends an epidemic, so Contain
+# drops it to minor, shields every infected county for two years, and cures and
+# immunises everyone standing in an infected province.
+DI_dis_contain_effect = {
+    save_scope_as = DI_dis_ep
+    set_epidemic_outbreak_intensity = minor
+    every_infected_province = {
+        county ?= {
+            if = {
+                limit = { NOT = { has_county_modifier = DI_dis_contain_modifier } }
+                add_county_modifier = { modifier = DI_dis_contain_modifier years = 2 }
+            }
+        }
+        every_character_in_location = {
+            DI_dis_cure_and_immunise_one_effect = yes
+        }
+    }
+}
+
+# Character scope. Immunity covers the outbreaks running now; vanilla ties it
+# to an outbreak, not a disease.
+DI_dis_immunise_character_effect = {
+    every_epidemic = {
+        save_scope_as = DI_dis_ep
+        prev = {
+            if = {
+                limit = { immune_to_epidemic = { EPIDEMIC = scope:DI_dis_ep } }
+                give_epidemic_immunity = { EPIDEMIC = scope:DI_dis_ep }
+            }
+        }
+    }
+}
+
+# Character scope. Removes every epidemic disease trait.
+DI_dis_cure_character_effect = {
+    if = { limit = { has_trait = smallpox } remove_trait = smallpox }
+    if = { limit = { has_trait = bubonic_plague } remove_trait = bubonic_plague }
+    if = { limit = { has_trait = typhus } remove_trait = typhus }
+    if = { limit = { has_trait = consumption } remove_trait = consumption }
+    if = { limit = { has_trait = measles } remove_trait = measles }
+    if = { limit = { has_trait = dysentery } remove_trait = dysentery }
+    if = { limit = { has_trait = ergotism } remove_trait = ergotism }
+}
+
+# Character scope. ACTION is DI_dis_immunise_character_effect or
+# DI_dis_cure_character_effect; scope:DI_dis_who picks the characters.
+DI_dis_protect_effect = {
+    switch = {
+        trigger = scope:DI_dis_who
+        flag:me = { $ACTION$ = yes }
+        flag:checked = {
+            every_in_list = {
+                variable = DI_selected_pinned_characters
+                limit = { is_alive = yes }
+                $ACTION$ = yes
+            }
+        }
+        flag:pinned = {
+            every_in_list = {
+                variable = pinned_characters
+                limit = { is_alive = yes }
+                $ACTION$ = yes
+            }
+        }
+    }
+}
+
+# Character scope. Saves the region menu choice as scope:DI_dis_region.
+DI_dis_save_region_scope_effect = {
+    if = {
+        limit = { exists = var:DI_dis_region }
+        save_scope_value_as = { name = DI_dis_region value = var:DI_dis_region }
+    }
+    else = {
+        save_scope_value_as = { name = DI_dis_region value = flag:DI_de_region_any }
+    }
+}

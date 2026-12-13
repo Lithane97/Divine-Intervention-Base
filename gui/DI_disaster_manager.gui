@@ -1,0 +1,1017 @@
+﻿# Disaster Manager: start vanilla earthquakes, floods and epidemics, change or
+# clear the ones that are running, and protect characters from disease.
+# Choices live in GUI variables (DI_dis_*) and reach script as flags through
+# common/scripted_guis/DI_disaster_manager_sgui.txt.
+
+window = {
+    name = "DI_disaster_manager_window"
+    using = DI_Window_Size_Wide
+    using = DI_Window_Frame
+    alwaystransparent = no
+    visible = "[GetVariableSystem.Exists('DI_dis_window_visible')]"
+    state = {
+        name = _show
+        using = Animation_FadeIn_Quick
+        on_finish = "[PdxGuiWidget.StackTop]"
+    }
+    state = { name = _hide using = Animation_FadeOut_Quick }
+
+    DI_Window_Layout = {
+        parentanchor = top|left
+        widgetanchor = top|left
+        restrictparent_min = no
+        ignoreinvisible = yes
+
+        blockoverride "di_window_header" {
+            DI_Window_Header = {
+                blockoverride "di_header_size" { size = { 726 56 } }
+                blockoverride "di_header_title_width" { maximumsize = { 661 -1 } }
+                blockoverride "di_header_title" { text = DI_dis_title }
+                blockoverride "di_header_close" { using = DI_Close_Disaster_Manager }
+            }
+        }
+
+        blockoverride "di_window_content" {
+            # Absolute layout so each pseudo-dropdown opens right under its button.
+            widget = {
+                size = { 726 646 }
+                text_single = {
+                    using = DI_UI_Heading_Text
+                    parentanchor = top|left
+                    position = { 0 0 }
+                    size = { 110 34 }
+                    align = left|vcenter
+                    elide = right
+                    text = DI_dis_target_label
+                }
+                DI_UI_Target_Button = {
+                    parentanchor = top|left
+                    position = { 116 0 }
+                    size = { 140 34 }
+                    text = DI_dis_target_capital
+                    using = tooltip_below
+                    tooltip = DI_dis_target_capital_tt
+                    down = "[EqualTo_string('capital', Select_CString(GetVariableSystem.Exists('DI_dis_target'), GetVariableSystem.Get('DI_dis_target'), 'capital'))]"
+                    onclick = "[GetVariableSystem.Set('DI_dis_target', 'capital')]"
+                    onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+                    onclick = "[GetVariableSystem.Clear('DI_dis_confirm')]"
+                }
+                DI_UI_Target_Button = {
+                    parentanchor = top|left
+                    position = { 262 0 }
+                    size = { 140 34 }
+                    text = DI_dis_target_county
+                    using = tooltip_below
+                    tooltip = DI_dis_target_county_tt
+                    down = "[EqualTo_string('county', Select_CString(GetVariableSystem.Exists('DI_dis_target'), GetVariableSystem.Get('DI_dis_target'), 'capital'))]"
+                    onclick = "[GetVariableSystem.Set('DI_dis_target', 'county')]"
+                    onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+                    onclick = "[GetVariableSystem.Clear('DI_dis_confirm')]"
+                }
+                DI_UI_Target_Button = {
+                    parentanchor = top|left
+                    position = { 408 0 }
+                    size = { 140 34 }
+                    text = DI_dis_target_region
+                    using = tooltip_below
+                    tooltip = DI_dis_target_region_tt
+                    down = "[EqualTo_string('region', Select_CString(GetVariableSystem.Exists('DI_dis_target'), GetVariableSystem.Get('DI_dis_target'), 'capital'))]"
+                    onclick = "[GetVariableSystem.Set('DI_dis_target', 'region')]"
+                    onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+                    onclick = "[GetVariableSystem.Clear('DI_dis_confirm')]"
+                }
+                DI_UI_Target_Button = {
+                    parentanchor = top|left
+                    position = { 554 0 }
+                    size = { 140 34 }
+                    text = DI_dis_target_realm
+                    using = tooltip_below
+                    tooltip = DI_dis_target_realm_tt
+                    down = "[EqualTo_string('realm', Select_CString(GetVariableSystem.Exists('DI_dis_target'), GetVariableSystem.Get('DI_dis_target'), 'capital'))]"
+                    onclick = "[GetVariableSystem.Set('DI_dis_target', 'realm')]"
+                    onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+                    onclick = "[GetVariableSystem.Clear('DI_dis_confirm')]"
+                }
+                text_single = {
+                    using = DI_UI_Label_Text
+                    parentanchor = top|left
+                    position = { 0 42 }
+                    size = { 400 34 }
+                    align = left|vcenter
+                    elide = right
+                    visible = "[EqualTo_string('capital', Select_CString(GetVariableSystem.Exists('DI_dis_target'), GetVariableSystem.Get('DI_dis_target'), 'capital'))]"
+                    text = DI_dis_target_capital_desc
+                }
+                text_single = {
+                    using = DI_UI_Label_Text
+                    parentanchor = top|left
+                    position = { 0 42 }
+                    size = { 400 34 }
+                    align = left|vcenter
+                    elide = right
+                    visible = "[EqualTo_string('realm', Select_CString(GetVariableSystem.Exists('DI_dis_target'), GetVariableSystem.Get('DI_dis_target'), 'capital'))]"
+                    text = DI_dis_target_realm_desc
+                }
+                DI_UI_Filter_Menu_Button = {
+                    parentanchor = top|left
+                    position = { 0 42 }
+                    size = { 300 34 }
+                    visible = "[EqualTo_string('county', Select_CString(GetVariableSystem.Exists('DI_dis_target'), GetVariableSystem.Get('DI_dis_target'), 'capital'))]"
+                    text = "[SelectLocalization(GetPlayer.MakeScope.Var('DI_dis_county').IsSet, 'DI_dis_county_chosen', 'DI_dis_county_none')]"
+                    using = tooltip_below
+                    tooltip = DI_dis_county_menu_tt
+                    down = "[GetVariableSystem.HasValue('DI_dis_menu', 'county')]"
+                    onclick = "[GetVariableSystem.SetOrToggle('DI_dis_menu', 'county')]"
+                    onclick = "[GetVariableSystem.Clear('DI_dis_confirm')]"
+                }
+                DI_UI_Filter_Menu_Button = {
+                    parentanchor = top|left
+                    position = { 0 42 }
+                    size = { 300 34 }
+                    visible = "[EqualTo_string('region', Select_CString(GetVariableSystem.Exists('DI_dis_target'), GetVariableSystem.Get('DI_dis_target'), 'capital'))]"
+                    text = "[Localize(Select_CString(GetPlayer.MakeScope.Var('DI_dis_region').IsSet, GetPlayer.MakeScope.Var('DI_dis_region').GetFlagName, 'DI_de_region_any'))]"
+                    using = tooltip_below
+                    tooltip = DI_dis_region_menu_tt
+                    down = "[GetVariableSystem.HasValue('DI_dis_menu', 'region')]"
+                    onclick = "[GetVariableSystem.SetOrToggle('DI_dis_menu', 'region')]"
+                    onclick = "[GetVariableSystem.Clear('DI_dis_confirm')]"
+                }
+                hbox = {
+                    parentanchor = top|left
+                    position = { 0 84 }
+                    size = { 726 34 }
+                    spacing = 6
+                    DI_UI_Tab = {
+                        size = { 0 34 }
+                        text = DI_dis_tab_natural
+                        down = "[EqualTo_string('natural', Select_CString(GetVariableSystem.Exists('DI_dis_tab'), GetVariableSystem.Get('DI_dis_tab'), 'natural'))]"
+                        onclick = "[GetVariableSystem.Set('DI_dis_tab', 'natural')]"
+                        onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+                        onclick = "[GetVariableSystem.Clear('DI_dis_confirm')]"
+                    }
+                    DI_UI_Tab = {
+                        size = { 0 34 }
+                        text = DI_dis_tab_epidemic
+                        down = "[EqualTo_string('epidemic', Select_CString(GetVariableSystem.Exists('DI_dis_tab'), GetVariableSystem.Get('DI_dis_tab'), 'natural'))]"
+                        onclick = "[GetVariableSystem.Set('DI_dis_tab', 'epidemic')]"
+                        onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+                        onclick = "[GetVariableSystem.Clear('DI_dis_confirm')]"
+                    }
+                }
+
+                # Natural disasters tab
+                widget = {
+                    parentanchor = top|left
+                    position = { 0 128 }
+                    size = { 726 518 }
+                    visible = "[EqualTo_string('natural', Select_CString(GetVariableSystem.Exists('DI_dis_tab'), GetVariableSystem.Get('DI_dis_tab'), 'natural'))]"
+
+                    text_single = {
+                        using = DI_UI_Label_Text
+                        parentanchor = top|left
+                        position = { 0 0 }
+                        size = { 110 34 }
+                        align = left|vcenter
+                        elide = right
+                        text = DI_dis_disaster_label
+                    }
+                    DI_UI_Filter_Menu_Button = {
+                        parentanchor = top|left
+                        position = { 116 0 }
+                        size = { 210 34 }
+                        text = "[SelectLocalization(EqualTo_string('earthquake', Select_CString(GetVariableSystem.Exists('DI_dis_type'), GetVariableSystem.Get('DI_dis_type'), 'earthquake')), 'DI_dis_type_earthquake', 'DI_dis_type_flood')]"
+                        using = tooltip_below
+                        tooltip = DI_dis_type_tt
+                        down = "[GetVariableSystem.HasValue('DI_dis_menu', 'type')]"
+                        onclick = "[GetVariableSystem.SetOrToggle('DI_dis_menu', 'type')]"
+                        onclick = "[GetVariableSystem.Clear('DI_dis_confirm')]"
+                    }
+                    text_single = {
+                        using = DI_UI_Label_Text
+                        parentanchor = top|left
+                        position = { 350 0 }
+                        size = { 110 34 }
+                        align = left|vcenter
+                        elide = right
+                        text = DI_dis_severity_label
+                    }
+                    DI_UI_Filter_Menu_Button = {
+                        parentanchor = top|left
+                        position = { 466 0 }
+                        size = { 210 34 }
+                        text = "[SelectLocalization(EqualTo_string('natural', Select_CString(GetVariableSystem.Exists('DI_dis_severity'), GetVariableSystem.Get('DI_dis_severity'), 'natural')), 'DI_dis_severity_natural', SelectLocalization(EqualTo_string('mild', Select_CString(GetVariableSystem.Exists('DI_dis_severity'), GetVariableSystem.Get('DI_dis_severity'), 'natural')), 'DI_dis_severity_mild', SelectLocalization(EqualTo_string('serious', Select_CString(GetVariableSystem.Exists('DI_dis_severity'), GetVariableSystem.Get('DI_dis_severity'), 'natural')), 'DI_dis_severity_serious', 'DI_dis_severity_catastrophic')))]"
+                        using = tooltip_below
+                        tooltip = DI_dis_severity_tt
+                        down = "[GetVariableSystem.HasValue('DI_dis_menu', 'severity')]"
+                        onclick = "[GetVariableSystem.SetOrToggle('DI_dis_menu', 'severity')]"
+                        onclick = "[GetVariableSystem.Clear('DI_dis_confirm')]"
+                    }
+                    DI_UI_Checkbox = {
+                        parentanchor = top|left
+                        position = { 0 48 }
+                        tooltip = DI_dis_strike_now_tt
+                        onclick = "[GetVariableSystem.Toggle('DI_dis_strike')]"
+                        onclick = "[GetVariableSystem.Clear('DI_dis_confirm')]"
+                        blockoverride "checkbox" { checked = "[GetVariableSystem.Exists('DI_dis_strike')]" }
+                        blockoverride "text" { text = DI_dis_strike_now }
+                    }
+                    text_single = {
+                        using = DI_UI_Secondary_Text
+                        parentanchor = top|left
+                        position = { 260 44 }
+                        size = { 466 34 }
+                        align = left|vcenter
+                        elide = right
+                        visible = "[And(EqualTo_string('flood', Select_CString(GetVariableSystem.Exists('DI_dis_type'), GetVariableSystem.Get('DI_dis_type'), 'earthquake')), And(Or(EqualTo_string('capital', Select_CString(GetVariableSystem.Exists('DI_dis_target'), GetVariableSystem.Get('DI_dis_target'), 'capital')), EqualTo_string('county', Select_CString(GetVariableSystem.Exists('DI_dis_target'), GetVariableSystem.Get('DI_dis_target'), 'capital'))), Not(GetScriptedGui('DI_dis_spawn_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_mode', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_target'), GetVariableSystem.Get('DI_dis_target'), 'capital'))).AddScope('DI_dis_type', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_type'), GetVariableSystem.Get('DI_dis_type'), 'earthquake'))).AddScope('DI_dis_severity', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_severity'), GetVariableSystem.Get('DI_dis_severity'), 'natural'))).AddScope('DI_dis_strike', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_strike'), 'yes', 'no'))).End))))]"
+                        text = DI_dis_flood_no_river
+                    }
+                    DI_UI_Button = {
+                        parentanchor = top|left
+                        position = { 0 90 }
+                        size = { 170 34 }
+                        visible = "[Not(GetVariableSystem.HasValue('DI_dis_confirm', 'spawn'))]"
+                        text = DI_dis_trigger
+                        using = tooltip_below
+                        tooltip = DI_dis_trigger_tt
+                        enabled = "[GetScriptedGui('DI_dis_spawn_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_mode', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_target'), GetVariableSystem.Get('DI_dis_target'), 'capital'))).AddScope('DI_dis_type', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_type'), GetVariableSystem.Get('DI_dis_type'), 'earthquake'))).AddScope('DI_dis_severity', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_severity'), GetVariableSystem.Get('DI_dis_severity'), 'natural'))).AddScope('DI_dis_strike', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_strike'), 'yes', 'no'))).End)]"
+                        onclick = "[GetVariableSystem.Set('DI_dis_confirm', 'spawn')]"
+                        onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+                    }
+                    # Confirm sits where the first button was; Cancel is beside it.
+                    DI_UI_Button = {
+                        parentanchor = top|left
+                        position = { 0 90 }
+                        size = { 170 34 }
+                        visible = "[GetVariableSystem.HasValue('DI_dis_confirm', 'spawn')]"
+                        text = DI_dis_trigger_confirm
+                        using = tooltip_below
+                        tooltip = DI_dis_trigger_confirm_tt
+                        enabled = "[GetScriptedGui('DI_dis_spawn_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_mode', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_target'), GetVariableSystem.Get('DI_dis_target'), 'capital'))).AddScope('DI_dis_type', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_type'), GetVariableSystem.Get('DI_dis_type'), 'earthquake'))).AddScope('DI_dis_severity', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_severity'), GetVariableSystem.Get('DI_dis_severity'), 'natural'))).AddScope('DI_dis_strike', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_strike'), 'yes', 'no'))).End)]"
+                        onclick = "[GetScriptedGui('DI_dis_spawn_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_mode', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_target'), GetVariableSystem.Get('DI_dis_target'), 'capital'))).AddScope('DI_dis_type', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_type'), GetVariableSystem.Get('DI_dis_type'), 'earthquake'))).AddScope('DI_dis_severity', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_severity'), GetVariableSystem.Get('DI_dis_severity'), 'natural'))).AddScope('DI_dis_strike', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_strike'), 'yes', 'no'))).End)]"
+                        onclick = "[GetVariableSystem.Clear('DI_dis_confirm')]"
+                    }
+                    DI_UI_Button = {
+                        parentanchor = top|left
+                        position = { 176 90 }
+                        size = { 110 34 }
+                        visible = "[GetVariableSystem.HasValue('DI_dis_confirm', 'spawn')]"
+                        text = DI_dis_cancel
+                        onclick = "[GetVariableSystem.Clear('DI_dis_confirm')]"
+                    }
+                    DI_UI_Button = {
+                        parentanchor = top|left
+                        position = { 380 90 }
+                        size = { 170 34 }
+                        visible = "[Not(GetVariableSystem.HasValue('DI_dis_confirm', 'clear_all'))]"
+                        text = DI_dis_clear_target
+                        using = tooltip_below
+                        tooltip = DI_dis_clear_target_tt
+                        enabled = "[GetScriptedGui('DI_dis_clear_at_target_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_mode', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_target'), GetVariableSystem.Get('DI_dis_target'), 'capital'))).End)]"
+                        onclick = "[GetScriptedGui('DI_dis_clear_at_target_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_mode', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_target'), GetVariableSystem.Get('DI_dis_target'), 'capital'))).End)]"
+                        onclick = "[GetVariableSystem.Clear('DI_dis_confirm')]"
+                    }
+                    DI_UI_Button = {
+                        parentanchor = top|left
+                        position = { 556 90 }
+                        size = { 170 34 }
+                        visible = "[Not(GetVariableSystem.HasValue('DI_dis_confirm', 'clear_all'))]"
+                        text = DI_dis_clear_all
+                        using = tooltip_below
+                        tooltip = DI_dis_clear_all_tt
+                        enabled = "[GetScriptedGui('DI_dis_clear_all_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                        onclick = "[GetVariableSystem.Set('DI_dis_confirm', 'clear_all')]"
+                        onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+                    }
+                    # Confirm sits where the first button was; Cancel is beside it.
+                    DI_UI_Button = {
+                        parentanchor = top|left
+                        position = { 556 90 }
+                        size = { 170 34 }
+                        visible = "[GetVariableSystem.HasValue('DI_dis_confirm', 'clear_all')]"
+                        text = DI_dis_clear_all_confirm
+                        using = tooltip_below
+                        tooltip = DI_dis_clear_all_tt
+                        enabled = "[GetScriptedGui('DI_dis_clear_all_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                        onclick = "[GetScriptedGui('DI_dis_clear_all_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                        onclick = "[GetVariableSystem.Clear('DI_dis_confirm')]"
+                    }
+                    DI_UI_Button = {
+                        parentanchor = top|left
+                        position = { 380 90 }
+                        size = { 110 34 }
+                        visible = "[GetVariableSystem.HasValue('DI_dis_confirm', 'clear_all')]"
+                        text = DI_dis_cancel
+                        onclick = "[GetVariableSystem.Clear('DI_dis_confirm')]"
+                    }
+                    DI_UI_Section_Divider = {
+                        parentanchor = top|left
+                        position = { 0 140 }
+                        size = { 726 2 }
+                    }
+                    text_single = {
+                        using = DI_UI_Heading_Text
+                        parentanchor = top|left
+                        position = { 0 150 }
+                        size = { 500 34 }
+                        align = left|vcenter
+                        elide = right
+                        text = DI_dis_active_disasters
+                    }
+                    DI_UI_Button = {
+                        parentanchor = top|left
+                        position = { 606 150 }
+                        size = { 120 34 }
+                        text = DI_dis_refresh
+                        onclick = "[GetScriptedGui('DI_dis_refresh_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                    }
+                    text_single = {
+                        using = DI_UI_Secondary_Text
+                        parentanchor = top|left
+                        position = { 0 188 }
+                        size = { 726 56 }
+                        autoresize = no
+                        multiline = yes
+                        align = left|top
+                        text = DI_dis_natural_help
+                    }
+                    DI_UI_Scrollbox = {
+                        parentanchor = top|left
+                        position = { 0 250 }
+                        size = { 726 216 }
+                        blockoverride "scrollbox_empty" {
+                            visible = "[IsDataModelEmpty(GetPlayer.MakeScope.GetList('DI_dis_situations'))]"
+                            text = DI_dis_no_disasters
+                            using = DI_UI_Secondary_Text
+                        }
+                        blockoverride "scrollbox_content" {
+                            vbox = {
+                                layoutpolicy_horizontal = expanding
+                                spacing = 4
+                                datamodel = "[GetPlayer.MakeScope.GetList('DI_dis_situations')]"
+                                item = {
+                                    hbox = {
+                                        layoutpolicy_horizontal = expanding
+                                        spacing = 6
+                                        ignoreinvisible = yes
+                                        datacontext = "[Scope.Situation]"
+                                        text_single = {
+                                            using = DI_UI_Label_Text
+                                            size = { 250 34 }
+                                            align = left|vcenter
+                                            elide = right
+                                            text = "[Situation.GetNameNoTooltip]"
+                                        }
+                                        text_single = {
+                                            using = DI_UI_Secondary_Text
+                                            size = { 130 34 }
+                                            align = left|vcenter
+                                            visible = "[GetScriptedGui('DI_dis_situation_in_warning_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_target', Situation.MakeScope).End)]"
+                                            text = DI_dis_phase_warning
+                                        }
+                                        text_single = {
+                                            using = DI_UI_Secondary_Text
+                                            size = { 130 34 }
+                                            align = left|vcenter
+                                            visible = "[GetScriptedGui('DI_dis_situation_in_impact_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_target', Situation.MakeScope).End)]"
+                                            text = DI_dis_phase_impact
+                                        }
+                                        text_single = {
+                                            using = DI_UI_Secondary_Text
+                                            size = { 130 34 }
+                                            align = left|vcenter
+                                            visible = "[GetScriptedGui('DI_dis_situation_in_recovery_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_target', Situation.MakeScope).End)]"
+                                            text = DI_dis_phase_recovery
+                                        }
+                                        expand = {}
+                                        DI_UI_Action_Button = {
+                                            size = { 60 30 }
+                                            text = DI_dis_pan
+                                            tooltip = DI_dis_pan_tt
+                                            onclick = "[Situation.GetCenterProvince.PanCameraTo]"
+                                        }
+                                        DI_UI_Action_Button = {
+                                            size = { 78 30 }
+                                            text = DI_dis_strike_row
+                                            using = tooltip_below
+                                            tooltip = DI_dis_strike_row_tt
+                                            enabled = "[GetScriptedGui('DI_dis_situation_strike_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_target', Situation.MakeScope).End)]"
+                                            onclick = "[GetScriptedGui('DI_dis_situation_strike_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_target', Situation.MakeScope).End)]"
+                                        }
+                                        DI_UI_Action_Button = {
+                                            size = { 78 30 }
+                                            text = DI_dis_recover_row
+                                            using = tooltip_below
+                                            tooltip = DI_dis_recover_row_tt
+                                            enabled = "[GetScriptedGui('DI_dis_situation_recover_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_target', Situation.MakeScope).End)]"
+                                            onclick = "[GetScriptedGui('DI_dis_situation_recover_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_target', Situation.MakeScope).End)]"
+                                        }
+                                        DI_UI_Action_Button = {
+                                            size = { 78 30 }
+                                            text = DI_dis_clear_row
+                                            using = tooltip_below
+                                            tooltip = DI_dis_clear_row_tt
+                                            enabled = "[GetScriptedGui('DI_dis_situation_clear_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_target', Situation.MakeScope).End)]"
+                                            onclick = "[GetScriptedGui('DI_dis_situation_clear_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_target', Situation.MakeScope).End)]"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    DI_UI_Filter_Menu = {
+                        using = DI_TM_Filter_Overlay
+                        position = { 116 38 }
+                        size = { 210 76 }
+                        visible = "[GetVariableSystem.HasValue('DI_dis_menu', 'type')]"
+                        blockoverride "di_filter_menu_panel_size" { size = { 210 76 } }
+                        blockoverride "di_filter_menu_options" {
+                            DI_UI_Filter_Choice = {
+                                size = { 180 30 }
+                                text = DI_dis_type_earthquake
+                                down = "[EqualTo_string('earthquake', Select_CString(GetVariableSystem.Exists('DI_dis_type'), GetVariableSystem.Get('DI_dis_type'), 'earthquake'))]"
+                                blockoverride "di_filter_selected" { visible = "[EqualTo_string('earthquake', Select_CString(GetVariableSystem.Exists('DI_dis_type'), GetVariableSystem.Get('DI_dis_type'), 'earthquake'))]" }
+                                onclick = "[GetVariableSystem.Set('DI_dis_type', 'earthquake')]"
+                                onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+                            }
+                            DI_UI_Filter_Choice = {
+                                size = { 180 30 }
+                                text = DI_dis_type_flood
+                                down = "[EqualTo_string('flood', Select_CString(GetVariableSystem.Exists('DI_dis_type'), GetVariableSystem.Get('DI_dis_type'), 'earthquake'))]"
+                                blockoverride "di_filter_selected" { visible = "[EqualTo_string('flood', Select_CString(GetVariableSystem.Exists('DI_dis_type'), GetVariableSystem.Get('DI_dis_type'), 'earthquake'))]" }
+                                onclick = "[GetVariableSystem.Set('DI_dis_type', 'flood')]"
+                                onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+                            }
+                        }
+                    }
+                    DI_UI_Filter_Menu = {
+                        using = DI_TM_Filter_Overlay
+                        position = { 466 38 }
+                        size = { 210 142 }
+                        visible = "[GetVariableSystem.HasValue('DI_dis_menu', 'severity')]"
+                        blockoverride "di_filter_menu_panel_size" { size = { 210 142 } }
+                        blockoverride "di_filter_menu_options" {
+                            DI_UI_Filter_Choice = {
+                                size = { 180 30 }
+                                text = DI_dis_severity_natural
+                                down = "[EqualTo_string('natural', Select_CString(GetVariableSystem.Exists('DI_dis_severity'), GetVariableSystem.Get('DI_dis_severity'), 'natural'))]"
+                                blockoverride "di_filter_selected" { visible = "[EqualTo_string('natural', Select_CString(GetVariableSystem.Exists('DI_dis_severity'), GetVariableSystem.Get('DI_dis_severity'), 'natural'))]" }
+                                onclick = "[GetVariableSystem.Set('DI_dis_severity', 'natural')]"
+                                onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+                            }
+                            DI_UI_Filter_Choice = {
+                                size = { 180 30 }
+                                text = DI_dis_severity_mild
+                                down = "[EqualTo_string('mild', Select_CString(GetVariableSystem.Exists('DI_dis_severity'), GetVariableSystem.Get('DI_dis_severity'), 'natural'))]"
+                                blockoverride "di_filter_selected" { visible = "[EqualTo_string('mild', Select_CString(GetVariableSystem.Exists('DI_dis_severity'), GetVariableSystem.Get('DI_dis_severity'), 'natural'))]" }
+                                onclick = "[GetVariableSystem.Set('DI_dis_severity', 'mild')]"
+                                onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+                            }
+                            DI_UI_Filter_Choice = {
+                                size = { 180 30 }
+                                text = DI_dis_severity_serious
+                                down = "[EqualTo_string('serious', Select_CString(GetVariableSystem.Exists('DI_dis_severity'), GetVariableSystem.Get('DI_dis_severity'), 'natural'))]"
+                                blockoverride "di_filter_selected" { visible = "[EqualTo_string('serious', Select_CString(GetVariableSystem.Exists('DI_dis_severity'), GetVariableSystem.Get('DI_dis_severity'), 'natural'))]" }
+                                onclick = "[GetVariableSystem.Set('DI_dis_severity', 'serious')]"
+                                onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+                            }
+                            DI_UI_Filter_Choice = {
+                                size = { 180 30 }
+                                text = DI_dis_severity_catastrophic
+                                down = "[EqualTo_string('catastrophic', Select_CString(GetVariableSystem.Exists('DI_dis_severity'), GetVariableSystem.Get('DI_dis_severity'), 'natural'))]"
+                                blockoverride "di_filter_selected" { visible = "[EqualTo_string('catastrophic', Select_CString(GetVariableSystem.Exists('DI_dis_severity'), GetVariableSystem.Get('DI_dis_severity'), 'natural'))]" }
+                                onclick = "[GetVariableSystem.Set('DI_dis_severity', 'catastrophic')]"
+                                onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+                            }
+                        }
+                    }
+                }
+
+                # Epidemics tab
+                widget = {
+                    parentanchor = top|left
+                    position = { 0 128 }
+                    size = { 726 518 }
+                    visible = "[EqualTo_string('epidemic', Select_CString(GetVariableSystem.Exists('DI_dis_tab'), GetVariableSystem.Get('DI_dis_tab'), 'natural'))]"
+
+                    text_single = {
+                        using = DI_UI_Label_Text
+                        parentanchor = top|left
+                        position = { 0 0 }
+                        size = { 110 34 }
+                        align = left|vcenter
+                        elide = right
+                        text = DI_dis_disease_label
+                    }
+                    DI_UI_Filter_Menu_Button = {
+                        parentanchor = top|left
+                        position = { 116 0 }
+                        size = { 210 34 }
+                        text = "[SelectLocalization(EqualTo_string('smallpox', Select_CString(GetVariableSystem.Exists('DI_dis_disease'), GetVariableSystem.Get('DI_dis_disease'), 'bubonic_plague')), 'trait_smallpox', SelectLocalization(EqualTo_string('bubonic_plague', Select_CString(GetVariableSystem.Exists('DI_dis_disease'), GetVariableSystem.Get('DI_dis_disease'), 'bubonic_plague')), 'trait_bubonic_plague', SelectLocalization(EqualTo_string('typhus', Select_CString(GetVariableSystem.Exists('DI_dis_disease'), GetVariableSystem.Get('DI_dis_disease'), 'bubonic_plague')), 'trait_typhus', SelectLocalization(EqualTo_string('consumption', Select_CString(GetVariableSystem.Exists('DI_dis_disease'), GetVariableSystem.Get('DI_dis_disease'), 'bubonic_plague')), 'trait_consumption', SelectLocalization(EqualTo_string('measles', Select_CString(GetVariableSystem.Exists('DI_dis_disease'), GetVariableSystem.Get('DI_dis_disease'), 'bubonic_plague')), 'trait_measles', SelectLocalization(EqualTo_string('dysentery', Select_CString(GetVariableSystem.Exists('DI_dis_disease'), GetVariableSystem.Get('DI_dis_disease'), 'bubonic_plague')), 'trait_dysentery', 'trait_ergotism'))))))]"
+                        using = tooltip_below
+                        tooltip = DI_dis_disease_tt
+                        down = "[GetVariableSystem.HasValue('DI_dis_menu', 'disease')]"
+                        onclick = "[GetVariableSystem.SetOrToggle('DI_dis_menu', 'disease')]"
+                        onclick = "[GetVariableSystem.Clear('DI_dis_confirm')]"
+                    }
+                    text_single = {
+                        using = DI_UI_Label_Text
+                        parentanchor = top|left
+                        position = { 350 0 }
+                        size = { 110 34 }
+                        align = left|vcenter
+                        elide = right
+                        text = DI_dis_intensity_label
+                    }
+                    DI_UI_Filter_Menu_Button = {
+                        parentanchor = top|left
+                        position = { 466 0 }
+                        size = { 210 34 }
+                        text = "[SelectLocalization(EqualTo_string('minor', Select_CString(GetVariableSystem.Exists('DI_dis_intensity'), GetVariableSystem.Get('DI_dis_intensity'), 'minor')), 'DI_dis_intensity_minor', SelectLocalization(EqualTo_string('major', Select_CString(GetVariableSystem.Exists('DI_dis_intensity'), GetVariableSystem.Get('DI_dis_intensity'), 'minor')), 'DI_dis_intensity_major', 'DI_dis_intensity_apocalyptic'))]"
+                        using = tooltip_below
+                        tooltip = DI_dis_intensity_tt
+                        down = "[GetVariableSystem.HasValue('DI_dis_menu', 'intensity')]"
+                        onclick = "[GetVariableSystem.SetOrToggle('DI_dis_menu', 'intensity')]"
+                        onclick = "[GetVariableSystem.Clear('DI_dis_confirm')]"
+                    }
+                    DI_UI_Button = {
+                        parentanchor = top|left
+                        position = { 0 44 }
+                        size = { 170 34 }
+                        visible = "[Not(GetVariableSystem.HasValue('DI_dis_confirm', 'outbreak'))]"
+                        text = DI_dis_start_outbreak
+                        using = tooltip_below
+                        tooltip = DI_dis_start_outbreak_tt
+                        enabled = "[GetScriptedGui('DI_dis_start_epidemic_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_mode', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_target'), GetVariableSystem.Get('DI_dis_target'), 'capital'))).AddScope('DI_dis_disease', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_disease'), GetVariableSystem.Get('DI_dis_disease'), 'bubonic_plague'))).AddScope('DI_dis_intensity', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_intensity'), GetVariableSystem.Get('DI_dis_intensity'), 'minor'))).End)]"
+                        onclick = "[GetVariableSystem.Set('DI_dis_confirm', 'outbreak')]"
+                        onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+                    }
+                    # Confirm sits where the first button was; Cancel is beside it.
+                    DI_UI_Button = {
+                        parentanchor = top|left
+                        position = { 0 44 }
+                        size = { 170 34 }
+                        visible = "[GetVariableSystem.HasValue('DI_dis_confirm', 'outbreak')]"
+                        text = DI_dis_start_outbreak_confirm
+                        using = tooltip_below
+                        tooltip = DI_dis_start_outbreak_confirm_tt
+                        enabled = "[GetScriptedGui('DI_dis_start_epidemic_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_mode', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_target'), GetVariableSystem.Get('DI_dis_target'), 'capital'))).AddScope('DI_dis_disease', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_disease'), GetVariableSystem.Get('DI_dis_disease'), 'bubonic_plague'))).AddScope('DI_dis_intensity', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_intensity'), GetVariableSystem.Get('DI_dis_intensity'), 'minor'))).End)]"
+                        onclick = "[GetScriptedGui('DI_dis_start_epidemic_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_mode', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_target'), GetVariableSystem.Get('DI_dis_target'), 'capital'))).AddScope('DI_dis_disease', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_disease'), GetVariableSystem.Get('DI_dis_disease'), 'bubonic_plague'))).AddScope('DI_dis_intensity', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_intensity'), GetVariableSystem.Get('DI_dis_intensity'), 'minor'))).End)]"
+                        onclick = "[GetVariableSystem.Clear('DI_dis_confirm')]"
+                    }
+                    DI_UI_Button = {
+                        parentanchor = top|left
+                        position = { 176 44 }
+                        size = { 110 34 }
+                        visible = "[GetVariableSystem.HasValue('DI_dis_confirm', 'outbreak')]"
+                        text = DI_dis_cancel
+                        onclick = "[GetVariableSystem.Clear('DI_dis_confirm')]"
+                    }
+                    DI_UI_Section_Divider = {
+                        parentanchor = top|left
+                        position = { 0 90 }
+                        size = { 726 2 }
+                    }
+                    text_single = {
+                        using = DI_UI_Label_Text
+                        parentanchor = top|left
+                        position = { 0 98 }
+                        size = { 110 34 }
+                        align = left|vcenter
+                        elide = right
+                        text = DI_dis_protect_label
+                    }
+                    DI_UI_Target_Button = {
+                        parentanchor = top|left
+                        position = { 116 98 }
+                        size = { 140 34 }
+                        text = DI_dis_who_me
+                        using = tooltip_below
+                        tooltip = DI_dis_who_me_tt
+                        down = "[EqualTo_string('me', Select_CString(GetVariableSystem.Exists('DI_dis_who'), GetVariableSystem.Get('DI_dis_who'), 'me'))]"
+                        onclick = "[GetVariableSystem.Set('DI_dis_who', 'me')]"
+                        onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+                    }
+                    DI_UI_Target_Button = {
+                        parentanchor = top|left
+                        position = { 262 98 }
+                        size = { 140 34 }
+                        text = DI_dis_who_checked
+                        using = tooltip_below
+                        tooltip = DI_dis_who_checked_tt
+                        down = "[EqualTo_string('checked', Select_CString(GetVariableSystem.Exists('DI_dis_who'), GetVariableSystem.Get('DI_dis_who'), 'me'))]"
+                        onclick = "[GetVariableSystem.Set('DI_dis_who', 'checked')]"
+                        onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+                    }
+                    DI_UI_Target_Button = {
+                        parentanchor = top|left
+                        position = { 408 98 }
+                        size = { 140 34 }
+                        text = DI_dis_who_pinned
+                        using = tooltip_below
+                        tooltip = DI_dis_who_pinned_tt
+                        down = "[EqualTo_string('pinned', Select_CString(GetVariableSystem.Exists('DI_dis_who'), GetVariableSystem.Get('DI_dis_who'), 'me'))]"
+                        onclick = "[GetVariableSystem.Set('DI_dis_who', 'pinned')]"
+                        onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+                    }
+                    DI_UI_Button = {
+                        parentanchor = top|left
+                        position = { 116 138 }
+                        size = { 200 34 }
+                        text = DI_dis_immunise
+                        using = tooltip_below
+                        tooltip = DI_dis_immunise_tt
+                        enabled = "[GetScriptedGui('DI_dis_immunise_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_who', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_who'), GetVariableSystem.Get('DI_dis_who'), 'me'))).End)]"
+                        onclick = "[GetScriptedGui('DI_dis_immunise_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_who', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_who'), GetVariableSystem.Get('DI_dis_who'), 'me'))).End)]"
+                        onclick = "[GetVariableSystem.Clear('DI_dis_confirm')]"
+                    }
+                    DI_UI_Button = {
+                        parentanchor = top|left
+                        position = { 322 138 }
+                        size = { 200 34 }
+                        text = DI_dis_cure
+                        using = tooltip_below
+                        tooltip = DI_dis_cure_tt
+                        enabled = "[GetScriptedGui('DI_dis_cure_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_who', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_who'), GetVariableSystem.Get('DI_dis_who'), 'me'))).End)]"
+                        onclick = "[GetScriptedGui('DI_dis_cure_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_who', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_who'), GetVariableSystem.Get('DI_dis_who'), 'me'))).End)]"
+                        onclick = "[GetVariableSystem.Clear('DI_dis_confirm')]"
+                    }
+                    DI_UI_Section_Divider = {
+                        parentanchor = top|left
+                        position = { 0 184 }
+                        size = { 726 2 }
+                    }
+                    text_single = {
+                        using = DI_UI_Heading_Text
+                        parentanchor = top|left
+                        position = { 0 194 }
+                        size = { 500 34 }
+                        align = left|vcenter
+                        elide = right
+                        text = DI_dis_active_epidemics
+                    }
+                    DI_UI_Button = {
+                        parentanchor = top|left
+                        position = { 606 194 }
+                        size = { 120 34 }
+                        text = DI_dis_refresh
+                        onclick = "[GetScriptedGui('DI_dis_refresh_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                    }
+                    DI_UI_Scrollbox = {
+                        parentanchor = top|left
+                        position = { 0 236 }
+                        size = { 726 230 }
+                        blockoverride "scrollbox_empty" {
+                            visible = "[IsDataModelEmpty(GetPlayer.MakeScope.GetList('DI_dis_epidemics'))]"
+                            text = DI_dis_no_epidemics
+                            using = DI_UI_Secondary_Text
+                        }
+                        blockoverride "scrollbox_content" {
+                            vbox = {
+                                layoutpolicy_horizontal = expanding
+                                spacing = 4
+                                datamodel = "[GetPlayer.MakeScope.GetList('DI_dis_epidemics')]"
+                                item = {
+                                    hbox = {
+                                        layoutpolicy_horizontal = expanding
+                                        spacing = 6
+                                        ignoreinvisible = yes
+                                        datacontext = "[Scope.Epidemic]"
+                                        text_single = {
+                                            using = DI_UI_Label_Text
+                                            size = { 200 34 }
+                                            align = left|vcenter
+                                            elide = right
+                                            text = "[Epidemic.GetNameNoTooltip]"
+                                        }
+                                        text_single = {
+                                            using = DI_UI_Secondary_Text
+                                            size = { 150 34 }
+                                            align = left|vcenter
+                                            elide = right
+                                            text = DI_dis_epidemic_info
+                                        }
+                                        expand = {}
+                                        DI_UI_Action_Button = {
+                                            size = { 50 30 }
+                                            text = DI_dis_pan
+                                            tooltip = DI_dis_pan_tt
+                                            onclick = "[Epidemic.PanCameraTo]"
+                                        }
+                                        DI_UI_Action_Button = {
+                                            size = { 64 30 }
+                                            text = DI_dis_intensity_short_minor
+                                            using = tooltip_below
+                                            tooltip = DI_dis_set_intensity_tt
+                                            enabled = "[GetScriptedGui('DI_dis_epidemic_intensity_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_target', Epidemic.MakeScope).AddScope('DI_dis_intensity', MakeScopeFlag('minor')).End)]"
+                                            onclick = "[GetScriptedGui('DI_dis_epidemic_intensity_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_target', Epidemic.MakeScope).AddScope('DI_dis_intensity', MakeScopeFlag('minor')).End)]"
+                                        }
+                                        DI_UI_Action_Button = {
+                                            size = { 64 30 }
+                                            text = DI_dis_intensity_short_major
+                                            using = tooltip_below
+                                            tooltip = DI_dis_set_intensity_tt
+                                            enabled = "[GetScriptedGui('DI_dis_epidemic_intensity_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_target', Epidemic.MakeScope).AddScope('DI_dis_intensity', MakeScopeFlag('major')).End)]"
+                                            onclick = "[GetScriptedGui('DI_dis_epidemic_intensity_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_target', Epidemic.MakeScope).AddScope('DI_dis_intensity', MakeScopeFlag('major')).End)]"
+                                        }
+                                        DI_UI_Action_Button = {
+                                            size = { 64 30 }
+                                            text = DI_dis_intensity_short_apocalyptic
+                                            using = tooltip_below
+                                            tooltip = DI_dis_set_intensity_tt
+                                            enabled = "[GetScriptedGui('DI_dis_epidemic_intensity_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_target', Epidemic.MakeScope).AddScope('DI_dis_intensity', MakeScopeFlag('apocalyptic')).End)]"
+                                            onclick = "[GetScriptedGui('DI_dis_epidemic_intensity_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_target', Epidemic.MakeScope).AddScope('DI_dis_intensity', MakeScopeFlag('apocalyptic')).End)]"
+                                        }
+                                        DI_UI_Action_Button = {
+                                            size = { 78 30 }
+                                            text = DI_dis_contain
+                                            using = tooltip_below
+                                            tooltip = DI_dis_contain_tt
+                                            enabled = "[GetScriptedGui('DI_dis_epidemic_contain_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_target', Epidemic.MakeScope).End)]"
+                                            onclick = "[GetScriptedGui('DI_dis_epidemic_contain_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_target', Epidemic.MakeScope).End)]"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    DI_UI_Filter_Menu = {
+                        using = DI_TM_Filter_Overlay
+                        position = { 116 38 }
+                        size = { 210 240 }
+                        visible = "[GetVariableSystem.HasValue('DI_dis_menu', 'disease')]"
+                        blockoverride "di_filter_menu_panel_size" { size = { 210 240 } }
+                        blockoverride "di_filter_menu_options" {
+                            DI_UI_Filter_Choice = {
+                                size = { 180 30 }
+                                text = trait_smallpox
+                                down = "[EqualTo_string('smallpox', Select_CString(GetVariableSystem.Exists('DI_dis_disease'), GetVariableSystem.Get('DI_dis_disease'), 'bubonic_plague'))]"
+                                blockoverride "di_filter_selected" { visible = "[EqualTo_string('smallpox', Select_CString(GetVariableSystem.Exists('DI_dis_disease'), GetVariableSystem.Get('DI_dis_disease'), 'bubonic_plague'))]" }
+                                onclick = "[GetVariableSystem.Set('DI_dis_disease', 'smallpox')]"
+                                onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+                            }
+                            DI_UI_Filter_Choice = {
+                                size = { 180 30 }
+                                text = trait_bubonic_plague
+                                down = "[EqualTo_string('bubonic_plague', Select_CString(GetVariableSystem.Exists('DI_dis_disease'), GetVariableSystem.Get('DI_dis_disease'), 'bubonic_plague'))]"
+                                blockoverride "di_filter_selected" { visible = "[EqualTo_string('bubonic_plague', Select_CString(GetVariableSystem.Exists('DI_dis_disease'), GetVariableSystem.Get('DI_dis_disease'), 'bubonic_plague'))]" }
+                                onclick = "[GetVariableSystem.Set('DI_dis_disease', 'bubonic_plague')]"
+                                onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+                            }
+                            DI_UI_Filter_Choice = {
+                                size = { 180 30 }
+                                text = trait_typhus
+                                down = "[EqualTo_string('typhus', Select_CString(GetVariableSystem.Exists('DI_dis_disease'), GetVariableSystem.Get('DI_dis_disease'), 'bubonic_plague'))]"
+                                blockoverride "di_filter_selected" { visible = "[EqualTo_string('typhus', Select_CString(GetVariableSystem.Exists('DI_dis_disease'), GetVariableSystem.Get('DI_dis_disease'), 'bubonic_plague'))]" }
+                                onclick = "[GetVariableSystem.Set('DI_dis_disease', 'typhus')]"
+                                onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+                            }
+                            DI_UI_Filter_Choice = {
+                                size = { 180 30 }
+                                text = trait_consumption
+                                down = "[EqualTo_string('consumption', Select_CString(GetVariableSystem.Exists('DI_dis_disease'), GetVariableSystem.Get('DI_dis_disease'), 'bubonic_plague'))]"
+                                blockoverride "di_filter_selected" { visible = "[EqualTo_string('consumption', Select_CString(GetVariableSystem.Exists('DI_dis_disease'), GetVariableSystem.Get('DI_dis_disease'), 'bubonic_plague'))]" }
+                                onclick = "[GetVariableSystem.Set('DI_dis_disease', 'consumption')]"
+                                onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+                            }
+                            DI_UI_Filter_Choice = {
+                                size = { 180 30 }
+                                text = trait_measles
+                                down = "[EqualTo_string('measles', Select_CString(GetVariableSystem.Exists('DI_dis_disease'), GetVariableSystem.Get('DI_dis_disease'), 'bubonic_plague'))]"
+                                blockoverride "di_filter_selected" { visible = "[EqualTo_string('measles', Select_CString(GetVariableSystem.Exists('DI_dis_disease'), GetVariableSystem.Get('DI_dis_disease'), 'bubonic_plague'))]" }
+                                onclick = "[GetVariableSystem.Set('DI_dis_disease', 'measles')]"
+                                onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+                            }
+                            DI_UI_Filter_Choice = {
+                                size = { 180 30 }
+                                text = trait_dysentery
+                                down = "[EqualTo_string('dysentery', Select_CString(GetVariableSystem.Exists('DI_dis_disease'), GetVariableSystem.Get('DI_dis_disease'), 'bubonic_plague'))]"
+                                blockoverride "di_filter_selected" { visible = "[EqualTo_string('dysentery', Select_CString(GetVariableSystem.Exists('DI_dis_disease'), GetVariableSystem.Get('DI_dis_disease'), 'bubonic_plague'))]" }
+                                onclick = "[GetVariableSystem.Set('DI_dis_disease', 'dysentery')]"
+                                onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+                            }
+                            DI_UI_Filter_Choice = {
+                                size = { 180 30 }
+                                text = trait_ergotism
+                                down = "[EqualTo_string('ergotism', Select_CString(GetVariableSystem.Exists('DI_dis_disease'), GetVariableSystem.Get('DI_dis_disease'), 'bubonic_plague'))]"
+                                blockoverride "di_filter_selected" { visible = "[EqualTo_string('ergotism', Select_CString(GetVariableSystem.Exists('DI_dis_disease'), GetVariableSystem.Get('DI_dis_disease'), 'bubonic_plague'))]" }
+                                onclick = "[GetVariableSystem.Set('DI_dis_disease', 'ergotism')]"
+                                onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+                            }
+                        }
+                    }
+                    DI_UI_Filter_Menu = {
+                        using = DI_TM_Filter_Overlay
+                        position = { 466 38 }
+                        size = { 210 108 }
+                        visible = "[GetVariableSystem.HasValue('DI_dis_menu', 'intensity')]"
+                        blockoverride "di_filter_menu_panel_size" { size = { 210 108 } }
+                        blockoverride "di_filter_menu_options" {
+                            DI_UI_Filter_Choice = {
+                                size = { 180 30 }
+                                text = DI_dis_intensity_minor
+                                down = "[EqualTo_string('minor', Select_CString(GetVariableSystem.Exists('DI_dis_intensity'), GetVariableSystem.Get('DI_dis_intensity'), 'minor'))]"
+                                blockoverride "di_filter_selected" { visible = "[EqualTo_string('minor', Select_CString(GetVariableSystem.Exists('DI_dis_intensity'), GetVariableSystem.Get('DI_dis_intensity'), 'minor'))]" }
+                                onclick = "[GetVariableSystem.Set('DI_dis_intensity', 'minor')]"
+                                onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+                            }
+                            DI_UI_Filter_Choice = {
+                                size = { 180 30 }
+                                text = DI_dis_intensity_major
+                                down = "[EqualTo_string('major', Select_CString(GetVariableSystem.Exists('DI_dis_intensity'), GetVariableSystem.Get('DI_dis_intensity'), 'minor'))]"
+                                blockoverride "di_filter_selected" { visible = "[EqualTo_string('major', Select_CString(GetVariableSystem.Exists('DI_dis_intensity'), GetVariableSystem.Get('DI_dis_intensity'), 'minor'))]" }
+                                onclick = "[GetVariableSystem.Set('DI_dis_intensity', 'major')]"
+                                onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+                            }
+                            DI_UI_Filter_Choice = {
+                                size = { 180 30 }
+                                text = DI_dis_intensity_apocalyptic
+                                down = "[EqualTo_string('apocalyptic', Select_CString(GetVariableSystem.Exists('DI_dis_intensity'), GetVariableSystem.Get('DI_dis_intensity'), 'minor'))]"
+                                blockoverride "di_filter_selected" { visible = "[EqualTo_string('apocalyptic', Select_CString(GetVariableSystem.Exists('DI_dis_intensity'), GetVariableSystem.Get('DI_dis_intensity'), 'minor'))]" }
+                                onclick = "[GetVariableSystem.Set('DI_dis_intensity', 'apocalyptic')]"
+                                onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+                            }
+                        }
+                    }
+                }
+
+                DI_UI_Filter_Menu = {
+                    using = DI_TM_Filter_Overlay
+                    position = { 0 80 }
+                    size = { 300 300 }
+                    visible = "[GetVariableSystem.HasValue('DI_dis_menu', 'county')]"
+                    blockoverride "di_filter_menu_panel_size" { size = { 300 300 } }
+                    blockoverride "di_filter_menu_options" {
+                        text_single = {
+                            using = DI_UI_Secondary_Text
+                            size = { 280 30 }
+                            visible = "[IsDataModelEmpty(GetPlayer.MakeScope.GetList('DI_pinned_titles'))]"
+                            text = DI_dis_no_pinned_titles
+                        }
+                        vbox = {
+                            layoutpolicy_horizontal = expanding
+                            spacing = 3
+                            datamodel = "[GetPlayer.MakeScope.GetList(Select_CString(GetVariableSystem.HasValue('DI_dis_menu', 'county'), 'DI_pinned_titles', 'DI_dis_no_list'))]"
+                            item = {
+                                DI_UI_Filter_Choice = {
+                                    size = { 280 30 }
+                                    datacontext = "[Scope.Title]"
+                                    text = "[Title.GetNameNoTooltip]"
+                                    enabled = "[GetScriptedGui('DI_dis_pick_county_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_target', Title.MakeScope).End)]"
+                                    down = "[GetScriptedGui('DI_dis_county_selected_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_target', Title.MakeScope).End)]"
+                                    blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_dis_county_selected_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_target', Title.MakeScope).End)]" }
+                                    onclick = "[GetScriptedGui('DI_dis_pick_county_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_target', Title.MakeScope).End)]"
+                                    onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+                                }
+                            }
+                        }
+                    }
+                }
+                DI_UI_Filter_Menu = {
+                    using = DI_TM_Filter_Overlay
+                    position = { 0 80 }
+                    size = { 300 300 }
+                    visible = "[GetVariableSystem.HasValue('DI_dis_menu', 'region')]"
+                    blockoverride "di_filter_menu_panel_size" { size = { 300 300 } }
+                    blockoverride "di_filter_menu_options" {
+                        DI_UI_Filter_Choice = {
+                            size = { 280 30 }
+                            text = DI_de_region_any
+                            down = "[GetScriptedGui('DI_dis_region_active_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_any')).End)]"
+                            blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_dis_region_active_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_any')).End)]" }
+                            onclick = "[GetScriptedGui('DI_dis_set_region_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_any')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 280 30 }
+                            text = DI_de_region_britannia
+                            down = "[GetScriptedGui('DI_dis_region_active_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_britannia')).End)]"
+                            blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_dis_region_active_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_britannia')).End)]" }
+                            onclick = "[GetScriptedGui('DI_dis_set_region_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_britannia')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 280 30 }
+                            text = DI_de_region_francia
+                            down = "[GetScriptedGui('DI_dis_region_active_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_francia')).End)]"
+                            blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_dis_region_active_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_francia')).End)]" }
+                            onclick = "[GetScriptedGui('DI_dis_set_region_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_francia')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 280 30 }
+                            text = DI_de_region_germania
+                            down = "[GetScriptedGui('DI_dis_region_active_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_germania')).End)]"
+                            blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_dis_region_active_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_germania')).End)]" }
+                            onclick = "[GetScriptedGui('DI_dis_set_region_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_germania')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 280 30 }
+                            text = DI_de_region_iberia
+                            down = "[GetScriptedGui('DI_dis_region_active_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_iberia')).End)]"
+                            blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_dis_region_active_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_iberia')).End)]" }
+                            onclick = "[GetScriptedGui('DI_dis_set_region_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_iberia')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 280 30 }
+                            text = DI_de_region_italy
+                            down = "[GetScriptedGui('DI_dis_region_active_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_italy')).End)]"
+                            blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_dis_region_active_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_italy')).End)]" }
+                            onclick = "[GetScriptedGui('DI_dis_set_region_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_italy')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 280 30 }
+                            text = DI_de_region_scandinavia
+                            down = "[GetScriptedGui('DI_dis_region_active_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_scandinavia')).End)]"
+                            blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_dis_region_active_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_scandinavia')).End)]" }
+                            onclick = "[GetScriptedGui('DI_dis_set_region_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_scandinavia')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 280 30 }
+                            text = DI_de_region_east_europe
+                            down = "[GetScriptedGui('DI_dis_region_active_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_east_europe')).End)]"
+                            blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_dis_region_active_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_east_europe')).End)]" }
+                            onclick = "[GetScriptedGui('DI_dis_set_region_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_east_europe')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 280 30 }
+                            text = DI_de_region_balkans
+                            down = "[GetScriptedGui('DI_dis_region_active_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_balkans')).End)]"
+                            blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_dis_region_active_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_balkans')).End)]" }
+                            onclick = "[GetScriptedGui('DI_dis_set_region_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_balkans')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 280 30 }
+                            text = DI_de_region_middle_east
+                            down = "[GetScriptedGui('DI_dis_region_active_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_middle_east')).End)]"
+                            blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_dis_region_active_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_middle_east')).End)]" }
+                            onclick = "[GetScriptedGui('DI_dis_set_region_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_middle_east')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 280 30 }
+                            text = DI_de_region_africa
+                            down = "[GetScriptedGui('DI_dis_region_active_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_africa')).End)]"
+                            blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_dis_region_active_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_africa')).End)]" }
+                            onclick = "[GetScriptedGui('DI_dis_set_region_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_africa')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 280 30 }
+                            text = DI_de_region_india
+                            down = "[GetScriptedGui('DI_dis_region_active_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_india')).End)]"
+                            blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_dis_region_active_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_india')).End)]" }
+                            onclick = "[GetScriptedGui('DI_dis_set_region_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_india')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 280 30 }
+                            text = DI_de_region_steppe
+                            down = "[GetScriptedGui('DI_dis_region_active_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_steppe')).End)]"
+                            blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_dis_region_active_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_steppe')).End)]" }
+                            onclick = "[GetScriptedGui('DI_dis_set_region_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_steppe')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 280 30 }
+                            text = DI_de_region_tibet
+                            down = "[GetScriptedGui('DI_dis_region_active_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_tibet')).End)]"
+                            blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_dis_region_active_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_tibet')).End)]" }
+                            onclick = "[GetScriptedGui('DI_dis_set_region_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_tibet')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 280 30 }
+                            text = DI_de_region_east_asia
+                            down = "[GetScriptedGui('DI_dis_region_active_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_east_asia')).End)]"
+                            blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_dis_region_active_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_east_asia')).End)]" }
+                            onclick = "[GetScriptedGui('DI_dis_set_region_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_east_asia')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 280 30 }
+                            text = DI_de_region_southeast_asia
+                            down = "[GetScriptedGui('DI_dis_region_active_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_southeast_asia')).End)]"
+                            blockoverride "di_filter_selected" { visible = "[GetScriptedGui('DI_dis_region_active_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_southeast_asia')).End)]" }
+                            onclick = "[GetScriptedGui('DI_dis_set_region_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_southeast_asia')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+template DI_Close_Disaster_Manager
+{
+    onclick = "[GetVariableSystem.Clear('DI_dis_window_visible')]"
+    onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+    onclick = "[GetVariableSystem.Clear('DI_dis_confirm')]"
+    onclick = "[GetScriptedGui('DI_dis_close_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+}
