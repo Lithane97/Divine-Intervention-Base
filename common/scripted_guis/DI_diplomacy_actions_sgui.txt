@@ -86,18 +86,6 @@ DI_dip_act_release_hostage = {
     }
 }
 
-DI_dip_act_murder = {
-    scope = character
-    saved_scopes = { recipient }
-    is_valid = { DI_dip_act_any_target_trigger = { CHECK = DI_dip_act_can_murder_trigger } }
-    effect = {
-        DI_dip_act_run_effect = {
-            CHECK = DI_dip_act_can_murder_trigger
-            EFFECT = DI_dip_act_murder_effect
-        }
-    }
-}
-
 DI_dip_act_remove_claims_on_primary = {
     scope = character
     saved_scopes = { recipient }
@@ -257,6 +245,24 @@ DI_dip_act_preg_count_3 = {
         if = {
             limit = { DI_dip_act_primary_pregnant_trigger = yes }
             var:DI_primary_character = { set_num_pregnancy_children = 3 }
+        }
+    }
+}
+
+# Remove every hook anyone holds on the Primary (Direct mode). The game has no
+# list of who holds a hook on a character, so the click scans living
+# characters; is_valid stays cheap because the GUI checks it every frame.
+DI_dip_act_remove_all_hooks = {
+    scope = character
+    is_valid = { DI_dip_act_primary_ready_trigger = yes }
+    effect = {
+        if = {
+            limit = { DI_dip_act_primary_ready_trigger = yes }
+            var:DI_primary_character = { save_scope_as = DI_dip_act_hooked }
+            every_living_character = {
+                limit = { has_hook = scope:DI_dip_act_hooked }
+                remove_hook = { target = scope:DI_dip_act_hooked }
+            }
         }
     }
 }
