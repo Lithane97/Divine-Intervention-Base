@@ -1,0 +1,156 @@
+﻿# Explorer lists belong to the player only while the window is open.
+DI_de_clear_selection_effect = {
+    clear_variable_list = DI_de_pinned_members
+    clear_variable_list = DI_de_living_members
+    if = { limit = { has_variable = DI_de_house } remove_variable = DI_de_house }
+    if = { limit = { has_variable = DI_de_parent } remove_variable = DI_de_parent }
+    if = { limit = { has_variable = DI_de_family } remove_variable = DI_de_family }
+    if = { limit = { has_variable = DI_de_child } remove_variable = DI_de_child }
+}
+
+DI_de_close_effect = {
+    DI_de_clear_selection_effect = yes
+    clear_variable_list = DI_de_results
+    if = { limit = { has_variable = DI_de_status } remove_variable = DI_de_status }
+    if = { limit = { has_variable = DI_de_power } remove_variable = DI_de_power }
+    if = { limit = { has_variable = DI_de_renown } remove_variable = DI_de_renown }
+    if = { limit = { has_variable = DI_de_region } remove_variable = DI_de_region }
+    if = { limit = { has_variable = DI_de_legacies } remove_variable = DI_de_legacies }
+}
+
+# Member lists, highest title first: hegemony, empire, kingdom, duchy, county, barony, unlanded.
+# Dynasty member iterators skip the dead, so the Dead tab stays on the engine's unsorted list.
+# Vanilla pins include dead relatives. Never route these through DI's living roster.
+DI_de_build_members_effect = {
+    clear_variable_list = DI_de_living_members
+    clear_variable_list = DI_de_pinned_members
+    var:DI_de_family = {
+        ordered_dynasty_member = {
+            order_by = DI_de_title_rank_value
+            max = 99999
+            check_range_bounds = no
+            root = { add_to_variable_list = { name = DI_de_living_members target = prev } }
+        }
+    }
+    ordered_pinned_character = {
+        limit = { exists = dynasty dynasty = root.var:DI_de_family }
+        order_by = DI_de_title_rank_value
+        max = 9999
+        check_range_bounds = no
+        root = { add_to_variable_list = { name = DI_de_pinned_members target = prev } }
+    }
+}
+
+# Filter defaults. Each choice is a flag that is also its localization key.
+DI_de_init_filters_effect = {
+    if = { limit = { NOT = { has_variable = DI_de_status } } set_variable = { name = DI_de_status value = flag:DI_de_all } }
+    if = { limit = { NOT = { has_variable = DI_de_power } } set_variable = { name = DI_de_power value = flag:DI_de_power_any } }
+    if = { limit = { NOT = { has_variable = DI_de_renown } } set_variable = { name = DI_de_renown value = flag:DI_de_renown_any } }
+    if = { limit = { NOT = { has_variable = DI_de_region } } set_variable = { name = DI_de_region value = flag:DI_de_region_any } }
+    if = { limit = { NOT = { has_variable = DI_de_legacies } } set_variable = { name = DI_de_legacies value = flag:DI_de_legacies_any } }
+}
+
+# Only build the requested list, most renowned first. Headless and extinct are different states.
+DI_de_rebuild_effect = {
+    clear_variable_list = DI_de_results
+    if = {
+        limit = { var:DI_de_status = flag:DI_de_pins }
+        every_pinned_character = {
+            limit = { exists = dynasty dynasty = { DI_de_filter_trigger = yes } }
+            dynasty = {
+                root = {
+                    if = {
+                        limit = { NOT = { is_target_in_variable_list = { name = DI_de_results target = prev } } }
+                        add_to_variable_list = { name = DI_de_results target = prev }
+                    }
+                }
+            }
+        }
+    }
+    else_if = {
+        limit = { var:DI_de_status = flag:DI_de_mine }
+        if = {
+            limit = { exists = dynasty dynasty = { DI_de_filter_trigger = yes } }
+            add_to_variable_list = { name = DI_de_results target = dynasty }
+        }
+    }
+    else = {
+        ordered_dynasty = {
+            include_inactive = yes
+            order_by = DI_de_renown_value
+            max = 99999
+            check_range_bounds = no
+            limit = {
+                OR = {
+                    root.var:DI_de_status = flag:DI_de_all
+                    AND = { root.var:DI_de_status = flag:DI_de_living any_dynasty_member = { is_alive = yes } }
+                    AND = { root.var:DI_de_status = flag:DI_de_extinct NOT = { any_dynasty_member = { is_alive = yes } } }
+                }
+                DI_de_filter_trigger = yes
+            }
+            root = { add_to_variable_list = { name = DI_de_results target = prev } }
+        }
+    }
+}
+
+# Without a parent, the player supplies the origin and optional DNA, never the house.
+DI_de_create_members_effect = {
+    save_scope_as = root_target
+    var:DI_misc_variables_story = { save_scope_as = DI_story }
+    if = {
+        limit = { exists = var:DI_de_house }
+        save_scope_as = target
+        var:DI_de_house = { save_scope_as = target_house }
+    }
+    else = {
+        var:DI_de_parent = { save_scope_as = target }
+        scope:target.house = { save_scope_as = target_house }
+    }
+    DI_de_save_employer_effect = yes
+    while = {
+        count = scope:DI_story.var:DI_char_spawner_count_increment_value
+        DI_cs_create_family_member_effect = { EMPLOYER = scope:DI_de_employer AGE = scope:child_age }
+        if = {
+            limit = { exists = var:DI_de_parent }
+            scope:new_courtier = {
+                if = {
+                    limit = { scope:target = { is_female = yes } }
+                    set_mother = scope:target
+                }
+                else = { set_father = scope:target }
+                if = {
+                    limit = { scope:DI_story.var:DI_char_spawner_count_increment_value > 1 }
+                    add_trait = twin
+                }
+            }
+        }
+        set_variable = { name = DI_de_child value = scope:new_courtier }
+    }
+}
+
+# scope:court 0 = the player's court, 1 = local. Local is whoever now holds the parent's last primary title,
+# climbing de jure lieges past unheld titles. A living unlanded parent uses their employer. Falls back to the player.
+DI_de_save_employer_effect = {
+    scope:root_target = { save_scope_as = DI_de_employer }
+    if = {
+        limit = { exists = scope:court scope:court = 1 exists = var:DI_de_parent }
+        var:DI_de_parent = {
+            if = {
+                limit = { exists = primary_title }
+                primary_title = { save_scope_as = DI_de_court_title }
+                while = {
+                    limit = {
+                        NOT = { exists = scope:DI_de_court_title.holder }
+                        exists = scope:DI_de_court_title.de_jure_liege
+                    }
+                    scope:DI_de_court_title.de_jure_liege = { save_scope_as = DI_de_court_title }
+                }
+                scope:DI_de_court_title.holder ?= { save_scope_as = DI_de_employer }
+            }
+            else_if = {
+                limit = { is_alive = yes exists = employer }
+                employer = { save_scope_as = DI_de_employer }
+            }
+        }
+    }
+}

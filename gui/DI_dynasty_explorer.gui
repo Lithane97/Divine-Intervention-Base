@@ -1,0 +1,1020 @@
+﻿types DIDynastyExplorer {
+    type DI_DE_Dynasty = DI_UI_Button {
+        size = { 316 68 }
+        using = DI_UI_Card_Texture
+        datacontext = "[Scope.Dynasty]"
+        down = "[GetScriptedGui('DI_de_family_selected').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('family', Dynasty.MakeScope).End)]"
+        tooltip = DI_de_family_tt
+        onclick = "[GetVariableSystem.Set('DI_de_members', Select_CString(EqualTo_string(GetPlayer.MakeScope.Var('DI_de_status').GetFlagName, 'DI_de_pins'), 'pins', Select_CString(IsDataModelEmpty(Dynasty.GetAliveMembers), 'dead', 'living')))]"
+        onclick = "[GetScriptedGui('DI_de_choose_family').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('family', Dynasty.MakeScope).End)]"
+        coa_dynasty_tiny = {
+            parentanchor = top|left
+            widgetanchor = top|left
+            position = { 6 10 }
+            size = { 48 48 }
+            alwaystransparent = yes
+        }
+        text_single = {
+            parentanchor = top|left
+            widgetanchor = top|left
+            position = { 60 3 }
+            size = { 248 22 }
+            using = DI_UI_Label_Text
+            autoresize = no
+            align = left|vcenter
+            fontsize_min = 12
+            alwaystransparent = yes
+            text = "[Dynasty.GetNameNoTooltip]"
+        }
+        text_single = {
+            parentanchor = top|left
+            widgetanchor = top|left
+            position = { 60 25 }
+            size = { 248 19 }
+            using = DI_UI_Secondary_Text
+            autoresize = no
+            align = left|vcenter
+            fontsize_min = 12
+            alwaystransparent = yes
+            text = DI_de_counts
+        }
+        text_single = {
+            parentanchor = top|left
+            widgetanchor = top|left
+            position = { 60 44 }
+            size = { 248 20 }
+            using = DI_UI_Secondary_Text
+            autoresize = no
+            align = left|vcenter
+            fontsize_min = 12
+            alwaystransparent = yes
+            text = "[Dynasty.GetPrestigeLevelName]"
+        }
+    }
+
+    type DI_DE_Member = widget {
+        size = { 338 60 }
+        block "di_de_member_context" {}
+        DI_UI_Button = {
+            parentanchor = top|left
+            widgetanchor = top|left
+            position = { 0 0 }
+            size = { 338 60 }
+            using = DI_UI_Card_Texture
+            down = "[GetScriptedGui('DI_de_parent_selected').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('member', Character.MakeScope).End)]"
+            tooltip = DI_de_member_tt
+            onclick = "[GetScriptedGui('DI_de_choose_parent').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('member', Character.MakeScope).End)]"
+            onrightclick = "[DefaultOnCharacterClick(Character.GetID)]"
+            text_single = {
+                parentanchor = top|left
+                widgetanchor = top|left
+                position = { 63 2 }
+                size = { 266 21 }
+                using = DI_UI_Label_Text
+                autoresize = no
+                align = left|vcenter
+                fontsize_min = 12
+                alwaystransparent = yes
+                text = "[Character.GetNameNoTooltip]"
+            }
+            text_single = {
+                parentanchor = top|left
+                widgetanchor = top|left
+                position = { 63 23 }
+                size = { 266 17 }
+                using = DI_UI_Secondary_Text
+                autoresize = no
+                align = left|vcenter
+                fontsize_min = 12
+                alwaystransparent = yes
+                text = "[Character.GetHouse.GetNameNoTooltip]"
+            }
+            text_single = {
+                parentanchor = top|left
+                widgetanchor = top|left
+                position = { 63 40 }
+                size = { 266 17 }
+                using = DI_UI_Secondary_Text
+                autoresize = no
+                align = left|vcenter
+                fontsize_min = 12
+                alwaystransparent = yes
+                text = DI_de_living_info
+                visible = "[Character.IsAlive]"
+            }
+            text_single = {
+                parentanchor = top|left
+                widgetanchor = top|left
+                position = { 63 40 }
+                size = { 266 17 }
+                using = DI_UI_Secondary_Text
+                autoresize = no
+                align = left|vcenter
+                fontsize_min = 12
+                alwaystransparent = yes
+                text = DI_de_dead_info
+                visible = "[Not(Character.IsAlive)]"
+            }
+        }
+        portrait_head_small = {
+            parentanchor = top|left
+            widgetanchor = top|left
+            position = { 4 3 }
+            size = { 84 84 }
+            scale = 0.60
+            blockoverride "coa" {}
+            blockoverride "opinion_box" {}
+        }
+    }
+}
+
+window = {
+    name = "DI_dynasty_explorer_window"
+    using = DI_Window_Size_Wide
+    using = DI_Window_Frame
+    alwaystransparent = no
+    visible = "[GetVariableSystem.Exists('DI_de_visible')]"
+    state = { name = _show using = Animation_FadeIn_Quick on_finish = "[PdxGuiWidget.StackTop]" }
+    state = {
+        name = _hide
+        using = Animation_FadeOut_Quick
+        on_start = "[GetVariableSystem.Clear('DI_de_configuring')]"
+        on_start = "[GetVariableSystem.Clear('DI_de_members')]"
+        on_start = "[GetVariableSystem.Clear('DI_de_newborn')]"
+        on_start = "[GetVariableSystem.Clear('DI_de_filter_menu')]"
+        on_start = "[GetScriptedGui('DI_de_close').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+    }
+    DI_Window_Layout = {
+        parentanchor = top|left
+        widgetanchor = top|left
+        restrictparent_min = no
+        blockoverride "di_window_header" {
+            DI_Window_Header = {
+                blockoverride "di_header_size" { size = { 726 56 } }
+                blockoverride "di_header_title_width" { maximumsize = { 661 -1 } }
+                blockoverride "di_header_title" { text = DI_de_title }
+                blockoverride "di_header_close" {
+                    onclick = "[GetVariableSystem.Clear('DI_de_visible')]"
+                }
+            }
+        }
+        blockoverride "di_window_content" {
+            widget = {
+                parentanchor = top|left
+                widgetanchor = top|left
+                position = { 0 0 }
+                size = { 726 656 }
+                DI_UI_Filter_Menu_Button = {
+                    parentanchor = top|left
+                    widgetanchor = top|left
+                    position = { 0 2 }
+                    size = { 141 34 }
+                    text = "[Localize(GetPlayer.MakeScope.Var('DI_de_status').GetFlagName)]"
+                    tooltip = DI_de_status_tt
+                    down = "[GetVariableSystem.HasValue('DI_de_filter_menu', 'status')]"
+                    onclick = "[GetVariableSystem.SetOrToggle('DI_de_filter_menu', 'status')]"
+                }
+                DI_UI_Filter_Menu_Button = {
+                    parentanchor = top|left
+                    widgetanchor = top|left
+                    position = { 146 2 }
+                    size = { 141 34 }
+                    text = "[Localize(GetPlayer.MakeScope.Var('DI_de_power').GetFlagName)]"
+                    tooltip = DI_de_power_tt
+                    down = "[GetVariableSystem.HasValue('DI_de_filter_menu', 'power')]"
+                    onclick = "[GetVariableSystem.SetOrToggle('DI_de_filter_menu', 'power')]"
+                }
+                DI_UI_Filter_Menu_Button = {
+                    parentanchor = top|left
+                    widgetanchor = top|left
+                    position = { 292 2 }
+                    size = { 141 34 }
+                    text = "[Localize(GetPlayer.MakeScope.Var('DI_de_renown').GetFlagName)]"
+                    tooltip = DI_de_renown_tt
+                    down = "[GetVariableSystem.HasValue('DI_de_filter_menu', 'renown')]"
+                    onclick = "[GetVariableSystem.SetOrToggle('DI_de_filter_menu', 'renown')]"
+                }
+                DI_UI_Filter_Menu_Button = {
+                    parentanchor = top|left
+                    widgetanchor = top|left
+                    position = { 438 2 }
+                    size = { 141 34 }
+                    text = "[Localize(GetPlayer.MakeScope.Var('DI_de_region').GetFlagName)]"
+                    tooltip = DI_de_region_tt
+                    down = "[GetVariableSystem.HasValue('DI_de_filter_menu', 'region')]"
+                    onclick = "[GetVariableSystem.SetOrToggle('DI_de_filter_menu', 'region')]"
+                }
+                DI_UI_Filter_Menu_Button = {
+                    parentanchor = top|left
+                    widgetanchor = top|left
+                    position = { 584 2 }
+                    size = { 141 34 }
+                    text = "[Localize(GetPlayer.MakeScope.Var('DI_de_legacies').GetFlagName)]"
+                    tooltip = DI_de_legacies_tt
+                    down = "[GetVariableSystem.HasValue('DI_de_filter_menu', 'legacies')]"
+                    onclick = "[GetVariableSystem.SetOrToggle('DI_de_filter_menu', 'legacies')]"
+                }
+                DI_UI_Filter_Menu = {
+                    using = DI_TM_Filter_Overlay
+                    position = { 0 38 }
+                    size = { 190 180 }
+                    visible = "[GetVariableSystem.HasValue('DI_de_filter_menu', 'status')]"
+                    blockoverride "di_filter_menu_panel_size" { size = { 190 180 } }
+                    blockoverride "di_filter_menu_options" {
+                        DI_UI_Filter_Choice = {
+                            size = { 166 30 }
+                            text = DI_de_all
+                            tooltip = DI_de_all_tt
+                            down = "[EqualTo_string('DI_de_all', GetPlayer.MakeScope.Var('DI_de_status').GetFlagName)]"
+                            blockoverride "di_filter_selected" { visible = "[EqualTo_string('DI_de_all', GetPlayer.MakeScope.Var('DI_de_status').GetFlagName)]" }
+                            onclick = "[GetScriptedGui('DI_de_set_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_all')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_de_filter_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 166 30 }
+                            text = DI_de_living
+                            tooltip = DI_de_living_tt
+                            down = "[EqualTo_string('DI_de_living', GetPlayer.MakeScope.Var('DI_de_status').GetFlagName)]"
+                            blockoverride "di_filter_selected" { visible = "[EqualTo_string('DI_de_living', GetPlayer.MakeScope.Var('DI_de_status').GetFlagName)]" }
+                            onclick = "[GetScriptedGui('DI_de_set_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_living')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_de_filter_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 166 30 }
+                            text = DI_de_extinct
+                            tooltip = DI_de_extinct_tt
+                            down = "[EqualTo_string('DI_de_extinct', GetPlayer.MakeScope.Var('DI_de_status').GetFlagName)]"
+                            blockoverride "di_filter_selected" { visible = "[EqualTo_string('DI_de_extinct', GetPlayer.MakeScope.Var('DI_de_status').GetFlagName)]" }
+                            onclick = "[GetScriptedGui('DI_de_set_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_extinct')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_de_filter_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 166 30 }
+                            text = DI_de_pins
+                            tooltip = DI_de_pins_tt
+                            down = "[EqualTo_string('DI_de_pins', GetPlayer.MakeScope.Var('DI_de_status').GetFlagName)]"
+                            blockoverride "di_filter_selected" { visible = "[EqualTo_string('DI_de_pins', GetPlayer.MakeScope.Var('DI_de_status').GetFlagName)]" }
+                            onclick = "[GetScriptedGui('DI_de_set_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_pins')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_de_filter_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 166 30 }
+                            text = DI_de_mine
+                            tooltip = DI_de_mine_tt
+                            down = "[EqualTo_string('DI_de_mine', GetPlayer.MakeScope.Var('DI_de_status').GetFlagName)]"
+                            blockoverride "di_filter_selected" { visible = "[EqualTo_string('DI_de_mine', GetPlayer.MakeScope.Var('DI_de_status').GetFlagName)]" }
+                            onclick = "[GetScriptedGui('DI_de_set_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_mine')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_de_filter_menu')]"
+                        }
+                    }
+                }
+                DI_UI_Filter_Menu = {
+                    using = DI_TM_Filter_Overlay
+                    position = { 146 38 }
+                    size = { 190 180 }
+                    visible = "[GetVariableSystem.HasValue('DI_de_filter_menu', 'power')]"
+                    blockoverride "di_filter_menu_panel_size" { size = { 190 180 } }
+                    blockoverride "di_filter_menu_options" {
+                        DI_UI_Filter_Choice = {
+                            size = { 166 30 }
+                            text = DI_de_power_any
+                            down = "[EqualTo_string('DI_de_power_any', GetPlayer.MakeScope.Var('DI_de_power').GetFlagName)]"
+                            blockoverride "di_filter_selected" { visible = "[EqualTo_string('DI_de_power_any', GetPlayer.MakeScope.Var('DI_de_power').GetFlagName)]" }
+                            onclick = "[GetScriptedGui('DI_de_set_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_power_any')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_de_filter_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 166 30 }
+                            text = DI_de_power_landed
+                            down = "[EqualTo_string('DI_de_power_landed', GetPlayer.MakeScope.Var('DI_de_power').GetFlagName)]"
+                            blockoverride "di_filter_selected" { visible = "[EqualTo_string('DI_de_power_landed', GetPlayer.MakeScope.Var('DI_de_power').GetFlagName)]" }
+                            onclick = "[GetScriptedGui('DI_de_set_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_power_landed')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_de_filter_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 166 30 }
+                            text = DI_de_power_duke
+                            down = "[EqualTo_string('DI_de_power_duke', GetPlayer.MakeScope.Var('DI_de_power').GetFlagName)]"
+                            blockoverride "di_filter_selected" { visible = "[EqualTo_string('DI_de_power_duke', GetPlayer.MakeScope.Var('DI_de_power').GetFlagName)]" }
+                            onclick = "[GetScriptedGui('DI_de_set_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_power_duke')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_de_filter_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 166 30 }
+                            text = DI_de_power_king
+                            down = "[EqualTo_string('DI_de_power_king', GetPlayer.MakeScope.Var('DI_de_power').GetFlagName)]"
+                            blockoverride "di_filter_selected" { visible = "[EqualTo_string('DI_de_power_king', GetPlayer.MakeScope.Var('DI_de_power').GetFlagName)]" }
+                            onclick = "[GetScriptedGui('DI_de_set_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_power_king')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_de_filter_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 166 30 }
+                            text = DI_de_power_emperor
+                            down = "[EqualTo_string('DI_de_power_emperor', GetPlayer.MakeScope.Var('DI_de_power').GetFlagName)]"
+                            blockoverride "di_filter_selected" { visible = "[EqualTo_string('DI_de_power_emperor', GetPlayer.MakeScope.Var('DI_de_power').GetFlagName)]" }
+                            onclick = "[GetScriptedGui('DI_de_set_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_power_emperor')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_de_filter_menu')]"
+                        }
+                    }
+                }
+                DI_UI_Filter_Menu = {
+                    using = DI_TM_Filter_Overlay
+                    position = { 292 38 }
+                    size = { 190 180 }
+                    visible = "[GetVariableSystem.HasValue('DI_de_filter_menu', 'renown')]"
+                    blockoverride "di_filter_menu_panel_size" { size = { 190 180 } }
+                    blockoverride "di_filter_menu_options" {
+                        DI_UI_Filter_Choice = {
+                            size = { 166 30 }
+                            text = DI_de_renown_any
+                            down = "[EqualTo_string('DI_de_renown_any', GetPlayer.MakeScope.Var('DI_de_renown').GetFlagName)]"
+                            blockoverride "di_filter_selected" { visible = "[EqualTo_string('DI_de_renown_any', GetPlayer.MakeScope.Var('DI_de_renown').GetFlagName)]" }
+                            onclick = "[GetScriptedGui('DI_de_set_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_renown_any')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_de_filter_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 166 30 }
+                            text = DI_de_renown_3
+                            down = "[EqualTo_string('DI_de_renown_3', GetPlayer.MakeScope.Var('DI_de_renown').GetFlagName)]"
+                            blockoverride "di_filter_selected" { visible = "[EqualTo_string('DI_de_renown_3', GetPlayer.MakeScope.Var('DI_de_renown').GetFlagName)]" }
+                            onclick = "[GetScriptedGui('DI_de_set_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_renown_3')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_de_filter_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 166 30 }
+                            text = DI_de_renown_5
+                            down = "[EqualTo_string('DI_de_renown_5', GetPlayer.MakeScope.Var('DI_de_renown').GetFlagName)]"
+                            blockoverride "di_filter_selected" { visible = "[EqualTo_string('DI_de_renown_5', GetPlayer.MakeScope.Var('DI_de_renown').GetFlagName)]" }
+                            onclick = "[GetScriptedGui('DI_de_set_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_renown_5')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_de_filter_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 166 30 }
+                            text = DI_de_renown_7
+                            down = "[EqualTo_string('DI_de_renown_7', GetPlayer.MakeScope.Var('DI_de_renown').GetFlagName)]"
+                            blockoverride "di_filter_selected" { visible = "[EqualTo_string('DI_de_renown_7', GetPlayer.MakeScope.Var('DI_de_renown').GetFlagName)]" }
+                            onclick = "[GetScriptedGui('DI_de_set_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_renown_7')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_de_filter_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 166 30 }
+                            text = DI_de_renown_9
+                            down = "[EqualTo_string('DI_de_renown_9', GetPlayer.MakeScope.Var('DI_de_renown').GetFlagName)]"
+                            blockoverride "di_filter_selected" { visible = "[EqualTo_string('DI_de_renown_9', GetPlayer.MakeScope.Var('DI_de_renown').GetFlagName)]" }
+                            onclick = "[GetScriptedGui('DI_de_set_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_renown_9')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_de_filter_menu')]"
+                        }
+                    }
+                }
+                DI_UI_Filter_Menu = {
+                    using = DI_TM_Filter_Overlay
+                    position = { 438 38 }
+                    size = { 190 320 }
+                    visible = "[GetVariableSystem.HasValue('DI_de_filter_menu', 'region')]"
+                    blockoverride "di_filter_menu_panel_size" { size = { 190 320 } }
+                    blockoverride "di_filter_menu_options" {
+                        DI_UI_Filter_Choice = {
+                            size = { 166 30 }
+                            text = DI_de_region_any
+                            down = "[EqualTo_string('DI_de_region_any', GetPlayer.MakeScope.Var('DI_de_region').GetFlagName)]"
+                            blockoverride "di_filter_selected" { visible = "[EqualTo_string('DI_de_region_any', GetPlayer.MakeScope.Var('DI_de_region').GetFlagName)]" }
+                            onclick = "[GetScriptedGui('DI_de_set_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_any')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_de_filter_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 166 30 }
+                            text = DI_de_region_britannia
+                            down = "[EqualTo_string('DI_de_region_britannia', GetPlayer.MakeScope.Var('DI_de_region').GetFlagName)]"
+                            blockoverride "di_filter_selected" { visible = "[EqualTo_string('DI_de_region_britannia', GetPlayer.MakeScope.Var('DI_de_region').GetFlagName)]" }
+                            onclick = "[GetScriptedGui('DI_de_set_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_britannia')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_de_filter_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 166 30 }
+                            text = DI_de_region_francia
+                            down = "[EqualTo_string('DI_de_region_francia', GetPlayer.MakeScope.Var('DI_de_region').GetFlagName)]"
+                            blockoverride "di_filter_selected" { visible = "[EqualTo_string('DI_de_region_francia', GetPlayer.MakeScope.Var('DI_de_region').GetFlagName)]" }
+                            onclick = "[GetScriptedGui('DI_de_set_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_francia')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_de_filter_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 166 30 }
+                            text = DI_de_region_germania
+                            down = "[EqualTo_string('DI_de_region_germania', GetPlayer.MakeScope.Var('DI_de_region').GetFlagName)]"
+                            blockoverride "di_filter_selected" { visible = "[EqualTo_string('DI_de_region_germania', GetPlayer.MakeScope.Var('DI_de_region').GetFlagName)]" }
+                            onclick = "[GetScriptedGui('DI_de_set_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_germania')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_de_filter_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 166 30 }
+                            text = DI_de_region_iberia
+                            down = "[EqualTo_string('DI_de_region_iberia', GetPlayer.MakeScope.Var('DI_de_region').GetFlagName)]"
+                            blockoverride "di_filter_selected" { visible = "[EqualTo_string('DI_de_region_iberia', GetPlayer.MakeScope.Var('DI_de_region').GetFlagName)]" }
+                            onclick = "[GetScriptedGui('DI_de_set_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_iberia')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_de_filter_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 166 30 }
+                            text = DI_de_region_italy
+                            down = "[EqualTo_string('DI_de_region_italy', GetPlayer.MakeScope.Var('DI_de_region').GetFlagName)]"
+                            blockoverride "di_filter_selected" { visible = "[EqualTo_string('DI_de_region_italy', GetPlayer.MakeScope.Var('DI_de_region').GetFlagName)]" }
+                            onclick = "[GetScriptedGui('DI_de_set_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_italy')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_de_filter_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 166 30 }
+                            text = DI_de_region_scandinavia
+                            down = "[EqualTo_string('DI_de_region_scandinavia', GetPlayer.MakeScope.Var('DI_de_region').GetFlagName)]"
+                            blockoverride "di_filter_selected" { visible = "[EqualTo_string('DI_de_region_scandinavia', GetPlayer.MakeScope.Var('DI_de_region').GetFlagName)]" }
+                            onclick = "[GetScriptedGui('DI_de_set_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_scandinavia')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_de_filter_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 166 30 }
+                            text = DI_de_region_east_europe
+                            down = "[EqualTo_string('DI_de_region_east_europe', GetPlayer.MakeScope.Var('DI_de_region').GetFlagName)]"
+                            blockoverride "di_filter_selected" { visible = "[EqualTo_string('DI_de_region_east_europe', GetPlayer.MakeScope.Var('DI_de_region').GetFlagName)]" }
+                            onclick = "[GetScriptedGui('DI_de_set_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_east_europe')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_de_filter_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 166 30 }
+                            text = DI_de_region_balkans
+                            down = "[EqualTo_string('DI_de_region_balkans', GetPlayer.MakeScope.Var('DI_de_region').GetFlagName)]"
+                            blockoverride "di_filter_selected" { visible = "[EqualTo_string('DI_de_region_balkans', GetPlayer.MakeScope.Var('DI_de_region').GetFlagName)]" }
+                            onclick = "[GetScriptedGui('DI_de_set_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_balkans')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_de_filter_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 166 30 }
+                            text = DI_de_region_middle_east
+                            down = "[EqualTo_string('DI_de_region_middle_east', GetPlayer.MakeScope.Var('DI_de_region').GetFlagName)]"
+                            blockoverride "di_filter_selected" { visible = "[EqualTo_string('DI_de_region_middle_east', GetPlayer.MakeScope.Var('DI_de_region').GetFlagName)]" }
+                            onclick = "[GetScriptedGui('DI_de_set_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_middle_east')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_de_filter_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 166 30 }
+                            text = DI_de_region_africa
+                            down = "[EqualTo_string('DI_de_region_africa', GetPlayer.MakeScope.Var('DI_de_region').GetFlagName)]"
+                            blockoverride "di_filter_selected" { visible = "[EqualTo_string('DI_de_region_africa', GetPlayer.MakeScope.Var('DI_de_region').GetFlagName)]" }
+                            onclick = "[GetScriptedGui('DI_de_set_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_africa')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_de_filter_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 166 30 }
+                            text = DI_de_region_india
+                            down = "[EqualTo_string('DI_de_region_india', GetPlayer.MakeScope.Var('DI_de_region').GetFlagName)]"
+                            blockoverride "di_filter_selected" { visible = "[EqualTo_string('DI_de_region_india', GetPlayer.MakeScope.Var('DI_de_region').GetFlagName)]" }
+                            onclick = "[GetScriptedGui('DI_de_set_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_india')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_de_filter_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 166 30 }
+                            text = DI_de_region_steppe
+                            down = "[EqualTo_string('DI_de_region_steppe', GetPlayer.MakeScope.Var('DI_de_region').GetFlagName)]"
+                            blockoverride "di_filter_selected" { visible = "[EqualTo_string('DI_de_region_steppe', GetPlayer.MakeScope.Var('DI_de_region').GetFlagName)]" }
+                            onclick = "[GetScriptedGui('DI_de_set_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_steppe')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_de_filter_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 166 30 }
+                            text = DI_de_region_tibet
+                            down = "[EqualTo_string('DI_de_region_tibet', GetPlayer.MakeScope.Var('DI_de_region').GetFlagName)]"
+                            blockoverride "di_filter_selected" { visible = "[EqualTo_string('DI_de_region_tibet', GetPlayer.MakeScope.Var('DI_de_region').GetFlagName)]" }
+                            onclick = "[GetScriptedGui('DI_de_set_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_tibet')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_de_filter_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 166 30 }
+                            text = DI_de_region_east_asia
+                            down = "[EqualTo_string('DI_de_region_east_asia', GetPlayer.MakeScope.Var('DI_de_region').GetFlagName)]"
+                            blockoverride "di_filter_selected" { visible = "[EqualTo_string('DI_de_region_east_asia', GetPlayer.MakeScope.Var('DI_de_region').GetFlagName)]" }
+                            onclick = "[GetScriptedGui('DI_de_set_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_east_asia')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_de_filter_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 166 30 }
+                            text = DI_de_region_southeast_asia
+                            down = "[EqualTo_string('DI_de_region_southeast_asia', GetPlayer.MakeScope.Var('DI_de_region').GetFlagName)]"
+                            blockoverride "di_filter_selected" { visible = "[EqualTo_string('DI_de_region_southeast_asia', GetPlayer.MakeScope.Var('DI_de_region').GetFlagName)]" }
+                            onclick = "[GetScriptedGui('DI_de_set_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_region_southeast_asia')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_de_filter_menu')]"
+                        }
+                    }
+                }
+                DI_UI_Filter_Menu = {
+                    using = DI_TM_Filter_Overlay
+                    position = { 536 38 }
+                    size = { 190 116 }
+                    visible = "[GetVariableSystem.HasValue('DI_de_filter_menu', 'legacies')]"
+                    blockoverride "di_filter_menu_panel_size" { size = { 190 116 } }
+                    blockoverride "di_filter_menu_options" {
+                        DI_UI_Filter_Choice = {
+                            size = { 166 30 }
+                            text = DI_de_legacies_any
+                            down = "[EqualTo_string('DI_de_legacies_any', GetPlayer.MakeScope.Var('DI_de_legacies').GetFlagName)]"
+                            blockoverride "di_filter_selected" { visible = "[EqualTo_string('DI_de_legacies_any', GetPlayer.MakeScope.Var('DI_de_legacies').GetFlagName)]" }
+                            onclick = "[GetScriptedGui('DI_de_set_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_legacies_any')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_de_filter_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 166 30 }
+                            text = DI_de_legacies_1
+                            down = "[EqualTo_string('DI_de_legacies_1', GetPlayer.MakeScope.Var('DI_de_legacies').GetFlagName)]"
+                            blockoverride "di_filter_selected" { visible = "[EqualTo_string('DI_de_legacies_1', GetPlayer.MakeScope.Var('DI_de_legacies').GetFlagName)]" }
+                            onclick = "[GetScriptedGui('DI_de_set_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_legacies_1')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_de_filter_menu')]"
+                        }
+                        DI_UI_Filter_Choice = {
+                            size = { 166 30 }
+                            text = DI_de_legacies_5
+                            down = "[EqualTo_string('DI_de_legacies_5', GetPlayer.MakeScope.Var('DI_de_legacies').GetFlagName)]"
+                            blockoverride "di_filter_selected" { visible = "[EqualTo_string('DI_de_legacies_5', GetPlayer.MakeScope.Var('DI_de_legacies').GetFlagName)]" }
+                            onclick = "[GetScriptedGui('DI_de_set_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_de_legacies_5')).End)]"
+                            onclick = "[GetVariableSystem.Clear('DI_de_filter_menu')]"
+                        }
+                    }
+                }
+                widget = {
+                    parentanchor = top|left
+                    widgetanchor = top|left
+                    position = { 0 50 }
+                    size = { 346 606 }
+                    background = { using = DI_UI_Panel_Surface }
+                    text_single = {
+                        parentanchor = top|left
+                        widgetanchor = top|left
+                        position = { 8 3 }
+                        size = { 330 30 }
+                        using = DI_UI_Label_Text
+                        autoresize = no
+                        align = left|vcenter
+                        fontsize_min = 12
+                        alwaystransparent = yes
+                        text = DI_de_results
+                    }
+                    DI_UI_Scrollbox = {
+                        parentanchor = top|left
+                        widgetanchor = top|left
+                        position = { 0 36 }
+                        size = { 346 570 }
+                        blockoverride "scrollbox_margins" { margin = { 4 4 } margin_right = 16 }
+                        blockoverride "scrollbox_replace_vbox" {
+                            fixedgridbox = {
+                                layoutpolicy_horizontal = expanding
+                                minimumsize = { 316 72 }
+                                maxhorizontalslots = 1
+                                addcolumn = 316
+                                addrow = 72
+                                datamodel_reuse_widgets = yes
+                                datamodel = "[GetPlayer.MakeScope.GetList('DI_de_results')]"
+                                item = { DI_DE_Dynasty = {} }
+                            }
+                        }
+                    }
+                    text_multi = {
+                        parentanchor = top|left
+                        widgetanchor = top|left
+                        position = { 14 196 }
+                        size = { 318 132 }
+                        using = DI_UI_Label_Text
+                        autoresize = no
+                        multiline = yes
+                        align = center|vcenter
+                        fontsize_min = 12
+                        text = DI_de_empty_results
+                        visible = "[IsDataModelEmpty(GetPlayer.MakeScope.GetList('DI_de_results'))]"
+                    }
+                }
+                widget = {
+                    parentanchor = top|left
+                    widgetanchor = top|left
+                    position = { 356 50 }
+                    size = { 370 606 }
+                    visible = "[Not(GetPlayer.MakeScope.Var('DI_de_family').IsSet)]"
+                    background = { using = DI_UI_Inset_Surface }
+                    text_multi = {
+                        parentanchor = top|left
+                        widgetanchor = top|left
+                        position = { 20 156 }
+                        size = { 330 68 }
+                        using = DI_UI_Label_Text
+                        autoresize = no
+                        multiline = yes
+                        align = center|vcenter
+                        fontsize_min = 12
+                        text = DI_de_choose_family
+                    }
+                    text_multi = {
+                        parentanchor = top|left
+                        widgetanchor = top|left
+                        position = { 20 240 }
+                        size = { 330 132 }
+                        using = DI_UI_Label_Text
+                        autoresize = no
+                        multiline = yes
+                        align = center|vcenter
+                        fontsize_min = 12
+                        text = DI_de_tip
+                    }
+                }
+                widget = {
+                    parentanchor = top|left
+                    widgetanchor = top|left
+                    position = { 356 50 }
+                    size = { 370 606 }
+                    visible = "[GetPlayer.MakeScope.Var('DI_de_family').IsSet]"
+                    datacontext = "[GetPlayer.MakeScope.Var('DI_de_family').Dynasty]"
+                    widget = {
+                        parentanchor = top|left
+                        widgetanchor = top|left
+                        position = { 0 0 }
+                        size = { 370 58 }
+                        background = { using = DI_UI_Panel_Surface }
+                        text_single = {
+                            parentanchor = top|left
+                            widgetanchor = top|left
+                            position = { 10 4 }
+                            size = { 350 26 }
+                            using = DI_UI_Heading_Text
+                            autoresize = no
+                            align = left|vcenter
+                            fontsize_min = 12
+                            alwaystransparent = yes
+                            text = "[Dynasty.GetNameNoTooltip]"
+                        }
+                        text_single = {
+                            parentanchor = top|left
+                            widgetanchor = top|left
+                            position = { 10 30 }
+                            size = { 350 22 }
+                            using = DI_UI_Secondary_Text
+                            autoresize = no
+                            align = left|vcenter
+                            fontsize_min = 12
+                            alwaystransparent = yes
+                            text = DI_de_details
+                        }
+                    }
+                    widget = {
+                        size = { 370 438 }
+                        visible = "[Not(And(IsDataModelEmpty(Dynasty.GetAliveMembers), IsDataModelEmpty(Dynasty.GetDeadMembers)))]"
+                        DI_UI_Button = {
+                            parentanchor = top|left
+                            widgetanchor = top|left
+                            position = { 0 64 }
+                            size = { 120 34 }
+                            text = DI_de_living
+                            using = DI_UI_Nav_Texture
+                            down = "[GetVariableSystem.HasValue('DI_de_members', 'living')]"
+                            onclick = "[GetVariableSystem.Set('DI_de_members', 'living')]"
+                        }
+                        DI_UI_Button = {
+                            parentanchor = top|left
+                            widgetanchor = top|left
+                            position = { 125 64 }
+                            size = { 120 34 }
+                            text = DI_de_dead
+                            using = DI_UI_Nav_Texture
+                            down = "[GetVariableSystem.HasValue('DI_de_members', 'dead')]"
+                            onclick = "[GetVariableSystem.Set('DI_de_members', 'dead')]"
+                        }
+                        DI_UI_Button = {
+                            parentanchor = top|left
+                            widgetanchor = top|left
+                            position = { 250 64 }
+                            size = { 120 34 }
+                            text = DI_de_pins
+                            enabled = "[GetScriptedGui('DI_de_has_pinned_members').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                            using = DI_UI_Nav_Texture
+                            down = "[GetVariableSystem.HasValue('DI_de_members', 'pins')]"
+                            onclick = "[GetVariableSystem.Set('DI_de_members', 'pins')]"
+                            tooltip = DI_de_pins_tt
+                        }
+                        DI_UI_Scrollbox = {
+                            parentanchor = top|left
+                            widgetanchor = top|left
+                            position = { 0 104 }
+                            size = { 370 324 }
+                            visible = "[GetVariableSystem.HasValue('DI_de_members', 'living')]"
+                            blockoverride "scrollbox_margins" { margin = { 4 4 } margin_right = 16 }
+                            blockoverride "scrollbox_replace_vbox" {
+                                fixedgridbox = {
+                                    layoutpolicy_horizontal = expanding
+                                    minimumsize = { 338 64 }
+                                    maxhorizontalslots = 1
+                                    addcolumn = 338
+                                    addrow = 64
+                                    datamodel_reuse_widgets = yes
+                                    datamodel = "[DataModelFirst(GetPlayer.MakeScope.GetList('DI_de_living_members'), Select_int32(GetVariableSystem.HasValue('DI_de_members', 'living'), GetDataModelSize(GetPlayer.MakeScope.GetList('DI_de_living_members')), '(int32)0'))]"
+                                    item = { DI_DE_Member = { blockoverride "di_de_member_context" { datacontext = "[Scope.GetCharacter]" } } }
+                                }
+                            }
+                        }
+                        DI_UI_Scrollbox = {
+                            parentanchor = top|left
+                            widgetanchor = top|left
+                            position = { 0 104 }
+                            size = { 370 324 }
+                            visible = "[GetVariableSystem.HasValue('DI_de_members', 'dead')]"
+                            blockoverride "scrollbox_margins" { margin = { 4 4 } margin_right = 16 }
+                            blockoverride "scrollbox_replace_vbox" {
+                                fixedgridbox = {
+                                    layoutpolicy_horizontal = expanding
+                                    minimumsize = { 338 64 }
+                                    maxhorizontalslots = 1
+                                    addcolumn = 338
+                                    addrow = 64
+                                    datamodel_reuse_widgets = yes
+                                    datamodel = "[DataModelFirst(Dynasty.GetDeadMembers, Select_int32(GetVariableSystem.HasValue('DI_de_members', 'dead'), GetDataModelSize(Dynasty.GetDeadMembers), '(int32)0'))]"
+                                    item = { DI_DE_Member = {} }
+                                }
+                            }
+                        }
+                        DI_UI_Scrollbox = {
+                            parentanchor = top|left
+                            widgetanchor = top|left
+                            position = { 0 104 }
+                            size = { 370 324 }
+                            visible = "[GetVariableSystem.HasValue('DI_de_members', 'pins')]"
+                            blockoverride "scrollbox_margins" { margin = { 4 4 } margin_right = 16 }
+                            blockoverride "scrollbox_replace_vbox" {
+                                fixedgridbox = {
+                                    layoutpolicy_horizontal = expanding
+                                    minimumsize = { 338 64 }
+                                    maxhorizontalslots = 1
+                                    addcolumn = 338
+                                    addrow = 64
+                                    datamodel_reuse_widgets = yes
+                                    datamodel = "[DataModelFirst(GetPlayer.MakeScope.GetList('DI_de_pinned_members'), Select_int32(GetVariableSystem.HasValue('DI_de_members', 'pins'), GetDataModelSize(GetPlayer.MakeScope.GetList('DI_de_pinned_members')), '(int32)0'))]"
+                                    item = { DI_DE_Member = { blockoverride "di_de_member_context" { datacontext = "[Scope.GetCharacter]" } } }
+                                }
+                            }
+                        }
+                        text_multi = {
+                            parentanchor = top|left
+                            widgetanchor = top|left
+                            position = { 18 186 }
+                            size = { 334 116 }
+                            using = DI_UI_Label_Text
+                            autoresize = no
+                            multiline = yes
+                            align = center|vcenter
+                            fontsize_min = 12
+                            text = DI_de_empty_living
+                            visible = "[And(GetVariableSystem.HasValue('DI_de_members', 'living'), IsDataModelEmpty(Dynasty.GetAliveMembers))]"
+                        }
+                        text_multi = {
+                            parentanchor = top|left
+                            widgetanchor = top|left
+                            position = { 18 186 }
+                            size = { 334 116 }
+                            using = DI_UI_Label_Text
+                            autoresize = no
+                            multiline = yes
+                            align = center|vcenter
+                            fontsize_min = 12
+                            text = DI_de_empty_dead
+                            visible = "[And(GetVariableSystem.HasValue('DI_de_members', 'dead'), IsDataModelEmpty(Dynasty.GetDeadMembers))]"
+                        }
+                        text_multi = {
+                            parentanchor = top|left
+                            widgetanchor = top|left
+                            position = { 18 186 }
+                            size = { 334 116 }
+                            using = DI_UI_Label_Text
+                            autoresize = no
+                            multiline = yes
+                            align = center|vcenter
+                            fontsize_min = 12
+                            text = DI_de_empty_pins
+                            visible = "[And(GetVariableSystem.HasValue('DI_de_members', 'pins'), IsDataModelEmpty(GetPlayer.MakeScope.GetList('DI_de_pinned_members')))]"
+                        }
+                    }
+                    widget = {
+                        parentanchor = top|left
+                        widgetanchor = top|left
+                        position = { 0 64 }
+                        size = { 370 364 }
+                        visible = "[And(IsDataModelEmpty(Dynasty.GetAliveMembers), IsDataModelEmpty(Dynasty.GetDeadMembers))]"
+                        text_single = {
+                            size = { 370 34 }
+                            using = DI_UI_Label_Text
+                            autoresize = no
+                            align = center|vcenter
+                            text = DI_de_houses
+                        }
+                        DI_UI_Scrollbox = {
+                            parentanchor = top|left
+                            widgetanchor = top|left
+                            position = { 0 40 }
+                            size = { 370 324 }
+                            blockoverride "scrollbox_margins" { margin = { 4 4 } margin_right = 16 }
+                            blockoverride "scrollbox_replace_vbox" {
+                                fixedgridbox = {
+                                    layoutpolicy_horizontal = expanding
+                                    minimumsize = { 338 48 }
+                                    maxhorizontalslots = 1
+                                    addcolumn = 338
+                                    addrow = 48
+                                    datamodel_reuse_widgets = yes
+                                    datamodel = "[DataModelFirst(Dynasty.GetDynastyHouses, Select_int32(And(IsDataModelEmpty(Dynasty.GetAliveMembers), IsDataModelEmpty(Dynasty.GetDeadMembers)), GetDataModelSize(Dynasty.GetDynastyHouses), '(int32)0'))]"
+                                    item = {
+                                        DI_UI_Button = {
+                                            size = { 338 44 }
+                                            using = DI_UI_Card_Texture
+                                            text = "[DynastyHouse.GetNameNoTooltip]"
+                                            onclick = "[GetScriptedGui('DI_de_choose_house').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('branch', DynastyHouse.MakeScope).End)]"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        text_multi = {
+                            size = { 336 160 }
+                            position = { 17 104 }
+                            using = DI_UI_Label_Text
+                            autoresize = no
+                            multiline = yes
+                            align = center|vcenter
+                            visible = "[IsDataModelEmpty(Dynasty.GetDynastyHouses)]"
+                            text = DI_de_no_house
+                        }
+                    }
+                    widget = {
+                        parentanchor = top|left
+                        widgetanchor = top|left
+                        position = { 0 438 }
+                        size = { 370 168 }
+                        background = { using = DI_UI_Inset_Surface }
+                        widget = {
+                            parentanchor = top|left
+                            widgetanchor = top|left
+                            position = { 0 0 }
+                            size = { 370 168 }
+                            visible = "[Or(GetPlayer.MakeScope.Var('DI_de_parent').IsSet, GetPlayer.MakeScope.Var('DI_de_house').IsSet)]"
+                            text_single = {
+                                visible = "[GetPlayer.MakeScope.Var('DI_de_house').IsSet]"
+                                position = { 10 6 }
+                                size = { 350 56 }
+                                using = DI_UI_Label_Text
+                                autoresize = no
+                                align = center|vcenter
+                                text = "[GetPlayer.MakeScope.Var('DI_de_house').House.GetNameNoTooltip]"
+                            }
+                            widget = {
+                                size = { 370 64 }
+                                visible = "[GetPlayer.MakeScope.Var('DI_de_parent').IsSet]"
+                                datacontext = "[GetPlayer.MakeScope.Var('DI_de_parent').Char]"
+                                text_single = {
+                                    parentanchor = top|left
+                                    widgetanchor = top|left
+                                    position = { 10 6 }
+                                    size = { 350 20 }
+                                    using = DI_UI_Secondary_Text
+                                    autoresize = no
+                                    align = left|vcenter
+                                    fontsize_min = 12
+                                    alwaystransparent = yes
+                                    text = DI_de_parent
+                                }
+                                DI_UI_Button = {
+                                    parentanchor = top|left
+                                    widgetanchor = top|left
+                                    position = { 10 30 }
+                                    size = { 350 32 }
+                                    using = DI_UI_Card_Texture
+                                    text = "[Character.GetNameNoTooltip]"
+                                    onclick = "[DefaultOnCharacterClick(Character.GetID)]"
+                                    tooltip = DI_de_open_tt
+                                }
+                            }
+                            DI_UI_Button = {
+                                parentanchor = top|left
+                                widgetanchor = top|left
+                                position = { 10 68 }
+                                size = { 140 32 }
+                                text = DI_char_spawner
+                                using = DI_UI_Nav_Texture
+                                onclick = "[GetVariableSystem.Clear('DI_cs_options_menu')]"
+                                onclick = "[GetVariableSystem.Set('DI_de_configuring', 'yes')]"
+                                onclick = "[GetVariableSystem.Set('DI_char_spawner_window_visible', 'yes')]"
+                            }
+                            DI_UI_Button = {
+                                parentanchor = top|left
+                                widgetanchor = top|left
+                                position = { 154 68 }
+                                size = { 100 32 }
+                                text = DI_de_newborn
+                                using = DI_UI_Nav_Texture
+                                down = "[GetVariableSystem.Exists('DI_de_newborn')]"
+                                onclick = "[GetVariableSystem.Toggle('DI_de_newborn')]"
+                            }
+                            DI_UI_Button = {
+                                parentanchor = top|left
+                                widgetanchor = top|left
+                                position = { 258 68 }
+                                size = { 102 32 }
+                                text = "[SelectLocalization(GetVariableSystem.Exists('DI_de_court_local'), 'DI_de_court_local', 'DI_de_court_you')]"
+                                tooltip = DI_de_court_tt
+                                using = DI_UI_Nav_Texture
+                                down = "[GetVariableSystem.Exists('DI_de_court_local')]"
+                                onclick = "[GetVariableSystem.Toggle('DI_de_court_local')]"
+                            }
+                            text_single = {
+                                parentanchor = top|left
+                                widgetanchor = top|left
+                                position = { 10 101 }
+                                size = { 350 24 }
+                                autoresize = no
+                                align = center|vcenter
+                                using = DI_UI_Secondary_Text
+                                text = "[Localize('DI_char_spawner_count_increment')]  /  [SelectLocalization(GetVariableSystem.Exists('DI_de_newborn'), 'DI_de_newborn', 'DI_char_spawner_age_increment')]  /  [SelectLocalization(GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_female').IsSet, 'female_gender_filter', 'male_gender_filter')]"
+                            }
+                            DI_UI_Button = {
+                                parentanchor = top|left
+                                widgetanchor = top|left
+                                position = { 10 126 }
+                                size = { 350 34 }
+                                text = "[SelectLocalization(GetPlayer.MakeScope.Var('DI_de_house').IsSet, 'DI_de_spawn_member', 'DI_de_spawn')]"
+                                using = DI_UI_Target_Texture
+                                tooltip = "[SelectLocalization(GetPlayer.MakeScope.Var('DI_de_house').IsSet, 'DI_de_house_info', 'DI_de_spawn_tt')]"
+                                enabled = "[GetScriptedGui('DI_de_spawn').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('child_age', MakeScopeValue(Select_CFixedPoint(GetVariableSystem.Exists('DI_de_newborn'), '(CFixedPoint)0', GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_age_increment_value').GetValue))).AddScope('court', MakeScopeValue(Select_CFixedPoint(GetVariableSystem.Exists('DI_de_court_local'), '(CFixedPoint)1', '(CFixedPoint)0'))).End)]"
+                                onclick = "[GetScriptedGui('DI_de_spawn').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('child_age', MakeScopeValue(Select_CFixedPoint(GetVariableSystem.Exists('DI_de_newborn'), '(CFixedPoint)0', GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_char_spawner_age_increment_value').GetValue))).AddScope('court', MakeScopeValue(Select_CFixedPoint(GetVariableSystem.Exists('DI_de_court_local'), '(CFixedPoint)1', '(CFixedPoint)0'))).End)]"
+                                onclick = "[GetVariableSystem.Clear('DI_de_configuring')]"
+                                onclick = "[GetVariableSystem.Set('DI_de_members', 'living')]"
+                            }
+                        }
+                        widget = {
+                            parentanchor = top|left
+                            widgetanchor = top|left
+                            position = { 0 0 }
+                            size = { 370 154 }
+                            visible = "[GetPlayer.MakeScope.Var('DI_de_child').IsSet]"
+                            datacontext = "[GetPlayer.MakeScope.Var('DI_de_child').Char]"
+                            text_single = {
+                                parentanchor = top|left
+                                widgetanchor = top|left
+                                position = { 10 6 }
+                                size = { 350 20 }
+                                using = DI_UI_Secondary_Text
+                                autoresize = no
+                                align = left|vcenter
+                                fontsize_min = 12
+                                alwaystransparent = yes
+                                text = DI_de_created
+                            }
+                            DI_UI_Button = {
+                                parentanchor = top|left
+                                widgetanchor = top|left
+                                position = { 10 30 }
+                                size = { 350 32 }
+                                using = DI_UI_Card_Texture
+                                text = "[Character.GetNameNoTooltip]"
+                                onclick = "[DefaultOnCharacterClick(Character.GetID)]"
+                                tooltip = DI_de_open_tt
+                            }
+                            text_multi = {
+                                parentanchor = top|left
+                                widgetanchor = top|left
+                                position = { 10 64 }
+                                size = { 350 46 }
+                                using = DI_UI_Label_Text
+                                autoresize = no
+                                multiline = yes
+                                align = center|vcenter
+                                fontsize_min = 12
+                                text = DI_de_created_info
+                            }
+                            DI_UI_Button = {
+                                parentanchor = top|left
+                                widgetanchor = top|left
+                                position = { 10 112 }
+                                size = { 350 32 }
+                                text = DI_de_legacies
+                                onclick = "[GetScriptedGui('DI_dl_select_target').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target', Character.MakeScope).End)]"
+                                onclick = "[GetVariableSystem.Clear('DI_dl_target_picker')]"
+                                onclick = "[GetVariableSystem.Set('DI_dynasty_legacies_visible', 'yes')]"
+                                onclick = "[GetVariableSystem.Clear('DI_de_visible')]"
+                            }
+                        }
+                        text_multi = {
+                            parentanchor = top|left
+                            widgetanchor = top|left
+                            position = { 16 20 }
+                            size = { 338 120 }
+                            using = DI_UI_Label_Text
+                            autoresize = no
+                            multiline = yes
+                            align = center|vcenter
+                            fontsize_min = 12
+                            text = "[SelectLocalization(And(IsDataModelEmpty(Dynasty.GetAliveMembers), IsDataModelEmpty(Dynasty.GetDeadMembers)), 'DI_de_house_info', 'DI_de_choose_parent')]"
+                            visible = "[Not(Or(GetPlayer.MakeScope.Var('DI_de_house').IsSet, Or(GetPlayer.MakeScope.Var('DI_de_parent').IsSet, GetPlayer.MakeScope.Var('DI_de_child').IsSet)))]"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

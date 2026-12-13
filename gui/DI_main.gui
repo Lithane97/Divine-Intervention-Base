@@ -349,6 +349,7 @@
                                     hbox = {
                                         spacing = 6
                                         DI_Main_Card_Dynasty_Legacies = {}
+                                        DI_Main_Card_Dynasty_Explorer = {}
                                     }
                                 }
                             }
@@ -600,6 +601,13 @@
                                 blockoverride "di_card_label_size" { size = { 175 18 } }
                                 blockoverride "di_card_summary_size" { size = { 175 28 } }
                             }
+                            DI_Main_Card_Dynasty_Explorer = {
+                                blockoverride "di_card_size" { size = { 228 58 } }
+                                blockoverride "di_card_content_size" { size = { 212 48 } }
+                                blockoverride "di_card_text_size" { size = { 175 48 } }
+                                blockoverride "di_card_label_size" { size = { 175 18 } }
+                                blockoverride "di_card_summary_size" { size = { 175 28 } }
+                            }
                         }
                         # Keeps the rows together at the top instead of spread over the area.
                         expand = {}
@@ -713,6 +721,15 @@ types DIMainMenuCards
         blockoverride "di_summary" { text = DI_workspace_summary_diplomacy }
         blockoverride "di_action" {
             onclick = "[GetVariableSystem.Set('DI_diplomacy_window_visible', 'yes')]"
+        }
+    }
+    type DI_Main_Card_Dynasty_Explorer = DI_UI_Tool_Card {
+        blockoverride "di_icon" { texture = "gfx/interface/di_workspaces/icons/dynasty.dds" }
+        blockoverride "di_label" { text = DI_de_title }
+        blockoverride "di_summary" { text = DI_de_summary }
+        blockoverride "di_action" {
+            onclick = "[GetScriptedGui('DI_de_open').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+            onclick = "[GetVariableSystem.Set('DI_de_visible', 'yes')]"
         }
     }
     type DI_Main_Card_Dynasty_Legacies = DI_UI_Tool_Card {
@@ -1065,7 +1082,6 @@ template DI_Workspace_Open_Modifiers
 {
     onclick = "[GetScriptedGui('DI_pins_refresh_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
     onclick = "[GetVariableSystem.Set('char_editor_tab', 'modifiers')]"
-    onclick = "[GetScriptedGui('DI_migrate_modifier_scales').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
     onclick = "[GetVariableSystem.Clear('DI_modifier_clear_pending')]"
     onclick = "[GetVariableSystem.Set('DI_char_editor_window_visible', 'yes')]"
 }

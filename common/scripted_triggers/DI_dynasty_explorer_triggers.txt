@@ -1,0 +1,95 @@
+﻿DI_de_empty_house_trigger = {
+    exists = var:DI_de_family
+    var:DI_de_family ?= {
+        NOT = { any_dynasty_member = { always = yes } }
+    }
+    $HOUSE$ ?= { house_dynasty = root.var:DI_de_family }
+}
+
+DI_de_can_spawn_trigger = {
+    exists = var:DI_de_family
+    exists = var:DI_misc_variables_story
+    var:DI_misc_variables_story ?= {
+        var:DI_char_spawner_count_increment_value >= 1
+        var:DI_char_spawner_count_increment_value <= 10
+        OR = { scope:child_age = 0 scope:child_age = var:DI_char_spawner_age_increment_value }
+    }
+    OR = {
+        AND = {
+            exists = var:DI_de_house
+            DI_de_empty_house_trigger = { HOUSE = var:DI_de_house }
+        }
+        AND = {
+            exists = var:DI_de_parent
+            var:DI_de_parent ?= {
+                exists = house
+                exists = dynasty
+                dynasty = root.var:DI_de_family
+                age >= 16
+                age > scope:child_age
+            }
+        }
+    }
+}
+
+# Dynasty scope, root is the player. Power reads living members only. Region, renown and legacies also work for extinct dynasties.
+DI_de_filter_trigger = {
+    OR = {
+        root.var:DI_de_power = flag:DI_de_power_any
+        AND = { root.var:DI_de_power = flag:DI_de_power_landed any_dynasty_member = { is_landed = yes } }
+        AND = { root.var:DI_de_power = flag:DI_de_power_duke any_dynasty_member = { highest_held_title_tier >= tier_duchy } }
+        AND = { root.var:DI_de_power = flag:DI_de_power_king any_dynasty_member = { highest_held_title_tier >= tier_kingdom } }
+        AND = { root.var:DI_de_power = flag:DI_de_power_emperor any_dynasty_member = { highest_held_title_tier >= tier_empire } }
+    }
+    OR = {
+        root.var:DI_de_renown = flag:DI_de_renown_any
+        AND = { root.var:DI_de_renown = flag:DI_de_renown_3 dynasty_prestige_level >= 3 }
+        AND = { root.var:DI_de_renown = flag:DI_de_renown_5 dynasty_prestige_level >= 5 }
+        AND = { root.var:DI_de_renown = flag:DI_de_renown_7 dynasty_prestige_level >= 7 }
+        AND = { root.var:DI_de_renown = flag:DI_de_renown_9 dynasty_prestige_level >= 9 }
+    }
+    OR = {
+        root.var:DI_de_region = flag:DI_de_region_any
+        AND = { root.var:DI_de_region = flag:DI_de_region_britannia DI_de_founder_in_region_trigger = { REGION = world_europe_west_britannia } }
+        AND = { root.var:DI_de_region = flag:DI_de_region_francia DI_de_founder_in_region_trigger = { REGION = world_europe_west_francia } }
+        AND = { root.var:DI_de_region = flag:DI_de_region_germania DI_de_founder_in_region_trigger = { REGION = world_europe_west_germania } }
+        AND = { root.var:DI_de_region = flag:DI_de_region_iberia DI_de_founder_in_region_trigger = { REGION = world_europe_west_iberia } }
+        AND = { root.var:DI_de_region = flag:DI_de_region_italy DI_de_founder_in_region_trigger = { REGION = world_europe_south_italy } }
+        AND = { root.var:DI_de_region = flag:DI_de_region_scandinavia DI_de_founder_in_region_trigger = { REGION = world_europe_north } }
+        AND = { root.var:DI_de_region = flag:DI_de_region_east_europe DI_de_founder_in_region_trigger = { REGION = world_europe_east } }
+        AND = { root.var:DI_de_region = flag:DI_de_region_balkans DI_de_founder_in_region_trigger = { REGION = world_europe_south_east } }
+        AND = { root.var:DI_de_region = flag:DI_de_region_middle_east DI_de_founder_in_region_trigger = { REGION = world_middle_east } }
+        AND = { root.var:DI_de_region = flag:DI_de_region_africa DI_de_founder_in_region_trigger = { REGION = world_africa } }
+        AND = { root.var:DI_de_region = flag:DI_de_region_india DI_de_founder_in_region_trigger = { REGION = world_india } }
+        AND = { root.var:DI_de_region = flag:DI_de_region_steppe DI_de_founder_in_region_trigger = { REGION = world_steppe } }
+        AND = { root.var:DI_de_region = flag:DI_de_region_tibet DI_de_founder_in_region_trigger = { REGION = world_tibet } }
+        AND = { root.var:DI_de_region = flag:DI_de_region_east_asia DI_de_founder_in_region_trigger = { REGION = world_asia_east } }
+        AND = { root.var:DI_de_region = flag:DI_de_region_southeast_asia DI_de_founder_in_region_trigger = { REGION = world_asia_southeast } }
+    }
+    OR = {
+        root.var:DI_de_legacies = flag:DI_de_legacies_any
+        AND = { root.var:DI_de_legacies = flag:DI_de_legacies_1 dynasty_num_unlocked_perks >= 1 }
+        AND = { root.var:DI_de_legacies = flag:DI_de_legacies_5 dynasty_num_unlocked_perks >= 5 }
+    }
+}
+
+# Dynasty scope. Where the founder ruled from: their last primary title's capital, or their location if they never held land.
+DI_de_founder_in_region_trigger = {
+    dynasty_founder ?= {
+        OR = {
+            primary_title ?= {
+                OR = {
+                    title_capital_county ?= { title_province ?= { geographical_region = $REGION$ } }
+                    AND = {
+                        NOT = { exists = title_capital_county }
+                        title_province ?= { geographical_region = $REGION$ }
+                    }
+                }
+            }
+            AND = {
+                NOT = { exists = primary_title }
+                location ?= { geographical_region = $REGION$ }
+            }
+        }
+    }
+}

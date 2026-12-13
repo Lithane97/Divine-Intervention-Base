@@ -549,17 +549,6 @@ DI_char_spawner_copy_target_dna_effect = {
 }
 
 DI_spawn_family_character_effect = {
-	scope:DI_story = {
-		save_scope_value_as = {
-			name = DI_char_spawner_age_increment_value
-			value = var:DI_char_spawner_age_increment_value
-		}
-		save_scope_value_as = {
-			name = DI_female_chance
-			value = var:DI_female_chance
-		}
-	}
-
 	scope:target = {
 		if = {
 			limit = {
@@ -576,14 +565,22 @@ DI_spawn_family_character_effect = {
 		}
 	}
 
+	DI_cs_create_family_member_effect = {
+		EMPLOYER = scope:target
+		AGE = scope:DI_story.var:DI_char_spawner_age_increment_value
+	}
+}
+
+# Caller supplies the house separately from the origin/DNA target and employer.
+DI_cs_create_family_member_effect = {
 	DI_char_spawner_resolve_origin_effect = yes
 
 	create_character = {
-		age = scope:DI_char_spawner_age_increment_value
-		gender_female_chance = scope:DI_female_chance
+		age = $AGE$
+		gender_female_chance = scope:DI_story.var:DI_female_chance
 		health = 5
 		fertility = 0.5
-		employer = scope:target
+		employer = $EMPLOYER$
 		faith = scope:DI_cs_spawn_faith
 		rite = scope:DI_cs_spawn_rite
 		culture = scope:DI_cs_spawn_culture
@@ -601,7 +598,7 @@ DI_spawn_family_character_effect = {
 	scope:DI_story = {
 		if = {
 			limit = {
-				has_variable = DI_char_spawner_immortal 
+				has_variable = DI_char_spawner_immortal
 			}
 			scope:new_courtier = {
 				add_trait = DI_immortal
@@ -617,7 +614,7 @@ DI_spawn_family_character_effect = {
 		}
 		if = {
 			limit = {
-				has_variable = DI_char_spawner_good_traits 
+				has_variable = DI_char_spawner_good_traits
 			}
 			scope:new_courtier = {
 				add_trait = loyal

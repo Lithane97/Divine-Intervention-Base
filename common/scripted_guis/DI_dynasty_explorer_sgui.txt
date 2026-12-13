@@ -1,0 +1,133 @@
+﻿DI_de_open = {
+    scope = character
+    effect = {
+        DI_de_clear_selection_effect = yes
+        DI_de_init_filters_effect = yes
+        DI_de_rebuild_effect = yes
+    }
+}
+
+# choice is the picked menu flag. Each case assigns its own flag, so the
+# script checker sees every choice being set. Regions share the Title Explorer map.
+DI_de_set_filter = {
+    scope = character
+    saved_scopes = { choice }
+    effect = {
+        switch = {
+            trigger = scope:choice
+            flag:DI_de_all = { set_variable = { name = DI_de_status value = flag:DI_de_all } }
+            flag:DI_de_living = { set_variable = { name = DI_de_status value = flag:DI_de_living } }
+            flag:DI_de_extinct = { set_variable = { name = DI_de_status value = flag:DI_de_extinct } }
+            flag:DI_de_pins = { set_variable = { name = DI_de_status value = flag:DI_de_pins } }
+            flag:DI_de_mine = { set_variable = { name = DI_de_status value = flag:DI_de_mine } }
+            flag:DI_de_power_any = { set_variable = { name = DI_de_power value = flag:DI_de_power_any } }
+            flag:DI_de_power_landed = { set_variable = { name = DI_de_power value = flag:DI_de_power_landed } }
+            flag:DI_de_power_duke = { set_variable = { name = DI_de_power value = flag:DI_de_power_duke } }
+            flag:DI_de_power_king = { set_variable = { name = DI_de_power value = flag:DI_de_power_king } }
+            flag:DI_de_power_emperor = { set_variable = { name = DI_de_power value = flag:DI_de_power_emperor } }
+            flag:DI_de_renown_any = { set_variable = { name = DI_de_renown value = flag:DI_de_renown_any } }
+            flag:DI_de_renown_3 = { set_variable = { name = DI_de_renown value = flag:DI_de_renown_3 } }
+            flag:DI_de_renown_5 = { set_variable = { name = DI_de_renown value = flag:DI_de_renown_5 } }
+            flag:DI_de_renown_7 = { set_variable = { name = DI_de_renown value = flag:DI_de_renown_7 } }
+            flag:DI_de_renown_9 = { set_variable = { name = DI_de_renown value = flag:DI_de_renown_9 } }
+            flag:DI_de_legacies_any = { set_variable = { name = DI_de_legacies value = flag:DI_de_legacies_any } }
+            flag:DI_de_legacies_1 = { set_variable = { name = DI_de_legacies value = flag:DI_de_legacies_1 } }
+            flag:DI_de_legacies_5 = { set_variable = { name = DI_de_legacies value = flag:DI_de_legacies_5 } }
+        }
+        DI_set_region_choice_effect = { VAR = DI_de_region }
+        DI_de_clear_selection_effect = yes
+        DI_de_rebuild_effect = yes
+    }
+}
+
+DI_de_close = {
+    scope = character
+    effect = { DI_de_close_effect = yes }
+}
+
+DI_de_family_selected = {
+    scope = character
+    saved_scopes = { family }
+    is_valid = { exists = var:DI_de_family var:DI_de_family = scope:family }
+}
+
+DI_de_choose_family = {
+    scope = character
+    saved_scopes = { family }
+    effect = {
+        if = {
+            limit = { exists = scope:family is_target_in_variable_list = { name = DI_de_results target = scope:family } }
+            DI_de_clear_selection_effect = yes
+            set_variable = { name = DI_de_family value = scope:family }
+            DI_de_build_members_effect = yes
+        }
+    }
+}
+
+DI_de_parent_selected = {
+    scope = character
+    saved_scopes = { member }
+    is_valid = { exists = var:DI_de_parent var:DI_de_parent = scope:member }
+}
+
+DI_de_has_pinned_members = {
+    scope = character
+    is_valid = {
+        has_variable_list = DI_de_pinned_members
+        variable_list_size = { name = DI_de_pinned_members value > 0 }
+    }
+}
+
+DI_de_choose_parent = {
+    scope = character
+    saved_scopes = { member }
+    effect = {
+        if = {
+            limit = {
+                exists = var:DI_de_family
+                scope:member ?= { exists = dynasty dynasty = root.var:DI_de_family exists = house }
+            }
+            if = { limit = { has_variable = DI_de_house } remove_variable = DI_de_house }
+            set_variable = { name = DI_de_parent value = scope:member }
+            if = { limit = { has_variable = DI_de_child } remove_variable = DI_de_child }
+        }
+    }
+}
+
+DI_de_choose_house = {
+    scope = character
+    saved_scopes = { branch }
+    effect = {
+        if = {
+            limit = {
+                exists = scope:branch
+                DI_de_empty_house_trigger = { HOUSE = scope:branch }
+            }
+            if = { limit = { has_variable = DI_de_parent } remove_variable = DI_de_parent }
+            set_variable = { name = DI_de_house value = scope:branch }
+        }
+    }
+}
+
+DI_de_spawn = {
+    scope = character
+    saved_scopes = { child_age court }
+    is_valid = { DI_de_can_spawn_trigger = yes }
+    effect = {
+        if = {
+            limit = { DI_de_can_spawn_trigger = yes }
+            DI_de_create_members_effect = yes
+            if = {
+                limit = { exists = var:DI_de_child }
+                DI_de_build_members_effect = yes
+                if = { limit = { has_variable = DI_de_parent } remove_variable = DI_de_parent }
+                if = { limit = { has_variable = DI_de_house } remove_variable = DI_de_house }
+                # The revived dynasty no longer belongs in Extinct.
+                if = {
+                    limit = { var:DI_de_status = flag:DI_de_extinct }
+                    remove_list_variable = { name = DI_de_results target = var:DI_de_family }
+                }
+            }
+        }
+    }
+}

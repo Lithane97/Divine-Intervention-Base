@@ -18,6 +18,7 @@
     state = {
         name = _hide
         using = Animation_FadeOut_Quick
+        on_start = "[GetVariableSystem.Clear('DI_de_configuring')]"
         on_start = "[GetVariableSystem.Clear('DI_cs_options_menu')]"
     }
 
@@ -48,6 +49,7 @@
                 size = { 600 34 }
 
                 text_single = {
+                    visible = "[Not(GetVariableSystem.Exists('DI_de_configuring'))]"
                     size = { 92 34 }
                     parentanchor = center
                     widgetanchor = right|vcenter
@@ -59,6 +61,7 @@
                 }
 
                 DI_UI_Target_Button = {
+                    visible = "[Not(GetVariableSystem.Exists('DI_de_configuring'))]"
                     size = { 96 34 }
                     parentanchor = center
                     widgetanchor = center
@@ -70,6 +73,7 @@
                 }
 
                 DI_UI_Target_Button = {
+                    visible = "[Not(GetVariableSystem.Exists('DI_de_configuring'))]"
                     size = { 96 34 }
                     parentanchor = center
                     widgetanchor = center
@@ -80,6 +84,7 @@
                 }
 
                 DI_UI_Target_Button = {
+                    visible = "[Not(GetVariableSystem.Exists('DI_de_configuring'))]"
                     size = { 96 34 }
                     parentanchor = center
                     widgetanchor = center
@@ -93,6 +98,13 @@
                     onrightclick = "[GetScriptedGui('DI_char_spawner_set_target_mode').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('mode', MakeScopeFlag('list')).End)]"
                     onrightclick = "[GetVariableSystem.Clear('DI_cs_options_menu')]"
                     onrightclick = "[GetVariableSystem.Set('DI_pinned_characters_window_visible', 'yes')]"
+                }
+                DI_UI_Button = {
+                    visible = "[GetVariableSystem.Exists('DI_de_configuring')]"
+                    size = { 600 34 }
+                    text = DI_de_return
+                    using = DI_UI_Target_Texture
+                    using = DI_Close_Character_Spawner
                 }
             }
         }
@@ -211,6 +223,7 @@
 
                     hbox = {
                         name = "tabs"
+                        visible = "[Not(GetVariableSystem.Exists('DI_de_configuring'))]"
                         size = { 600 34 }
                         spacing = 6
                         DI_UI_Tab = {
@@ -234,6 +247,7 @@
                     }
 
                     widget = {
+                        visible = "[Not(GetVariableSystem.Exists('DI_de_configuring'))]"
                         size = { 600 448 }
 
                         DI_UI_Scrollbox = {
@@ -362,6 +376,50 @@
                                     DI_character_spawner_court_position_list = {}
                                 }
                             }
+                        }
+                    }
+                    widget = {
+                        size = { 600 490 }
+                        visible = "[GetVariableSystem.Exists('DI_de_configuring')]"
+                        background = { using = DI_UI_Inset_Surface }
+                        widget = {
+                            size = { 600 490 }
+                            visible = "[GetPlayer.MakeScope.Var('DI_de_parent').IsSet]"
+                            datacontext = "[GetPlayer.MakeScope.Var('DI_de_parent').Char]"
+                            portrait_head_small = {
+                                parentanchor = top|hcenter
+                                widgetanchor = top|hcenter
+                                position = { 0 190 }
+                                size = { 84 84 }
+                                blockoverride "coa" {}
+                                blockoverride "opinion_box" {}
+                            }
+                            text_single = {
+                                position = { 20 282 }
+                                size = { 560 32 }
+                                autoresize = no
+                                align = center|vcenter
+                                using = DI_UI_Label_Text
+                                text = "[Character.GetNameNoTooltip]"
+                            }
+                            text_multi = {
+                                position = { 30 320 }
+                                size = { 540 150 }
+                                autoresize = no
+                                multiline = yes
+                                align = center|vcenter
+                                using = DI_UI_Secondary_Text
+                                text = DI_de_config_info
+                            }
+                        }
+                        text_multi = {
+                            visible = "[Not(GetPlayer.MakeScope.Var('DI_de_parent').IsSet)]"
+                            size = { 600 490 }
+                            autoresize = no
+                            multiline = yes
+                            align = center|vcenter
+                            using = DI_UI_Label_Text
+                            text = "[SelectLocalization(GetPlayer.MakeScope.Var('DI_de_house').IsSet, 'DI_de_house_info', 'DI_de_choose_parent')]"
                         }
                     }
                 }
