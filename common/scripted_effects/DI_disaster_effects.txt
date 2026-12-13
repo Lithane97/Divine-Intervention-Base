@@ -95,7 +95,30 @@ DI_dis_spawn_one_effect = {
     switch = {
         trigger = local_var:DI_dis_last_type
         flag:earthquake = { spawn_earthquake_in_county_effect = { COUNTY = scope:DI_dis_epicenter } }
-        flag:flood = { spawn_flood_in_county_effect = { COUNTY = scope:DI_dis_epicenter } }
+        flag:flood = {
+            # Pick the river first. Vanilla's own pick compares each river with
+            # the running flood situations themselves (a region against a
+            # situation), which spams error.log whenever a flood is running.
+            # With scope:river_region set, vanilla skips that check.
+            random_in_global_list = {
+                variable = flood_region_list
+                limit = {
+                    save_temporary_scope_as = DI_dis_river_temp
+                    NOT = {
+                        any_in_global_list = {
+                            variable = ongoing_floods
+                            var:river_region ?= scope:DI_dis_river_temp
+                        }
+                    }
+                    scope:DI_dis_epicenter.title_province ?= { geographical_region = scope:DI_dis_river_temp }
+                }
+                save_scope_as = river_region
+            }
+            if = {
+                limit = { exists = scope:river_region }
+                spawn_flood_in_county_effect = { COUNTY = scope:DI_dis_epicenter }
+            }
+        }
     }
     scope:situation ?= {
         # Vanilla reads var:severity when the impact phase starts. Impact
