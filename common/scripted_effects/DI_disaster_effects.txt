@@ -342,12 +342,29 @@ DI_dis_cure_character_effect = {
     if = { limit = { has_trait = ergotism } remove_trait = ergotism }
 }
 
-# Character scope. ACTION is DI_dis_immunise_character_effect or
-# DI_dis_cure_character_effect; scope:DI_dis_who picks the characters.
+# Character scope. Gives or takes the vanilla immune_to_disease flag, which
+# blocks every disease (vanilla gives it to the Mongol invaders).
+DI_dis_grant_immune_all_effect = {
+    add_character_flag = immune_to_disease
+}
+
+DI_dis_remove_immune_all_effect = {
+    remove_character_flag = immune_to_disease
+}
+
+# Character scope. ACTION is one of the character effects above;
+# scope:DI_dis_who picks the characters.
 DI_dis_protect_effect = {
     switch = {
         trigger = local_var:DI_dis_last_who
-        flag:me = { $ACTION$ = yes }
+        flag:primary = {
+            var:DI_primary_character ?= {
+                if = {
+                    limit = { is_alive = yes }
+                    $ACTION$ = yes
+                }
+            }
+        }
         flag:checked = {
             every_in_list = {
                 variable = DI_selected_pinned_characters
@@ -425,7 +442,7 @@ DI_dis_remember_intensity_effect = {
 DI_dis_remember_who_effect = {
     switch = {
         trigger = scope:DI_dis_who
-        flag:me = { set_local_variable = { name = DI_dis_last_who value = flag:me } }
+        flag:primary = { set_local_variable = { name = DI_dis_last_who value = flag:primary } }
         flag:checked = { set_local_variable = { name = DI_dis_last_who value = flag:checked } }
         flag:pinned = { set_local_variable = { name = DI_dis_last_who value = flag:pinned } }
     }

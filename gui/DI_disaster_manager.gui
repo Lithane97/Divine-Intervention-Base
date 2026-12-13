@@ -587,6 +587,46 @@ window = {
                         text = DI_dis_cancel
                         onclick = "[GetVariableSystem.Clear('DI_dis_confirm')]"
                     }
+                    hbox = {
+                        parentanchor = top|left
+                        position = { 300 44 }
+                        size = { 426 34 }
+                        spacing = 6
+                        ignoreinvisible = yes
+                        tooltip = DI_dis_lifetime_tt
+                        text_single = {
+                            using = DI_UI_Label_Text
+                            max_width = 170
+                            elide = right
+                            text = "[SelectLocalization(GetScriptedGui('DI_dis_has_primary_sgui').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), 'DI_dis_lifetime_label', 'DI_dis_status_no_primary')]"
+                        }
+                        text_single = {
+                            using = DI_UI_Secondary_Text
+                            visible = "[GetScriptedGui('DI_dis_primary_immune_all_sgui').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                            text = DI_dis_lifetime_all
+                        }
+                        text_single = {
+                            using = DI_UI_Secondary_Text
+                            visible = "[GetScriptedGui('DI_dis_primary_smallpox_sgui').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                            text = trait_smallpox
+                        }
+                        text_single = {
+                            using = DI_UI_Secondary_Text
+                            visible = "[GetScriptedGui('DI_dis_primary_measles_sgui').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                            text = trait_measles
+                        }
+                        text_single = {
+                            using = DI_UI_Secondary_Text
+                            visible = "[GetScriptedGui('DI_dis_primary_plague_sgui').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                            text = trait_bubonic_plague
+                        }
+                        text_single = {
+                            using = DI_UI_Secondary_Text
+                            visible = "[And(GetScriptedGui('DI_dis_has_primary_sgui').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), Not(Or(Or(GetScriptedGui('DI_dis_primary_immune_all_sgui').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('DI_dis_primary_smallpox_sgui').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)), Or(GetScriptedGui('DI_dis_primary_measles_sgui').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('DI_dis_primary_plague_sgui').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)))))]"
+                            text = DI_dis_lifetime_none
+                        }
+                        expand = {}
+                    }
                     DI_UI_Section_Divider = {
                         parentanchor = top|left
                         position = { 0 90 }
@@ -605,11 +645,11 @@ window = {
                         parentanchor = top|left
                         position = { 116 98 }
                         size = { 140 34 }
-                        text = DI_dis_who_me
+                        text = DI_dis_who_primary
                         using = tooltip_below
-                        tooltip = DI_dis_who_me_tt
-                        down = "[EqualTo_string('me', Select_CString(GetVariableSystem.Exists('DI_dis_who'), GetVariableSystem.Get('DI_dis_who'), 'me'))]"
-                        onclick = "[GetVariableSystem.Set('DI_dis_who', 'me')]"
+                        tooltip = DI_dis_who_primary_tt
+                        down = "[EqualTo_string('primary', Select_CString(GetVariableSystem.Exists('DI_dis_who'), GetVariableSystem.Get('DI_dis_who'), 'primary'))]"
+                        onclick = "[GetVariableSystem.Set('DI_dis_who', 'primary')]"
                         onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
                     }
                     DI_UI_Target_Button = {
@@ -619,7 +659,7 @@ window = {
                         text = DI_dis_who_checked
                         using = tooltip_below
                         tooltip = DI_dis_who_checked_tt
-                        down = "[EqualTo_string('checked', Select_CString(GetVariableSystem.Exists('DI_dis_who'), GetVariableSystem.Get('DI_dis_who'), 'me'))]"
+                        down = "[EqualTo_string('checked', Select_CString(GetVariableSystem.Exists('DI_dis_who'), GetVariableSystem.Get('DI_dis_who'), 'primary'))]"
                         onclick = "[GetVariableSystem.Set('DI_dis_who', 'checked')]"
                         onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
                     }
@@ -630,30 +670,50 @@ window = {
                         text = DI_dis_who_pinned
                         using = tooltip_below
                         tooltip = DI_dis_who_pinned_tt
-                        down = "[EqualTo_string('pinned', Select_CString(GetVariableSystem.Exists('DI_dis_who'), GetVariableSystem.Get('DI_dis_who'), 'me'))]"
+                        down = "[EqualTo_string('pinned', Select_CString(GetVariableSystem.Exists('DI_dis_who'), GetVariableSystem.Get('DI_dis_who'), 'primary'))]"
                         onclick = "[GetVariableSystem.Set('DI_dis_who', 'pinned')]"
                         onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
                     }
                     DI_UI_Button = {
                         parentanchor = top|left
                         position = { 116 138 }
-                        size = { 200 34 }
+                        size = { 140 34 }
                         text = DI_dis_immunise
                         using = tooltip_below
                         tooltip = DI_dis_immunise_tt
-                        enabled = "[GetScriptedGui('DI_dis_immunise_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_who', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_who'), GetVariableSystem.Get('DI_dis_who'), 'me'))).End)]"
-                        onclick = "[GetScriptedGui('DI_dis_immunise_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_who', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_who'), GetVariableSystem.Get('DI_dis_who'), 'me'))).End)]"
+                        enabled = "[GetScriptedGui('DI_dis_immunise_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_who', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_who'), GetVariableSystem.Get('DI_dis_who'), 'primary'))).End)]"
+                        onclick = "[GetScriptedGui('DI_dis_immunise_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_who', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_who'), GetVariableSystem.Get('DI_dis_who'), 'primary'))).End)]"
                         onclick = "[GetVariableSystem.Clear('DI_dis_confirm')]"
                     }
                     DI_UI_Button = {
                         parentanchor = top|left
-                        position = { 322 138 }
-                        size = { 200 34 }
+                        position = { 262 138 }
+                        size = { 140 34 }
                         text = DI_dis_cure
                         using = tooltip_below
                         tooltip = DI_dis_cure_tt
-                        enabled = "[GetScriptedGui('DI_dis_cure_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_who', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_who'), GetVariableSystem.Get('DI_dis_who'), 'me'))).End)]"
-                        onclick = "[GetScriptedGui('DI_dis_cure_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_who', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_who'), GetVariableSystem.Get('DI_dis_who'), 'me'))).End)]"
+                        enabled = "[GetScriptedGui('DI_dis_cure_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_who', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_who'), GetVariableSystem.Get('DI_dis_who'), 'primary'))).End)]"
+                        onclick = "[GetScriptedGui('DI_dis_cure_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_who', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_who'), GetVariableSystem.Get('DI_dis_who'), 'primary'))).End)]"
+                        onclick = "[GetVariableSystem.Clear('DI_dis_confirm')]"
+                    }
+                    DI_UI_Button = {
+                        parentanchor = top|left
+                        position = { 408 138 }
+                        size = { 140 34 }
+                        text = DI_dis_immune_all
+                        using = tooltip_below
+                        tooltip = DI_dis_immune_all_tt
+                        onclick = "[GetScriptedGui('DI_dis_immune_all_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_who', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_who'), GetVariableSystem.Get('DI_dis_who'), 'primary'))).End)]"
+                        onclick = "[GetVariableSystem.Clear('DI_dis_confirm')]"
+                    }
+                    DI_UI_Button = {
+                        parentanchor = top|left
+                        position = { 554 138 }
+                        size = { 140 34 }
+                        text = DI_dis_remove_immune_all
+                        using = tooltip_below
+                        tooltip = DI_dis_remove_immune_all_tt
+                        onclick = "[GetScriptedGui('DI_dis_remove_immune_all_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_who', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_dis_who'), GetVariableSystem.Get('DI_dis_who'), 'primary'))).End)]"
                         onclick = "[GetVariableSystem.Clear('DI_dis_confirm')]"
                     }
                     DI_UI_Section_Divider = {
@@ -699,17 +759,25 @@ window = {
                                         datacontext = "[Scope.Epidemic]"
                                         text_single = {
                                             using = DI_UI_Label_Text
-                                            size = { 200 34 }
+                                            size = { 170 34 }
                                             align = left|vcenter
                                             elide = right
                                             text = "[Epidemic.GetNameNoTooltip]"
                                         }
                                         text_single = {
                                             using = DI_UI_Secondary_Text
-                                            size = { 150 34 }
+                                            size = { 110 34 }
                                             align = left|vcenter
                                             elide = right
                                             text = DI_dis_epidemic_info
+                                        }
+                                        text_single = {
+                                            using = DI_UI_Secondary_Text
+                                            size = { 70 34 }
+                                            align = left|vcenter
+                                            elide = right
+                                            tooltip = DI_dis_status_tt
+                                            text = "[SelectLocalization(Not(GetScriptedGui('DI_dis_has_primary_sgui').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)), 'DI_dis_status_none', SelectLocalization(GetScriptedGui('DI_dis_primary_infected_sgui').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_target', Epidemic.MakeScope).End), 'DI_dis_status_infected', SelectLocalization(GetScriptedGui('DI_dis_primary_ep_immune_sgui').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_dis_target', Epidemic.MakeScope).End), 'DI_dis_status_immune', 'DI_dis_status_at_risk')))]"
                                         }
                                         expand = {}
                                         DI_UI_Action_Button = {

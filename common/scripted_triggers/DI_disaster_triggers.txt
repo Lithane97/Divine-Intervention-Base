@@ -110,3 +110,26 @@ DI_dis_situation_at_target_trigger = {
         flag:region = { any_situation_county = { DI_dis_region_county_trigger = yes } }
     }
 }
+
+# Character scope. Is this character safe from EPIDEMIC for good: immune to
+# every disease, immune to that outbreak (vanilla list immunised_plagues), or
+# immune for life to its disease? Vanilla's immune_to_epidemic is true when
+# the character is NOT yet immune, hence the NOT.
+DI_dis_immune_to_epidemic_trigger = {
+    OR = {
+        has_character_flag = immune_to_disease
+        NOT = { immune_to_epidemic = { EPIDEMIC = $EPIDEMIC$ } }
+        AND = {
+            $EPIDEMIC$.epidemic_type.epidemic_trait = trait:smallpox
+            has_character_flag = disease_immunity_smallpox
+        }
+        AND = {
+            $EPIDEMIC$.epidemic_type.epidemic_trait = trait:measles
+            has_character_flag = disease_immunity_measles
+        }
+        AND = {
+            $EPIDEMIC$.epidemic_type.epidemic_trait = trait:bubonic_plague
+            has_character_flag = disease_immunity_bubonic_plague
+        }
+    }
+}
