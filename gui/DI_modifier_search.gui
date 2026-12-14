@@ -1,0 +1,66 @@
+﻿### Modifier keyword search window (Character Editor, Stats and Men-at-Arms) ###
+window = {
+    name = "DI_modifier_search_window"
+    using = DI_Search_Window_Frame
+
+    visible = "[Or(And(And(GetVariableSystem.Exists('DI_char_editor_window_visible'), And(GetVariableSystem.HasValue('char_editor_tab', 'modifiers'), Not(Or(GetVariableSystem.HasValue('ce_modifiers_tab', 'custom'), GetVariableSystem.HasValue('ce_modifiers_tab', 'maa'))))), GetVariableSystem.Exists('DI_mc_stats_kw_open')), And(And(GetVariableSystem.Exists('DI_char_editor_window_visible'), And(GetVariableSystem.HasValue('char_editor_tab', 'modifiers'), GetVariableSystem.HasValue('ce_modifiers_tab', 'maa'))), GetVariableSystem.Exists('DI_mc_maa_kw_open')))]"
+
+    DI_Window_Layout = {
+        parentanchor = top|left
+        widgetanchor = top|left
+        ignoreinvisible = yes
+
+        blockoverride "di_window_header" {
+            DI_Window_Header = {
+                blockoverride "di_header_size" { size = { 600 56 } }
+                blockoverride "di_header_title" { text = DI_mc_search_title }
+                blockoverride "di_header_close" {
+                    onclick = "[GetVariableSystem.Clear('DI_mc_stats_kw_open')]"
+                    onclick = "[GetVariableSystem.Clear('DI_mc_maa_kw_open')]"
+                }
+            }
+        }
+
+        blockoverride "di_window_content" {
+            widget = {
+                using = DI_Search_Window_Content
+                # Stats
+                widget = {
+                    parentanchor = top|left
+                    using = DI_mc_stats_search_header
+                }
+                DI_UI_Scrollbox = {
+                    parentanchor = top|left
+                    widgetanchor = top|left
+                    using = DI_mc_search_list_bounds
+                    visible = "[And(And(GetVariableSystem.Exists('DI_char_editor_window_visible'), And(GetVariableSystem.HasValue('char_editor_tab', 'modifiers'), Not(Or(GetVariableSystem.HasValue('ce_modifiers_tab', 'custom'), GetVariableSystem.HasValue('ce_modifiers_tab', 'maa'))))), GetVariableSystem.Exists('DI_mc_stats_kw_open'))]"
+                    blockoverride "scrollbox_margins" {
+                        margin = { 8 6 }
+                        margin_right = 20
+                    }
+                    blockoverride "scrollbox_content" {
+                        using = DI_mc_stats_search_keywords
+                    }
+                }
+                # Men-at-Arms
+                widget = {
+                    parentanchor = top|left
+                    using = DI_mc_maa_search_header
+                }
+                DI_UI_Scrollbox = {
+                    parentanchor = top|left
+                    widgetanchor = top|left
+                    using = DI_mc_search_list_bounds
+                    visible = "[And(And(GetVariableSystem.Exists('DI_char_editor_window_visible'), And(GetVariableSystem.HasValue('char_editor_tab', 'modifiers'), GetVariableSystem.HasValue('ce_modifiers_tab', 'maa'))), GetVariableSystem.Exists('DI_mc_maa_kw_open'))]"
+                    blockoverride "scrollbox_margins" {
+                        margin = { 8 6 }
+                        margin_right = 20
+                    }
+                    blockoverride "scrollbox_content" {
+                        using = DI_mc_maa_search_keywords
+                    }
+                }
+            }
+        }
+    }
+}
