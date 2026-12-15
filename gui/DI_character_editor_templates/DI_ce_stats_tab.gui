@@ -1,5 +1,42 @@
 ﻿types DICharacterStats
 {
+    # Gold frame drawn over one stat row when a Pinned Characters card chip opens
+    # Stats. It hangs off the row's first button, so it adds nothing to the layout.
+    type DI_CE_Stats_Focus_Frame = widget {
+        parentanchor = top|left
+        widgetanchor = top|left
+        # Above the first button: the header row (36) and spacing (4), plus an 8 px margin.
+        position = { -8 -48 }
+        alwaystransparent = yes
+
+        # Soft gold fill with a light sweeping across it.
+        icon = {
+            size = { 100% 100% }
+            alwaystransparent = yes
+            texture = "gfx/interface/colors/white.dds"
+            color = { 0.95 0.75 0.35 0.05 }
+            using = Glow_icon
+        }
+        # Pulsing gold border.
+        icon = {
+            size = { 100% 100% }
+            alwaystransparent = yes
+            texture = "gfx/interface/component_masks/mask_frame.dds"
+            spriteType = Corneredstretched
+            spriteborder = { 10 10 }
+            color = { 1 0.8 0.45 1 }
+            using = Animation_Pulse_Alpha_Fast
+        }
+        icon = {
+            size = { 100% 100% }
+            alwaystransparent = yes
+            texture = "gfx/interface/component_masks/mask_frame.dds"
+            spriteType = Corneredstretched
+            spriteborder = { 10 10 }
+            color = { 1 0.85 0.5 0.9 }
+        }
+    }
+
     type DI_CE_Stats_Group_Value = text_single {
         using = DI_UI_Label_Text
         using = Font_Size_Big
@@ -20,6 +57,15 @@ template DI_CE_Stats_Tab
         size = { 726 612 }
         visible = "[GetVariableSystem.HasValue('char_editor_tab', 'stats')]"
         using = Animation_Tab_Switch
+
+        # Card chips in Pinned Characters set DI_ce_stats_focus to frame one row
+        # (Age, Stress or Legitimacy); the frame clears after six seconds.
+        state = {
+            name = DI_ce_stats_focus_timeout
+            trigger_when = "[GetVariableSystem.Exists('DI_ce_stats_focus')]"
+            duration = 6
+            on_finish = "[GetVariableSystem.Clear('DI_ce_stats_focus')]"
+        }
 
         state = {
             name = refresh_list_summary
@@ -81,6 +127,10 @@ template DI_CE_Stats_Tab
                                             raw_text = "1"
                                             size = { 58 36 }
                                             enabled = "[GetScriptedGui('DI_ce_editor_age_preset').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_age_preset', MakeScopeValue('(CFixedPoint)1')).End)]"
+                                            DI_CE_Stats_Focus_Frame = {
+                                                size = { 338 92 }
+                                                visible = "[GetVariableSystem.HasValue('DI_ce_stats_focus', 'age')]"
+                                            }
                                             onclick = "[GetScriptedGui('DI_ce_editor_age_preset').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('DI_ce_age_preset', MakeScopeValue('(CFixedPoint)1')).End)]"
                                             tooltip = DI_ce_age_min_tt
                                         }
@@ -206,6 +256,10 @@ template DI_CE_Stats_Tab
                                             raw_text = "0"
                                             size = { 58 36 }
                                             enabled = "[GetScriptedGui('DI_ce_editor_stress_min').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            DI_CE_Stats_Focus_Frame = {
+                                                size = { 382 92 }
+                                                visible = "[GetVariableSystem.HasValue('DI_ce_stats_focus', 'stress')]"
+                                            }
                                             onclick = "[GetScriptedGui('DI_ce_editor_stress_min').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
                                             tooltip = DI_ce_stress_min_tt
                                         }
@@ -294,6 +348,10 @@ template DI_CE_Stats_Tab
                                             raw_text = "0"
                                             size = { 58 36 }
                                             enabled = "[GetScriptedGui('DI_ce_editor_legitimacy_min').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                            DI_CE_Stats_Focus_Frame = {
+                                                size = { 382 92 }
+                                                visible = "[GetVariableSystem.HasValue('DI_ce_stats_focus', 'legitimacy')]"
+                                            }
                                             onclick = "[GetScriptedGui('DI_ce_editor_legitimacy_min').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
                                             tooltip = DI_ce_legitimacy_min_tt
                                         }

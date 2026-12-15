@@ -167,6 +167,96 @@ types DICharEditorShared
             onrightclick = "[GetVariableSystem.Clear('DI_modifier_clear_pending')]"
             onrightclick = "[GetVariableSystem.Set('DI_pinned_characters_window_visible', 'yes')]"
         }
+
+        # Who the editor is changing now, like the Diplomacy Manager's target cards.
+        # One character shows a portrait and name; a group shows only its size.
+        widget = {
+            parentanchor = top|left
+            widgetanchor = top|left
+            position = { 454 0 }
+            size = { 260 30 }
+            background = { using = DI_UI_Inset_Surface }
+
+            DI_CE_Editing_Character = {
+                datacontext = "[GetPlayer]"
+                visible = "[Not(GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_ce_targets_pins').IsSet)]"
+            }
+            vbox = {
+                parentanchor = top|left
+                widgetanchor = top|left
+                size = { 260 30 }
+                visible = "[GetPlayer.MakeScope.Var('DI_ce_use_selected_pins').IsSet]"
+                datamodel = "[DataModelFirst(GetPlayer.MakeScope.GetList('DI_selected_pinned_characters'), Select_int32(EqualTo_int32(GetDataModelSize(GetPlayer.MakeScope.GetList('DI_selected_pinned_characters')), '(int32)1'), '(int32)1', '(int32)0'))]"
+                item = {
+                    DI_CE_Editing_Character = {
+                        datacontext = "[Scope.GetCharacter]"
+                    }
+                }
+            }
+            text_single = {
+                using = DI_UI_Label_Text
+                parentanchor = top|left
+                widgetanchor = top|left
+                size = { 260 30 }
+                margin = { 8 0 }
+                autoresize = no
+                fontsize_min = 12
+                elide = right
+                align = left|vcenter
+                visible = "[And(GetPlayer.MakeScope.Var('DI_ce_use_selected_pins').IsSet, Not(EqualTo_int32(GetDataModelSize(GetPlayer.MakeScope.GetList('DI_selected_pinned_characters')), '(int32)1')))]"
+                text = "[SelectLocalization(IsDataModelEmpty(GetPlayer.MakeScope.GetList('DI_selected_pinned_characters')), 'DI_ce_editing_none', 'DI_ce_editing_list')]"
+                tooltip = DI_ce_target_list_tt
+            }
+            text_single = {
+                using = DI_UI_Label_Text
+                parentanchor = top|left
+                widgetanchor = top|left
+                size = { 260 30 }
+                margin = { 8 0 }
+                autoresize = no
+                fontsize_min = 12
+                elide = right
+                align = left|vcenter
+                visible = "[And(GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_ce_targets_pins').IsSet, Not(GetPlayer.MakeScope.Var('DI_ce_use_selected_pins').IsSet))]"
+                text = DI_ce_editing_pinned
+            }
+        }
+    }
+
+    # Portrait and name of the one character the editor is changing.
+    type DI_CE_Editing_Character = widget {
+        parentanchor = top|left
+        widgetanchor = top|left
+        size = { 260 30 }
+
+        widget = {
+            parentanchor = top|left
+            widgetanchor = top|left
+            position = { 2 0 }
+            size = { 30 30 }
+            scissor = yes
+            portrait_head_small = {
+                parentanchor = top|left
+                widgetanchor = top|left
+                position = { -3 -2 }
+                scale = 0.38
+                blockoverride "coa" {}
+                blockoverride "opinion_box" {}
+            }
+        }
+        text_single = {
+            using = DI_UI_Label_Text
+            parentanchor = left|vcenter
+            widgetanchor = left|vcenter
+            position = { 38 0 }
+            size = { 216 30 }
+            autoresize = no
+            fontsize_min = 12
+            elide = right
+            align = left|vcenter
+            text = DI_ce_editing_one
+            tooltip = DI_ce_editing_one_tt
+        }
     }
 
 	type DI_char_editor_button = hbox {

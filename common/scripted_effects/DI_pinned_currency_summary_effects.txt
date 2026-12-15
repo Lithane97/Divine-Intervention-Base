@@ -3,10 +3,52 @@
     clear_variable_list = DI_pins_available_currencies
 }
 
+# The Currency window edits the player, all living pins or the checked pins.
+# scope:target_mode is the window's target flag; the switch keeps it in a local.
+DI_pins_build_currency_targets_effect = {
+    switch = {
+        trigger = scope:target_mode
+        flag:pinned = { set_local_variable = { name = DI_pins_currency_mode value = flag:pinned } }
+        flag:list = { set_local_variable = { name = DI_pins_currency_mode value = flag:list } }
+        fallback = { set_local_variable = { name = DI_pins_currency_mode value = flag:player } }
+    }
+    clear_variable_list = DI_pins_currency_targets
+    if = {
+        limit = { local_var:DI_pins_currency_mode = flag:player }
+        add_to_variable_list = { name = DI_pins_currency_targets target = this }
+    }
+    else_if = {
+        limit = { local_var:DI_pins_currency_mode = flag:pinned }
+        every_in_list = {
+            variable = pinned_characters
+            limit = { is_alive = yes }
+            save_temporary_scope_as = DI_pins_currency_target
+            prev = { add_to_variable_list = { name = DI_pins_currency_targets target = scope:DI_pins_currency_target } }
+        }
+    }
+    else = {
+        every_in_list = {
+            variable = DI_selected_pinned_characters
+            limit = { is_alive = yes }
+            save_temporary_scope_as = DI_pins_currency_target
+            prev = { add_to_variable_list = { name = DI_pins_currency_targets target = scope:DI_pins_currency_target } }
+        }
+    }
+}
+
 DI_pins_refresh_currency_availability_effect = {
+    DI_pins_build_currency_targets_effect = yes
     clear_variable_list = DI_pins_available_currencies
-    # A populated cache also covers selections that cannot use any currency.
+    # A populated cache also covers targets that cannot use any currency.
     add_to_variable_list = { name = DI_pins_available_currencies target = flag:ready days = 1 }
+    # Large target sets validate each recipient in the adjustment effect instead.
+    if = {
+        limit = { NOT = { DI_pins_large_selection_trigger = yes } }
+        DI_pins_cache_all_currencies_effect = yes
+    }
+}
+
+DI_pins_cache_all_currencies_effect = {
     DI_pins_cache_currency_availability_effect = { CURRENCY = gold DIRECTION = 1 KEY = gold }
     DI_pins_cache_currency_availability_effect = { CURRENCY = prestige DIRECTION = 1 KEY = prestige }
     DI_pins_cache_currency_availability_effect = { CURRENCY = piety DIRECTION = 1 KEY = piety }
@@ -25,7 +67,7 @@ DI_pins_cache_currency_availability_effect = {
     if = {
         limit = {
             any_in_list = {
-                variable = DI_selected_pinned_characters
+                variable = DI_pins_currency_targets
                 is_alive = yes
                 DI_pins_currency_eligible_trigger = { CURRENCY = flag:$CURRENCY$ DIRECTION = scope:DI_pins_currency_direction }
             }
@@ -35,6 +77,7 @@ DI_pins_cache_currency_availability_effect = {
 }
 
 DI_pins_refresh_currency_summary_effect = {
+    DI_pins_build_currency_targets_effect = yes
     DI_pins_summarize_currency_effect = { CURRENCY = gold ACCOUNT = this SHARED_ACCOUNT = no BALANCE = gold }
     DI_pins_summarize_currency_effect = { CURRENCY = prestige ACCOUNT = this SHARED_ACCOUNT = no BALANCE = prestige }
     DI_pins_summarize_currency_effect = { CURRENCY = piety ACCOUNT = this SHARED_ACCOUNT = no BALANCE = piety }
@@ -57,7 +100,7 @@ DI_pins_summarize_currency_effect = {
     remove_variable ?= DI_pins_summary_$CURRENCY$_median
 
     every_in_list = {
-        variable = DI_selected_pinned_characters
+        variable = DI_pins_currency_targets
         limit = {
             is_alive = yes
             DI_pins_currency_supported_trigger = { CURRENCY = flag:$CURRENCY$ }

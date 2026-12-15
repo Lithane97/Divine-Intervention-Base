@@ -278,6 +278,10 @@
                                         DI_Main_Card_Character_Editor = {}
                                         DI_Main_Card_Pinned_Characters = {}
                                     }
+                                    hbox = {
+                                        spacing = 6
+                                        DI_Main_Card_Currency = {}
+                                    }
                                 }
                             }
                             DI_Window_Section = {
@@ -631,6 +635,13 @@
                                 blockoverride "di_card_label_size" { size = { 175 18 } }
                                 blockoverride "di_card_summary_size" { size = { 175 28 } }
                             }
+                            DI_Main_Card_Currency = {
+                                blockoverride "di_card_size" { size = { 228 58 } }
+                                blockoverride "di_card_content_size" { size = { 212 48 } }
+                                blockoverride "di_card_text_size" { size = { 175 48 } }
+                                blockoverride "di_card_label_size" { size = { 175 18 } }
+                                blockoverride "di_card_summary_size" { size = { 175 28 } }
+                            }
                         }
                         # Keeps the rows together at the top instead of spread over the area.
                         expand = {}
@@ -728,6 +739,15 @@ types DIMainMenuCards
         blockoverride "di_summary" { text = DI_workspace_summary_pinned }
         blockoverride "di_action" {
             using = DI_Workspace_Open_Pinned
+        }
+    }
+    type DI_Main_Card_Currency = DI_UI_Tool_Card {
+        blockoverride "di_icon" { texture = "gfx/interface/icons/flat_icons/treasury.dds" }
+        blockoverride "di_label" { text = DI_currency_title }
+        blockoverride "di_summary" { text = DI_workspace_summary_currency }
+        blockoverride "di_action" {
+            onclick = "[GetScriptedGui('DI_pins_refresh_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+            onclick = "[GetVariableSystem.Set('DI_currency_window_visible', 'yes')]"
         }
     }
     type DI_Main_Card_Title_Manager = DI_UI_Tool_Card {
