@@ -1,0 +1,235 @@
+﻿# Mod information window: an Introduction tab that explains how to reach the
+# mod's tools, and an Updates tab with short changelogs for the last two versions.
+#
+# Opens once when a new game starts unless the DI_mod_info game rule is
+# Disabled (common/on_action/DI_mod_info_on_actions.txt sets the player's
+# DI_mod_info_pending variable; closing the window removes it). The Updates
+# rule option opens it on the Updates tab. Setting the GUI variable
+# DI_mod_info_window_visible opens it at any time, for a future menu button.
+#
+# GUI variables (never saved): DI_mod_info_tab (intro, updates),
+# DI_mod_info_version (latest, previous), DI_mod_info_closed.
+#
+# To add a release: move the latest text into the previous keys and write the
+# new one into the latest keys (DI_mod_info_l_*.yml). No GUI change is needed.
+
+window = {
+    name = "DI_mod_info_window"
+    using = DI_Window_Size_Extra_Wide
+    using = DI_Window_Frame
+    alwaystransparent = no
+    visible = "[And(GetPlayer.IsValid, Or(GetVariableSystem.Exists('DI_mod_info_window_visible'), And(GetScriptedGui('DI_mod_info_pending_check').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), Not(GetVariableSystem.Exists('DI_mod_info_closed')))))]"
+    state = {
+        name = _show
+        using = Animation_FadeIn_Quick
+        on_finish = "[PdxGuiWidget.StackTop]"
+    }
+    state = { name = _hide using = Animation_FadeOut_Quick }
+
+    DI_Window_Layout = {
+        parentanchor = top|left
+        widgetanchor = top|left
+        restrictparent_min = no
+        ignoreinvisible = yes
+
+        blockoverride "di_window_header" {
+            DI_Window_Header = {
+                blockoverride "di_header_size" { size = { 888 56 } }
+                blockoverride "di_header_title_width" { maximumsize = { 800 -1 } }
+                blockoverride "di_header_title" { text = DI_mod_info_title }
+                blockoverride "di_header_close" { using = DI_Close_Mod_Info }
+            }
+        }
+
+        blockoverride "di_window_tabs" {
+            hbox = {
+                layoutpolicy_horizontal = expanding
+                spacing = 8
+                DI_UI_Tab = {
+                    text = DI_mod_info_tab_intro
+                    tooltip = DI_mod_info_tab_intro
+                    using = tooltip_below
+                    down = "[EqualTo_string('intro', Select_CString(GetVariableSystem.Exists('DI_mod_info_tab'), GetVariableSystem.Get('DI_mod_info_tab'), Select_CString(GetScriptedGui('DI_mod_info_updates_first_check').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), 'updates', 'intro')))]"
+                    onclick = "[GetVariableSystem.Set('DI_mod_info_tab', 'intro')]"
+                }
+                DI_UI_Tab = {
+                    text = DI_mod_info_tab_updates
+                    tooltip = DI_mod_info_tab_updates
+                    using = tooltip_below
+                    down = "[EqualTo_string('updates', Select_CString(GetVariableSystem.Exists('DI_mod_info_tab'), GetVariableSystem.Get('DI_mod_info_tab'), Select_CString(GetScriptedGui('DI_mod_info_updates_first_check').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), 'updates', 'intro')))]"
+                    onclick = "[GetVariableSystem.Set('DI_mod_info_tab', 'updates')]"
+                }
+            }
+        }
+
+        blockoverride "di_window_content" {
+            widget = {
+                size = { 888 600 }
+
+                ### INTRODUCTION ###
+                DI_UI_Scrollbox = {
+                    parentanchor = top|left
+                    size = { 100% 100% }
+                    visible = "[EqualTo_string('intro', Select_CString(GetVariableSystem.Exists('DI_mod_info_tab'), GetVariableSystem.Get('DI_mod_info_tab'), Select_CString(GetScriptedGui('DI_mod_info_updates_first_check').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), 'updates', 'intro')))]"
+                    blockoverride "scrollbox_margins" {
+                        margin = { 18 14 }
+                    }
+                    blockoverride "scrollbox_content" {
+                        vbox = {
+                            layoutpolicy_horizontal = expanding
+                            spacing = 12
+
+                            text_multi = {
+                                using = DI_UI_Label_Text
+                                min_width = 820
+                                max_width = 820
+                                autoresize = yes
+                                text = DI_mod_info_welcome
+                            }
+
+                            DI_UI_Section_Divider = {}
+
+                            # Main menu: the golden hand button.
+                            hbox = {
+                                layoutpolicy_horizontal = expanding
+                                spacing = 16
+                                icon = {
+                                    size = { 72 72 }
+                                    texture = "gfx/interface/icons/DI_sidebar_divine_hand/DI_sidebar_divine_hand_v2.dds"
+                                    tooltip = DI_mod_info_hand_tt
+                                }
+                                vbox = {
+                                    spacing = 6
+                                    DI_Mod_Info_Heading = { text = DI_mod_info_menu_heading }
+                                    DI_Mod_Info_Text = {
+                                        min_width = 732
+                                        max_width = 732
+                                        text = DI_mod_info_menu_text
+                                    }
+                                }
+                                expand = {}
+                            }
+
+                            DI_UI_Section_Divider = {}
+
+                            DI_Mod_Info_Heading = { text = DI_mod_info_interactions_heading }
+                            DI_Mod_Info_Text = { text = DI_mod_info_interactions_text }
+
+                            DI_Mod_Info_Heading = { text = DI_mod_info_pin_characters_heading }
+                            DI_Mod_Info_Text = { text = DI_mod_info_pin_characters_text }
+
+                            DI_Mod_Info_Heading = { text = DI_mod_info_pin_titles_heading }
+                            DI_Mod_Info_Text = { text = DI_mod_info_pin_titles_text }
+
+                            DI_UI_Section_Divider = {}
+
+                            text_multi = {
+                                using = DI_UI_Secondary_Text
+                                min_width = 820
+                                max_width = 820
+                                autoresize = yes
+                                text = DI_mod_info_rule_note
+                            }
+                        }
+                    }
+                }
+
+                ### UPDATES ###
+                vbox = {
+                    parentanchor = top|left
+                    size = { 100% 100% }
+                    spacing = 8
+                    visible = "[EqualTo_string('updates', Select_CString(GetVariableSystem.Exists('DI_mod_info_tab'), GetVariableSystem.Get('DI_mod_info_tab'), Select_CString(GetScriptedGui('DI_mod_info_updates_first_check').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), 'updates', 'intro')))]"
+
+                    hbox = {
+                        layoutpolicy_horizontal = expanding
+                        spacing = 8
+                        DI_UI_Target_Button = {
+                            size = { 220 34 }
+                            text = DI_mod_info_latest_label
+                            tooltip = DI_mod_info_latest_label
+                            using = tooltip_below
+                            down = "[EqualTo_string('latest', Select_CString(GetVariableSystem.Exists('DI_mod_info_version'), GetVariableSystem.Get('DI_mod_info_version'), 'latest'))]"
+                            onclick = "[GetVariableSystem.Set('DI_mod_info_version', 'latest')]"
+                        }
+                        DI_UI_Target_Button = {
+                            size = { 220 34 }
+                            text = DI_mod_info_previous_label
+                            tooltip = DI_mod_info_previous_label
+                            using = tooltip_below
+                            down = "[EqualTo_string('previous', Select_CString(GetVariableSystem.Exists('DI_mod_info_version'), GetVariableSystem.Get('DI_mod_info_version'), 'latest'))]"
+                            onclick = "[GetVariableSystem.Set('DI_mod_info_version', 'previous')]"
+                        }
+                        expand = {}
+                    }
+
+                    DI_UI_Scrollbox = {
+                        layoutpolicy_horizontal = expanding
+                        layoutpolicy_vertical = expanding
+                        blockoverride "scrollbox_margins" {
+                            margin = { 18 14 }
+                        }
+                        blockoverride "scrollbox_content" {
+                            vbox = {
+                                layoutpolicy_horizontal = expanding
+                                ignoreinvisible = yes
+                                vbox = {
+                                    layoutpolicy_horizontal = expanding
+                                    spacing = 10
+                                    visible = "[EqualTo_string('latest', Select_CString(GetVariableSystem.Exists('DI_mod_info_version'), GetVariableSystem.Get('DI_mod_info_version'), 'latest'))]"
+                                    DI_Mod_Info_Heading = { text = DI_mod_info_latest_heading }
+                                    DI_Mod_Info_Text = { text = DI_mod_info_latest_text }
+                                }
+                                vbox = {
+                                    layoutpolicy_horizontal = expanding
+                                    spacing = 10
+                                    visible = "[EqualTo_string('previous', Select_CString(GetVariableSystem.Exists('DI_mod_info_version'), GetVariableSystem.Get('DI_mod_info_version'), 'latest'))]"
+                                    DI_Mod_Info_Heading = { text = DI_mod_info_previous_heading }
+                                    DI_Mod_Info_Text = { text = DI_mod_info_previous_text }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        blockoverride "di_window_footer" {
+            hbox = {
+                layoutpolicy_horizontal = expanding
+                spacing = 8
+                expand = {}
+                DI_UI_Action_Button = {
+                    size = { 220 38 }
+                    text = DI_mod_info_close
+                    using = DI_Close_Mod_Info
+                }
+            }
+        }
+    }
+}
+
+types DIModInfoWidgets
+{
+    type DI_Mod_Info_Heading = text_single {
+        using = DI_UI_Heading_Text
+        using = Font_Size_Big
+        autoresize = yes
+        align = left|nobaseline
+    }
+
+    type DI_Mod_Info_Text = text_multi {
+        using = DI_UI_Label_Text
+        min_width = 820
+        max_width = 820
+        autoresize = yes
+    }
+}
+
+# Closing marks the new-game popup as seen and hides the window at once.
+template DI_Close_Mod_Info
+{
+    onclick = "[GetScriptedGui('DI_mod_info_dismiss').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+    onclick = "[GetVariableSystem.Set('DI_mod_info_closed', 'yes')]"
+    onclick = "[GetVariableSystem.Clear('DI_mod_info_window_visible')]"
+}
