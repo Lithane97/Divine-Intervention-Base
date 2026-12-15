@@ -1,0 +1,127 @@
+﻿types DIFocusFrame
+{
+    # Gold highlight that shows the player where something they jumped to lives.
+    # Uses vanilla's tutorial highlight art and motion: it zooms in when shown,
+    # then keeps pulsing in size and brightness, for six seconds.
+    #
+    # To make anything highlightable, add this as its LAST child (it is drawn
+    # over what comes before it), with an id of your choice:
+    #     DI_UI_Focus_Frame = { visible = "[GetVariableSystem.HasValue('DI_focus', 'my_id')]" }
+    # To highlight it, set the GUI variable in the click that opens it:
+    #     onclick = "[GetVariableSystem.Set('DI_focus', 'my_id')]"
+    # Any frame clears DI_focus six seconds after it is set, so nothing else
+    # is needed. Change size or position on the instance for a frame that
+    # hangs off a child, as the Character Editor's stat rows do.
+    type DI_UI_Focus_Frame = widget {
+        size = { 100% 100% }
+        alwaystransparent = yes
+
+        # The six-second timer runs on its own child: a widget plays one state at
+        # a time, so a timer on the frame itself was cut off by its _show state
+        # and the highlight never cleared. Each show restarts it.
+        widget = {
+            name = "DI_focus_timer"
+            size = { 0 0 }
+            alwaystransparent = yes
+            state = {
+                name = DI_focus_timeout
+                trigger_when = "[GetVariableSystem.Exists('DI_focus')]"
+                duration = 6
+                on_finish = "[GetVariableSystem.Clear('DI_focus')]"
+            }
+        }
+
+        # Soft gold fill with a light sweeping across it.
+        icon = {
+            size = { 100% 100% }
+            alwaystransparent = yes
+            texture = "gfx/interface/colors/white.dds"
+            color = { 0.95 0.75 0.35 0.05 }
+            using = Glow_icon
+        }
+
+        # Restart the zoom each time the frame appears.
+        state = {
+            name = _show
+            on_start = "[PdxGuiWidget.FindChild('DI_focus_anim').TriggerAnimation('DI_focus_start')]"
+            on_start = "[PdxGuiWidget.FindChild('DI_focus_timer').TriggerAnimation('DI_focus_timeout')]"
+        }
+
+        widget = {
+            name = "DI_focus_anim"
+            size = { 100% 100% }
+            parentanchor = center
+            widgetanchor = center
+            alwaystransparent = yes
+            background = {
+                texture = "gfx/interface/component_effects/effect_tutorial_highlight.dds"
+                spriteType = Corneredtiled
+                spriteborder = { 30 30 }
+                margin = { 10 10 }
+            }
+
+            # Zoom in from slightly larger...
+            state = {
+                name = DI_focus_start
+                trigger_on_create = yes
+                next = DI_focus_land
+                alpha = 0
+                scale = 1.12
+                using = Animation_Curve_Default
+            }
+            state = {
+                name = DI_focus_land
+                next = DI_focus_grow
+                duration = 0.35
+                alpha = 1
+                scale = 1
+                using = Animation_Curve_Default
+            }
+            # ...then breathe: a little larger and dimmer, back again.
+            state = {
+                name = DI_focus_grow
+                next = DI_focus_shrink
+                duration = 0.6
+                alpha = 0.55
+                scale = 1.025
+                using = Animation_Curve_Default
+            }
+            state = {
+                name = DI_focus_shrink
+                next = DI_focus_grow
+                duration = 0.6
+                alpha = 1
+                scale = 1
+                using = Animation_Curve_Default
+            }
+        }
+    }
+
+    # The same frame over a window's tab area, for windows whose content is a
+    # layout rather than one sized widget. Matches DI_Window_Layout's margins;
+    # di_focus_top is the header and tabs above the content, di_focus_bottom
+    # the footer below it, and di_focus_visible the frame's visible condition.
+    type DI_UI_Focus_Content_Frame = vbox {
+        size = { 100% 100% }
+        ignoreinvisible = no
+        margin_left = 20
+        margin_right = 20
+        margin_top = 18
+        margin_bottom = 20
+        alwaystransparent = yes
+        widget = {
+            alwaystransparent = yes
+            block "di_focus_top" { size = { 0 110 } }
+        }
+        DI_UI_Focus_Frame = {
+            block "di_focus_visible" {}
+            size = { 10 10 }
+            layoutpolicy_horizontal = expanding
+            layoutpolicy_vertical = expanding
+        }
+        widget = {
+            alwaystransparent = yes
+            block "di_focus_bottom" { size = { 0 0 } }
+        }
+    }
+}

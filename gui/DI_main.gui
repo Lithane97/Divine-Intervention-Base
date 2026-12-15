@@ -17,12 +17,25 @@
         blockoverride "di_window_header" {
             DI_Window_Header = {
                 blockoverride "di_header_size" { size = { 726 56 } }
-                blockoverride "di_header_title_width" { maximumsize = { 650 -1 } }
+                blockoverride "di_header_title_width" { maximumsize = { 500 -1 } }
                 blockoverride "di_header_title" { text = DI_VIEW_TITLE }
                 blockoverride "di_header_close" {
                     onclick = "[GetVariableSystem.Clear('DI_main_visible')]"
                 }
                 blockoverride "di_header_extra" {
+                    # Find a feature by keyword (DI_feature_search.gui).
+                    DI_UI_Icon_Button = {
+                        parentanchor = right|vcenter
+                        widgetanchor = right|vcenter
+                        position = { -84 0 }
+                        size = { 112 34 }
+                        tooltip = DI_fs_button_tt
+                        down = "[GetVariableSystem.Exists('DI_fs_open')]"
+                        onclick = "[GetVariableSystem.Toggle('DI_fs_open')]"
+                        blockoverride "di_icon_size" { size = { 22 22 } }
+                        blockoverride "di_icon" { texture = "gfx/interface/icons/flat_icons/search.dds" }
+                        blockoverride "di_label" { text = DI_fs_button }
+                    }
                     # Current layout only: back to the previous tab, like vanilla's back button.
                     button_back = {
                         parentanchor = right|vcenter
@@ -719,6 +732,8 @@
             }
         }
     }
+    # Search highlight: the whole window.
+    DI_UI_Focus_Frame = { visible = "[GetVariableSystem.HasValue('DI_focus', 'launcher')]" }
 }
 
 # Each tool card is defined once and placed by both main menu layouts.

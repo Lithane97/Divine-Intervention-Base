@@ -143,9 +143,13 @@ window = {
                     tooltip = DI_pins_refresh_balances_tt
                     onclick = "[GetScriptedGui('DI_pins_refresh_currency_summary_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target_mode', DI_CurrencyTargetMode).End)]"
                 }
+                # Search highlight: this window's content.
+                DI_UI_Focus_Frame = { visible = "[GetVariableSystem.HasValue('DI_focus', 'currency_content')]" }
             }
         }
     }
+    # Search highlight: the whole window.
+    DI_UI_Focus_Frame = { visible = "[GetVariableSystem.HasValue('DI_focus', 'currency')]" }
 }
 
 types DICurrencyWidgets
@@ -211,6 +215,8 @@ types DICurrencyWidgets
                 text = "[SelectLocalization(DI_PinsCurrencySummary('median').IsSet, SelectLocalization(GreaterThan_CFixedPoint(DI_PinsCurrencySummary('count').GetValue, '(CFixedPoint)1'), 'DI_pins_currency_summary_median', 'DI_pins_currency_summary_value'), 'DI_pins_currency_summary_range')]"
                 tooltip = DI_pins_currency_summary_tt
             }
+            # Highlight slot for the whole row (DI_focus_frame.gui).
+            block "di_focus" {}
         }
         DI_UI_Step_Button = {
             raw_text = "-"
@@ -263,6 +269,7 @@ template DI_Currency_Rows
         }
         DI_Pins_Currency_Row = {
             blockoverride "di_pin_currency_summary_name" { name = "gold" }
+            blockoverride "di_focus" { DI_UI_Focus_Frame = { visible = "[GetVariableSystem.HasValue('DI_focus', 'currency_gold')]" size = { 428 34 } } }
             blockoverride "di_pin_currency_decrease" {
                 enabled = "[DI_PinsCanAdjustCurrency('gold', '(CFixedPoint)-1')]"
                 onclick = "[GetScriptedGui('DI_pins_adjust_currency_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('gold')).AddScope('direction', MakeScopeValue('(CFixedPoint)-1')).AddScope('target_mode', DI_CurrencyTargetMode).AddScope('DI_pin_currency_multiplier', MakeScopeValue(DI_PinsCurrencyMultiplier)).End)]"
@@ -277,6 +284,7 @@ template DI_Currency_Rows
         }
         DI_Pins_Currency_Row = {
             blockoverride "di_pin_currency_summary_name" { name = "prestige" }
+            blockoverride "di_focus" { DI_UI_Focus_Frame = { visible = "[GetVariableSystem.HasValue('DI_focus', 'currency_prestige')]" size = { 428 34 } } }
             blockoverride "di_pin_currency_decrease" {
                 enabled = "[DI_PinsCanAdjustCurrency('prestige', '(CFixedPoint)-1')]"
                 onclick = "[GetScriptedGui('DI_pins_adjust_currency_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('prestige')).AddScope('direction', MakeScopeValue('(CFixedPoint)-1')).AddScope('target_mode', DI_CurrencyTargetMode).AddScope('DI_pin_currency_multiplier', MakeScopeValue(DI_PinsCurrencyMultiplier)).End)]"
@@ -291,6 +299,7 @@ template DI_Currency_Rows
         }
         DI_Pins_Currency_Row = {
             blockoverride "di_pin_currency_summary_name" { name = "piety" }
+            blockoverride "di_focus" { DI_UI_Focus_Frame = { visible = "[GetVariableSystem.HasValue('DI_focus', 'currency_piety')]" size = { 428 34 } } }
             blockoverride "di_pin_currency_decrease" {
                 enabled = "[DI_PinsCanAdjustCurrency('piety', '(CFixedPoint)-1')]"
                 onclick = "[GetScriptedGui('DI_pins_adjust_currency_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('piety')).AddScope('direction', MakeScopeValue('(CFixedPoint)-1')).AddScope('target_mode', DI_CurrencyTargetMode).AddScope('DI_pin_currency_multiplier', MakeScopeValue(DI_PinsCurrencyMultiplier)).End)]"
@@ -305,6 +314,7 @@ template DI_Currency_Rows
         }
         DI_Pins_Currency_Row = {
             blockoverride "di_pin_currency_summary_name" { name = "renown" }
+            blockoverride "di_focus" { DI_UI_Focus_Frame = { visible = "[GetVariableSystem.HasValue('DI_focus', 'currency_renown')]" size = { 428 34 } } }
             blockoverride "di_pin_currency_decrease" {
                 enabled = "[DI_PinsCanAdjustCurrency('renown', '(CFixedPoint)-1')]"
                 onclick = "[GetScriptedGui('DI_pins_adjust_currency_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('renown')).AddScope('direction', MakeScopeValue('(CFixedPoint)-1')).AddScope('target_mode', DI_CurrencyTargetMode).AddScope('DI_pin_currency_multiplier', MakeScopeValue(DI_PinsCurrencyMultiplier)).End)]"
@@ -323,6 +333,7 @@ template DI_Currency_Rows
         }
         DI_Pins_Currency_Row = {
             blockoverride "di_pin_currency_summary_name" { name = "influence" }
+            blockoverride "di_focus" { DI_UI_Focus_Frame = { visible = "[GetVariableSystem.HasValue('DI_focus', 'currency_influence')]" size = { 428 34 } } }
             blockoverride "di_pin_currency_decrease" {
                 enabled = "[DI_PinsCanAdjustCurrency('influence', '(CFixedPoint)-1')]"
                 onclick = "[GetScriptedGui('DI_pins_adjust_currency_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('influence')).AddScope('direction', MakeScopeValue('(CFixedPoint)-1')).AddScope('target_mode', DI_CurrencyTargetMode).AddScope('DI_pin_currency_multiplier', MakeScopeValue(DI_PinsCurrencyMultiplier)).End)]"
@@ -340,6 +351,7 @@ template DI_Currency_Rows
         }
         DI_Pins_Currency_Row = {
             blockoverride "di_pin_currency_summary_name" { name = "provisions" }
+            blockoverride "di_focus" { DI_UI_Focus_Frame = { visible = "[GetVariableSystem.HasValue('DI_focus', 'currency_provisions')]" size = { 428 34 } } }
             blockoverride "di_pin_currency_decrease" {
                 enabled = "[DI_PinsCanAdjustCurrency('provisions', '(CFixedPoint)-1')]"
                 onclick = "[GetScriptedGui('DI_pins_adjust_currency_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('provisions')).AddScope('direction', MakeScopeValue('(CFixedPoint)-1')).AddScope('target_mode', DI_CurrencyTargetMode).AddScope('DI_pin_currency_multiplier', MakeScopeValue(DI_PinsCurrencyMultiplier)).End)]"
@@ -361,6 +373,7 @@ template DI_Currency_Rows
         }
         DI_Pins_Currency_Row = {
             blockoverride "di_pin_currency_summary_name" { name = "herd" }
+            blockoverride "di_focus" { DI_UI_Focus_Frame = { visible = "[GetVariableSystem.HasValue('DI_focus', 'currency_herd')]" size = { 428 34 } } }
             blockoverride "di_pin_currency_decrease" {
                 enabled = "[DI_PinsCanAdjustCurrency('herd', '(CFixedPoint)-1')]"
                 onclick = "[GetScriptedGui('DI_pins_adjust_currency_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('herd')).AddScope('direction', MakeScopeValue('(CFixedPoint)-1')).AddScope('target_mode', DI_CurrencyTargetMode).AddScope('DI_pin_currency_multiplier', MakeScopeValue(DI_PinsCurrencyMultiplier)).End)]"
@@ -378,6 +391,7 @@ template DI_Currency_Rows
         }
         DI_Pins_Currency_Row = {
             blockoverride "di_pin_currency_summary_name" { name = "barter_goods" }
+            blockoverride "di_focus" { DI_UI_Focus_Frame = { visible = "[GetVariableSystem.HasValue('DI_focus', 'currency_barter_goods')]" size = { 428 34 } } }
             blockoverride "di_pin_currency_decrease" {
                 enabled = "[DI_PinsCanAdjustCurrency('barter_goods', '(CFixedPoint)-1')]"
                 onclick = "[GetScriptedGui('DI_pins_adjust_currency_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('barter_goods')).AddScope('direction', MakeScopeValue('(CFixedPoint)-1')).AddScope('target_mode', DI_CurrencyTargetMode).AddScope('DI_pin_currency_multiplier', MakeScopeValue(DI_PinsCurrencyMultiplier)).End)]"
@@ -395,6 +409,7 @@ template DI_Currency_Rows
         }
         DI_Pins_Currency_Row = {
             blockoverride "di_pin_currency_summary_name" { name = "treasury" }
+            blockoverride "di_focus" { DI_UI_Focus_Frame = { visible = "[GetVariableSystem.HasValue('DI_focus', 'currency_treasury')]" size = { 428 34 } } }
             blockoverride "di_pin_currency_decrease" {
                 enabled = "[DI_PinsCanAdjustCurrency('treasury', '(CFixedPoint)-1')]"
                 onclick = "[GetScriptedGui('DI_pins_adjust_currency_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag('treasury')).AddScope('direction', MakeScopeValue('(CFixedPoint)-1')).AddScope('target_mode', DI_CurrencyTargetMode).AddScope('DI_pin_currency_multiplier', MakeScopeValue(DI_PinsCurrencyMultiplier)).End)]"
@@ -412,6 +427,7 @@ template DI_Currency_Rows
         }
         DI_Pins_Currency_Row = {
             blockoverride "di_pin_currency_summary_name" { name = "merit" }
+            blockoverride "di_focus" { DI_UI_Focus_Frame = { visible = "[GetVariableSystem.HasValue('DI_focus', 'currency_merit')]" size = { 428 34 } } }
             blockoverride "di_pin_currency_decrease" {
                 using = tooltip_below
                 tooltip = DI_pins_merit_decrease_tt
