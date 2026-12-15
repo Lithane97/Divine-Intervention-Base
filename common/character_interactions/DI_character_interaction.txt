@@ -4167,6 +4167,7 @@ DI_add_hook_interaction = {
     auto_accept = yes
     use_diplomatic_range = no
     ignores_pending_interaction_block = yes
+    send_options_exclusive = yes
 
     is_shown = {
         NOT = { scope:recipient = scope:actor }
@@ -4190,10 +4191,13 @@ DI_add_hook_interaction = {
     send_option = {
         flag = loyalty_hook
         localization = DI_add_loyalty_hook_interaction
+        starts_enabled = { always = yes }
     }
 
     on_accept = {
         scope:actor = {
+            # Clear any existing hook first so the chosen type always replaces it
+            remove_hook = { target = scope:recipient }
             switch = {
                 trigger = yes
                 scope:weak_hook = {
