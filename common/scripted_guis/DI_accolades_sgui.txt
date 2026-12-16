@@ -1,0 +1,216 @@
+﻿# Glory & Accolades window. Root is always the player.
+# var:DI_acc_owner is the character whose accolades are shown.
+# var:DI_acc_pick is the character used by Successor, Swap, Make Knight and Create.
+# Row actions pass the accolade as scope:accolade and their choice as a flag.
+
+DI_acc_open_sgui = {
+    scope = character
+    effect = {
+        if = {
+            limit = {
+                NOT = { var:DI_acc_owner ?= { is_alive = yes } }
+            }
+            set_variable = { name = DI_acc_owner value = root }
+        }
+    }
+}
+
+DI_acc_select_character_sgui = {
+    scope = character
+    saved_scopes = { target role }
+    effect = {
+        DI_acc_remember_role_effect = yes
+        switch = {
+            trigger = local_var:DI_acc_last_role
+            flag:me = { set_variable = { name = DI_acc_owner value = root } }
+            flag:owner = {
+                if = {
+                    limit = { scope:target ?= { is_alive = yes } }
+                    set_variable = { name = DI_acc_owner value = scope:target }
+                }
+            }
+            flag:pick = {
+                if = {
+                    limit = { scope:target ?= { is_alive = yes } }
+                    set_variable = { name = DI_acc_pick value = scope:target }
+                }
+            }
+        }
+    }
+}
+
+DI_acc_has_owner_sgui = {
+    scope = character
+    is_valid = {
+        var:DI_acc_owner ?= { is_alive = yes }
+    }
+}
+
+DI_acc_has_pick_sgui = {
+    scope = character
+    is_valid = {
+        var:DI_acc_pick ?= { is_alive = yes }
+    }
+}
+
+DI_acc_glory_sgui = {
+    scope = character
+    saved_scopes = { accolade amount }
+    is_valid = {
+        has_dlc_feature = accolades
+        exists = scope:accolade
+    }
+    effect = {
+        DI_acc_remember_amount_effect = yes
+        scope:accolade = { DI_acc_add_glory_step_effect = yes }
+    }
+}
+
+DI_acc_rank_sgui = {
+    scope = character
+    saved_scopes = { accolade rank }
+    is_valid = {
+        has_dlc_feature = accolades
+        exists = scope:accolade
+    }
+    effect = {
+        DI_acc_remember_rank_effect = yes
+        scope:accolade = { DI_acc_set_rank_effect = yes }
+    }
+}
+
+# The picked character becomes the accolade's successor.
+DI_acc_successor_sgui = {
+    scope = character
+    saved_scopes = { accolade }
+    is_valid = {
+        has_dlc_feature = accolades
+        exists = scope:accolade
+        var:DI_acc_pick ?= {
+            is_alive = yes
+            NOT = { this = scope:accolade.acclaimed_knight }
+            NOT = { is_successor_of_accolade = scope:accolade }
+        }
+    }
+    effect = {
+        scope:accolade = { set_accolade_successor = root.var:DI_acc_pick }
+    }
+}
+
+# The picked character replaces the Acclaimed Knight. Only for characters in the owner's
+# court who hold no accolade. A successor is always set first, so no squire is spawned.
+DI_acc_swap_sgui = {
+    scope = character
+    saved_scopes = { accolade }
+    is_valid = {
+        has_dlc_feature = accolades
+        exists = scope:accolade
+        exists = scope:accolade.acclaimed_knight
+        var:DI_acc_pick ?= {
+            is_alive = yes
+            is_acclaimed = no
+            OR = {
+                this = scope:accolade.accolade_owner
+                AND = {
+                    exists = employer
+                    employer = scope:accolade.accolade_owner
+                }
+            }
+        }
+    }
+    effect = {
+        var:DI_acc_pick = { save_scope_as = DI_acc_new_knight }
+        scope:accolade = { DI_acc_swap_knight_effect = yes }
+    }
+}
+
+# Removes the accolade entirely. The window asks for a second click first.
+DI_acc_retire_sgui = {
+    scope = character
+    saved_scopes = { accolade }
+    is_valid = {
+        has_dlc_feature = accolades
+        exists = scope:accolade
+    }
+    effect = {
+        scope:accolade = { retire_accolade = yes }
+    }
+}
+
+# flag:force makes the picked character a knight; flag:default returns them to normal rules.
+DI_acc_knight_status_sgui = {
+    scope = character
+    saved_scopes = { mode }
+    is_valid = {
+        var:DI_acc_pick ?= {
+            is_alive = yes
+            trigger_if = {
+                limit = { scope:mode = flag:default }
+                is_acclaimed = no
+            }
+        }
+    }
+    effect = {
+        DI_acc_remember_mode_effect = yes
+        var:DI_acc_pick = {
+            switch = {
+                trigger = local_var:DI_acc_last_mode
+                flag:force = { set_knight_status = force }
+                flag:default = { set_knight_status = default }
+            }
+        }
+    }
+}
+
+# flag:plus or flag:minus steps the owner's accolade slots (the DI_stat_accolades scale).
+DI_acc_slots_sgui = {
+    scope = character
+    saved_scopes = { step }
+    is_valid = {
+        has_dlc_feature = accolades
+        var:DI_acc_owner ?= {
+            is_alive = yes
+            trigger_if = {
+                limit = { scope:step = flag:minus }
+                has_variable = DI_scale_DI_stat_accolades
+            }
+        }
+    }
+    effect = {
+        DI_acc_remember_step_effect = yes
+        var:DI_acc_owner = { DI_acc_step_slots_effect = yes }
+    }
+}
+
+# Creates an accolade of scope:type for the owner, with the picked character as knight,
+# then sets its starting rank (flag:r0 to flag:r6).
+DI_acc_create_sgui = {
+    scope = character
+    saved_scopes = { type rank }
+    is_valid = {
+        has_dlc_feature = accolades
+        NOT = { scope:type = flag:none }
+        var:DI_acc_owner ?= { is_alive = yes }
+        var:DI_acc_pick ?= {
+            is_alive = yes
+            is_acclaimed = no
+            OR = {
+                this = root.var:DI_acc_owner
+                AND = {
+                    exists = employer
+                    employer = root.var:DI_acc_owner
+                }
+            }
+        }
+    }
+    effect = {
+        DI_acc_remember_type_effect = yes
+        DI_acc_remember_rank_effect = yes
+        var:DI_acc_pick = { save_scope_as = DI_acc_new_knight }
+        var:DI_acc_owner = { DI_acc_create_effect = yes }
+        if = {
+            limit = { NOT = { scope:rank = flag:r0 } }
+            scope:DI_acc_new_knight.accolade ?= { DI_acc_set_rank_effect = yes }
+        }
+    }
+}

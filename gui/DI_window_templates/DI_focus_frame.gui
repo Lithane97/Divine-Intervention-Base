@@ -1,0 +1,282 @@
+﻿# Put this in the _show state of any window that holds a DI_UI_Focus_Slide,
+# beside its fade-in. The search opens a window and sets the highlight in one
+# click, before the window is open enough to start the slide's animation, so
+# the window restarts its slides once it is showing.
+template DI_Focus_Replay_On_Show
+{
+    on_start = "[GetVariableSystem.Toggle('DI_focus_replay')]"
+}
+
+types DIFocusFrame
+{
+    # Gold highlight that shows the player where something they jumped to lives.
+    # Uses vanilla's tutorial highlight art and motion: it zooms in when shown,
+    # then keeps pulsing in size and brightness, for six seconds.
+    #
+    # To make anything highlightable, add this as its LAST child (it is drawn
+    # over what comes before it), with an id of your choice:
+    #     DI_UI_Focus_Frame = { visible = "[GetVariableSystem.HasValue('DI_focus', 'my_id')]" }
+    # To highlight it, set the GUI variable in the click that opens it:
+    #     onclick = "[GetVariableSystem.Set('DI_focus', 'my_id')]"
+    # gui/DI_focus_timer.gui clears DI_focus six seconds after it is set, so
+    # nothing else is needed. Change size or position on the instance for a frame that
+    # hangs off a child, as the Character Editor's stat rows do.
+    type DI_UI_Focus_Frame = widget {
+        size = { 100% 100% }
+        alwaystransparent = yes
+
+        # Soft gold fill with a light sweeping across it.
+        icon = {
+            size = { 100% 100% }
+            alwaystransparent = yes
+            texture = "gfx/interface/colors/white.dds"
+            color = { 0.95 0.75 0.35 0.05 }
+            using = Glow_icon
+        }
+
+        # Restart the zoom each time the frame appears.
+        state = {
+            name = _show
+            on_start = "[PdxGuiWidget.FindChild('DI_focus_anim').TriggerAnimation('DI_focus_start')]"
+        }
+
+        widget = {
+            name = "DI_focus_anim"
+            size = { 100% 100% }
+            parentanchor = center
+            widgetanchor = center
+            alwaystransparent = yes
+            background = {
+                texture = "gfx/interface/component_effects/effect_tutorial_highlight.dds"
+                spriteType = Corneredtiled
+                spriteborder = { 30 30 }
+                margin = { 10 10 }
+            }
+
+            # Until a zoom has played, the frame rests fully visible. It used
+            # to start this chain when created, but a widget inside something
+            # that has never been shown can stop at the first state (alpha 0),
+            # and a later start from _show is lost if the window or dropdown
+            # opens in the same click. That hid the frame.
+            #
+            # A window's _show flips DI_focus_replay (DI_Focus_Replay_On_Show),
+            # which replays the zoom once the window is open. This reaches hidden
+            # frames too, so it starts fully visible: if a hidden frame stops
+            # here, it still shows when it appears.
+            state = {
+                name = DI_focus_replay_on
+                trigger_when = "[GetVariableSystem.Exists('DI_focus_replay')]"
+                next = DI_focus_land
+                alpha = 1
+                scale = 1.08
+            }
+            state = {
+                name = DI_focus_replay_off
+                trigger_when = "[Not(GetVariableSystem.Exists('DI_focus_replay'))]"
+                next = DI_focus_land
+                alpha = 1
+                scale = 1.08
+            }
+            # Zoom in from slightly larger...
+            state = {
+                name = DI_focus_start
+                next = DI_focus_land
+                alpha = 0
+                scale = 1.12
+                using = Animation_Curve_Default
+            }
+            state = {
+                name = DI_focus_land
+                next = DI_focus_grow
+                duration = 0.35
+                alpha = 1
+                scale = 1
+                using = Animation_Curve_Default
+            }
+            # ...then breathe: a little larger and dimmer, back again.
+            state = {
+                name = DI_focus_grow
+                next = DI_focus_shrink
+                duration = 0.6
+                alpha = 0.55
+                scale = 1.025
+                using = Animation_Curve_Default
+            }
+            state = {
+                name = DI_focus_shrink
+                next = DI_focus_grow
+                duration = 0.6
+                alpha = 1
+                scale = 1
+                using = Animation_Curve_Default
+            }
+        }
+    }
+
+    # The same frame over a window's tab area, for windows whose content is a
+    # layout rather than one sized widget. Matches DI_Window_Layout's margins;
+    # di_focus_top is the header and tabs above the content, di_focus_bottom
+    # the footer below it, and di_focus_visible the frame's visible condition.
+    type DI_UI_Focus_Content_Frame = vbox {
+        size = { 100% 100% }
+        ignoreinvisible = no
+        margin_left = 20
+        margin_right = 20
+        margin_top = 18
+        margin_bottom = 20
+        alwaystransparent = yes
+        widget = {
+            alwaystransparent = yes
+            block "di_focus_top" { size = { 0 110 } }
+        }
+        DI_UI_Focus_Frame = {
+            block "di_focus_visible" {}
+            size = { 10 10 }
+            layoutpolicy_horizontal = expanding
+            layoutpolicy_vertical = expanding
+        }
+        widget = {
+            alwaystransparent = yes
+            block "di_focus_bottom" { size = { 0 0 } }
+        }
+    }
+
+    # A visual cue for a control below the initial viewport. Put it after
+    # scrollbox_content, outside the scrolling vbox, with the real row's focus
+    # ID and localized label. The endpoint is viewport height minus row height
+    # and a small inset.
+    type DI_UI_Focus_Slide = widget {
+        parentanchor = top|left
+        widgetanchor = top|left
+        size = { 100% 100% }
+        alwaystransparent = yes
+
+        # Replays the slide when it appears in a window that is already open.
+        # A window that is still closed cannot start an animation, so for a
+        # window the search opens, the window's own _show restarts it instead
+        # (DI_Focus_Replay_On_Show, see the states on DI_focus_slide below).
+        state = {
+            name = _show
+            on_start = "[PdxGuiWidget.FindChild('DI_focus_slide').TriggerAnimation('DI_focus_slide_start')]"
+        }
+        # Return to the resting look (visible at the top) while hidden, so if
+        # the next start is lost the copy still shows where it begins.
+        state = {
+            name = _hide
+            on_start = "[PdxGuiWidget.FindChild('DI_focus_slide').TriggerAnimation('DI_focus_slide_rest')]"
+        }
+
+        widget = {
+            name = "DI_focus_slide"
+            parentanchor = top|hcenter
+            widgetanchor = top|hcenter
+            position = { 0 8 }
+            block "di_focus_slide_size" { size = { 340 36 } }
+            alwaystransparent = yes
+
+            # The window's _show flips DI_focus_replay (DI_Focus_Replay_On_Show).
+            # Either change starts the slide over, now that the window is open.
+            # A triggered state needs an animated property, or CK3 logs "Animation
+            # triggered has no valid state properties" and skips it, so each one
+            # also sets the start position.
+            state = {
+                name = DI_focus_slide_replay_on
+                trigger_when = "[GetVariableSystem.Exists('DI_focus_replay')]"
+                next = DI_focus_slide_start
+                position = { 0 8 }
+            }
+            state = {
+                name = DI_focus_slide_replay_off
+                trigger_when = "[Not(GetVariableSystem.Exists('DI_focus_replay'))]"
+                next = DI_focus_slide_start
+                position = { 0 8 }
+            }
+
+            state = {
+                name = DI_focus_slide_rest
+                position = { 0 8 }
+                on_start = "[PdxGuiWidget.FindChild('DI_focus_face').TriggerAnimation('DI_focus_face_rest')]"
+            }
+
+            # Move the whole row in one continuous curve. Its face handles
+            # opacity separately so the label stays readable during travel.
+            state = {
+                name = DI_focus_slide_start
+                next = DI_focus_slide_hold
+                position = { 0 8 }
+                on_start = "[PdxGuiWidget.FindChild('DI_focus_face').TriggerAnimation('DI_focus_face_rest')]"
+            }
+            state = {
+                name = DI_focus_slide_hold
+                next = DI_focus_slide_down
+                duration = 1.85
+                position = { 0 8 }
+            }
+            state = {
+                name = DI_focus_slide_down
+                duration = 1.15
+                bezier = { 0.40 0 0.55 1 }
+                block "di_focus_slide_distance" { position = { 0 478 } }
+                on_start = "[PdxGuiWidget.FindChild('DI_focus_face').TriggerAnimation('DI_focus_face_travel')]"
+            }
+
+            widget = {
+                name = "DI_focus_face"
+                size = { 100% 100% }
+                alwaystransparent = yes
+
+                state = {
+                    name = DI_focus_face_rest
+                    alpha = 1
+                }
+
+                state = {
+                    name = DI_focus_face_travel
+                    next = DI_focus_face_fade
+                    duration = 0.82
+                    alpha = 1
+                }
+                state = {
+                    name = DI_focus_face_fade
+                    duration = 0.33
+                    alpha = 0
+                    bezier = { 0.42 0 1 1 }
+                }
+
+                background = { using = DI_UI_Surface }
+                DI_UI_Button = {
+                    size = { 100% 100% }
+                    alwaystransparent = yes
+                    blockoverride "di_label_margin" { margin = { 40 0 } }
+                    block "di_focus_slide_label" {}
+                }
+                block "di_focus_slide_icon" {}
+                icon_flat_standard_gold = {
+                    size = { 22 22 }
+                    parentanchor = right|vcenter
+                    widgetanchor = right|vcenter
+                    position = { -12 0 }
+                    alwaystransparent = yes
+                    texture = "gfx/interface/icons/flat_icons/arrow_down.dds"
+                }
+                icon = {
+                    size = { 100% 100% }
+                    alwaystransparent = yes
+                    texture = "gfx/interface/colors/white.dds"
+                    color = { 0.95 0.75 0.35 0.09 }
+                    using = Glow_icon
+                }
+                widget = {
+                    size = { 100% 100% }
+                    alwaystransparent = yes
+                    background = {
+                        texture = "gfx/interface/component_effects/effect_tutorial_highlight.dds"
+                        spriteType = Corneredtiled
+                        spriteborder = { 30 30 }
+                        margin = { 10 10 }
+                    }
+                }
+            }
+        }
+    }
+}

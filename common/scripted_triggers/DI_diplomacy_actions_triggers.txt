@@ -1,0 +1,178 @@
+﻿# Diplomacy Manager actions that also exist as character interactions
+# (hooks, prison, hostages, claims, heir, disown, remove child,
+# pregnancy, diarchy). Root is the player. The Primary acts; the Secondary,
+# or each Pinned/List character in Bulk mode, receives the action.
+# The interactions stay as they are (identifiers kept for compatibility).
+
+# Root scope. scope:recipient is flag:character (the Secondary), flag:pinned
+# or flag:list. CHECK is a target trigger below.
+DI_dip_act_any_target_trigger = {
+    trigger_if = {
+        limit = { scope:recipient = flag:character }
+        exists = var:DI_secondary_character
+        var:DI_secondary_character = {
+            is_alive = yes
+            $CHECK$ = yes
+        }
+    }
+    trigger_else_if = {
+        limit = { scope:recipient = flag:pinned }
+        any_in_list = {
+            variable = pinned_characters
+            is_alive = yes
+            $CHECK$ = yes
+        }
+    }
+    trigger_else_if = {
+        limit = { scope:recipient = flag:list }
+        any_in_list = {
+            variable = DI_selected_pinned_characters
+            is_alive = yes
+            $CHECK$ = yes
+        }
+    }
+    trigger_else = { always = no }
+}
+
+# Target scope: a living Primary exists and this is someone else.
+DI_dip_act_not_primary_trigger = {
+    exists = root.var:DI_primary_character
+    root.var:DI_primary_character = { is_alive = yes }
+    NOT = { this = root.var:DI_primary_character }
+}
+
+# Hooks: the Primary holds the hook on the target.
+DI_dip_act_can_add_hook_trigger = {
+    DI_dip_act_not_primary_trigger = yes
+    save_temporary_scope_as = DI_dip_act_hook_target
+    root.var:DI_primary_character = {
+        NOT = {
+            has_hook_of_type = {
+                target = scope:DI_dip_act_hook_target
+                type = $TYPE$
+            }
+        }
+    }
+}
+DI_dip_act_can_add_weak_hook_trigger = { DI_dip_act_can_add_hook_trigger = { TYPE = favor_hook } }
+DI_dip_act_can_add_strong_hook_trigger = { DI_dip_act_can_add_hook_trigger = { TYPE = strong_test_hook } }
+DI_dip_act_can_add_loyalty_hook_trigger = { DI_dip_act_can_add_hook_trigger = { TYPE = loyalty_hook } }
+
+DI_dip_act_can_remove_hook_trigger = {
+    DI_dip_act_not_primary_trigger = yes
+    save_temporary_scope_as = DI_dip_act_hook_target
+    root.var:DI_primary_character = { has_hook = scope:DI_dip_act_hook_target }
+}
+
+DI_dip_act_can_imprison_trigger = {
+    DI_dip_act_not_primary_trigger = yes
+    is_imprisoned = no
+}
+
+DI_dip_act_can_take_hostage_trigger = {
+    DI_dip_act_not_primary_trigger = yes
+    is_ruler = no
+    is_hostage = no
+    is_imprisoned = no
+}
+
+DI_dip_act_can_release_hostage_trigger = {
+    is_hostage = yes
+}
+
+# Title scope: a claim on a title the Primary holds or that lies in the
+# Primary's realm.
+DI_dip_act_claim_on_primary_trigger = {
+    exists = holder
+    OR = {
+        holder = root.var:DI_primary_character
+        holder = { target_is_liege_or_above = root.var:DI_primary_character }
+    }
+}
+
+DI_dip_act_can_remove_claims_on_primary_trigger = {
+    DI_dip_act_not_primary_trigger = yes
+    any_claim = {
+        explicit = yes
+        DI_dip_act_claim_on_primary_trigger = yes
+    }
+}
+
+DI_dip_act_can_remove_all_claims_trigger = {
+    any_claim = { explicit = yes }
+}
+
+DI_dip_act_is_child_of_primary_trigger = {
+    OR = {
+        mother ?= root.var:DI_primary_character
+        father ?= root.var:DI_primary_character
+    }
+}
+
+DI_dip_act_can_designate_heir_trigger = {
+    DI_dip_act_not_primary_trigger = yes
+    DI_dip_act_is_child_of_primary_trigger = yes
+    root.var:DI_primary_character = { is_landed = yes }
+    NOT = { root.var:DI_primary_character.designated_heir ?= this }
+}
+
+# Same limits as DI_disown_interaction.
+DI_dip_act_can_disown_trigger = {
+    DI_dip_act_not_primary_trigger = yes
+    exists = house
+    exists = root.var:DI_primary_character.house
+    house = root.var:DI_primary_character.house
+    NOR = {
+        root.var:DI_primary_character.designated_heir ?= this
+        root.var:DI_primary_character.father ?= this
+        root.var:DI_primary_character.mother ?= this
+    }
+}
+
+DI_dip_act_can_remove_child_trigger = {
+    DI_dip_act_not_primary_trigger = yes
+    DI_dip_act_is_child_of_primary_trigger = yes
+}
+
+# Diarchy (Direct mode only). Root scope; the Primary is the liege.
+DI_dip_act_primary_ready_trigger = {
+    exists = var:DI_primary_character
+    var:DI_primary_character = { is_alive = yes }
+}
+
+DI_dip_act_can_start_regency_trigger = {
+    DI_dip_act_primary_ready_trigger = yes
+    exists = var:DI_secondary_character
+    var:DI_secondary_character = { is_alive = yes }
+    NOT = { var:DI_secondary_character = var:DI_primary_character }
+    var:DI_primary_character = {
+        is_landed = yes
+        has_active_diarchy = no
+    }
+}
+
+DI_dip_act_has_diarchy_trigger = {
+    DI_dip_act_primary_ready_trigger = yes
+    var:DI_primary_character = { has_active_diarchy = yes }
+}
+
+# Root scope, for the disabled-reason lines: both characters are chosen,
+# alive and different, so a reason line only explains its own condition.
+DI_dip_act_secondary_ready_trigger = {
+    exists = var:DI_secondary_character
+    var:DI_secondary_character = { is_alive = yes }
+}
+
+DI_dip_act_pair_ready_trigger = {
+    DI_dip_act_primary_ready_trigger = yes
+    DI_dip_act_secondary_ready_trigger = yes
+    NOT = { var:DI_primary_character = var:DI_secondary_character }
+}
+
+# Pregnancy rows (Direct mode, Primary, like the pregnancy gender buttons):
+# End Pregnancy and the child count. set_num_pregnancy_children works on an
+# existing pregnancy (vanilla pregnancy_events.txt uses it the same way).
+DI_dip_act_primary_pregnant_trigger = {
+    DI_dip_act_primary_ready_trigger = yes
+    var:DI_primary_character = { is_pregnant = yes }
+}

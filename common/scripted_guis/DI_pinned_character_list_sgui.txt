@@ -83,6 +83,52 @@ DI_pins_toggle_selection_sgui = {
     }
 }
 
+# Card buttons edit one character: the clicked card replaces the checked set.
+DI_pins_focus_character_sgui = {
+    scope = character
+    saved_scopes = { target }
+    is_valid = {
+        DI_pins_contains_character_trigger = { CHARACTER = scope:target }
+        scope:target = { is_alive = yes }
+    }
+    effect = {
+        clear_variable_list = DI_selected_pinned_characters
+        add_to_variable_list = { name = DI_selected_pinned_characters target = scope:target }
+        DI_pins_invalidate_selection_effect = yes
+    }
+}
+
+# Titles card button: check only this character, then pin and select only their titles.
+DI_pins_focus_character_titles_sgui = {
+    scope = character
+    saved_scopes = { target }
+    is_valid = {
+        DI_pins_contains_character_trigger = { CHARACTER = scope:target }
+        scope:target = {
+            is_alive = yes
+            any_held_title = { tier > tier_barony }
+        }
+    }
+    effect = {
+        clear_variable_list = DI_selected_pinned_characters
+        add_to_variable_list = { name = DI_selected_pinned_characters target = scope:target }
+        DI_pins_invalidate_selection_effect = yes
+        clear_variable_list = DI_pinned_titles
+        clear_variable_list = DI_selected_titles
+        scope:target = {
+            every_held_title = {
+                limit = { tier > tier_barony }
+                save_temporary_scope_as = DI_tm_held_title
+                root = {
+                    add_to_variable_list = { name = DI_pinned_titles target = scope:DI_tm_held_title }
+                    add_to_variable_list = { name = DI_selected_titles target = scope:DI_tm_held_title }
+                }
+            }
+        }
+        DI_recount_title_counters = yes
+    }
+}
+
 DI_pins_load_filter_options_sgui = {
     scope = character
     saved_scopes = { choice }
@@ -223,12 +269,10 @@ DI_pins_can_display_currency_sgui = {
     }
 }
 
+# The Currency window passes its target flag as scope:target_mode.
 DI_pins_refresh_currency_summary_sgui = {
     scope = character
-    is_valid = {
-        has_variable_list = DI_selected_pinned_characters
-        variable_list_size = { name = DI_selected_pinned_characters value > 1 }
-    }
+    saved_scopes = { target_mode }
     effect = { DI_pins_refresh_currency_summary_effect = yes }
 }
 
@@ -239,19 +283,23 @@ DI_pins_large_selection_sgui = {
 
 DI_pins_refresh_currency_availability_sgui = {
     scope = character
+    saved_scopes = { target_mode }
     is_valid = {
         # A completed scan can legitimately find no eligible currencies.
         NOT = { is_target_in_variable_list = { name = DI_pins_available_currencies target = flag:ready } }
-        has_variable_list = DI_selected_pinned_characters
-        variable_list_size = { name = DI_selected_pinned_characters value > 0 }
-        NOT = { DI_pins_large_selection_trigger = yes }
     }
     effect = { DI_pins_refresh_currency_availability_effect = yes }
 }
 
+# Target changes and window opens rebuild the Currency window's targets.
+DI_pins_invalidate_currency_sgui = {
+    scope = character
+    effect = { DI_pins_invalidate_currency_cache_effect = yes }
+}
+
 DI_pins_can_adjust_currency_sgui = {
     scope = character
-    saved_scopes = { currency direction }
+    saved_scopes = { currency direction target_mode }
 
     is_valid = {
         # Large selections validate each recipient in the adjustment effect.
@@ -278,13 +326,15 @@ DI_pins_can_adjust_currency_sgui = {
 
 DI_pins_adjust_currency_sgui = {
     scope = character
-    saved_scopes = { currency direction DI_pin_currency_multiplier }
+    saved_scopes = { currency direction target_mode DI_pin_currency_multiplier }
 
     is_valid = {
         var:DI_misc_variables_story ?= { has_variable = DI_increment_value }
     }
 
     effect = {
+        # Large target sets skip the cache, so rebuild the targets before editing.
+        DI_pins_build_currency_targets_effect = yes
         save_scope_value_as = {
             name = DI_pin_currency_amount
             value = {
@@ -303,7 +353,7 @@ DI_pins_adjust_currency_sgui = {
             }
         }
         every_in_list = {
-            variable = DI_selected_pinned_characters
+            variable = DI_pins_currency_targets
             limit = {
                 is_alive = yes
                 DI_pins_currency_eligible_trigger = { CURRENCY = scope:currency DIRECTION = scope:direction }

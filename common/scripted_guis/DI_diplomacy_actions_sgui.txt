@@ -1,0 +1,268 @@
+﻿# Diplomacy Manager actions that also exist as character interactions.
+# Each takes scope:recipient: flag:character (the Secondary), flag:pinned
+# or flag:list (Bulk mode). The Primary is the acting character.
+
+DI_dip_act_hook_weak = {
+    scope = character
+    saved_scopes = { recipient }
+    is_valid = { DI_dip_act_any_target_trigger = { CHECK = DI_dip_act_can_add_weak_hook_trigger } }
+    effect = {
+        DI_dip_act_run_effect = {
+            CHECK = DI_dip_act_can_add_weak_hook_trigger
+            EFFECT = DI_dip_act_add_weak_hook_effect
+        }
+    }
+}
+
+DI_dip_act_hook_strong = {
+    scope = character
+    saved_scopes = { recipient }
+    is_valid = { DI_dip_act_any_target_trigger = { CHECK = DI_dip_act_can_add_strong_hook_trigger } }
+    effect = {
+        DI_dip_act_run_effect = {
+            CHECK = DI_dip_act_can_add_strong_hook_trigger
+            EFFECT = DI_dip_act_add_strong_hook_effect
+        }
+    }
+}
+
+DI_dip_act_hook_loyalty = {
+    scope = character
+    saved_scopes = { recipient }
+    is_valid = { DI_dip_act_any_target_trigger = { CHECK = DI_dip_act_can_add_loyalty_hook_trigger } }
+    effect = {
+        DI_dip_act_run_effect = {
+            CHECK = DI_dip_act_can_add_loyalty_hook_trigger
+            EFFECT = DI_dip_act_add_loyalty_hook_effect
+        }
+    }
+}
+
+DI_dip_act_hook_remove = {
+    scope = character
+    saved_scopes = { recipient }
+    is_valid = { DI_dip_act_any_target_trigger = { CHECK = DI_dip_act_can_remove_hook_trigger } }
+    effect = {
+        DI_dip_act_run_effect = {
+            CHECK = DI_dip_act_can_remove_hook_trigger
+            EFFECT = DI_dip_act_remove_hook_effect
+        }
+    }
+}
+
+DI_dip_act_imprison = {
+    scope = character
+    saved_scopes = { recipient }
+    is_valid = { DI_dip_act_any_target_trigger = { CHECK = DI_dip_act_can_imprison_trigger } }
+    effect = {
+        DI_dip_act_run_effect = {
+            CHECK = DI_dip_act_can_imprison_trigger
+            EFFECT = DI_dip_act_imprison_effect
+        }
+    }
+}
+
+DI_dip_act_take_hostage = {
+    scope = character
+    saved_scopes = { recipient }
+    is_valid = { DI_dip_act_any_target_trigger = { CHECK = DI_dip_act_can_take_hostage_trigger } }
+    effect = {
+        DI_dip_act_run_effect = {
+            CHECK = DI_dip_act_can_take_hostage_trigger
+            EFFECT = DI_dip_act_take_hostage_effect
+        }
+    }
+}
+
+DI_dip_act_release_hostage = {
+    scope = character
+    saved_scopes = { recipient }
+    is_valid = { DI_dip_act_any_target_trigger = { CHECK = DI_dip_act_can_release_hostage_trigger } }
+    effect = {
+        DI_dip_act_run_effect = {
+            CHECK = DI_dip_act_can_release_hostage_trigger
+            EFFECT = DI_dip_act_release_hostage_effect
+        }
+    }
+}
+
+DI_dip_act_remove_claims_on_primary = {
+    scope = character
+    saved_scopes = { recipient }
+    is_valid = { DI_dip_act_any_target_trigger = { CHECK = DI_dip_act_can_remove_claims_on_primary_trigger } }
+    effect = {
+        DI_dip_act_run_effect = {
+            CHECK = DI_dip_act_can_remove_claims_on_primary_trigger
+            EFFECT = DI_dip_act_remove_claims_on_primary_effect
+        }
+    }
+}
+
+DI_dip_act_remove_all_claims = {
+    scope = character
+    saved_scopes = { recipient }
+    is_valid = { DI_dip_act_any_target_trigger = { CHECK = DI_dip_act_can_remove_all_claims_trigger } }
+    effect = {
+        DI_dip_act_run_effect = {
+            CHECK = DI_dip_act_can_remove_all_claims_trigger
+            EFFECT = DI_dip_act_remove_all_claims_effect
+        }
+    }
+}
+
+DI_dip_act_designate_heir = {
+    scope = character
+    saved_scopes = { recipient }
+    is_valid = { DI_dip_act_any_target_trigger = { CHECK = DI_dip_act_can_designate_heir_trigger } }
+    effect = {
+        DI_dip_act_run_effect = {
+            CHECK = DI_dip_act_can_designate_heir_trigger
+            EFFECT = DI_dip_act_designate_heir_effect
+        }
+    }
+}
+
+DI_dip_act_disown = {
+    scope = character
+    saved_scopes = { recipient }
+    is_valid = { DI_dip_act_any_target_trigger = { CHECK = DI_dip_act_can_disown_trigger } }
+    effect = {
+        DI_dip_act_run_effect = {
+            CHECK = DI_dip_act_can_disown_trigger
+            EFFECT = DI_dip_act_disown_effect
+        }
+    }
+}
+
+DI_dip_act_remove_child = {
+    scope = character
+    saved_scopes = { recipient }
+    is_valid = { DI_dip_act_any_target_trigger = { CHECK = DI_dip_act_can_remove_child_trigger } }
+    effect = {
+        DI_dip_act_run_effect = {
+            CHECK = DI_dip_act_can_remove_child_trigger
+            EFFECT = DI_dip_act_remove_child_effect
+        }
+    }
+}
+
+DI_dip_act_end_pregnancy = {
+    scope = character
+    is_valid = { DI_dip_act_primary_pregnant_trigger = yes }
+    effect = {
+        if = {
+            limit = { DI_dip_act_primary_pregnant_trigger = yes }
+            var:DI_primary_character = { DI_dip_act_end_pregnancy_effect = yes }
+        }
+    }
+}
+
+# Diarchy: Direct mode only. The Primary is the liege.
+DI_dip_act_start_regency = {
+    scope = character
+    is_valid = { DI_dip_act_can_start_regency_trigger = yes }
+    effect = {
+        if = {
+            limit = { DI_dip_act_can_start_regency_trigger = yes }
+            var:DI_primary_character = {
+                try_start_diarchy = regency
+                set_diarch = root.var:DI_secondary_character
+            }
+        }
+    }
+}
+
+DI_dip_act_end_diarchy = {
+    scope = character
+    is_valid = { DI_dip_act_has_diarchy_trigger = yes }
+    effect = {
+        if = {
+            limit = { DI_dip_act_has_diarchy_trigger = yes }
+            var:DI_primary_character = { end_diarchy = yes }
+        }
+    }
+}
+
+DI_dip_act_swing_0 = {
+    scope = character
+    is_valid = { DI_dip_act_has_diarchy_trigger = yes }
+    effect = {
+        if = {
+            limit = { DI_dip_act_has_diarchy_trigger = yes }
+            var:DI_primary_character = { set_diarchy_swing = 0 }
+        }
+    }
+}
+
+DI_dip_act_swing_50 = {
+    scope = character
+    is_valid = { DI_dip_act_has_diarchy_trigger = yes }
+    effect = {
+        if = {
+            limit = { DI_dip_act_has_diarchy_trigger = yes }
+            var:DI_primary_character = { set_diarchy_swing = 50 }
+        }
+    }
+}
+
+DI_dip_act_swing_100 = {
+    scope = character
+    is_valid = { DI_dip_act_has_diarchy_trigger = yes }
+    effect = {
+        if = {
+            limit = { DI_dip_act_has_diarchy_trigger = yes }
+            var:DI_primary_character = { set_diarchy_swing = 100 }
+        }
+    }
+}
+
+DI_dip_act_preg_count_1 = {
+    scope = character
+    is_valid = { DI_dip_act_primary_pregnant_trigger = yes }
+    effect = {
+        if = {
+            limit = { DI_dip_act_primary_pregnant_trigger = yes }
+            var:DI_primary_character = { set_num_pregnancy_children = 1 }
+        }
+    }
+}
+
+DI_dip_act_preg_count_2 = {
+    scope = character
+    is_valid = { DI_dip_act_primary_pregnant_trigger = yes }
+    effect = {
+        if = {
+            limit = { DI_dip_act_primary_pregnant_trigger = yes }
+            var:DI_primary_character = { set_num_pregnancy_children = 2 }
+        }
+    }
+}
+
+DI_dip_act_preg_count_3 = {
+    scope = character
+    is_valid = { DI_dip_act_primary_pregnant_trigger = yes }
+    effect = {
+        if = {
+            limit = { DI_dip_act_primary_pregnant_trigger = yes }
+            var:DI_primary_character = { set_num_pregnancy_children = 3 }
+        }
+    }
+}
+
+# Remove every hook anyone holds on the Primary (Direct mode). The game has no
+# list of who holds a hook on a character, so the click scans living
+# characters; is_valid stays cheap because the GUI checks it every frame.
+DI_dip_act_remove_all_hooks = {
+    scope = character
+    is_valid = { DI_dip_act_primary_ready_trigger = yes }
+    effect = {
+        if = {
+            limit = { DI_dip_act_primary_ready_trigger = yes }
+            var:DI_primary_character = { save_scope_as = DI_dip_act_hooked }
+            every_living_character = {
+                limit = { has_hook = scope:DI_dip_act_hooked }
+                remove_hook = { target = scope:DI_dip_act_hooked }
+            }
+        }
+    }
+}

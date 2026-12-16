@@ -1,0 +1,274 @@
+﻿# Shared click actions. Direct buttons and external links use the same DI_Tab_*
+# template for selection, setup and loading. DI_Workspace_Open_* adds window
+# preparation and visibility. Keep target selection and search highlights at the caller.
+
+# Character Editor
+
+template DI_Tab_CE_Stats
+{
+    onclick = "[GetVariableSystem.Set('char_editor_tab', 'stats')]"
+    onclick = "[GetScriptedGui('DI_ce_invalidate_stats_list_summary').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+}
+
+template DI_Tab_CE_Skills
+{
+    onclick = "[GetVariableSystem.Set('char_editor_tab', 'skills')]"
+    onclick = "[GetScriptedGui('DI_skills_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+}
+
+template DI_Tab_CE_Languages
+{
+    onclick = "[GetVariableSystem.Set('char_editor_tab', 'languages')]"
+    onclick = "[GetScriptedGui('DI_cd_pillar_catalogue_init_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+}
+
+template DI_Tab_CE_Modifiers
+{
+    onclick = "[GetVariableSystem.Set('char_editor_tab', 'modifiers')]"
+    onclick = "[GetVariableSystem.Clear('DI_modifier_clear_pending')]"
+}
+
+template DI_Tab_Modifiers_Stats
+{
+    onclick = "[GetVariableSystem.Set('ce_modifiers_tab', 'stats')]"
+    using = DI_mc_stats_open
+}
+
+template DI_Tab_Modifiers_MAA
+{
+    onclick = "[GetVariableSystem.Set('ce_modifiers_tab', 'maa')]"
+    using = DI_mc_maa_open
+}
+
+template DI_Tab_Modifiers_Presets
+{
+    onclick = "[GetVariableSystem.Set('ce_modifiers_tab', 'custom')]"
+}
+
+template DI_CE_Prepare_Pins
+{
+    onclick = "[GetScriptedGui('DI_pins_refresh_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+}
+
+template DI_Workspace_Open_Stats
+{
+    using = DI_CE_Prepare_Pins
+    using = DI_Tab_CE_Stats
+    onclick = "[GetVariableSystem.Set('DI_char_editor_window_visible', 'yes')]"
+}
+
+template DI_Workspace_Open_Skills
+{
+    using = DI_CE_Prepare_Pins
+    using = DI_Tab_CE_Skills
+    onclick = "[GetVariableSystem.Set('DI_char_editor_window_visible', 'yes')]"
+}
+
+template DI_Workspace_Open_Modifier_Stats
+{
+    using = DI_CE_Prepare_Pins
+    using = DI_Tab_CE_Modifiers
+    using = DI_Tab_Modifiers_Stats
+    onclick = "[GetVariableSystem.Set('DI_char_editor_window_visible', 'yes')]"
+}
+
+template DI_Workspace_Open_Modifier_MAA
+{
+    using = DI_CE_Prepare_Pins
+    using = DI_Tab_CE_Modifiers
+    using = DI_Tab_Modifiers_MAA
+    onclick = "[GetVariableSystem.Set('DI_char_editor_window_visible', 'yes')]"
+}
+
+template DI_Workspace_Open_Modifier_Presets
+{
+    using = DI_CE_Prepare_Pins
+    using = DI_Tab_CE_Modifiers
+    using = DI_Tab_Modifiers_Presets
+    onclick = "[GetVariableSystem.Set('DI_char_editor_window_visible', 'yes')]"
+}
+
+template DI_Pins_Select_Stat_Target
+{
+    onclick = "[GetScriptedGui('DI_pins_focus_character_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target', Character.MakeScope).End)]"
+    onclick = "[GetScriptedGui('DI_ce_set_target_mode_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('mode', MakeScopeFlag('list')).End)]"
+    onclick = "[GetVariableSystem.Clear('DI_modifier_clear_pending')]"
+}
+
+# Title Manager
+
+template DI_Tab_TM_Quick
+{
+    onclick = "[GetVariableSystem.Set('title_manager_tab', 'quick_actions')]"
+    onclick = "[GetVariableSystem.Clear('DI_tm_roster_menu')]"
+}
+
+template DI_Tab_TM_Explorer
+{
+    onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_refresh')).End)]"
+    onclick = "[GetVariableSystem.Set('DI_tm_browser_visible', 'yes')]"
+}
+
+template DI_Tab_TM_Conversion
+{
+    onclick = "[GetScriptedGui('DI_tm_rite_init_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+    onclick = "[GetVariableSystem.Set('title_manager_tab', 'conversion')]"
+    onclick = "[GetVariableSystem.Clear('DI_tm_roster_menu')]"
+}
+
+template DI_Tab_TM_Domiciles
+{
+    onclick = "[GetScriptedGui('DI_dm_refresh_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+    onclick = "[GetVariableSystem.Set('title_manager_tab', 'domiciles')]"
+    onclick = "[GetVariableSystem.Clear('DI_tm_roster_menu')]"
+}
+
+template DI_Tab_TM_County_Stats
+{
+    onclick = "[GetScriptedGui('DI_title_manager_county_stats_load').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+    onclick = "[GetVariableSystem.Set('title_manager_tab', 'county_stats')]"
+    onclick = "[GetVariableSystem.Clear('DI_tm_roster_menu')]"
+}
+
+template DI_Tab_TM_Province
+{
+    onclick = "[GetVariableSystem.Set('DI_tm_province_load_requested', 'yes')]"
+    onclick = "[GetVariableSystem.Clear('DI_tm_roster_menu')]"
+}
+
+# Tracked armies, accolades and disasters
+
+template DI_Tab_AS_Tracked
+{
+    onclick = "[GetScriptedGui('DI_AS_prune_tracked_armies').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+    onclick = "[GetVariableSystem.Clear('DI_AS_category_menu')]"
+    onclick = "[GetVariableSystem.Set('DI_AS_armies_tab', 'yes')]"
+}
+
+template DI_Tab_Acc_Accolades
+{
+    onclick = "[GetVariableSystem.Set('DI_acc_tab', 'accolades')]"
+    onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+}
+
+template DI_Tab_Acc_Knights
+{
+    onclick = "[GetVariableSystem.Set('DI_acc_tab', 'knights')]"
+    onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+}
+
+template DI_Tab_Acc_Create
+{
+    onclick = "[GetVariableSystem.Set('DI_acc_tab', 'create')]"
+    onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+}
+
+template DI_Dis_Reset_Choices
+{
+    onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
+    onclick = "[GetVariableSystem.Clear('DI_dis_confirm')]"
+}
+
+template DI_Dis_Refresh
+{
+    onclick = "[GetScriptedGui('DI_dis_refresh_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+}
+
+template DI_Tab_Dis_Natural
+{
+    onclick = "[GetVariableSystem.Set('DI_dis_tab', 'natural')]"
+    using = DI_Dis_Reset_Choices
+}
+
+template DI_Tab_Dis_Epidemic
+{
+    onclick = "[GetVariableSystem.Set('DI_dis_tab', 'epidemic')]"
+    using = DI_Dis_Reset_Choices
+}
+
+# Window startup shared by the main cards and external shortcuts
+
+template DI_Workspace_Open_Character_Editor
+{
+    using = DI_CE_Prepare_Pins
+    onclick = "[GetVariableSystem.Set('DI_char_editor_window_visible', 'yes')]"
+}
+
+template DI_Workspace_Open_Currency
+{
+    onclick = "[GetScriptedGui('DI_pins_refresh_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+    onclick = "[GetVariableSystem.Set('DI_currency_window_visible', 'yes')]"
+}
+
+template DI_Workspace_Open_Dynasty_Explorer
+{
+    onclick = "[GetScriptedGui('DI_de_open').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+    onclick = "[GetVariableSystem.Set('DI_de_visible', 'yes')]"
+}
+
+template DI_Workspace_Open_Dynasty_Legacies
+{
+    onclick = "[GetScriptedGui('DI_dl_select_target').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target', GetPlayer.MakeScope).End)]"
+    onclick = "[GetVariableSystem.Clear('DI_dl_target_picker')]"
+    onclick = "[GetVariableSystem.Set('DI_dynasty_legacies_visible', 'yes')]"
+}
+
+template DI_Workspace_Open_Artifacts
+{
+    onclick = "[GetScriptedGui('DI_artifact_select_char_init').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+    onclick = "[GetVariableSystem.Set('DI_artifact_window_visible', 'yes')]"
+    using = DI_mc_art_open
+}
+
+template DI_Workspace_Open_Death
+{
+    onclick = "[GetVariableSystem.Clear('DI_death_character_picker')]"
+    onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
+    onclick = "[GetVariableSystem.Set('DI_death_window_visible', 'yes')]"
+}
+
+template DI_Workspace_Open_Accolades
+{
+    onclick = "[GetScriptedGui('DI_acc_open_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+    onclick = "[GetVariableSystem.Clear('DI_acc_picker')]"
+    onclick = "[GetVariableSystem.Clear('DI_acc_retire_armed')]"
+    onclick = "[GetVariableSystem.Set('DI_acc_window_visible', 'yes')]"
+}
+
+template DI_Workspace_Open_Disaster_Manager
+{
+    using = DI_Dis_Reset_Choices
+    using = DI_Dis_Refresh
+    onclick = "[GetVariableSystem.Set('DI_dis_window_visible', 'yes')]"
+}
+
+# Cultural Editor
+
+template DI_Culture_Prepare_Player
+{
+    onclick = "[GetScriptedGui('DI_innovation_select_char_init').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+}
+
+template DI_Tab_Culture_Overview
+{
+    onclick = "[GetVariableSystem.Set('DI_culture_view_tabs', 'overview')]"
+    onclick = "[GetVariableSystem.Set('DI_cultural_editor_reformation_mode', 'hide')]"
+}
+
+template DI_Tab_Culture_Innovations
+{
+    onclick = "[GetVariableSystem.Set('DI_culture_view_tabs', 'innovations')]"
+    onclick = "[GetVariableSystem.Set('DI_cultural_editor_reformation_mode', 'hide')]"
+}
+
+template DI_Tab_Culture_Acceptance
+{
+    onclick = "[GetVariableSystem.Set('DI_culture_view_tabs', 'acceptance')]"
+    onclick = "[GetVariableSystem.Set('DI_cultural_editor_reformation_mode', 'hide')]"
+}
+
+template DI_Tab_Culture_Convert
+{
+    onclick = "[GetVariableSystem.Set('DI_culture_view_tabs', 'convert')]"
+    onclick = "[GetVariableSystem.Set('DI_cultural_editor_reformation_mode', 'hide')]"
+}

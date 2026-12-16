@@ -1,0 +1,159 @@
+﻿# Disaster Manager triggers. scope:DI_dis_type and scope:DI_dis_mode are flags
+# from the window; they are only compared against literal flags here.
+
+# County scope. A flood needs a vanilla flood river (flood_region_list) that has
+# no flood running, the same check vanilla uses when it picks a river.
+DI_dis_flood_county_valid_trigger = {
+    save_temporary_scope_as = DI_dis_flood_county
+    NOT = { any_county_situation = { situation_type = natural_disaster_flood } }
+    any_in_global_list = {
+        variable = flood_region_list
+        save_temporary_scope_as = DI_dis_river_temp
+        NOT = {
+            any_in_global_list = {
+                variable = ongoing_floods
+                var:river_region ?= scope:DI_dis_river_temp
+            }
+        }
+        scope:DI_dis_flood_county.title_province ?= { geographical_region = scope:DI_dis_river_temp }
+    }
+}
+
+# County scope: can the chosen natural disaster start here?
+DI_dis_candidate_county_trigger = {
+    exists = holder
+    trigger_if = {
+        limit = { scope:DI_dis_type = flag:flood }
+        DI_dis_flood_county_valid_trigger = yes
+    }
+    trigger_else = {
+        scope:DI_dis_type = flag:earthquake
+        NOT = { any_county_situation = { situation_type = natural_disaster_earthquake } }
+    }
+}
+
+# County scope: can an epidemic start here?
+DI_dis_ep_candidate_county_trigger = {
+    exists = holder
+}
+
+# County scope: inside the region chosen in the window (root.var:DI_dis_region,
+# a DI_de_region_* flag). Unset or Anywhere matches every county. The flag is
+# read straight from the variable: a flag can't be saved as a scope value.
+DI_dis_region_county_trigger = {
+    OR = {
+        NOT = { exists = root.var:DI_dis_region }
+        root.var:DI_dis_region = flag:DI_de_region_any
+        # Some counties have no province; ?= skips them quietly.
+        title_province ?= { DI_province_in_region_choice_trigger = { CHOICE = root.var:DI_dis_region } }
+    }
+}
+
+# Landed title scope: the county a selected title stands for (a county itself,
+# a barony's county, or a higher title's capital county) passes CANDIDATE.
+DI_dis_title_county_trigger = {
+    trigger_if = {
+        limit = { tier = tier_county }
+        $CANDIDATE$ = yes
+    }
+    trigger_else_if = {
+        limit = { tier = tier_barony }
+        de_jure_liege ?= { $CANDIDATE$ = yes }
+    }
+    trigger_else = {
+        title_capital_county ?= { $CANDIDATE$ = yes }
+    }
+}
+
+# Character scope (the player). Cheap check for the Trigger and Start buttons.
+# Capital and Selected Titles test the counties themselves; Region and Realm are only
+# searched when clicked, because a world-wide search every frame is too slow.
+DI_dis_has_target_trigger = {
+    switch = {
+        trigger = scope:DI_dis_mode
+        flag:capital = { capital_county ?= { $CANDIDATE$ = yes } }
+        flag:selected = {
+            any_in_list = {
+                variable = DI_selected_titles
+                DI_dis_title_county_trigger = { CANDIDATE = $CANDIDATE$ }
+            }
+        }
+        flag:realm = { is_landed = yes }
+        flag:region = { always = yes }
+    }
+}
+
+# Situation scope: one of the two vanilla natural disasters.
+DI_dis_is_natural_disaster_trigger = {
+    OR = {
+        situation_type = natural_disaster_earthquake
+        situation_type = natural_disaster_flood
+    }
+}
+
+# Anywhere (including the default unset region) must go through Clear All.
+DI_dis_can_clear_at_target_trigger = {
+    trigger_if = {
+        limit = { scope:DI_dis_mode = flag:region }
+        exists = var:DI_dis_region
+        NOT = { var:DI_dis_region = flag:DI_de_region_any }
+    }
+}
+
+# Situation scope: touches the target chosen in the window. Selected Titles is
+# handled in DI_dis_clear_effect, which walks the selected counties instead.
+DI_dis_situation_at_target_trigger = {
+    switch = {
+        trigger = scope:DI_dis_mode
+        flag:capital = { any_situation_county = { this = root.capital_county } }
+        flag:realm = {
+            any_situation_county = {
+                holder ?= {
+                    OR = {
+                        this = root
+                        target_is_liege_or_above = root
+                    }
+                }
+            }
+        }
+        flag:region = { any_situation_county = { DI_dis_region_county_trigger = yes } }
+    }
+}
+
+# Character scope. Is this character safe from EPIDEMIC for good: immune to
+# every disease, immune to that outbreak (vanilla list immunised_plagues), or
+# immune for life to its disease? Vanilla's immune_to_epidemic is true when
+# the character is NOT yet immune, hence the NOT.
+DI_dis_immune_to_epidemic_trigger = {
+    OR = {
+        has_character_flag = immune_to_disease
+        DI_dis_outbreak_immune_trigger = { EPIDEMIC = $EPIDEMIC$ }
+        DI_dis_lifetime_immune_trigger = { EPIDEMIC = $EPIDEMIC$ }
+    }
+}
+
+# Character scope. EPIDEMIC is on the vanilla immunised_plagues list.
+DI_dis_outbreak_immune_trigger = {
+    is_target_in_variable_list = {
+        name = immunised_plagues
+        target = $EPIDEMIC$
+    }
+}
+
+# Character scope. Lifetime immunity to EPIDEMIC's own disease.
+DI_dis_lifetime_immune_trigger = {
+    OR = {
+        AND = {
+            has_character_flag = disease_immunity_smallpox
+            $EPIDEMIC$.epidemic_type.epidemic_trait = trait:smallpox
+        }
+        AND = {
+            has_character_flag = disease_immunity_measles
+            $EPIDEMIC$.epidemic_type.epidemic_trait = trait:measles
+        }
+        AND = {
+            has_character_flag = disease_immunity_bubonic_plague
+            $EPIDEMIC$.epidemic_type.epidemic_trait = trait:bubonic_plague
+        }
+    }
+}

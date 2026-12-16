@@ -1,0 +1,257 @@
+﻿# Focus tab of the Diplomacy Manager (DI_diplomacy.gui).
+# Each button takes a FocusType datacontext. Script decides which buttons
+# show (government, DLC) and which are usable (age), see
+# common/scripted_guis/DI_diplomacy_focus_sgui.txt.
+
+types DI_Diplomacy_Focus_Types
+{
+    type DI_Dip_Focus_Button = widget {
+        size = { 180 64 }
+        visible = "[GetScriptedGui('DI_dip_set_focus').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('focus', MakeScopeFlag(FocusType.GetKey)).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_primary_recipient'), GetVariableSystem.Get('DI_diplomacy_primary_recipient'), 'character'), 'character'))).End)]"
+
+        DI_UI_List_Row = {
+            size = { 100% 100% }
+            layoutpolicy_horizontal = fixed
+            down = "[And(Not(GetVariableSystem.Exists('DI_diplomacy_relation_batch')), EqualTo_string(FocusType.GetKey, GetPlayer.MakeScope.Var('DI_primary_character').Char.GetFocus.GetKey))]"
+            enabled = "[GetScriptedGui('DI_dip_set_focus').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('focus', MakeScopeFlag(FocusType.GetKey)).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_primary_recipient'), GetVariableSystem.Get('DI_diplomacy_primary_recipient'), 'character'), 'character'))).End)]"
+            onclick = "[GetScriptedGui('DI_dip_set_focus').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('focus', MakeScopeFlag(FocusType.GetKey)).AddScope('recipient', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_diplomacy_relation_batch'), Select_CString(GetVariableSystem.Exists('DI_diplomacy_primary_recipient'), GetVariableSystem.Get('DI_diplomacy_primary_recipient'), 'character'), 'character'))).End)]"
+            tooltip = DI_dip_focus_button_tt
+        }
+
+        icon_flat_standard_gold = {
+            size = { 44 44 }
+            parentanchor = left|vcenter
+            widgetanchor = left|vcenter
+            position = { 10 0 }
+            texture = "[FocusType.GetIcon]"
+            alwaystransparent = yes
+        }
+
+        text_multi = {
+            size = { 116 56 }
+            parentanchor = left|vcenter
+            widgetanchor = left|vcenter
+            position = { 60 0 }
+            autoresize = no
+            max_width = 116
+            align = left|vcenter|nobaseline
+            using = DI_UI_Label_Text
+            fontsize = 15
+            fontsize_min = 11
+            elide = right
+            text = "[FocusType.GetNameNoTooltip]"
+            alwaystransparent = yes
+        }
+    }
+
+    # Up to three buttons per row, so rows never pass the window edge.
+    type DI_Dip_Focus_Row = hbox {
+        layoutpolicy_horizontal = expanding
+        spacing = 6
+        ignoreinvisible = yes
+        block "focus_row_buttons" {}
+        expand = {}
+    }
+
+    type DI_Dip_Focus_Subheading = text_single {
+        layoutpolicy_horizontal = expanding
+        size = { 0 26 }
+        autoresize = no
+        align = left|vcenter
+        using = DI_UI_Label_Text
+    }
+
+    type DI_Dip_Focus_Heading = text_single {
+        layoutpolicy_horizontal = expanding
+        size = { 0 30 }
+        autoresize = no
+        align = left|vcenter
+        using = DI_UI_Heading_Text
+        using = Font_Size_Medium
+    }
+}
+
+template DI_Diplomacy_Focus_Tab
+{
+    DI_UI_Scrollbox = {
+        size = { 600 0 }
+        layoutpolicy_vertical = expanding
+        visible = "[GetVariableSystem.HasValue('diplomacy_tab', 'focus')]"
+        using = Animation_Tab_Switch
+        blockoverride "scrollbox_margins" { margin = { 0 8 } }
+        blockoverride "scrollbox_content" {
+            vbox = {
+                name = "focus_list"
+                layoutpolicy_horizontal = expanding
+                margin = { 12 0 }
+                spacing = 5
+                ignoreinvisible = yes
+
+                text_multi = {
+                    layoutpolicy_horizontal = expanding
+                    size = { 576 0 }
+                    max_width = 576
+                    autoresize = yes
+                    using = DI_UI_Secondary_Text
+                    text = DI_dip_focus_hint
+                }
+
+                hbox = {
+                    layoutpolicy_horizontal = expanding
+                    spacing = 6
+                    visible = "[Not(GetVariableSystem.Exists('DI_diplomacy_relation_batch'))]"
+
+                    icon_flat_standard_gold = {
+                        size = { 28 28 }
+                        visible = "[GetPlayer.MakeScope.Var('DI_primary_character').Char.GetFocus.IsValid]"
+                        texture = "[GetPlayer.MakeScope.Var('DI_primary_character').Char.GetFocus.GetIcon]"
+                        alwaystransparent = yes
+                    }
+                    text_single = {
+                        size = { 0 30 }
+                        layoutpolicy_horizontal = expanding
+                        autoresize = no
+                        align = left|vcenter
+                        using = DI_UI_Label_Text
+                        text = "[SelectLocalization(GetPlayer.MakeScope.Var('DI_primary_character').Char.GetFocus.IsValid, 'DI_dip_focus_current', 'DI_dip_focus_current_none')]"
+                    }
+                }
+
+                DI_Dip_Focus_Heading = { text = DI_dip_focus_education_heading }
+                vbox = {
+                    layoutpolicy_horizontal = expanding
+                    spacing = 6
+                    ignoreinvisible = yes
+                    DI_Dip_Focus_Row = {
+                        blockoverride "focus_row_buttons" {
+                            DI_Dip_Focus_Button = { datacontext = "[GetFocusType('education_diplomacy')]" }
+                            DI_Dip_Focus_Button = { datacontext = "[GetFocusType('education_martial')]" }
+                            DI_Dip_Focus_Button = { datacontext = "[GetFocusType('education_stewardship')]" }
+                        }
+                    }
+                    DI_Dip_Focus_Row = {
+                        blockoverride "focus_row_buttons" {
+                            DI_Dip_Focus_Button = { datacontext = "[GetFocusType('education_intrigue')]" }
+                            DI_Dip_Focus_Button = { datacontext = "[GetFocusType('education_learning')]" }
+                        }
+                    }
+                }
+
+                DI_UI_Section_Divider = {}
+
+                DI_Dip_Focus_Heading = { text = DI_dip_focus_lifestyle_heading }
+                vbox = {
+                    layoutpolicy_horizontal = expanding
+                    spacing = 6
+                    ignoreinvisible = yes
+                    DI_Dip_Focus_Subheading = { text = "[GetLifestyle('diplomacy_lifestyle').GetNameNoTooltip]" }
+                    DI_Dip_Focus_Row = {
+                        blockoverride "focus_row_buttons" {
+                            DI_Dip_Focus_Button = { datacontext = "[GetFocusType('diplomacy_foreign_affairs_focus')]" }
+                            DI_Dip_Focus_Button = { datacontext = "[GetFocusType('diplomacy_majesty_focus')]" }
+                            DI_Dip_Focus_Button = { datacontext = "[GetFocusType('diplomacy_family_focus')]" }
+                        }
+                    }
+                    DI_Dip_Focus_Row = {
+                        blockoverride "focus_row_buttons" {
+                            DI_Dip_Focus_Button = { datacontext = "[GetFocusType('diplomacy_merchant_focus')]" }
+                            DI_Dip_Focus_Button = { datacontext = "[GetFocusType('diplomacy_adventurer_focus')]" }
+                        }
+                    }
+                }
+                vbox = {
+                    layoutpolicy_horizontal = expanding
+                    spacing = 6
+                    ignoreinvisible = yes
+                    DI_Dip_Focus_Subheading = { text = "[GetLifestyle('martial_lifestyle').GetNameNoTooltip]" }
+                    DI_Dip_Focus_Row = {
+                        blockoverride "focus_row_buttons" {
+                            DI_Dip_Focus_Button = { datacontext = "[GetFocusType('martial_strategy_focus')]" }
+                            DI_Dip_Focus_Button = { datacontext = "[GetFocusType('martial_authority_focus')]" }
+                            DI_Dip_Focus_Button = { datacontext = "[GetFocusType('martial_chivalry_focus')]" }
+                        }
+                    }
+                    DI_Dip_Focus_Row = {
+                        blockoverride "focus_row_buttons" {
+                            DI_Dip_Focus_Button = { datacontext = "[GetFocusType('martial_merchant_focus')]" }
+                            DI_Dip_Focus_Button = { datacontext = "[GetFocusType('martial_adventurer_focus')]" }
+                        }
+                    }
+                }
+                vbox = {
+                    layoutpolicy_horizontal = expanding
+                    spacing = 6
+                    ignoreinvisible = yes
+                    DI_Dip_Focus_Subheading = { text = "[GetLifestyle('stewardship_lifestyle').GetNameNoTooltip]" }
+                    DI_Dip_Focus_Row = {
+                        blockoverride "focus_row_buttons" {
+                            DI_Dip_Focus_Button = { datacontext = "[GetFocusType('stewardship_wealth_focus')]" }
+                            DI_Dip_Focus_Button = { datacontext = "[GetFocusType('stewardship_domain_focus')]" }
+                            DI_Dip_Focus_Button = { datacontext = "[GetFocusType('stewardship_duty_focus')]" }
+                        }
+                    }
+                    DI_Dip_Focus_Row = {
+                        blockoverride "focus_row_buttons" {
+                            DI_Dip_Focus_Button = { datacontext = "[GetFocusType('stewardship_merchant_focus')]" }
+                            DI_Dip_Focus_Button = { datacontext = "[GetFocusType('stewardship_adventurer_focus')]" }
+                        }
+                    }
+                }
+                vbox = {
+                    layoutpolicy_horizontal = expanding
+                    spacing = 6
+                    ignoreinvisible = yes
+                    DI_Dip_Focus_Subheading = { text = "[GetLifestyle('intrigue_lifestyle').GetNameNoTooltip]" }
+                    DI_Dip_Focus_Row = {
+                        blockoverride "focus_row_buttons" {
+                            DI_Dip_Focus_Button = { datacontext = "[GetFocusType('intrigue_skulduggery_focus')]" }
+                            DI_Dip_Focus_Button = { datacontext = "[GetFocusType('intrigue_temptation_focus')]" }
+                            DI_Dip_Focus_Button = { datacontext = "[GetFocusType('intrigue_intimidation_focus')]" }
+                        }
+                    }
+                    DI_Dip_Focus_Row = {
+                        blockoverride "focus_row_buttons" {
+                            DI_Dip_Focus_Button = { datacontext = "[GetFocusType('intrigue_merchant_focus')]" }
+                            DI_Dip_Focus_Button = { datacontext = "[GetFocusType('intrigue_adventurer_focus')]" }
+                        }
+                    }
+                }
+                vbox = {
+                    layoutpolicy_horizontal = expanding
+                    spacing = 6
+                    ignoreinvisible = yes
+                    DI_Dip_Focus_Subheading = { text = "[GetLifestyle('learning_lifestyle').GetNameNoTooltip]" }
+                    DI_Dip_Focus_Row = {
+                        blockoverride "focus_row_buttons" {
+                            DI_Dip_Focus_Button = { datacontext = "[GetFocusType('learning_medicine_focus')]" }
+                            DI_Dip_Focus_Button = { datacontext = "[GetFocusType('learning_scholarship_focus')]" }
+                            DI_Dip_Focus_Button = { datacontext = "[GetFocusType('learning_theology_focus')]" }
+                        }
+                    }
+                    DI_Dip_Focus_Row = {
+                        blockoverride "focus_row_buttons" {
+                            DI_Dip_Focus_Button = { datacontext = "[GetFocusType('learning_merchant_focus')]" }
+                            DI_Dip_Focus_Button = { datacontext = "[GetFocusType('learning_adventurer_focus')]" }
+                        }
+                    }
+                }
+                vbox = {
+                    layoutpolicy_horizontal = expanding
+                    spacing = 6
+                    ignoreinvisible = yes
+                    visible = "[HasDlcFeature('wandering_nobles')]"
+                    DI_Dip_Focus_Subheading = { text = "[GetLifestyle('wanderer_lifestyle').GetNameNoTooltip]" }
+                    DI_Dip_Focus_Row = {
+                        blockoverride "focus_row_buttons" {
+                            DI_Dip_Focus_Button = { datacontext = "[GetFocusType('wanderer_internal_affairs_focus')]" }
+                            DI_Dip_Focus_Button = { datacontext = "[GetFocusType('wanderer_journey_focus')]" }
+                            DI_Dip_Focus_Button = { datacontext = "[GetFocusType('wanderer_destination_focus')]" }
+                        }
+                    }
+                }
+
+                expand = {}
+            }
+        }
+    }
+}

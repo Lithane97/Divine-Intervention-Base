@@ -1,0 +1,1071 @@
+﻿# Glory & Accolades: edit the accolades of a chosen owner, their knights, and create new accolades.
+# Script lives in common/scripted_guis/DI_accolades_sgui.txt and common/scripted_effects/DI_accolades_effects.txt.
+
+types DI_Accolades_Widgets
+{
+    # Accolade type choice on the Create tab. A plain icon keeps the attribute art in
+    # its own colours; DI_UI_Icon_Button's gold icon would tint it.
+    type DI_Acc_Type_Button = DI_UI_Button {
+        size = { 176 40 }
+        hbox = {
+            size = { 100% 100% }
+            margin = { 8 2 }
+            spacing = 6
+            alwaystransparent = yes
+            icon = {
+                size = { 28 28 }
+                texture = "[AccoladeType.GetIcon]"
+                alwaystransparent = yes
+            }
+            text_single = {
+                using = DI_UI_Label_Text
+                size = { 0 100% }
+                layoutpolicy_horizontal = expanding
+                autoresize = no
+                align = left|vcenter
+                elide = right
+                fontsize_min = 12
+                text = "[AccoladeType.GetNameNoTooltip]"
+                alwaystransparent = yes
+            }
+        }
+    }
+
+    type DI_Acc_Character_Button = DI_UI_Target_Button {
+        size = { 180 34 }
+        using = tooltip_below
+    }
+}
+
+window = {
+    name = "DI_accolades_window"
+    using = DI_Window_Size_Wide
+    using = DI_Window_Frame
+    alwaystransparent = no
+    visible = "[GetVariableSystem.Exists('DI_acc_window_visible')]"
+    state = {
+        name = _show
+        using = Animation_FadeIn_Quick
+        on_finish = "[PdxGuiWidget.StackTop]"
+    }
+    state = { name = _hide using = Animation_FadeOut_Quick }
+
+    DI_Window_Layout = {
+        parentanchor = top|left
+        widgetanchor = top|left
+        restrictparent_min = no
+        ignoreinvisible = yes
+
+        blockoverride "di_window_header" {
+            DI_Window_Header = {
+                blockoverride "di_header_size" { size = { 726 56 } }
+                blockoverride "di_header_title_width" { maximumsize = { 661 -1 } }
+                blockoverride "di_header_title" { text = DI_acc_title }
+                blockoverride "di_header_close" { using = DI_Close_Accolades }
+            }
+        }
+
+        blockoverride "di_window_target" {
+            vbox = {
+                size = { 726 112 }
+                spacing = 6
+                hbox = {
+                    size = { 726 34 }
+                    spacing = 6
+                    text_single = {
+                        using = DI_UI_Heading_Text
+                        size = { 90 34 }
+                        align = left|vcenter
+                        text = DI_acc_owner
+                    }
+                    DI_UI_Target_Button = {
+                        size = { 90 34 }
+                        using = tooltip_below
+                        text = DI_acc_me
+                        tooltip = DI_acc_me_tt
+                        down = "[ObjectsEqual(GetPlayer.MakeScope.Var('DI_acc_owner').Char, GetPlayer)]"
+                        onclick = "[GetScriptedGui('DI_acc_select_character_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('role', MakeScopeFlag('me')).End)]"
+                        onclick = "[GetVariableSystem.Clear('DI_acc_picker')]"
+                    }
+                    DI_Acc_Character_Button = {
+                        text = "[Select_CString(GetScriptedGui('DI_acc_has_owner_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetPlayer.MakeScope.Var('DI_acc_owner').Char.GetNameNoTooltip, Localize('DI_select_character'))]"
+                        tooltip = DI_acc_owner_tt
+                        down = "[GetVariableSystem.HasValue('DI_acc_picker', 'owner')]"
+                        onclick = "[GetScriptedGui('DI_pins_refresh_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                        onclick = "[GetVariableSystem.SetOrToggle('DI_acc_picker', 'owner')]"
+                        onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+                    }
+                    expand = {}
+                    text_single = {
+                        using = DI_UI_Label_Text
+                        visible = "[GetScriptedGui('DI_acc_has_owner_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                        datacontext = "[GetPlayer.MakeScope.Var('DI_acc_owner').Char]"
+                        text = DI_acc_slots
+                        tooltip = "[Character.GetNumAccoladeSlotsBreakdown]"
+                    }
+                    DI_UI_Step_Button = {
+                        size = { 34 30 }
+                        raw_text = "-"
+                        tooltip = DI_acc_slot_minus_tt
+                        enabled = "[GetScriptedGui('DI_acc_slots_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('step', MakeScopeFlag('minus')).End)]"
+                        onclick = "[GetScriptedGui('DI_acc_slots_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('step', MakeScopeFlag('minus')).End)]"
+                    }
+                    DI_UI_Step_Button = {
+                        size = { 34 30 }
+                        raw_text = "+"
+                        tooltip = DI_acc_slot_plus_tt
+                        enabled = "[GetScriptedGui('DI_acc_slots_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('step', MakeScopeFlag('plus')).End)]"
+                        onclick = "[GetScriptedGui('DI_acc_slots_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('step', MakeScopeFlag('plus')).End)]"
+                    }
+                }
+                hbox = {
+                    size = { 726 34 }
+                    spacing = 6
+                    text_single = {
+                        using = DI_UI_Heading_Text
+                        size = { 90 34 }
+                        align = left|vcenter
+                        text = DI_acc_selected
+                    }
+                    DI_Acc_Character_Button = {
+                        text = "[Select_CString(GetScriptedGui('DI_acc_has_pick_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetPlayer.MakeScope.Var('DI_acc_pick').Char.GetNameNoTooltip, Localize('DI_select_character'))]"
+                        tooltip = DI_acc_selected_tt
+                        down = "[GetVariableSystem.HasValue('DI_acc_picker', 'pick')]"
+                        onclick = "[GetScriptedGui('DI_pins_refresh_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                        onclick = "[GetVariableSystem.SetOrToggle('DI_acc_picker', 'pick')]"
+                        onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+                    }
+                    DI_UI_Button = {
+                        size = { 150 34 }
+                        text = DI_acc_make_knight
+                        tooltip = DI_acc_make_knight_tt
+                        enabled = "[GetScriptedGui('DI_acc_knight_status_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('mode', MakeScopeFlag('force')).End)]"
+                        onclick = "[GetScriptedGui('DI_acc_knight_status_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('mode', MakeScopeFlag('force')).End)]"
+                    }
+                    DI_UI_Button = {
+                        size = { 150 34 }
+                        text = DI_acc_default_knight
+                        tooltip = DI_acc_default_knight_tt
+                        enabled = "[GetScriptedGui('DI_acc_knight_status_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('mode', MakeScopeFlag('default')).End)]"
+                        onclick = "[GetScriptedGui('DI_acc_knight_status_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('mode', MakeScopeFlag('default')).End)]"
+                    }
+                    expand = {}
+                }
+                hbox = {
+                    size = { 726 32 }
+                    spacing = 20
+                    ignoreinvisible = yes
+                    background = { using = DI_UI_Inset_Surface }
+                    margin_left = 12
+                    margin_right = 12
+                    text_single = {
+                        using = DI_UI_Label_Text
+                        maximumsize = { 700 -1 }
+                        elide = right
+                        visible = "[GetScriptedGui('DI_acc_has_owner_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                        datacontext = "[GetPlayer.MakeScope.Var('DI_acc_owner').Char]"
+                        text = DI_acc_summary
+                    }
+                    expand = {}
+                }
+            }
+        }
+
+        blockoverride "di_window_content" {
+            widget = {
+                size = { 726 474 }
+                scissor = yes
+                DI_Window_Split = {
+                    size = { 726 474 }
+                    visible = "[Not(GetVariableSystem.Exists('DI_acc_picker'))]"
+                    blockoverride "di_split_navigation" {
+                        DI_Window_Category_Column = {
+                            blockoverride "di_category_size" { size = { 158 474 } }
+                            blockoverride "di_category_buttons" {
+                                DI_UI_Category_Button = {
+                                    size = { 148 38 }
+                                    down = "[Or(GetVariableSystem.HasValue('DI_acc_tab', 'accolades'), Not(GetVariableSystem.Exists('DI_acc_tab')))]"
+                                    using = DI_Tab_Acc_Accolades
+                                    blockoverride "di_icon" { texture = "gfx/interface/icons/flat_icons/knight.dds" }
+                                    blockoverride "di_label" { text = DI_acc_tab_accolades }
+                                }
+                                DI_UI_Category_Button = {
+                                    size = { 148 38 }
+                                    down = "[GetVariableSystem.HasValue('DI_acc_tab', 'knights')]"
+                                    using = DI_Tab_Acc_Knights
+                                    blockoverride "di_icon" { texture = "gfx/interface/icons/flat_icons/knight_effectiveness.dds" }
+                                    blockoverride "di_label" { text = DI_acc_tab_knights }
+                                }
+                                DI_UI_Category_Button = {
+                                    size = { 148 38 }
+                                    down = "[GetVariableSystem.HasValue('DI_acc_tab', 'create')]"
+                                    using = DI_Tab_Acc_Create
+                                    blockoverride "di_icon" { texture = "gfx/interface/icons/flat_icons/plus.dds" }
+                                    blockoverride "di_label" { text = DI_acc_tab_create }
+                                }
+                            }
+                        }
+                    }
+                    blockoverride "di_split_content" {
+                        widget = {
+                            size = { 556 474 }
+
+                            # Accolades: every accolade of the owner, with glory, rank and knight actions.
+                            DI_UI_Scrollbox = {
+                                size = { 556 474 }
+                                visible = "[Or(GetVariableSystem.HasValue('DI_acc_tab', 'accolades'), Not(GetVariableSystem.Exists('DI_acc_tab')))]"
+                                blockoverride "scrollbox_margins" {
+                                    margin_top = 8
+                                    margin_bottom = 8
+                                    margin_left = 4
+                                    margin_right = 4
+                                }
+                                blockoverride "scrollbox_empty" {
+                                    visible = "[Or(Not(GetScriptedGui('DI_acc_has_owner_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)), IsDataModelEmpty(GetPlayer.MakeScope.Var('DI_acc_owner').Char.GetAccolades))]"
+                                    text = DI_acc_no_accolades
+                                    using = DI_UI_Secondary_Text
+                                }
+                                blockoverride "scrollbox_content" {
+                                    fixedgridbox = {
+                                        parentanchor = top|left
+                                        widgetanchor = top|left
+                                        visible = "[GetScriptedGui('DI_acc_has_owner_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                        maxhorizontalslots = 1
+                                        addcolumn = 540
+                                        addrow = 178
+                                        datamodel = "[GetPlayer.MakeScope.Var('DI_acc_owner').Char.GetAccolades]"
+                                        item = {
+                                            widget = {
+                                                size = { 536 172 }
+                                                background = { using = DI_UI_Raised_Surface }
+                                                vbox = {
+                                                    size = { 536 172 }
+                                                    margin = { 8 6 }
+                                                    spacing = 4
+                                                    hbox = {
+                                                        layoutpolicy_horizontal = expanding
+                                                        spacing = 8
+                                                        icon = {
+                                                            size = { 30 30 }
+                                                            texture = "[Accolade.GetCurrentRankIcon]"
+                                                        }
+                                                        text_single = {
+                                                            using = DI_UI_Heading_Text
+                                                            maximumsize = { 300 -1 }
+                                                            elide = right
+                                                            text = "[Accolade.GetName]"
+                                                        }
+                                                        expand = {}
+                                                        text_single = {
+                                                            using = DI_UI_Label_Text
+                                                            text = DI_acc_row_rank_glory
+                                                            tooltip = "[Accolade.GetGloryTooltip]"
+                                                        }
+                                                    }
+                                                    hbox = {
+                                                        layoutpolicy_horizontal = expanding
+                                                        spacing = 16
+                                                        text_single = {
+                                                            using = DI_UI_Label_Text
+                                                            maximumsize = { 250 -1 }
+                                                            elide = right
+                                                            text = DI_acc_row_knight
+                                                        }
+                                                        text_single = {
+                                                            using = DI_UI_Label_Text
+                                                            maximumsize = { 250 -1 }
+                                                            elide = right
+                                                            visible = "[Accolade.GetSuccessor.IsValid]"
+                                                            text = DI_acc_row_successor
+                                                        }
+                                                        text_single = {
+                                                            using = DI_UI_Secondary_Text
+                                                            visible = "[Not(Accolade.GetSuccessor.IsValid)]"
+                                                            text = DI_acc_row_no_successor
+                                                        }
+                                                        expand = {}
+                                                    }
+                                                    hbox = {
+                                                        layoutpolicy_horizontal = expanding
+                                                        spacing = 4
+                                                        text_single = {
+                                                            using = DI_UI_Label_Text
+                                                            size = { 60 28 }
+                                                            align = left|vcenter
+                                                            text = DI_acc_glory
+                                                        }
+                                                        DI_UI_Step_Button = {
+                                                            size = { 58 28 }
+                                                            raw_text = "-1000"
+                                                            tooltip = DI_acc_glory_step_tt
+                                                            onclick = "[GetScriptedGui('DI_acc_glory_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('accolade', Accolade.MakeScope).AddScope('amount', MakeScopeFlag('m1000')).End)]"
+                                                        }
+                                                        DI_UI_Step_Button = {
+                                                            size = { 58 28 }
+                                                            raw_text = "-250"
+                                                            tooltip = DI_acc_glory_step_tt
+                                                            onclick = "[GetScriptedGui('DI_acc_glory_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('accolade', Accolade.MakeScope).AddScope('amount', MakeScopeFlag('m250')).End)]"
+                                                        }
+                                                        DI_UI_Step_Button = {
+                                                            size = { 58 28 }
+                                                            raw_text = "-50"
+                                                            tooltip = DI_acc_glory_step_tt
+                                                            onclick = "[GetScriptedGui('DI_acc_glory_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('accolade', Accolade.MakeScope).AddScope('amount', MakeScopeFlag('m50')).End)]"
+                                                        }
+                                                        DI_UI_Step_Button = {
+                                                            size = { 58 28 }
+                                                            raw_text = "+50"
+                                                            tooltip = DI_acc_glory_step_tt
+                                                            onclick = "[GetScriptedGui('DI_acc_glory_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('accolade', Accolade.MakeScope).AddScope('amount', MakeScopeFlag('p50')).End)]"
+                                                        }
+                                                        DI_UI_Step_Button = {
+                                                            size = { 58 28 }
+                                                            raw_text = "+250"
+                                                            tooltip = DI_acc_glory_step_tt
+                                                            onclick = "[GetScriptedGui('DI_acc_glory_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('accolade', Accolade.MakeScope).AddScope('amount', MakeScopeFlag('p250')).End)]"
+                                                        }
+                                                        DI_UI_Step_Button = {
+                                                            size = { 58 28 }
+                                                            raw_text = "+1000"
+                                                            tooltip = DI_acc_glory_step_tt
+                                                            onclick = "[GetScriptedGui('DI_acc_glory_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('accolade', Accolade.MakeScope).AddScope('amount', MakeScopeFlag('p1000')).End)]"
+                                                        }
+                                                        expand = {}
+                                                    }
+                                                    hbox = {
+                                                        layoutpolicy_horizontal = expanding
+                                                        spacing = 4
+                                                        text_single = {
+                                                            using = DI_UI_Label_Text
+                                                            size = { 60 28 }
+                                                            align = left|vcenter
+                                                            text = DI_acc_rank
+                                                        }
+                                                        DI_UI_Step_Button = {
+                                                            size = { 34 28 }
+                                                            raw_text = "0"
+                                                            tooltip = DI_acc_rank_r0_tt
+                                                            DI_UI_Focus_Frame = { size = { 262 28 } visible = "[GetVariableSystem.HasValue('DI_focus', 'acc_rank')]" }
+                                                            down = "[EqualTo_int32(Accolade.GetCurrentRankNumber, '(int32)0')]"
+                                                            onclick = "[GetScriptedGui('DI_acc_rank_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('accolade', Accolade.MakeScope).AddScope('rank', MakeScopeFlag('r0')).End)]"
+                                                        }
+                                                        DI_UI_Step_Button = {
+                                                            size = { 34 28 }
+                                                            raw_text = "1"
+                                                            tooltip = DI_acc_rank_r1_tt
+                                                            down = "[EqualTo_int32(Accolade.GetCurrentRankNumber, '(int32)1')]"
+                                                            onclick = "[GetScriptedGui('DI_acc_rank_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('accolade', Accolade.MakeScope).AddScope('rank', MakeScopeFlag('r1')).End)]"
+                                                        }
+                                                        DI_UI_Step_Button = {
+                                                            size = { 34 28 }
+                                                            raw_text = "2"
+                                                            tooltip = DI_acc_rank_r2_tt
+                                                            down = "[EqualTo_int32(Accolade.GetCurrentRankNumber, '(int32)2')]"
+                                                            onclick = "[GetScriptedGui('DI_acc_rank_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('accolade', Accolade.MakeScope).AddScope('rank', MakeScopeFlag('r2')).End)]"
+                                                        }
+                                                        DI_UI_Step_Button = {
+                                                            size = { 34 28 }
+                                                            raw_text = "3"
+                                                            tooltip = DI_acc_rank_r3_tt
+                                                            down = "[EqualTo_int32(Accolade.GetCurrentRankNumber, '(int32)3')]"
+                                                            onclick = "[GetScriptedGui('DI_acc_rank_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('accolade', Accolade.MakeScope).AddScope('rank', MakeScopeFlag('r3')).End)]"
+                                                        }
+                                                        DI_UI_Step_Button = {
+                                                            size = { 34 28 }
+                                                            raw_text = "4"
+                                                            tooltip = DI_acc_rank_r4_tt
+                                                            down = "[EqualTo_int32(Accolade.GetCurrentRankNumber, '(int32)4')]"
+                                                            onclick = "[GetScriptedGui('DI_acc_rank_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('accolade', Accolade.MakeScope).AddScope('rank', MakeScopeFlag('r4')).End)]"
+                                                        }
+                                                        DI_UI_Step_Button = {
+                                                            size = { 34 28 }
+                                                            raw_text = "5"
+                                                            tooltip = DI_acc_rank_r5_tt
+                                                            down = "[EqualTo_int32(Accolade.GetCurrentRankNumber, '(int32)5')]"
+                                                            onclick = "[GetScriptedGui('DI_acc_rank_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('accolade', Accolade.MakeScope).AddScope('rank', MakeScopeFlag('r5')).End)]"
+                                                        }
+                                                        DI_UI_Step_Button = {
+                                                            size = { 34 28 }
+                                                            raw_text = "6"
+                                                            tooltip = DI_acc_rank_r6_tt
+                                                            down = "[EqualTo_int32(Accolade.GetCurrentRankNumber, '(int32)6')]"
+                                                            onclick = "[GetScriptedGui('DI_acc_rank_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('accolade', Accolade.MakeScope).AddScope('rank', MakeScopeFlag('r6')).End)]"
+                                                        }
+                                                        expand = {}
+                                                    }
+                                                    hbox = {
+                                                        layoutpolicy_horizontal = expanding
+                                                        spacing = 4
+                                                        DI_UI_Button = {
+                                                            size = { 128 30 }
+                                                            text = DI_acc_make_successor
+                                                            DI_UI_Focus_Frame = { visible = "[GetVariableSystem.HasValue('DI_focus', 'acc_successor')]" }
+                                                            tooltip = DI_acc_make_successor_tt
+                                                            enabled = "[GetScriptedGui('DI_acc_successor_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('accolade', Accolade.MakeScope).End)]"
+                                                            onclick = "[GetScriptedGui('DI_acc_successor_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('accolade', Accolade.MakeScope).End)]"
+                                                        }
+                                                        DI_UI_Button = {
+                                                            size = { 128 30 }
+                                                            text = DI_acc_swap_knight
+                                                            tooltip = DI_acc_swap_knight_tt
+                                                            enabled = "[GetScriptedGui('DI_acc_swap_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('accolade', Accolade.MakeScope).End)]"
+                                                            onclick = "[GetScriptedGui('DI_acc_swap_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('accolade', Accolade.MakeScope).End)]"
+                                                        }
+                                                        DI_UI_Button = {
+                                                            size = { 128 30 }
+                                                            visible = "[ObjectsEqual(Accolade.GetOwner, GetPlayer)]"
+                                                            text = DI_acc_manage
+                                                            tooltip = DI_acc_manage_tt
+                                                            onclick = "[OpenGameViewData('accolade_view', Accolade.GetID)]"
+                                                        }
+                                                        expand = {}
+                                                        DI_UI_Button = {
+                                                            size = { 110 30 }
+                                                            visible = "[GetVariableSystem.Exists('DI_acc_retire_armed')]"
+                                                            text = DI_acc_retire
+                                                            tooltip = DI_acc_retire_tt
+                                                            onclick = "[GetScriptedGui('DI_acc_retire_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('accolade', Accolade.MakeScope).End)]"
+                                                            onclick = "[GetVariableSystem.Clear('DI_acc_retire_armed')]"
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            # Knights: the owner's knights. Click one to select it.
+                            DI_UI_Scrollbox = {
+                                size = { 556 474 }
+                                visible = "[GetVariableSystem.HasValue('DI_acc_tab', 'knights')]"
+                                blockoverride "scrollbox_margins" {
+                                    margin_top = 8
+                                    margin_bottom = 8
+                                    margin_left = 4
+                                    margin_right = 4
+                                }
+                                blockoverride "scrollbox_empty" {
+                                    visible = "[Or(Not(GetScriptedGui('DI_acc_has_owner_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)), IsDataModelEmpty(GetPlayer.MakeScope.Var('DI_acc_owner').Char.GetKnights))]"
+                                    text = DI_acc_no_knights
+                                    using = DI_UI_Secondary_Text
+                                }
+                                blockoverride "scrollbox_content" {
+                                    fixedgridbox = {
+                                        parentanchor = top|left
+                                        widgetanchor = top|left
+                                        visible = "[GetScriptedGui('DI_acc_has_owner_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+                                        maxhorizontalslots = 1
+                                        addcolumn = 540
+                                        addrow = 40
+                                        datamodel = "[GetPlayer.MakeScope.Var('DI_acc_owner').Char.GetKnights]"
+                                        item = {
+                                            widget = {
+                                                size = { 536 36 }
+                                                DI_UI_Button = {
+                                                    size = { 536 36 }
+                                                    tooltip = DI_acc_pick_knight_tt
+                                                    down = "[ObjectsEqual(Character.Self, GetPlayer.MakeScope.Var('DI_acc_pick').Char)]"
+                                                    onclick = "[GetScriptedGui('DI_acc_select_character_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target', Character.MakeScope).AddScope('role', MakeScopeFlag('pick')).End)]"
+                                                }
+                                                # Name on the left and fixed tag columns on the right, so long names never run under the tags.
+                                                text_single = {
+                                                    using = DI_UI_Label_Text
+                                                    parentanchor = left|vcenter
+                                                    widgetanchor = left|vcenter
+                                                    position = { 10 0 }
+                                                    size = { 340 36 }
+                                                    autoresize = no
+                                                    align = left|vcenter
+                                                    elide = right
+                                                    fontsize_min = 12
+                                                    text = "[Character.GetUINameNotMeNoTooltip]"
+                                                    alwaystransparent = yes
+                                                }
+                                                text_single = {
+                                                    using = DI_UI_Secondary_Text
+                                                    parentanchor = right|vcenter
+                                                    widgetanchor = right|vcenter
+                                                    position = { -98 0 }
+                                                    size = { 86 36 }
+                                                    autoresize = no
+                                                    align = right|vcenter
+                                                    visible = "[Character.IsAcclaimedKnight]"
+                                                    text = DI_acc_tag_acclaimed
+                                                    alwaystransparent = yes
+                                                }
+                                                text_single = {
+                                                    using = DI_UI_Secondary_Text
+                                                    parentanchor = right|vcenter
+                                                    widgetanchor = right|vcenter
+                                                    position = { -10 0 }
+                                                    size = { 86 36 }
+                                                    autoresize = no
+                                                    align = right|vcenter
+                                                    visible = "[Character.IsAccoladeSuccessor]"
+                                                    text = DI_acc_tag_successor
+                                                    alwaystransparent = yes
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            # Create: pick a type and a starting rank for the selected character.
+                            vbox = {
+                                size = { 556 474 }
+                                visible = "[GetVariableSystem.HasValue('DI_acc_tab', 'create')]"
+                                spacing = 6
+                                hbox = {
+                                    layoutpolicy_horizontal = expanding
+                                    spacing = 8
+                                    margin_left = 4
+                                    DI_UI_Filter_Menu_Button = {
+                                        size = { 180 34 }
+                                        text = "[Localize(Concatenate('DI_acc_tier_', Select_CString(GetVariableSystem.Exists('DI_acc_tier'), GetVariableSystem.Get('DI_acc_tier'), 'all')))]"
+                                        tooltip = DI_acc_tier_tt
+                                        down = "[GetVariableSystem.HasValue('DI_acc_menu', 'tier')]"
+                                        onclick = "[GetVariableSystem.SetOrToggle('DI_acc_menu', 'tier')]"
+                                    }
+                                    DI_UI_Filter_Menu_Button = {
+                                        size = { 180 34 }
+                                        text = "[Localize(Concatenate('DI_acc_rank_', Select_CString(GetVariableSystem.Exists('DI_acc_rank'), GetVariableSystem.Get('DI_acc_rank'), 'r0')))]"
+                                        tooltip = DI_acc_start_rank_tt
+                                        down = "[GetVariableSystem.HasValue('DI_acc_menu', 'rank')]"
+                                        onclick = "[GetVariableSystem.SetOrToggle('DI_acc_menu', 'rank')]"
+                                    }
+                                    expand = {}
+                                }
+                                widget = {
+                                    size = { 556 434 }
+                                    DI_UI_Scrollbox = {
+                                        size = { 556 434 }
+                                        blockoverride "scrollbox_margins" {
+                                            margin_top = 6
+                                            margin_bottom = 6
+                                            margin_left = 6
+                                            margin_right = 6
+                                        }
+                                        blockoverride "scrollbox_content" {
+                                            vbox = {
+                                                layoutpolicy_horizontal = expanding
+                                                spacing = 8
+                                                vbox = {
+                                                    layoutpolicy_horizontal = expanding
+                                                    spacing = 4
+                                                    visible = "[Or(Not(GetVariableSystem.Exists('DI_acc_tier')), GetVariableSystem.HasValue('DI_acc_tier', 'common'))]"
+                                                    text_single = {
+                                                        using = DI_UI_Heading_Text
+                                                        size = { 536 26 }
+                                                        align = left|vcenter
+                                                        text = DI_acc_tier_common
+                                                    }
+                                                    hbox = {
+                                                        spacing = 4
+                                                        DI_Acc_Type_Button = {
+                                                            datacontext = "[GetAccoladeType('marauder_attribute')]"
+                                                            tooltip = "[AccoladeType.GetName]"
+                                                            down = "[GetVariableSystem.HasValue('DI_acc_type', 'marauder_attribute')]"
+                                                            onclick = "[GetVariableSystem.Set('DI_acc_type', 'marauder_attribute')]"
+                                                            onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+                                                        }
+                                                        DI_Acc_Type_Button = {
+                                                            datacontext = "[GetAccoladeType('idealist_attribute')]"
+                                                            tooltip = "[AccoladeType.GetName]"
+                                                            down = "[GetVariableSystem.HasValue('DI_acc_type', 'idealist_attribute')]"
+                                                            onclick = "[GetVariableSystem.Set('DI_acc_type', 'idealist_attribute')]"
+                                                            onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+                                                        }
+                                                        DI_Acc_Type_Button = {
+                                                            datacontext = "[GetAccoladeType('charmer_attribute')]"
+                                                            tooltip = "[AccoladeType.GetName]"
+                                                            down = "[GetVariableSystem.HasValue('DI_acc_type', 'charmer_attribute')]"
+                                                            onclick = "[GetVariableSystem.Set('DI_acc_type', 'charmer_attribute')]"
+                                                            onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+                                                        }
+                                                        expand = {}
+                                                    }
+                                                    hbox = {
+                                                        spacing = 4
+                                                        DI_Acc_Type_Button = {
+                                                            datacontext = "[GetAccoladeType('thug_attribute')]"
+                                                            tooltip = "[AccoladeType.GetName]"
+                                                            down = "[GetVariableSystem.HasValue('DI_acc_type', 'thug_attribute')]"
+                                                            onclick = "[GetVariableSystem.Set('DI_acc_type', 'thug_attribute')]"
+                                                            onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+                                                        }
+                                                        DI_Acc_Type_Button = {
+                                                            datacontext = "[GetAccoladeType('disciplinarian_attribute')]"
+                                                            tooltip = "[AccoladeType.GetName]"
+                                                            down = "[GetVariableSystem.HasValue('DI_acc_type', 'disciplinarian_attribute')]"
+                                                            onclick = "[GetVariableSystem.Set('DI_acc_type', 'disciplinarian_attribute')]"
+                                                            onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+                                                        }
+                                                        DI_Acc_Type_Button = {
+                                                            datacontext = "[GetAccoladeType('fanatic_attribute')]"
+                                                            tooltip = "[AccoladeType.GetName]"
+                                                            down = "[GetVariableSystem.HasValue('DI_acc_type', 'fanatic_attribute')]"
+                                                            onclick = "[GetVariableSystem.Set('DI_acc_type', 'fanatic_attribute')]"
+                                                            onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+                                                        }
+                                                        expand = {}
+                                                    }
+                                                    hbox = {
+                                                        spacing = 4
+                                                        DI_Acc_Type_Button = {
+                                                            datacontext = "[GetAccoladeType('valiant_attribute')]"
+                                                            tooltip = "[AccoladeType.GetName]"
+                                                            down = "[GetVariableSystem.HasValue('DI_acc_type', 'valiant_attribute')]"
+                                                            onclick = "[GetVariableSystem.Set('DI_acc_type', 'valiant_attribute')]"
+                                                            onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+                                                        }
+                                                        DI_Acc_Type_Button = {
+                                                            datacontext = "[GetAccoladeType('stalwart_attribute')]"
+                                                            tooltip = "[AccoladeType.GetName]"
+                                                            down = "[GetVariableSystem.HasValue('DI_acc_type', 'stalwart_attribute')]"
+                                                            onclick = "[GetVariableSystem.Set('DI_acc_type', 'stalwart_attribute')]"
+                                                            onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+                                                        }
+                                                        DI_Acc_Type_Button = {
+                                                            datacontext = "[GetAccoladeType('scoundrel_attribute')]"
+                                                            tooltip = "[AccoladeType.GetName]"
+                                                            down = "[GetVariableSystem.HasValue('DI_acc_type', 'scoundrel_attribute')]"
+                                                            onclick = "[GetVariableSystem.Set('DI_acc_type', 'scoundrel_attribute')]"
+                                                            onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+                                                        }
+                                                        expand = {}
+                                                    }
+                                                }
+                                                vbox = {
+                                                    layoutpolicy_horizontal = expanding
+                                                    spacing = 4
+                                                    visible = "[Or(Not(GetVariableSystem.Exists('DI_acc_tier')), GetVariableSystem.HasValue('DI_acc_tier', 'skilled'))]"
+                                                    text_single = {
+                                                        using = DI_UI_Heading_Text
+                                                        size = { 536 26 }
+                                                        align = left|vcenter
+                                                        text = DI_acc_tier_skilled
+                                                    }
+                                                    hbox = {
+                                                        spacing = 4
+                                                        DI_Acc_Type_Button = {
+                                                            datacontext = "[GetAccoladeType('politicker_attribute')]"
+                                                            tooltip = "[AccoladeType.GetName]"
+                                                            down = "[GetVariableSystem.HasValue('DI_acc_type', 'politicker_attribute')]"
+                                                            onclick = "[GetVariableSystem.Set('DI_acc_type', 'politicker_attribute')]"
+                                                            onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+                                                        }
+                                                        DI_Acc_Type_Button = {
+                                                            datacontext = "[GetAccoladeType('tactician_attribute')]"
+                                                            tooltip = "[AccoladeType.GetName]"
+                                                            down = "[GetVariableSystem.HasValue('DI_acc_type', 'tactician_attribute')]"
+                                                            onclick = "[GetVariableSystem.Set('DI_acc_type', 'tactician_attribute')]"
+                                                            onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+                                                        }
+                                                        DI_Acc_Type_Button = {
+                                                            datacontext = "[GetAccoladeType('reeve_attribute')]"
+                                                            tooltip = "[AccoladeType.GetName]"
+                                                            down = "[GetVariableSystem.HasValue('DI_acc_type', 'reeve_attribute')]"
+                                                            onclick = "[GetVariableSystem.Set('DI_acc_type', 'reeve_attribute')]"
+                                                            onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+                                                        }
+                                                        expand = {}
+                                                    }
+                                                    hbox = {
+                                                        spacing = 4
+                                                        DI_Acc_Type_Button = {
+                                                            datacontext = "[GetAccoladeType('manipulator_attribute')]"
+                                                            tooltip = "[AccoladeType.GetName]"
+                                                            down = "[GetVariableSystem.HasValue('DI_acc_type', 'manipulator_attribute')]"
+                                                            onclick = "[GetVariableSystem.Set('DI_acc_type', 'manipulator_attribute')]"
+                                                            onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+                                                        }
+                                                        DI_Acc_Type_Button = {
+                                                            datacontext = "[GetAccoladeType('mentor_attribute')]"
+                                                            tooltip = "[AccoladeType.GetName]"
+                                                            down = "[GetVariableSystem.HasValue('DI_acc_type', 'mentor_attribute')]"
+                                                            onclick = "[GetVariableSystem.Set('DI_acc_type', 'mentor_attribute')]"
+                                                            onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+                                                        }
+                                                        DI_Acc_Type_Button = {
+                                                            datacontext = "[GetAccoladeType('contender_attribute')]"
+                                                            tooltip = "[AccoladeType.GetName]"
+                                                            down = "[GetVariableSystem.HasValue('DI_acc_type', 'contender_attribute')]"
+                                                            onclick = "[GetVariableSystem.Set('DI_acc_type', 'contender_attribute')]"
+                                                            onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+                                                        }
+                                                        expand = {}
+                                                    }
+                                                }
+                                                vbox = {
+                                                    layoutpolicy_horizontal = expanding
+                                                    spacing = 4
+                                                    visible = "[Or(Not(GetVariableSystem.Exists('DI_acc_tier')), GetVariableSystem.HasValue('DI_acc_tier', 'eminent'))]"
+                                                    text_single = {
+                                                        using = DI_UI_Heading_Text
+                                                        size = { 536 26 }
+                                                        align = left|vcenter
+                                                        text = DI_acc_tier_eminent
+                                                    }
+                                                    hbox = {
+                                                        spacing = 4
+                                                        DI_Acc_Type_Button = {
+                                                            datacontext = "[GetAccoladeType('huntsmaster_attribute')]"
+                                                            tooltip = "[AccoladeType.GetName]"
+                                                            down = "[GetVariableSystem.HasValue('DI_acc_type', 'huntsmaster_attribute')]"
+                                                            onclick = "[GetVariableSystem.Set('DI_acc_type', 'huntsmaster_attribute')]"
+                                                            onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+                                                        }
+                                                        DI_Acc_Type_Button = {
+                                                            datacontext = "[GetAccoladeType('blademaster_attribute')]"
+                                                            tooltip = "[AccoladeType.GetName]"
+                                                            down = "[GetVariableSystem.HasValue('DI_acc_type', 'blademaster_attribute')]"
+                                                            onclick = "[GetVariableSystem.Set('DI_acc_type', 'blademaster_attribute')]"
+                                                            onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+                                                        }
+                                                        DI_Acc_Type_Button = {
+                                                            datacontext = "[GetAccoladeType('master_of_revels_attribute')]"
+                                                            tooltip = "[AccoladeType.GetName]"
+                                                            down = "[GetVariableSystem.HasValue('DI_acc_type', 'master_of_revels_attribute')]"
+                                                            onclick = "[GetVariableSystem.Set('DI_acc_type', 'master_of_revels_attribute')]"
+                                                            onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+                                                        }
+                                                        expand = {}
+                                                    }
+                                                    hbox = {
+                                                        spacing = 4
+                                                        DI_Acc_Type_Button = {
+                                                            datacontext = "[GetAccoladeType('house_knight_attribute')]"
+                                                            tooltip = "[AccoladeType.GetName]"
+                                                            down = "[GetVariableSystem.HasValue('DI_acc_type', 'house_knight_attribute')]"
+                                                            onclick = "[GetVariableSystem.Set('DI_acc_type', 'house_knight_attribute')]"
+                                                            onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+                                                        }
+                                                        expand = {}
+                                                    }
+                                                }
+                                                vbox = {
+                                                    layoutpolicy_horizontal = expanding
+                                                    spacing = 4
+                                                    visible = "[Or(Not(GetVariableSystem.Exists('DI_acc_tier')), GetVariableSystem.HasValue('DI_acc_tier', 'maa'))]"
+                                                    text_single = {
+                                                        using = DI_UI_Heading_Text
+                                                        size = { 536 26 }
+                                                        align = left|vcenter
+                                                        text = DI_acc_tier_maa
+                                                    }
+                                                    hbox = {
+                                                        spacing = 4
+                                                        DI_Acc_Type_Button = {
+                                                            datacontext = "[GetAccoladeType('archer_attribute')]"
+                                                            tooltip = "[AccoladeType.GetName]"
+                                                            down = "[GetVariableSystem.HasValue('DI_acc_type', 'archer_attribute')]"
+                                                            onclick = "[GetVariableSystem.Set('DI_acc_type', 'archer_attribute')]"
+                                                            onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+                                                        }
+                                                        DI_Acc_Type_Button = {
+                                                            datacontext = "[GetAccoladeType('skirmisher_attribute')]"
+                                                            tooltip = "[AccoladeType.GetName]"
+                                                            down = "[GetVariableSystem.HasValue('DI_acc_type', 'skirmisher_attribute')]"
+                                                            onclick = "[GetVariableSystem.Set('DI_acc_type', 'skirmisher_attribute')]"
+                                                            onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+                                                        }
+                                                        DI_Acc_Type_Button = {
+                                                            datacontext = "[GetAccoladeType('pike_attribute')]"
+                                                            tooltip = "[AccoladeType.GetName]"
+                                                            down = "[GetVariableSystem.HasValue('DI_acc_type', 'pike_attribute')]"
+                                                            onclick = "[GetVariableSystem.Set('DI_acc_type', 'pike_attribute')]"
+                                                            onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+                                                        }
+                                                        expand = {}
+                                                    }
+                                                    hbox = {
+                                                        spacing = 4
+                                                        DI_Acc_Type_Button = {
+                                                            datacontext = "[GetAccoladeType('outrider_attribute')]"
+                                                            tooltip = "[AccoladeType.GetName]"
+                                                            down = "[GetVariableSystem.HasValue('DI_acc_type', 'outrider_attribute')]"
+                                                            onclick = "[GetVariableSystem.Set('DI_acc_type', 'outrider_attribute')]"
+                                                            onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+                                                        }
+                                                        DI_Acc_Type_Button = {
+                                                            datacontext = "[GetAccoladeType('vanguard_attribute')]"
+                                                            tooltip = "[AccoladeType.GetName]"
+                                                            down = "[GetVariableSystem.HasValue('DI_acc_type', 'vanguard_attribute')]"
+                                                            onclick = "[GetVariableSystem.Set('DI_acc_type', 'vanguard_attribute')]"
+                                                            onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+                                                        }
+                                                        DI_Acc_Type_Button = {
+                                                            datacontext = "[GetAccoladeType('lancer_attribute')]"
+                                                            tooltip = "[AccoladeType.GetName]"
+                                                            down = "[GetVariableSystem.HasValue('DI_acc_type', 'lancer_attribute')]"
+                                                            onclick = "[GetVariableSystem.Set('DI_acc_type', 'lancer_attribute')]"
+                                                            onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+                                                        }
+                                                        expand = {}
+                                                    }
+                                                    hbox = {
+                                                        spacing = 4
+                                                        DI_Acc_Type_Button = {
+                                                            datacontext = "[GetAccoladeType('crossbowmen_attribute')]"
+                                                            tooltip = "[AccoladeType.GetName]"
+                                                            down = "[GetVariableSystem.HasValue('DI_acc_type', 'crossbowmen_attribute')]"
+                                                            onclick = "[GetVariableSystem.Set('DI_acc_type', 'crossbowmen_attribute')]"
+                                                            onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+                                                        }
+                                                        DI_Acc_Type_Button = {
+                                                            datacontext = "[GetAccoladeType('besieger_attribute')]"
+                                                            tooltip = "[AccoladeType.GetName]"
+                                                            down = "[GetVariableSystem.HasValue('DI_acc_type', 'besieger_attribute')]"
+                                                            onclick = "[GetVariableSystem.Set('DI_acc_type', 'besieger_attribute')]"
+                                                            onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+                                                        }
+                                                        DI_Acc_Type_Button = {
+                                                            datacontext = "[GetAccoladeType('camelry_attribute')]"
+                                                            tooltip = "[AccoladeType.GetName]"
+                                                            down = "[GetVariableSystem.HasValue('DI_acc_type', 'camelry_attribute')]"
+                                                            onclick = "[GetVariableSystem.Set('DI_acc_type', 'camelry_attribute')]"
+                                                            onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+                                                        }
+                                                        expand = {}
+                                                    }
+                                                    hbox = {
+                                                        spacing = 4
+                                                        DI_Acc_Type_Button = {
+                                                            datacontext = "[GetAccoladeType('elephantry_attribute')]"
+                                                            tooltip = "[AccoladeType.GetName]"
+                                                            down = "[GetVariableSystem.HasValue('DI_acc_type', 'elephantry_attribute')]"
+                                                            onclick = "[GetVariableSystem.Set('DI_acc_type', 'elephantry_attribute')]"
+                                                            onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+                                                        }
+                                                        DI_Acc_Type_Button = {
+                                                            datacontext = "[GetAccoladeType('horse_archer_attribute')]"
+                                                            tooltip = "[AccoladeType.GetName]"
+                                                            down = "[GetVariableSystem.HasValue('DI_acc_type', 'horse_archer_attribute')]"
+                                                            onclick = "[GetVariableSystem.Set('DI_acc_type', 'horse_archer_attribute')]"
+                                                            onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+                                                        }
+                                                        DI_Acc_Type_Button = {
+                                                            datacontext = "[GetAccoladeType('gunpowder_attribute')]"
+                                                            tooltip = "[AccoladeType.GetName]"
+                                                            down = "[GetVariableSystem.HasValue('DI_acc_type', 'gunpowder_attribute')]"
+                                                            onclick = "[GetVariableSystem.Set('DI_acc_type', 'gunpowder_attribute')]"
+                                                            onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+                                                        }
+                                                        expand = {}
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                    DI_UI_Filter_Menu = {
+                                        using = DI_TM_Filter_Overlay
+                                        position = { 4 0 }
+                                        size = { 170 190 }
+                                        visible = "[GetVariableSystem.HasValue('DI_acc_menu', 'tier')]"
+                                        blockoverride "di_filter_menu_panel_size" { size = { 170 190 } }
+                                        blockoverride "di_filter_menu_options" {
+                                            DI_UI_Filter_Choice = {
+                                                size = { 150 30 }
+                                                text = DI_acc_tier_all
+                                                down = "[Not(GetVariableSystem.Exists('DI_acc_tier'))]"
+                                                blockoverride "di_filter_selected" { visible = "[Not(GetVariableSystem.Exists('DI_acc_tier'))]" }
+                                                onclick = "[GetVariableSystem.Clear('DI_acc_tier')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+                                            }
+                                            DI_UI_Filter_Choice = {
+                                                size = { 150 30 }
+                                                text = DI_acc_tier_common
+                                                down = "[GetVariableSystem.HasValue('DI_acc_tier', 'common')]"
+                                                blockoverride "di_filter_selected" { visible = "[GetVariableSystem.HasValue('DI_acc_tier', 'common')]" }
+                                                onclick = "[GetVariableSystem.Set('DI_acc_tier', 'common')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+                                            }
+                                            DI_UI_Filter_Choice = {
+                                                size = { 150 30 }
+                                                text = DI_acc_tier_skilled
+                                                down = "[GetVariableSystem.HasValue('DI_acc_tier', 'skilled')]"
+                                                blockoverride "di_filter_selected" { visible = "[GetVariableSystem.HasValue('DI_acc_tier', 'skilled')]" }
+                                                onclick = "[GetVariableSystem.Set('DI_acc_tier', 'skilled')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+                                            }
+                                            DI_UI_Filter_Choice = {
+                                                size = { 150 30 }
+                                                text = DI_acc_tier_eminent
+                                                down = "[GetVariableSystem.HasValue('DI_acc_tier', 'eminent')]"
+                                                blockoverride "di_filter_selected" { visible = "[GetVariableSystem.HasValue('DI_acc_tier', 'eminent')]" }
+                                                onclick = "[GetVariableSystem.Set('DI_acc_tier', 'eminent')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+                                            }
+                                            DI_UI_Filter_Choice = {
+                                                size = { 150 30 }
+                                                text = DI_acc_tier_maa
+                                                down = "[GetVariableSystem.HasValue('DI_acc_tier', 'maa')]"
+                                                blockoverride "di_filter_selected" { visible = "[GetVariableSystem.HasValue('DI_acc_tier', 'maa')]" }
+                                                onclick = "[GetVariableSystem.Set('DI_acc_tier', 'maa')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+                                            }
+                                        }
+                                    }
+                                    DI_UI_Filter_Menu = {
+                                        using = DI_TM_Filter_Overlay
+                                        position = { 192 0 }
+                                        size = { 170 254 }
+                                        visible = "[GetVariableSystem.HasValue('DI_acc_menu', 'rank')]"
+                                        blockoverride "di_filter_menu_panel_size" { size = { 170 254 } }
+                                        blockoverride "di_filter_menu_options" {
+                                            DI_UI_Filter_Choice = {
+                                                size = { 150 30 }
+                                                text = DI_acc_rank_r0
+                                                down = "[GetVariableSystem.HasValue('DI_acc_rank', 'r0')]"
+                                                blockoverride "di_filter_selected" { visible = "[GetVariableSystem.HasValue('DI_acc_rank', 'r0')]" }
+                                                onclick = "[GetVariableSystem.Set('DI_acc_rank', 'r0')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+                                            }
+                                            DI_UI_Filter_Choice = {
+                                                size = { 150 30 }
+                                                text = DI_acc_rank_r1
+                                                down = "[GetVariableSystem.HasValue('DI_acc_rank', 'r1')]"
+                                                blockoverride "di_filter_selected" { visible = "[GetVariableSystem.HasValue('DI_acc_rank', 'r1')]" }
+                                                onclick = "[GetVariableSystem.Set('DI_acc_rank', 'r1')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+                                            }
+                                            DI_UI_Filter_Choice = {
+                                                size = { 150 30 }
+                                                text = DI_acc_rank_r2
+                                                down = "[GetVariableSystem.HasValue('DI_acc_rank', 'r2')]"
+                                                blockoverride "di_filter_selected" { visible = "[GetVariableSystem.HasValue('DI_acc_rank', 'r2')]" }
+                                                onclick = "[GetVariableSystem.Set('DI_acc_rank', 'r2')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+                                            }
+                                            DI_UI_Filter_Choice = {
+                                                size = { 150 30 }
+                                                text = DI_acc_rank_r3
+                                                down = "[GetVariableSystem.HasValue('DI_acc_rank', 'r3')]"
+                                                blockoverride "di_filter_selected" { visible = "[GetVariableSystem.HasValue('DI_acc_rank', 'r3')]" }
+                                                onclick = "[GetVariableSystem.Set('DI_acc_rank', 'r3')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+                                            }
+                                            DI_UI_Filter_Choice = {
+                                                size = { 150 30 }
+                                                text = DI_acc_rank_r4
+                                                down = "[GetVariableSystem.HasValue('DI_acc_rank', 'r4')]"
+                                                blockoverride "di_filter_selected" { visible = "[GetVariableSystem.HasValue('DI_acc_rank', 'r4')]" }
+                                                onclick = "[GetVariableSystem.Set('DI_acc_rank', 'r4')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+                                            }
+                                            DI_UI_Filter_Choice = {
+                                                size = { 150 30 }
+                                                text = DI_acc_rank_r5
+                                                down = "[GetVariableSystem.HasValue('DI_acc_rank', 'r5')]"
+                                                blockoverride "di_filter_selected" { visible = "[GetVariableSystem.HasValue('DI_acc_rank', 'r5')]" }
+                                                onclick = "[GetVariableSystem.Set('DI_acc_rank', 'r5')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+                                            }
+                                            DI_UI_Filter_Choice = {
+                                                size = { 150 30 }
+                                                text = DI_acc_rank_r6
+                                                down = "[GetVariableSystem.HasValue('DI_acc_rank', 'r6')]"
+                                                blockoverride "di_filter_selected" { visible = "[GetVariableSystem.HasValue('DI_acc_rank', 'r6')]" }
+                                                onclick = "[GetVariableSystem.Set('DI_acc_rank', 'r6')]"
+                                                onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                # Character picker: pinned characters, for the owner or the selected character.
+                vbox = {
+                    size = { 726 474 }
+                    visible = "[GetVariableSystem.Exists('DI_acc_picker')]"
+                    spacing = 8
+                    text_single = {
+                        using = DI_UI_Heading_Text
+                        size = { 726 28 }
+                        align = left|vcenter
+                        text = "[SelectLocalization(GetVariableSystem.HasValue('DI_acc_picker', 'owner'), 'DI_acc_choose_owner', 'DI_acc_choose_selected')]"
+                    }
+                    DI_UI_Scrollbox = {
+                        size = { 726 438 }
+                        blockoverride "scrollbox_empty" {
+                            visible = "[IsDataModelEmpty(GetPlayer.MakeScope.GetList('pinned_characters'))]"
+                            text = DI_pins_empty
+                            using = DI_UI_Secondary_Text
+                        }
+                        blockoverride "scrollbox_content" {
+                            fixedgridbox = {
+                                parentanchor = top|left
+                                widgetanchor = top|left
+                                maxhorizontalslots = 1
+                                addcolumn = 710
+                                addrow = 40
+                                datamodel = "[GetPlayer.MakeScope.GetList(Select_CString(GetVariableSystem.Exists('DI_acc_picker'), 'pinned_characters', 'DI_pin_empty_roster'))]"
+                                datamodel_reuse_widgets = yes
+                                item = {
+                                    DI_UI_Button = {
+                                        size = { 706 36 }
+                                        datacontext = "[Scope.GetCharacter]"
+                                        text = "[Character.GetUINameNotMeNoTooltip]"
+                                        enabled = "[Character.IsAlive]"
+                                        onclick = "[GetScriptedGui('DI_acc_select_character_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target', Character.MakeScope).AddScope('role', MakeScopeFlag(GetVariableSystem.Get('DI_acc_picker'))).End)]"
+                                        onclick = "[GetVariableSystem.Clear('DI_acc_picker')]"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                # Search highlight: this window's content.
+                DI_UI_Focus_Frame = { visible = "[GetVariableSystem.HasValue('DI_focus', 'acc_content')]" }
+            }
+        }
+
+        blockoverride "di_window_footer" {
+            DI_Window_Footer = {
+                size = { 726 34 }
+                blockoverride "di_footer_contents" {
+                    DI_UI_Checkbox = {
+                        visible = "[Or(GetVariableSystem.HasValue('DI_acc_tab', 'accolades'), Not(GetVariableSystem.Exists('DI_acc_tab')))]"
+                        tooltip = DI_acc_retire_mode_tt
+                        DI_UI_Focus_Frame = { visible = "[GetVariableSystem.HasValue('DI_focus', 'acc_retire')]" }
+                        onclick = "[GetVariableSystem.Toggle('DI_acc_retire_armed')]"
+                        blockoverride "checkbox" { checked = "[GetVariableSystem.Exists('DI_acc_retire_armed')]" }
+                        blockoverride "text" { text = DI_acc_retire_mode }
+                    }
+                    text_single = {
+                        using = DI_UI_Label_Text
+                        visible = "[GetVariableSystem.HasValue('DI_acc_tab', 'create')]"
+                        maximumsize = { 400 -1 }
+                        elide = right
+                        text = DI_acc_create_preview
+                    }
+                    expand = {}
+                    DI_UI_Button = {
+                        size = { 160 34 }
+                        visible = "[GetVariableSystem.HasValue('DI_acc_tab', 'create')]"
+                        text = DI_acc_create
+                        tooltip = DI_acc_create_tt
+                        enabled = "[And(And(GetScriptedGui('DI_acc_has_owner_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetPlayer.MakeScope.Var('DI_acc_owner').Char.HasFreeAccoladeSlots), GetScriptedGui('DI_acc_create_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('type', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_acc_type'), GetVariableSystem.Get('DI_acc_type'), 'none'))).AddScope('rank', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_acc_rank'), GetVariableSystem.Get('DI_acc_rank'), 'r0'))).End))]"
+                        onclick = "[GetScriptedGui('DI_acc_create_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('type', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_acc_type'), GetVariableSystem.Get('DI_acc_type'), 'none'))).AddScope('rank', MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_acc_rank'), GetVariableSystem.Get('DI_acc_rank'), 'r0'))).End)]"
+                        onclick = "[GetVariableSystem.Set('DI_acc_tab', 'accolades')]"
+                    }
+                }
+            }
+        }
+    }
+    # Search highlight: the whole window.
+    DI_UI_Focus_Frame = { visible = "[GetVariableSystem.HasValue('DI_focus', 'acc')]" }
+}
+
+template DI_Close_Accolades
+{
+    onclick = "[GetVariableSystem.Clear('DI_acc_window_visible')]"
+    onclick = "[GetVariableSystem.Clear('DI_acc_picker')]"
+    onclick = "[GetVariableSystem.Clear('DI_acc_menu')]"
+    onclick = "[GetVariableSystem.Clear('DI_acc_retire_armed')]"
+}

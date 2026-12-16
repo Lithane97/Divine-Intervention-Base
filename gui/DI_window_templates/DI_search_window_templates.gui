@@ -1,0 +1,47 @@
+﻿# Search window: a picker in its own movable window, so the list it filters
+# stays in view while the search changes. Reuse it for any menu's search:
+# a window with these templates, a DI_Window_Header and a content widget of
+# DI_Search_Window_Content size holding that menu's search controls.
+
+template DI_Search_Window_Frame
+{
+    using = DI_Window_Frame
+    alwaystransparent = no
+    using = DI_Window_Size_Standard
+    # Beside a Wide editor (DI_Window_Size_Wide), on its left.
+    block "di_search_position" {
+        parentanchor = right|vcenter
+        widgetanchor = right|vcenter
+        position = { -856 -50 }
+    }
+    # Opens in front of the editor and any other window.
+    state = {
+        name = _show
+        using = Animation_FadeIn_Quick
+        on_finish = "[PdxGuiWidget.StackTop]"
+    }
+    state = { name = _hide using = Animation_FadeOut_Quick }
+}
+
+# The content below the header of a standard window.
+template DI_Search_Window_Content
+{
+    using = DI_Standard_Picker_Bounds
+}
+
+# The same search window, narrower, beside the main menu launcher on its left.
+template DI_Search_Window_Frame_Launcher
+{
+    using = DI_Window_Frame
+    alwaystransparent = no
+    size = { 440 760 }
+    parentanchor = center
+    widgetanchor = right|vcenter
+    position = { -391 0 }
+    state = {
+        name = _show
+        using = Animation_FadeIn_Quick
+        on_finish = "[PdxGuiWidget.StackTop]"
+    }
+    state = { name = _hide using = Animation_FadeOut_Quick }
+}

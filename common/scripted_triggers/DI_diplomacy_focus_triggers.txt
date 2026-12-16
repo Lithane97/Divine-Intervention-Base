@@ -1,0 +1,152 @@
+﻿# Focus tab of the Diplomacy Manager.
+# scope:focus is a focus key flag passed by the GUI, scope:recipient is
+# flag:character (the Primary Character), flag:pinned or flag:list.
+# Root is the controlling player.
+
+DI_dip_focus_known_trigger = {
+    OR = {
+        scope:focus = flag:education_diplomacy
+        scope:focus = flag:education_martial
+        scope:focus = flag:education_stewardship
+        scope:focus = flag:education_intrigue
+        scope:focus = flag:education_learning
+        scope:focus = flag:diplomacy_foreign_affairs_focus
+        scope:focus = flag:diplomacy_majesty_focus
+        scope:focus = flag:diplomacy_family_focus
+        scope:focus = flag:martial_strategy_focus
+        scope:focus = flag:martial_authority_focus
+        scope:focus = flag:martial_chivalry_focus
+        scope:focus = flag:stewardship_wealth_focus
+        scope:focus = flag:stewardship_domain_focus
+        scope:focus = flag:stewardship_duty_focus
+        scope:focus = flag:intrigue_skulduggery_focus
+        scope:focus = flag:intrigue_temptation_focus
+        scope:focus = flag:intrigue_intimidation_focus
+        scope:focus = flag:learning_medicine_focus
+        scope:focus = flag:learning_scholarship_focus
+        scope:focus = flag:learning_theology_focus
+        scope:focus = flag:diplomacy_merchant_focus
+        scope:focus = flag:martial_merchant_focus
+        scope:focus = flag:stewardship_merchant_focus
+        scope:focus = flag:intrigue_merchant_focus
+        scope:focus = flag:learning_merchant_focus
+        scope:focus = flag:diplomacy_adventurer_focus
+        scope:focus = flag:martial_adventurer_focus
+        scope:focus = flag:stewardship_adventurer_focus
+        scope:focus = flag:intrigue_adventurer_focus
+        scope:focus = flag:learning_adventurer_focus
+        scope:focus = flag:wanderer_internal_affairs_focus
+        scope:focus = flag:wanderer_journey_focus
+        scope:focus = flag:wanderer_destination_focus
+    }
+}
+
+DI_dip_focus_is_education_trigger = {
+    OR = {
+        scope:focus = flag:education_diplomacy
+        scope:focus = flag:education_martial
+        scope:focus = flag:education_stewardship
+        scope:focus = flag:education_intrigue
+        scope:focus = flag:education_learning
+    }
+}
+
+DI_dip_focus_is_merchant_trigger = {
+    OR = {
+        scope:focus = flag:diplomacy_merchant_focus
+        scope:focus = flag:martial_merchant_focus
+        scope:focus = flag:stewardship_merchant_focus
+        scope:focus = flag:intrigue_merchant_focus
+        scope:focus = flag:learning_merchant_focus
+    }
+}
+
+DI_dip_focus_is_adventurer_trigger = {
+    OR = {
+        scope:focus = flag:diplomacy_adventurer_focus
+        scope:focus = flag:martial_adventurer_focus
+        scope:focus = flag:stewardship_adventurer_focus
+        scope:focus = flag:intrigue_adventurer_focus
+        scope:focus = flag:learning_adventurer_focus
+    }
+}
+
+DI_dip_focus_is_wanderer_trigger = {
+    OR = {
+        scope:focus = flag:wanderer_internal_affairs_focus
+        scope:focus = flag:wanderer_journey_focus
+        scope:focus = flag:wanderer_destination_focus
+    }
+}
+
+# Mirrors each focus's vanilla is_valid government check (common/focuses).
+# Journey and Destination have none. Education focuses have none.
+DI_dip_focus_government_fits_trigger = {
+    trigger_if = {
+        limit = { DI_dip_focus_is_merchant_trigger = yes }
+        government_has_flag = government_is_merchant
+    }
+    trigger_else_if = {
+        limit = { DI_dip_focus_is_adventurer_trigger = yes }
+        government_has_flag = government_is_landless_adventurer
+    }
+    trigger_else_if = {
+        limit = {
+            OR = {
+                DI_dip_focus_is_education_trigger = yes
+                scope:focus = flag:wanderer_journey_focus
+                scope:focus = flag:wanderer_destination_focus
+            }
+        }
+        always = yes
+    }
+    trigger_else = {
+        NOR = {
+            government_has_flag = government_is_landless_adventurer
+            government_has_flag = government_is_merchant
+        }
+    }
+}
+
+DI_dip_focus_living_target_trigger = {
+    is_alive = yes
+}
+
+# Decides whether the button is shown. Age is left out so a child target
+# still shows the lifestyle buttons (disabled) and an adult the education ones.
+DI_dip_focus_shown_for_target_trigger = {
+    is_alive = yes
+    DI_dip_focus_government_fits_trigger = yes
+}
+
+# Education needs a child aged 6 (FOCUS_CHILD_MIN_AGE) to 15.
+# Lifestyle focuses need an adult.
+DI_dip_focus_valid_for_target_trigger = {
+    DI_dip_focus_shown_for_target_trigger = yes
+    trigger_if = {
+        limit = { DI_dip_focus_is_education_trigger = yes }
+        is_adult = no
+        age >= 6
+    }
+    trigger_else = {
+        is_adult = yes
+    }
+}
+
+# True when CHECK holds for at least one target of scope:recipient.
+DI_dip_focus_any_target_trigger = {
+    trigger_if = {
+        limit = { scope:recipient = flag:character }
+        exists = var:DI_primary_character
+        var:DI_primary_character = { $CHECK$ = yes }
+    }
+    trigger_else_if = {
+        limit = { scope:recipient = flag:pinned }
+        any_in_list = { variable = pinned_characters $CHECK$ = yes }
+    }
+    trigger_else_if = {
+        limit = { scope:recipient = flag:list }
+        any_in_list = { variable = DI_selected_pinned_characters $CHECK$ = yes }
+    }
+    trigger_else = { always = no }
+}

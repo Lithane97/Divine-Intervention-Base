@@ -1,0 +1,141 @@
+﻿### Feature search (main menu launcher) ###
+# Pick a keyword to list the windows and tabs that have it; each result opens
+# that window on that tab. Keywords, results and deep links are generated into
+# DI_feature_search_generated.gui from the feature search CSV.
+window = {
+    name = "DI_feature_search_window"
+    using = DI_Search_Window_Frame_Launcher
+
+    visible = "[And(GetVariableSystem.Exists('DI_fs_open'), GetVariableSystem.Exists('DI_main_visible'))]"
+
+    DI_Window_Layout = {
+        parentanchor = top|left
+        widgetanchor = top|left
+        ignoreinvisible = yes
+
+        blockoverride "di_window_header" {
+            DI_Window_Header = {
+                blockoverride "di_header_size" { size = { 400 56 } }
+                blockoverride "di_header_title_width" { maximumsize = { 330 -1 } }
+                blockoverride "di_header_title" { text = DI_fs_title }
+                blockoverride "di_header_close" {
+                    onclick = "[GetVariableSystem.Clear('DI_fs_open')]"
+                }
+            }
+        }
+
+        blockoverride "di_window_content" {
+            vbox = {
+                size = { 400 656 }
+                spacing = 6
+
+                text_single = {
+                    layoutpolicy_horizontal = expanding
+                    using = DI_UI_Secondary_Text
+                    autoresize = no
+                    size = { 0 22 }
+                    align = left|vcenter
+                    fontsize_min = 12
+                    elide = right
+                    text = DI_fs_hint
+                }
+
+                widget = {
+                    size = { 400 60 }
+                    using = DI_fs_letters
+                }
+
+                DI_UI_Scrollbox = {
+                    size = { 400 214 }
+                    blockoverride "scrollbox_margins" {
+                        margin = { 8 6 }
+                        margin_right = 20
+                    }
+                    blockoverride "scrollbox_content" {
+                        using = DI_fs_keywords
+                    }
+                }
+
+                # Which list is shown, and the way back to every feature.
+                hbox = {
+                    layoutpolicy_horizontal = expanding
+                    size = { 0 30 }
+                    spacing = 6
+                    text_single = {
+                        using = DI_UI_Heading_Text
+                        visible = "[Not(GetVariableSystem.Exists('DI_fs_kw'))]"
+                        text = DI_fs_all_features
+                    }
+                    text_single = {
+                        using = DI_UI_Label_Text
+                        visible = "[GetVariableSystem.Exists('DI_fs_kw')]"
+                        text = DI_fs_results_for
+                    }
+                    text_single = {
+                        using = DI_UI_Heading_Text
+                        visible = "[GetVariableSystem.Exists('DI_fs_kw')]"
+                        max_width = 190
+                        elide = right
+                        text = "[Localize(Concatenate('DI_fs_kw_', GetVariableSystem.Get('DI_fs_kw')))]"
+                    }
+                    expand = {}
+                    DI_UI_Button = {
+                        size = { 100 28 }
+                        text = DI_fs_show_all
+                        tooltip = DI_fs_show_all_tt
+                        enabled = "[GetVariableSystem.Exists('DI_fs_kw')]"
+                        onclick = "[GetVariableSystem.Clear('DI_fs_kw')]"
+                    }
+                }
+
+                DI_UI_Scrollbox = {
+                    size = { 400 294 }
+                    blockoverride "scrollbox_margins" {
+                        margin = { 8 6 }
+                        margin_right = 20
+                    }
+                    blockoverride "scrollbox_content" {
+                        using = DI_fs_results
+                    }
+                }
+            }
+        }
+    }
+}
+
+types DIFeatureSearch
+{
+    # One result: the tab's name over its path from the launcher. Each
+    # generated row type adds the clicks: close the search, set DI_focus to
+    # highlight the target, and open it (its DI_fs_open_ template).
+    type DI_FS_Result_Row = DI_UI_List_Row {
+        size = { 0 50 }
+        vbox = {
+            size = { 100% 100% }
+            margin = { 10 4 }
+            alwaystransparent = yes
+            text_single = {
+                layoutpolicy_horizontal = expanding
+                using = DI_UI_Label_Text
+                autoresize = no
+                size = { 0 22 }
+                align = left|vcenter
+                fontsize_min = 12
+                elide = right
+                alwaystransparent = yes
+                block "di_fs_name" {}
+            }
+            text_single = {
+                layoutpolicy_horizontal = expanding
+                using = DI_UI_Secondary_Text
+                autoresize = no
+                size = { 0 18 }
+                align = left|vcenter
+                fontsize_min = 11
+                elide = right
+                alwaystransparent = yes
+                block "di_fs_path" {}
+            }
+        }
+    }
+}

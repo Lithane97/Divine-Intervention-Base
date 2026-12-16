@@ -8,14 +8,16 @@ macro = {
     replace_with = "And(DI_PinsHasSingleSelection, Character.IsAlive)"
 }
 
+# Currency window target: Player (no value), Pinned or List. Script rebuilds
+# DI_pins_currency_targets from it.
 macro = {
-    definition = "DI_PinsHasMultipleSelections"
-    replace_with = "GreaterThan_int32(GetDataModelSize(GetPlayer.MakeScope.GetList('DI_selected_pinned_characters')), '(int32)1')"
+    definition = "DI_CurrencyTargetMode"
+    replace_with = "MakeScopeFlag(Select_CString(GetVariableSystem.Exists('DI_currency_target'), GetVariableSystem.Get('DI_currency_target'), 'player'))"
 }
 
 macro = {
-    definition = "DI_PinsCurrenciesActive"
-    replace_with = "Not(Or(GetVariableSystem.HasValue('DI_pins_action_tab', 'character'), GetVariableSystem.HasValue('DI_pins_action_tab', 'editors')))"
+    definition = "DI_CurrencyHasMultipleTargets"
+    replace_with = "GreaterThan_int32(GetDataModelSize(GetPlayer.MakeScope.GetList('DI_pins_currency_targets')), '(int32)1')"
 }
 
 macro = {
@@ -40,7 +42,7 @@ macro = {
 
 macro = {
     definition = "DI_PinsCanAdjustCurrency(Currency, Direction)"
-    replace_with = "GetScriptedGui('DI_pins_can_adjust_currency_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag(Currency)).AddScope('direction', MakeScopeValue(Direction)).End)"
+    replace_with = "GetScriptedGui('DI_pins_can_adjust_currency_sgui').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('currency', MakeScopeFlag(Currency)).AddScope('direction', MakeScopeValue(Direction)).AddScope('target_mode', DI_CurrencyTargetMode).End)"
 }
 
 macro = {

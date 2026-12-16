@@ -3,6 +3,7 @@
 	state = {
 		name = _show
 		using = Animation_FadeIn_Quick
+		using = DI_Focus_Replay_On_Show
 		using = Sound_WindowShow_Standard
 
 		on_start = "[GetScriptedGui('DI_culture_list_load').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
@@ -50,21 +51,11 @@ template DI_CE_List_Bounds
 types DICharEditorShared
 {
     # Give the fixed top strip explicit button widths instead of relying on hbox expansion.
-    type DI_CE_Main_Tab = DI_UI_Button {
+    type DI_CE_Main_Tab = DI_UI_Tab {
         parentanchor = top|left
         widgetanchor = top|left
         size = { 116 34 }
-        buttonText = {
-            text_single = {
-                using = DI_UI_Label_Text
-                size = { 100% 100% }
-                autoresize = no
-                align = center|nobaseline
-                margin = { 4 0 }
-                fontsize_min = 12
-                alwaystransparent = yes
-            }
-        }
+        layoutpolicy_horizontal = fixed
     }
 
     # Absolute positions keep the list and footer fixed as optional controls change.
@@ -121,17 +112,8 @@ types DICharEditorShared
     type DI_CE_Category_Button = DI_UI_Button {
         size = { 192 38 }
         using = DI_UI_Nav_Texture
-        buttonText = {
-            text_single = {
-                using = DI_UI_Label_Text
-                size = { 100% 100% }
-                autoresize = no
-                margin = { 8 0 }
-                align = left|vcenter
-                fontsize_min = 12
-                alwaystransparent = yes
-            }
-        }
+        blockoverride "di_label_margin" { margin = { 8 0 } }
+        blockoverride "di_label_align" { align = left|vcenter }
     }
 
     type DI_CE_Target_Buttons = widget {
@@ -185,6 +167,96 @@ types DICharEditorShared
             onrightclick = "[GetScriptedGui('DI_ce_set_target_mode_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('mode', MakeScopeFlag('list')).End)]"
             onrightclick = "[GetVariableSystem.Clear('DI_modifier_clear_pending')]"
             onrightclick = "[GetVariableSystem.Set('DI_pinned_characters_window_visible', 'yes')]"
+        }
+
+        # Who the editor is changing now, like the Diplomacy Manager's target cards.
+        # One character shows a portrait and name; a group shows only its size.
+        widget = {
+            parentanchor = top|left
+            widgetanchor = top|left
+            position = { 454 0 }
+            size = { 260 30 }
+            background = { using = DI_UI_Inset_Surface }
+
+            DI_CE_Editing_Character = {
+                datacontext = "[GetPlayer]"
+                visible = "[Not(GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_ce_targets_pins').IsSet)]"
+            }
+            vbox = {
+                parentanchor = top|left
+                widgetanchor = top|left
+                size = { 260 30 }
+                visible = "[GetPlayer.MakeScope.Var('DI_ce_use_selected_pins').IsSet]"
+                datamodel = "[DataModelFirst(GetPlayer.MakeScope.GetList('DI_selected_pinned_characters'), Select_int32(EqualTo_int32(GetDataModelSize(GetPlayer.MakeScope.GetList('DI_selected_pinned_characters')), '(int32)1'), '(int32)1', '(int32)0'))]"
+                item = {
+                    DI_CE_Editing_Character = {
+                        datacontext = "[Scope.GetCharacter]"
+                    }
+                }
+            }
+            text_single = {
+                using = DI_UI_Label_Text
+                parentanchor = top|left
+                widgetanchor = top|left
+                size = { 260 30 }
+                margin = { 8 0 }
+                autoresize = no
+                fontsize_min = 12
+                elide = right
+                align = left|vcenter
+                visible = "[And(GetPlayer.MakeScope.Var('DI_ce_use_selected_pins').IsSet, Not(EqualTo_int32(GetDataModelSize(GetPlayer.MakeScope.GetList('DI_selected_pinned_characters')), '(int32)1')))]"
+                text = "[SelectLocalization(IsDataModelEmpty(GetPlayer.MakeScope.GetList('DI_selected_pinned_characters')), 'DI_ce_editing_none', 'DI_ce_editing_list')]"
+                tooltip = DI_ce_target_list_tt
+            }
+            text_single = {
+                using = DI_UI_Label_Text
+                parentanchor = top|left
+                widgetanchor = top|left
+                size = { 260 30 }
+                margin = { 8 0 }
+                autoresize = no
+                fontsize_min = 12
+                elide = right
+                align = left|vcenter
+                visible = "[And(GetPlayer.MakeScope.Var('DI_misc_variables_story').Var('DI_ce_targets_pins').IsSet, Not(GetPlayer.MakeScope.Var('DI_ce_use_selected_pins').IsSet))]"
+                text = DI_ce_editing_pinned
+            }
+        }
+    }
+
+    # Portrait and name of the one character the editor is changing.
+    type DI_CE_Editing_Character = widget {
+        parentanchor = top|left
+        widgetanchor = top|left
+        size = { 260 30 }
+
+        widget = {
+            parentanchor = top|left
+            widgetanchor = top|left
+            position = { 2 0 }
+            size = { 30 30 }
+            scissor = yes
+            portrait_head_small = {
+                parentanchor = top|left
+                widgetanchor = top|left
+                position = { -3 -2 }
+                scale = 0.38
+                blockoverride "coa" {}
+                blockoverride "opinion_box" {}
+            }
+        }
+        text_single = {
+            using = DI_UI_Label_Text
+            parentanchor = left|vcenter
+            widgetanchor = left|vcenter
+            position = { 38 0 }
+            size = { 216 30 }
+            autoresize = no
+            fontsize_min = 12
+            elide = right
+            align = left|vcenter
+            text = DI_ce_editing_one
+            tooltip = DI_ce_editing_one_tt
         }
     }
 

@@ -28,6 +28,7 @@
                 DI_UI_Tab = {
                     size = { 297 34 }
                     text = DI_AS_compose
+                    tooltip = DI_AS_compose
                     down = "[Not(GetVariableSystem.Exists('DI_AS_armies_tab'))]"
                     onclick = "[GetVariableSystem.Clear('DI_AS_armies_tab')]"
                 }
@@ -35,10 +36,9 @@
                 DI_UI_Tab = {
                     size = { 297 34 }
                     text = DI_AS_tracked
+                    tooltip = DI_AS_tracked
                     down = "[GetVariableSystem.Exists('DI_AS_armies_tab')]"
-                    onclick = "[GetScriptedGui('DI_AS_prune_tracked_armies').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                    onclick = "[GetVariableSystem.Clear('DI_AS_category_menu')]"
-                    onclick = "[GetVariableSystem.Set('DI_AS_armies_tab', 'yes')]"
+                    using = DI_Tab_AS_Tracked
                 }
             }
         }
@@ -83,6 +83,14 @@
                 }
             }
         }
+    }
+    # Search highlight: the whole window.
+    DI_UI_Focus_Frame = { visible = "[GetVariableSystem.HasValue('DI_focus', 'as')]" }
+    # Search highlight: this window's content.
+    DI_UI_Focus_Content_Frame = {
+        blockoverride "di_focus_visible" { visible = "[GetVariableSystem.HasValue('DI_focus', 'as_content')]" }
+        blockoverride "di_focus_top" { size = { 0 110 } }
+        blockoverride "di_focus_bottom" { size = { 0 0 } }
     }
 }
 

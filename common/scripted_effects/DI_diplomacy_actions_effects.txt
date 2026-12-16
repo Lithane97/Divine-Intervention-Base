@@ -1,0 +1,110 @@
+﻿# Diplomacy Manager actions that also exist as character interactions.
+# See common/scripted_triggers/DI_diplomacy_actions_triggers.txt.
+
+# Root scope. Runs EFFECT on every target that passes CHECK: the Secondary
+# (scope:recipient = flag:character), every pin (flag:pinned) or the checked
+# pins (flag:list).
+DI_dip_act_run_effect = {
+    DI_collect_relation_side_effect = {
+        RECIPIENT = scope:recipient
+        CHARACTER = DI_secondary_character
+        LIST = DI_dip_act_targets
+    }
+    every_in_list = {
+        list = DI_dip_act_targets
+        limit = { $CHECK$ = yes }
+        $EFFECT$ = yes
+    }
+}
+
+# Target scope. A character holds one hook per target, so an existing hook
+# is replaced (this is how a weak hook becomes strong).
+DI_dip_act_add_hook_effect = {
+    save_scope_as = DI_dip_act_target
+    root.var:DI_primary_character = {
+        if = {
+            limit = { has_hook = scope:DI_dip_act_target }
+            remove_hook = { target = scope:DI_dip_act_target }
+        }
+        add_hook = {
+            target = scope:DI_dip_act_target
+            type = $TYPE$
+        }
+    }
+}
+DI_dip_act_add_weak_hook_effect = { DI_dip_act_add_hook_effect = { TYPE = favor_hook } }
+DI_dip_act_add_strong_hook_effect = { DI_dip_act_add_hook_effect = { TYPE = strong_test_hook } }
+DI_dip_act_add_loyalty_hook_effect = { DI_dip_act_add_hook_effect = { TYPE = loyalty_hook } }
+
+DI_dip_act_remove_hook_effect = {
+    save_scope_as = DI_dip_act_target
+    root.var:DI_primary_character = {
+        remove_hook = { target = scope:DI_dip_act_target }
+    }
+}
+
+DI_dip_act_imprison_effect = {
+    save_scope_as = DI_dip_act_target
+    root.var:DI_primary_character = {
+        imprison = {
+            target = scope:DI_dip_act_target
+            type = dungeon
+        }
+    }
+}
+
+DI_dip_act_take_hostage_effect = {
+    save_scope_as = DI_dip_act_target
+    root.var:DI_primary_character = {
+        take_hostage = scope:DI_dip_act_target
+    }
+}
+
+DI_dip_act_release_hostage_effect = {
+    return_hostage = yes
+}
+
+DI_dip_act_remove_claims_on_primary_effect = {
+    save_scope_as = DI_dip_act_target
+    every_claim = {
+        explicit = yes
+        limit = { DI_dip_act_claim_on_primary_trigger = yes }
+        scope:DI_dip_act_target = { remove_claim = prev }
+    }
+}
+
+DI_dip_act_remove_all_claims_effect = {
+    save_scope_as = DI_dip_act_target
+    every_claim = {
+        explicit = yes
+        scope:DI_dip_act_target = { remove_claim = prev }
+    }
+}
+
+DI_dip_act_designate_heir_effect = {
+    save_scope_as = DI_dip_act_target
+    root.var:DI_primary_character = {
+        set_designated_heir = scope:DI_dip_act_target
+    }
+}
+
+DI_dip_act_disown_effect = {
+    set_to_lowborn = yes
+}
+
+# Only the Primary's link is removed; the other parent stays.
+DI_dip_act_remove_child_effect = {
+    if = {
+        limit = { mother ?= root.var:DI_primary_character }
+        set_mother = dummy_female
+    }
+    if = {
+        limit = { father ?= root.var:DI_primary_character }
+        set_father = dummy_male
+    }
+}
+
+DI_dip_act_end_pregnancy_effect = {
+    end_pregnancy = yes
+    pregnancy_cleanup_effect = yes
+}
