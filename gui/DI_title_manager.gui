@@ -62,8 +62,7 @@ window = {
                 # Quick Actions
                 DI_UI_Tab = {
                     size = { 140 34 }
-                    onclick = "[GetVariableSystem.Set('title_manager_tab', 'quick_actions')]"
-                    onclick = "[GetVariableSystem.Clear('DI_tm_roster_menu')]"
+                    using = DI_Tab_TM_Quick
                     down = "[GetVariableSystem.HasValue('title_manager_tab', 'quick_actions')]"
 
                     text = DI_tab_quick_actions
@@ -73,9 +72,7 @@ window = {
                 # Conversion tab
                 DI_UI_Tab = {
                     size = { 140 34 }
-                    onclick = "[GetScriptedGui('DI_tm_rite_init_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                    onclick = "[GetVariableSystem.Set('title_manager_tab', 'conversion')]"
-                    onclick = "[GetVariableSystem.Clear('DI_tm_roster_menu')]"
+                    using = DI_Tab_TM_Conversion
                     down = "[GetVariableSystem.HasValue('title_manager_tab', 'conversion')]"
 
                     text = DI_tab_conversion
@@ -86,8 +83,7 @@ window = {
                 DI_UI_Tab = {
                     size = { 140 34 }
                     enabled = "[Not(GetVariableSystem.HasValue('DI_loading', 'true'))]"
-                    onclick = "[GetVariableSystem.Set('DI_tm_province_load_requested', 'yes')]"
-                    onclick = "[GetVariableSystem.Clear('DI_tm_roster_menu')]"
+                    using = DI_Tab_TM_Province
                     down = "[GetVariableSystem.HasValue('title_manager_tab', 'province_management')]"
 
                     text = DI_tab_province_management
@@ -97,9 +93,7 @@ window = {
                 DI_UI_Tab = {
                     name = "domiciles_tab"
                     size = { 140 34 }
-                    onclick = "[GetScriptedGui('DI_dm_refresh_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                    onclick = "[GetVariableSystem.Set('title_manager_tab', 'domiciles')]"
-                    onclick = "[GetVariableSystem.Clear('DI_tm_roster_menu')]"
+                    using = DI_Tab_TM_Domiciles
                     down = "[GetVariableSystem.HasValue('title_manager_tab', 'domiciles')]"
                     text = DI_dm_tab
                     tooltip = DI_dm_tab
@@ -107,9 +101,7 @@ window = {
 
                 DI_UI_Tab = {
                     size = { 140 34 }
-                    onclick = "[GetScriptedGui('DI_title_manager_county_stats_load').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-                    onclick = "[GetVariableSystem.Set('title_manager_tab', 'county_stats')]"
-                    onclick = "[GetVariableSystem.Clear('DI_tm_roster_menu')]"
+                    using = DI_Tab_TM_County_Stats
                     down = "[GetVariableSystem.HasValue('title_manager_tab', 'county_stats')]"
 
                     text = DI_tab_county_stats
@@ -166,8 +158,7 @@ template DI_TM_Quick_Actions
             DI_UI_Button = {
                 size = { 710 34 }
                 text = DI_tm_browser_header
-                onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_refresh')).End)]"
-                onclick = "[GetVariableSystem.Set('DI_tm_browser_visible', 'yes')]"
+                using = DI_Tab_TM_Explorer
             }
 
             hbox = {
@@ -326,6 +317,7 @@ template DI_TM_County_Content
                                 size = { 340 36 }
                                 button_ignore = none
                                 text = DI_tm_county_settlement_baseline
+                                DI_UI_Focus_Frame = { visible = "[GetVariableSystem.HasValue('DI_focus', 'tm_county_settlement')]" }
                                 tooltip = DI_tm_county_settlement_baseline_tt
                                 enabled = "[GetScriptedGui('DI_title_manager_county_stats_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
                                 onclick = "[GetScriptedGui('DI_tm_settlement_baseline_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
@@ -353,6 +345,7 @@ template DI_TM_County_Content
                                 size = { 340 36 }
                                 button_ignore = none
                                 text = DI_tm_county_food_flat
+                                DI_UI_Focus_Frame = { visible = "[GetVariableSystem.HasValue('DI_focus', 'tm_county_food')]" }
                                 tooltip = DI_tm_county_food_flat_tt
                                 enabled = "[GetScriptedGui('DI_title_manager_county_stats_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
                                 onclick = "[GetScriptedGui('DI_tm_food_flat_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
@@ -362,6 +355,7 @@ template DI_TM_County_Content
                                 size = { 340 36 }
                                 button_ignore = none
                                 text = DI_tm_county_food_percent
+                                DI_UI_Focus_Frame = { visible = "[GetVariableSystem.HasValue('DI_focus', 'tm_county_food')]" }
                                 tooltip = DI_tm_county_food_percent_tt
                                 enabled = "[GetScriptedGui('DI_title_manager_county_stats_available').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
                                 onclick = "[GetScriptedGui('DI_tm_food_percent_add').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
@@ -431,6 +425,27 @@ template DI_TM_County_Content
                             }
                         }
                     }
+                }
+                # These modifier buttons sit below the fold when the tab opens.
+                DI_UI_Focus_Slide = {
+                    visible = "[GetVariableSystem.HasValue('DI_focus', 'tm_county_food')]"
+                    blockoverride "di_focus_slide_label" { text = DI_tm_county_food_flat }
+                }
+                DI_UI_Focus_Slide = {
+                    visible = "[GetVariableSystem.HasValue('DI_focus', 'tm_county_taxes')]"
+                    blockoverride "di_focus_slide_label" { text = DI_tm_county_taxes }
+                }
+                DI_UI_Focus_Slide = {
+                    visible = "[GetVariableSystem.HasValue('DI_focus', 'tm_county_levies')]"
+                    blockoverride "di_focus_slide_label" { text = DI_tm_county_levies }
+                }
+                DI_UI_Focus_Slide = {
+                    visible = "[GetVariableSystem.HasValue('DI_focus', 'tm_county_supply')]"
+                    blockoverride "di_focus_slide_label" { text = DI_tm_county_supply }
+                }
+                DI_UI_Focus_Slide = {
+                    visible = "[GetVariableSystem.HasValue('DI_focus', 'tm_county_plague')]"
+                    blockoverride "di_focus_slide_label" { text = DI_tm_county_plague }
                 }
 
                 using = DI_TM_County_Filter_Menu

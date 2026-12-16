@@ -1,0 +1,18 @@
+﻿# Clears the search highlight (GUI variable DI_focus) six seconds after it is
+# set. It used to run inside each DI_UI_Focus_Frame, but a frame that hides and
+# shows again, as when the same result is searched twice, could lose its timer
+# and leave the highlight on for good. This window has no content and is shown
+# only while DI_focus exists, so every new highlight restarts it.
+window = {
+    name = "DI_focus_timer_window"
+    size = { 0 0 }
+    alwaystransparent = yes
+    visible = "[GetVariableSystem.Exists('DI_focus')]"
+
+    state = {
+        name = _show
+        duration = 6
+        alpha = 1 # a state needs an animated property to run
+        on_finish = "[GetVariableSystem.Clear('DI_focus')]"
+    }
+}

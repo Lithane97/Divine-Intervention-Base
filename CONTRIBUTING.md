@@ -2,6 +2,18 @@
 
 Start with the [feature inventory](FEATURE_INVENTORY.md) for the player workflow. The [window registry](gui/scripted_widgets/DI_scripted_widgets.txt) maps each window to its GUI file. The [launcher](gui/DI_main.gui) shows what runs when the player opens it.
 
+## Opening a tab from another window
+
+Keep a tab's selection, resets and list loaders together in [DI_tab_actions.gui](gui/DI_window_templates/DI_tab_actions.gui). The tab button uses its `DI_Tab_*` template. An external shortcut can combine it with window preparation and visibility in a `DI_Workspace_Open_*` template. Keep target-specific choices on the calling card. For windows that initialize asynchronously, reuse their request controller, as Province Management and Faith Conversion do.
+
+For example, the Stat Modifiers button uses `DI_Tab_Modifiers_Stats`, which runs the generated `DI_mc_stats_open` loader. The launcher uses `using:DI_Workspace_Open_Modifier_Stats` in the updater's `di_updater/interface/feature_search.csv` to prepare pins, enter Modifiers, run that same tab action and show the editor. Regenerate Feature Search after changing a route. Test from a fresh game and again with a different tab already open.
+
+## Highlighting a result in a scrollbox
+
+Keep the `DI_UI_Focus_Frame` on the real control. When a row starts below the visible area, place a [DI_UI_Focus_Slide](gui/DI_window_templates/DI_focus_frame.gui) after the scrollbox's `scrollbox_content` block, outside its scrolling layout. Give the preview the same focus ID and localization key as the row. It shows the direction to scroll without changing the scroll position. Add `using = DI_Focus_Replay_On_Show` to that window's `_show` state, beside its fade-in, so the slide also plays when the search opens the window from closed. Use one preview per focus ID per visible list, even when several controls share a highlight.
+
+Size the preview to fit inside the scrollbar. Set `di_focus_slide_distance` to the final Y position, usually the viewport height minus the row height and an 8-pixel inset. Check Direct and Bulk separately because a row can move into view or disappear entirely. Repeat the same search while the highlight is still active and check that it restarts. Test new labels in both menu color schemes.
+
 ## Find the edit point
 
 For a button, follow its `onclick` and `enabled` expressions. Search for the name passed to `GetScriptedGui` in `common/scripted_guis/`. If the GUI calls a macro, expand it in `data_binding/` first. Follow the scripted GUI's effects and triggers to the files below.

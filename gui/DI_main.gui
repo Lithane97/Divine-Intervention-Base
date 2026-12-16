@@ -30,7 +30,11 @@
                         position = { -84 0 }
                         size = { 112 34 }
                         tooltip = DI_fs_button_tt
+                        # F opens and closes the search while the launcher is open.
+                        shortcut = "_f"
                         down = "[GetVariableSystem.Exists('DI_fs_open')]"
+                        # Clear the last result so choosing it again replays its highlight.
+                        onclick = "[GetVariableSystem.Clear('DI_focus')]"
                         onclick = "[GetVariableSystem.Toggle('DI_fs_open')]"
                         blockoverride "di_icon_size" { size = { 22 22 } }
                         blockoverride "di_icon" { texture = "gfx/interface/icons/flat_icons/search.dds" }
@@ -744,8 +748,7 @@ types DIMainMenuCards
         blockoverride "di_label" { text = DI_char_editor }
         blockoverride "di_summary" { text = DI_workspace_summary_character }
         blockoverride "di_action" {
-            onclick = "[GetScriptedGui('DI_pins_refresh_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-            onclick = "[GetVariableSystem.Set('DI_char_editor_window_visible', 'yes')]"
+            using = DI_Workspace_Open_Character_Editor
         }
     }
     type DI_Main_Card_Pinned_Characters = DI_UI_Tool_Card {
@@ -761,8 +764,7 @@ types DIMainMenuCards
         blockoverride "di_label" { text = DI_currency_title }
         blockoverride "di_summary" { text = DI_workspace_summary_currency }
         blockoverride "di_action" {
-            onclick = "[GetScriptedGui('DI_pins_refresh_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-            onclick = "[GetVariableSystem.Set('DI_currency_window_visible', 'yes')]"
+            using = DI_Workspace_Open_Currency
         }
     }
     type DI_Main_Card_Title_Manager = DI_UI_Tool_Card {
@@ -786,8 +788,7 @@ types DIMainMenuCards
         blockoverride "di_label" { text = DI_de_title }
         blockoverride "di_summary" { text = DI_de_summary }
         blockoverride "di_action" {
-            onclick = "[GetScriptedGui('DI_de_open').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-            onclick = "[GetVariableSystem.Set('DI_de_visible', 'yes')]"
+            using = DI_Workspace_Open_Dynasty_Explorer
         }
     }
     type DI_Main_Card_Dynasty_Legacies = DI_UI_Tool_Card {
@@ -795,9 +796,7 @@ types DIMainMenuCards
         blockoverride "di_label" { text = DI_dl_title }
         blockoverride "di_summary" { text = DI_dl_summary }
         blockoverride "di_action" {
-            onclick = "[GetScriptedGui('DI_dl_select_target').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target', GetPlayer.MakeScope).End)]"
-            onclick = "[GetVariableSystem.Clear('DI_dl_target_picker')]"
-            onclick = "[GetVariableSystem.Set('DI_dynasty_legacies_visible', 'yes')]"
+            using = DI_Workspace_Open_Dynasty_Legacies
         }
     }
     type DI_Main_Card_Cultural_Editor = DI_UI_Tool_Card {
@@ -805,7 +804,7 @@ types DIMainMenuCards
         blockoverride "di_label" { text = DI_cultural_editor_window }
         blockoverride "di_summary" { text = DI_workspace_summary_culture }
         blockoverride "di_action" {
-            onclick = "[GetScriptedGui('DI_innovation_select_char_init').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+            using = DI_Culture_Prepare_Player
             onclick = "[GetVariableSystem.Set('DI_cultural_editor_window_visible', 'yes')]"
         }
     }
@@ -838,9 +837,7 @@ types DIMainMenuCards
         blockoverride "di_label" { text = DI_artifact_creator }
         blockoverride "di_summary" { text = DI_workspace_summary_artifacts }
         blockoverride "di_action" {
-            onclick = "[GetScriptedGui('DI_artifact_select_char_init').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-            onclick = "[GetVariableSystem.Set('DI_artifact_window_visible', 'yes')]"
-            using = DI_mc_art_open
+            using = DI_Workspace_Open_Artifacts
         }
     }
     type DI_Main_Card_Disaster_Manager = DI_UI_Tool_Card {
@@ -848,10 +845,7 @@ types DIMainMenuCards
         blockoverride "di_label" { text = DI_dis_title }
         blockoverride "di_summary" { text = DI_dis_summary }
         blockoverride "di_action" {
-            onclick = "[GetVariableSystem.Clear('DI_dis_menu')]"
-            onclick = "[GetVariableSystem.Clear('DI_dis_confirm')]"
-            onclick = "[GetScriptedGui('DI_dis_refresh_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-            onclick = "[GetVariableSystem.Set('DI_dis_window_visible', 'yes')]"
+            using = DI_Workspace_Open_Disaster_Manager
         }
     }
     type DI_Main_Card_Death_Manager = DI_UI_Tool_Card {
@@ -859,9 +853,7 @@ types DIMainMenuCards
         blockoverride "di_label" { text = DI_death_title }
         blockoverride "di_summary" { text = DI_death_summary }
         blockoverride "di_action" {
-            onclick = "[GetVariableSystem.Clear('DI_death_character_picker')]"
-            onclick = "[GetVariableSystem.Clear('DI_death_confirm')]"
-            onclick = "[GetVariableSystem.Set('DI_death_window_visible', 'yes')]"
+            using = DI_Workspace_Open_Death
         }
     }
     type DI_Main_Card_Accolades = DI_UI_Tool_Card {
@@ -870,10 +862,7 @@ types DIMainMenuCards
         blockoverride "di_label" { text = DI_acc_title }
         blockoverride "di_summary" { text = DI_acc_summary_card }
         blockoverride "di_action" {
-            onclick = "[GetScriptedGui('DI_acc_open_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-            onclick = "[GetVariableSystem.Clear('DI_acc_picker')]"
-            onclick = "[GetVariableSystem.Clear('DI_acc_retire_armed')]"
-            onclick = "[GetVariableSystem.Set('DI_acc_window_visible', 'yes')]"
+            using = DI_Workspace_Open_Accolades
         }
     }
 }
@@ -1176,23 +1165,21 @@ template DI_Workspace_Open_Pinned
 
 template DI_Workspace_Open_Modifiers
 {
-    onclick = "[GetScriptedGui('DI_pins_refresh_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-    onclick = "[GetVariableSystem.Set('char_editor_tab', 'modifiers')]"
-    onclick = "[GetVariableSystem.Clear('DI_modifier_clear_pending')]"
+    using = DI_CE_Prepare_Pins
+    using = DI_Tab_CE_Modifiers
     onclick = "[GetVariableSystem.Set('DI_char_editor_window_visible', 'yes')]"
 }
 
 template DI_Workspace_Open_Languages
 {
-    onclick = "[GetScriptedGui('DI_pins_refresh_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-    onclick = "[GetVariableSystem.Set('char_editor_tab', 'languages')]"
-    onclick = "[GetScriptedGui('DI_cd_pillar_catalogue_init_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+    using = DI_CE_Prepare_Pins
+    using = DI_Tab_CE_Languages
     onclick = "[GetVariableSystem.Set('DI_char_editor_window_visible', 'yes')]"
 }
 
 template DI_Workspace_Open_Rite_Knowledge
 {
-    onclick = "[GetScriptedGui('DI_pins_refresh_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+    using = DI_CE_Prepare_Pins
     onclick = "[GetVariableSystem.Set('char_editor_tab', 'religion')]"
     onclick = "[GetVariableSystem.Set('ce_religion_tab', 'rites')]"
     onclick = "[GetVariableSystem.Set('DI_char_editor_window_visible', 'yes')]"
@@ -1200,15 +1187,14 @@ template DI_Workspace_Open_Rite_Knowledge
 
 template DI_Workspace_Open_Title_Explorer
 {
-    onclick = "[GetVariableSystem.Set('title_manager_tab', 'quick_actions')]"
-    onclick = "[GetScriptedGui('DI_tm_browser_filter').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('choice', MakeScopeFlag('DI_tm_browser_refresh')).End)]"
+    using = DI_Tab_TM_Quick
+    using = DI_Tab_TM_Explorer
     onclick = "[GetVariableSystem.Set('DI_title_manager_window_visible', 'yes')]"
-    onclick = "[GetVariableSystem.Set('DI_tm_browser_visible', 'yes')]"
 }
 
 template DI_Workspace_Open_Traits
 {
-    onclick = "[GetScriptedGui('DI_pins_refresh_sgui').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+    using = DI_CE_Prepare_Pins
     onclick = "[GetVariableSystem.Set('char_editor_tab', 'traits')]"
     onclick = "[GetVariableSystem.Set('DI_char_editor_window_visible', 'yes')]"
 }
@@ -1228,23 +1214,21 @@ template DI_Workspace_Open_Family
 # The Title Manager's request state switches to the tab and loads the provinces.
 template DI_Workspace_Open_Province_Management
 {
-    onclick = "[GetVariableSystem.Set('DI_tm_province_load_requested', 'yes')]"
+    using = DI_Tab_TM_Province
     onclick = "[GetVariableSystem.Set('DI_title_manager_window_visible', 'yes')]"
 }
 
 template DI_Workspace_Open_Innovations
 {
-    onclick = "[GetScriptedGui('DI_innovation_select_char_init').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-    onclick = "[GetVariableSystem.Set('DI_culture_view_tabs', 'innovations')]"
-    onclick = "[GetVariableSystem.Set('DI_cultural_editor_reformation_mode', 'hide')]"
+    using = DI_Culture_Prepare_Player
+    using = DI_Tab_Culture_Innovations
     onclick = "[GetVariableSystem.Set('DI_cultural_editor_window_visible', 'yes')]"
 }
 
 template DI_Workspace_Open_Acceptance
 {
-    onclick = "[GetScriptedGui('DI_innovation_select_char_init').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-    onclick = "[GetVariableSystem.Set('DI_culture_view_tabs', 'acceptance')]"
-    onclick = "[GetVariableSystem.Set('DI_cultural_editor_reformation_mode', 'hide')]"
+    using = DI_Culture_Prepare_Player
+    using = DI_Tab_Culture_Acceptance
     onclick = "[GetVariableSystem.Set('DI_cultural_editor_window_visible', 'yes')]"
 }
 
@@ -1269,8 +1253,6 @@ template DI_Workspace_Open_Spawn_Councillors
 
 template DI_Workspace_Open_Tracked_Armies
 {
-    onclick = "[GetScriptedGui('DI_AS_prune_tracked_armies').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-    onclick = "[GetVariableSystem.Clear('DI_AS_category_menu')]"
-    onclick = "[GetVariableSystem.Set('DI_AS_armies_tab', 'yes')]"
+    using = DI_Tab_AS_Tracked
     onclick = "[GetVariableSystem.Set('DI_army_spawner_window_visible', 'yes')]"
 }
